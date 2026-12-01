@@ -11,8 +11,10 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
 import java.util.Optional;
+import java.math.BigDecimal;
+import java.util.List;
+import java.time.LocalDate;
 
 public interface OrderRepository
         extends JpaRepository<Order, Long> {
@@ -33,4 +35,22 @@ public interface OrderRepository
         Optional<Order> findByIdForStatusUpdate(
         @Param("id") Long id
         );
+
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM CoffeeOrder o WHERE UPPER(o.status) <> 'CANCELLED'")
+    BigDecimal sumRevenueExcludingCancelled();
+
+    @Query(value = "SELECT DATE(created_at) AS date, COUNT(*) AS orderCount, "
+            + "COALESCE(SUM(CASE WHEN UPPER(status) <> 'CANCELLED' "
+            + "THEN total_amount ELSE 0 END), 0) AS revenue "
+            + "FROM orders GROUP BY DATE(created_at) ORDER BY DATE(created_at)",
+            nativeQuery = true)
+    List<DailyOrderStatisticsProjection> findDailyStatistics();
+
+    interface DailyOrderStatisticsProjection {
+        LocalDate getDate();
+
+        Long getOrderCount();
+
+        BigDecimal getRevenue();
+    }
 }
