@@ -61,6 +61,9 @@ public class SecurityConfig {
                         // ADMIN statistics API
                         .requestMatchers("/api/admin/statistics/**").hasRole("ADMIN")
 
+                        // Paginated user directory is ADMIN-only
+                        .requestMatchers(HttpMethod.GET, "/api/users/admin/page").hasRole("ADMIN")
+
                         // ==============================
                         // 2. PRODUCT API
                         // ==============================
@@ -122,6 +125,11 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/orders/admin"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/orders/admin/page"
                         ).hasRole("ADMIN")
 
                         // USER va ADMIN deu co the tao don

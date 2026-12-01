@@ -9,10 +9,12 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -53,6 +55,17 @@ public class OrderController {
         return ResponseEntity.ok(orders);
     }
 
+    @GetMapping("/my/page")
+    public ResponseEntity<Page<OrderResponse>> getMyOrdersPage(
+            Authentication authentication,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String direction) {
+        return ResponseEntity.ok(orderService.getMyOrdersPage(authentication.getName(),
+                page, size, sortBy, direction));
+    }
+
     // 3. Admin lay tat ca don hang
     @GetMapping("/admin")
     public ResponseEntity<List<OrderResponse>> getAllOrders() {
@@ -60,5 +73,18 @@ public class OrderController {
         return ResponseEntity.ok(
                 orderService.getAllOrders()
         );
+    }
+
+    @GetMapping("/admin/page")
+    public ResponseEntity<Page<OrderResponse>> searchAllOrders(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) LocalDate fromDate,
+            @RequestParam(required = false) LocalDate toDate,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String direction) {
+        return ResponseEntity.ok(orderService.searchAllOrders(status, fromDate, toDate,
+                page, size, sortBy, direction));
     }
 }

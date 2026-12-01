@@ -5,6 +5,7 @@ import com.coffeeshop.backend.entity.Product;
 import com.coffeeshop.backend.service.ProductService;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +28,19 @@ public class ProductController {
         return ResponseEntity.ok(
                 productService.getAllProducts()
         );
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<Page<Product>> searchProducts(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) Boolean available,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String direction) {
+        return ResponseEntity.ok(productService.searchProducts(search, category,
+                available, page, size, sortBy, direction));
     }
 
     // 2. Lay san pham theo ID

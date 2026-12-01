@@ -4,6 +4,9 @@ package com.coffeeshop.backend.service;
 import com.coffeeshop.backend.entity.Product;
 import com.coffeeshop.backend.repository.ProductRepository;
 import com.coffeeshop.backend.repository.CategoryRepository;
+import com.coffeeshop.backend.util.PageableFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,6 +17,7 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 @Service
 public class ProductService {
@@ -36,6 +40,27 @@ public class ProductService {
     @Transactional(readOnly = true)
     public List<Product> getAllProducts() {
         return productRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Product> searchProducts(String search, String category,
+                                        Boolean available, Integer page, Integer size,
+                                        String sortBy, String direction) {
+        String normalizedSearch = search == null || search.isBlank() ? null : search.trim();
+        String normalizedCategory = category == null || category.isBlank()
+                ? null : category.trim();
+        if (normalizedSearch != null && normalizedSearch.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Tu khoa tim kiem toi da 255 ky tu");
+        }
+        if (normalizedCategory != null && normalizedCategory.length() > 50) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Danh muc toi da 50 ky tu");
+        }
+        Pageable pageable = PageableFactory.create(page, size, sortBy, direction,
+                Set.of("id", "name", "price", "category", "available", "createdAt"));
+        return productRepository.searchProducts(normalizedSearch, normalizedCategory,
+                available, pageable);
     }
 
     // 2. Lay san pham theo ID

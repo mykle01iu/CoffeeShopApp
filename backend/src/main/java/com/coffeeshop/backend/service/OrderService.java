@@ -14,6 +14,10 @@ import com.coffeeshop.backend.repository.OrderRepository;
 import com.coffeeshop.backend.repository.OrderStatusHistoryRepository;
 import com.coffeeshop.backend.repository.ProductRepository;
 import com.coffeeshop.backend.repository.UserRepository;
+import com.coffeeshop.backend.util.PageableFactory;
+import com.coffeeshop.backend.entity.OrderStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,6 +29,9 @@ import java.math.RoundingMode;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Service
 public class OrderService {
@@ -209,6 +216,45 @@ public class OrderService {
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> searchAllOrders(String status, LocalDate fromDate,
+                                               LocalDate toDate, Integer page,
+                                               Integer size, String sortBy,
+                                               String direction) {
+        String normalizedStatus = status == null || status.isBlank()
+                ? null : status.trim().toUpperCase(Locale.ROOT);
+        if (normalizedStatus != null) {
+            try {
+                OrderStatus.valueOf(normalizedStatus);
+            } catch (IllegalArgumentException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Trang thai don hang khong hop le");
+            }
+        }
+        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "fromDate khong duoc sau toDate");
+        }
+        Pageable pageable = PageableFactory.create(page, size, sortBy, direction,
+                Set.of("id", "createdAt", "totalAmount", "status"));
+        LocalDateTime start = fromDate == null ? null : fromDate.atStartOfDay();
+        LocalDateTime endExclusive = toDate == null ? null : toDate.plusDays(1).atStartOfDay();
+        return orderRepository.searchAllOrders(normalizedStatus, start, endExclusive, pageable)
+                .map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> getMyOrdersPage(String email, Integer page, Integer size,
+                                              String sortBy, String direction) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Nguoi dung khong ton tai"));
+        Pageable pageable = PageableFactory.create(page, size, sortBy, direction,
+                Set.of("id", "createdAt", "totalAmount", "status"));
+        return orderRepository.findByUser_Id(user.getId(), pageable)
+                .map(this::toResponse);
     }
 
     // 4. Chuyen Entity thanh DTO
