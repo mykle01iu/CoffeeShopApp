@@ -2,6 +2,7 @@ package com.coffeeshop.backend.security;
 
 import com.coffeeshop.backend.entity.User;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -51,15 +52,18 @@ public class JwtService {
     }
 
     public boolean isTokenValid(String token) {
+        // Resolve the configured signing key outside the invalid-token catch:
+        // key/configuration failures are server errors, not bad credentials.
+        SecretKey signingKey = getSigningKey();
         try {
             Jwts.parser()
-                    .verifyWith(getSigningKey())
+                    .verifyWith(signingKey)
                     .build()
                     .parseSignedClaims(token);
 
             return true;
 
-        } catch (Exception e) {
+        } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
     }

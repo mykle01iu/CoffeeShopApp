@@ -39,6 +39,7 @@ public class CategoryService {
     // 3. Thêm danh mục
     @Transactional
     public Category createCategory(Category request) {
+        requireRequest(request);
         String code = normalizeCode(request.getCode());
         String name = validateName(request.getName());
 
@@ -64,6 +65,7 @@ public class CategoryService {
     // 4. Cập nhật danh mục
     @Transactional
     public Category updateCategory(Long id, Category request) {
+        requireRequest(request);
         Category category = getCategoryById(id);
 
         String code = normalizeCode(request.getCode());
@@ -88,6 +90,15 @@ public class CategoryService {
         }
 
         return categoryRepository.save(category);
+    }
+
+    private void requireRequest(Category request) {
+        if (request == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Du lieu danh muc khong hop le"
+            );
+        }
     }
 
     // 5. Xóa danh mục

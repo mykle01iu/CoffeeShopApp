@@ -9,6 +9,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.http.HttpStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -18,13 +21,18 @@ import java.util.List;
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
+    private static final Logger logger = LoggerFactory.getLogger(JwtAuthFilter.class);
+
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final ApiErrorResponseWriter apiErrorResponseWriter;
 
     public JwtAuthFilter(JwtService jwtService,
-                         UserRepository userRepository) {
+                         UserRepository userRepository,
+                         ApiErrorResponseWriter apiErrorResponseWriter) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
+        this.apiErrorResponseWriter = apiErrorResponseWriter;
     }
 
     @Override
@@ -43,35 +51,53 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        if (!jwtService.isTokenValid(token)) {
+        boolean validToken;
+        try {
+            validToken = jwtService.isTokenValid(token);
+        } catch (Exception ex) {
+            logger.error("JWT validation failed because of a server error", ex);
+            apiErrorResponseWriter.write(request, response,
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Loi he thong. Vui long thu lai sau.");
+            return;
+        }
+
+        if (!validToken) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String email = jwtService.extractEmail(token);
+        try {
+            String email = jwtService.extractEmail(token);
 
-        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (email != null && !email.isBlank()
+                    && SecurityContextHolder.getContext().getAuthentication() == null) {
+                User user = userRepository.findByEmail(email).orElse(null);
 
-            User user = userRepository.findByEmail(email).orElse(null);
+                if (user != null) {
+                    SimpleGrantedAuthority authority =
+                            new SimpleGrantedAuthority(
+                                    "ROLE_" + user.getRole().name()
+                            );
 
-            if (user != null) {
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    user.getEmail(),
+                                    null,
+                                    List.of(authority)
+                            );
 
-                SimpleGrantedAuthority authority =
-                        new SimpleGrantedAuthority(
-                                "ROLE_" + user.getRole().name()
-                        );
-
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                user.getEmail(),
-                                null,
-                                List.of(authority)
-                        );
-
-                SecurityContextHolder
-                        .getContext()
-                        .setAuthentication(authentication);
+                    SecurityContextHolder
+                            .getContext()
+                            .setAuthentication(authentication);
+                }
             }
+        } catch (Exception ex) {
+            logger.error("JWT authentication failed because of a server error", ex);
+            apiErrorResponseWriter.write(request, response,
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Loi he thong. Vui long thu lai sau.");
+            return;
         }
 
         filterChain.doFilter(request, response);

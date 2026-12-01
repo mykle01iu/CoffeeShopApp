@@ -30,46 +30,32 @@ public class AuthController {
     public ResponseEntity<?> register(
             @Valid @RequestBody RegisterRequest request) {
 
-        try {
-            User user = authService.register(request);
+        User user = authService.register(request);
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("id", user.getId());
-            response.put("name", user.getName());
-            response.put("email", user.getEmail());
-            response.put("role", user.getRole());
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", user.getId());
+        response.put("name", user.getName());
+        response.put("email", user.getEmail());
+        response.put("role", user.getRole());
 
-            return ResponseEntity.ok(response);
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", e.getMessage())
-            );
-        }
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(
             @Valid @RequestBody LoginRequest request) {
 
-        try {
-            User user = authService.login(request);
+        User user = authService.login(request);
 
-            String token = jwtService.generateToken(user);
+        String token = jwtService.generateToken(user);
 
-            AuthResponse response = new AuthResponse(
-                    token,
-                    user.getName(),
-                    user.getEmail(),
-                    user.getRole().name()
-            );
+        AuthResponse response = new AuthResponse(
+                token,
+                user.getName(),
+                user.getEmail(),
+                user.getRole().name()
+        );
 
-            return ResponseEntity.ok(response);
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", e.getMessage())
-            );
-        }
+        return ResponseEntity.ok(response);
     }
 }

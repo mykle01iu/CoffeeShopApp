@@ -2,23 +2,32 @@
 package com.coffeeshop.backend.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import com.coffeeshop.backend.dto.ApiErrorResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.beans.TypeMismatchException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     // Xu ly loi nghiep vu: 400, 404, 409...
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, Object>> handleResponseStatus(
+    public ResponseEntity<ApiErrorResponse> handleResponseStatus(
             ResponseStatusException ex,
             HttpServletRequest request) {
 
@@ -30,45 +39,75 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(ex.getStatusCode())
-                .body(buildError(
-                        status,
-                        HttpStatus.valueOf(status).getReasonPhrase(),
-                        message,
-                        request.getRequestURI()
-                ));
+                .body(ApiErrorResponse.of(HttpStatus.valueOf(status), message,
+                        request.getRequestURI()));
     }
 
     // Xu ly JSON sai dinh dang
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, Object>> handleInvalidJson(
+    public ResponseEntity<ApiErrorResponse> handleInvalidJson(
             HttpMessageNotReadableException ex,
             HttpServletRequest request) {
 
         return ResponseEntity.badRequest().body(
-                buildError(
-                        400,
-                        "Bad Request",
-                        "Du lieu JSON khong hop le",
-                        request.getRequestURI()
-                )
+                ApiErrorResponse.of(HttpStatus.BAD_REQUEST,
+                        "Du lieu JSON khong hop le", request.getRequestURI())
         );
     }
 
-    // Tao cau truc JSON loi thong nhat
-    private Map<String, Object> buildError(
-            int status,
-            String error,
-            String message,
-            String path) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleValidationError(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getDefaultMessage())
+                .filter(value -> value != null && !value.isBlank())
+                .findFirst()
+                .orElse("Du lieu request khong hop le");
+        return ResponseEntity.badRequest().body(ApiErrorResponse.of(
+                HttpStatus.BAD_REQUEST, message, request.getRequestURI()));
+    }
 
-        Map<String, Object> response = new LinkedHashMap<>();
+    @ExceptionHandler({
+            HttpRequestMethodNotSupportedException.class,
+            HttpMediaTypeNotSupportedException.class,
+            HttpMediaTypeNotAcceptableException.class,
+            NoHandlerFoundException.class,
+            NoResourceFoundException.class,
+            TypeMismatchException.class,
+            ServletRequestBindingException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleFrameworkError(
+            Exception ex,
+            HttpServletRequest request) {
+        HttpStatus status = frameworkStatus(ex);
+        return ResponseEntity.status(status).body(ApiErrorResponse.of(
+                status, "Yeu cau khong hop le", request.getRequestURI()));
+    }
 
-        response.put("timestamp", LocalDateTime.now().toString());
-        response.put("status", status);
-        response.put("error", error);
-        response.put("message", message);
-        response.put("path", path);
+    private HttpStatus frameworkStatus(Exception ex) {
+        if (ex instanceof HttpRequestMethodNotSupportedException) {
+            return HttpStatus.METHOD_NOT_ALLOWED;
+        }
+        if (ex instanceof HttpMediaTypeNotSupportedException) {
+            return HttpStatus.UNSUPPORTED_MEDIA_TYPE;
+        }
+        if (ex instanceof HttpMediaTypeNotAcceptableException) {
+            return HttpStatus.NOT_ACCEPTABLE;
+        }
+        if (ex instanceof NoHandlerFoundException || ex instanceof NoResourceFoundException) {
+            return HttpStatus.NOT_FOUND;
+        }
+        return HttpStatus.BAD_REQUEST;
+    }
 
-        return response;
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleUnexpectedError(
+            Exception ex,
+            HttpServletRequest request) {
+        logger.error("Unexpected API error at {}", request.getRequestURI(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                ApiErrorResponse.of(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Loi he thong. Vui long thu lai sau.", request.getRequestURI()));
     }
 }
