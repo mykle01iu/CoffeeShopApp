@@ -76,18 +76,16 @@ public class CategoryScreen implements CategoryAdapter.Listener {
     }
 
     private void confirmDelete(Category category) {
-        new AlertDialog.Builder(activity)
-                .setTitle("Xóa danh mục")
-                .setMessage("Bạn có chắc muốn xóa danh mục \"" + category.name + "\" không?")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Xóa", (dialog, which) -> api.deleteCategory(category.id,
+        AdminDialogs.confirmDelete(activity, "Xóa danh mục",
+                "Bạn có chắc muốn xóa danh mục \"" + category.name + "\" không?",
+                () -> api.deleteCategory(category.id,
                         new BackendApi.Callback<Void>() {
                             @Override public void onSuccess(Void ignored) {
                                 Toast.makeText(activity, "Đã xóa danh mục", Toast.LENGTH_SHORT).show();
                                 refreshData();
                             }
                             @Override public void onError(BackendApi.ApiError error) { handleError(error); }
-                        })).show();
+                        }));
     }
 
     private void showCategoryForm(Category category) {
@@ -103,12 +101,9 @@ public class CategoryScreen implements CategoryAdapter.Listener {
             descriptionInput.setText(category.description);
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(editing ? "Sửa danh mục" : "Thêm danh mục")
-                .setView(form)
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton(editing ? "Lưu" : "Thêm", null)
-                .create();
+        String submitLabel = editing ? "Lưu" : "Thêm";
+        AlertDialog dialog = AdminDialogs.form(activity,
+                editing ? "Sửa danh mục" : "Thêm danh mục", form, submitLabel);
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(button -> {
                     String code = codeInput.getText().toString().trim().toUpperCase(Locale.ROOT);
@@ -125,8 +120,7 @@ public class CategoryScreen implements CategoryAdapter.Listener {
                         }
                     }
 
-                    View positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-                    positive.setEnabled(false);
+                    AdminDialogs.setSaving(dialog, submitLabel, true);
                     BackendApi.Callback<Category> callback = new BackendApi.Callback<Category>() {
                         @Override public void onSuccess(Category saved) {
                             if (!isVisible()) return;
@@ -137,7 +131,7 @@ public class CategoryScreen implements CategoryAdapter.Listener {
                         }
 
                         @Override public void onError(BackendApi.ApiError error) {
-                            positive.setEnabled(true);
+                            AdminDialogs.setSaving(dialog, submitLabel, false);
                             if (error.statusCode == 401 || error.statusCode == 403) {
                                 dialog.dismiss();
                                 handleError(error);
@@ -183,12 +177,17 @@ public class CategoryScreen implements CategoryAdapter.Listener {
         api.getProducts(new BackendApi.Callback<List<Product>>() {
             @Override public void onSuccess(List<Product> products) {
                 if (!isVisible()) return;
-                Map<String, Integer> counts = new HashMap<>();
+                Map<String, List<Product>> productsByCategory = new HashMap<>();
                 for (Product product : products) {
                     String key = product.categoryCode.toUpperCase(Locale.ROOT);
-                    counts.put(key, counts.getOrDefault(key, 0) + 1);
+                    List<Product> grouped = productsByCategory.get(key);
+                    if (grouped == null) {
+                        grouped = new java.util.ArrayList<>();
+                        productsByCategory.put(key, grouped);
+                    }
+                    grouped.add(product);
                 }
-                adapter.setProductCounts(counts);
+                adapter.setProductsByCategory(productsByCategory);
             }
 
             @Override public void onError(BackendApi.ApiError error) {

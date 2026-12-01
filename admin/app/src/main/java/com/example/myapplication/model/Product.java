@@ -1,7 +1,6 @@
 package com.example.myapplication.model;
 
 public class Product {
-    public static final String DEFAULT_IMAGE_URI = "android.resource://com.example.myapplication/drawable/splash";
     public final int id;
     public final int categoryId;
     public final String categoryCode;

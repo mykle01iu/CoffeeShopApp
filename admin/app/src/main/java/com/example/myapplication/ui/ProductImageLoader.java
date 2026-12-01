@@ -7,8 +7,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.widget.ImageView;
 
-import com.example.myapplication.R;
-
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -22,7 +20,7 @@ final class ProductImageLoader {
     private ProductImageLoader() { }
 
     static void load(ImageView view, String value) {
-        view.setImageResource(R.drawable.splash);
+        view.setImageDrawable(null);
         if (value == null || value.trim().isEmpty()) {
             view.setTag(null);
             return;
@@ -39,7 +37,7 @@ final class ProductImageLoader {
         try {
             view.setImageURI(uri);
         } catch (RuntimeException ignored) {
-            view.setImageResource(R.drawable.splash);
+            view.setImageDrawable(null);
         }
     }
 
