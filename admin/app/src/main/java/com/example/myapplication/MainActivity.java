@@ -134,6 +134,14 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
+    public void showTodayOrders() {
+        if (!requireLogin()) return;
+        showingOrderDetail = false;
+        backCallback.setEnabled(true);
+        new OrderScreen(this, this, backendApi, true).show();
+    }
+
+    @Override
     public void showOrderDetail(Order order) {
         if (!requireLogin()) return;
         showingOrderDetail = true;
@@ -145,7 +153,7 @@ public class MainActivity extends AppCompatActivity
     public void showRevenue() {
         if (!requireLogin()) return;
         backCallback.setEnabled(true);
-        new RevenueScreen(this, this).show();
+        new RevenueScreen(this, this, backendApi).show();
     }
 
     @Override

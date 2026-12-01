@@ -71,6 +71,38 @@
             android:textSize="12sp" />
 
         <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+            <LinearLayout android:id="@+id/dashboard_total_orders_card" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:layout_weight="1" android:background="@drawable/card_bg" android:clickable="true" android:focusable="true" android:orientation="vertical" android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tổng đơn" android:textColor="@color/muted" android:textSize="11sp" />
+                <TextView android:id="@+id/dashboard_total_orders" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="…" android:textColor="@color/ink" android:textSize="22sp" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/dashboard_today_orders_card" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1" android:background="@drawable/card_bg" android:clickable="true" android:focusable="true" android:orientation="vertical" android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đơn hôm nay" android:textColor="@color/muted" android:textSize="11sp" />
+                <TextView android:id="@+id/dashboard_today_orders" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="…" android:textColor="@color/coffee" android:textSize="22sp" android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+            <LinearLayout android:id="@+id/dashboard_total_users_card" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:layout_weight="1" android:background="@drawable/card_bg" android:clickable="true" android:focusable="true" android:orientation="vertical" android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Người dùng" android:textColor="@color/muted" android:textSize="11sp" />
+                <TextView android:id="@+id/dashboard_total_users" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="…" android:textColor="@color/ink" android:textSize="22sp" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/dashboard_total_products_card" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_weight="1" android:background="@drawable/card_bg" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sản phẩm" android:textColor="@color/muted" android:textSize="11sp" />
+                    <TextView android:id="@+id/dashboard_total_products" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="…" android:textColor="@color/ink" android:textSize="22sp" android:textStyle="bold" />
+                </LinearLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="@color/coffee" android:textSize="22sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/revenue_summary_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -86,7 +118,7 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Doanh thu hôm nay" android:textColor="@color/ink" android:textSize="15sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MOCK DATA" android:textColor="@color/muted" android:textSize="9sp" android:textStyle="bold" />
+
             </LinearLayout>
             <TextView
                 android:id="@+id/dashboard_revenue_today"
@@ -97,22 +129,26 @@
                 android:textColor="@color/coffee"
                 android:textSize="25sp"
                 android:textStyle="bold" />
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="12dp" android:background="#EEE8E1" />
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tuần này" android:textColor="@color/muted" android:textSize="11sp" />
-                    <TextView android:id="@+id/dashboard_revenue_week" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="0 đ" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold" />
-                </LinearLayout>
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tháng này" android:textColor="@color/muted" android:textSize="11sp" />
-                    <TextView android:id="@+id/dashboard_revenue_month" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="0 đ" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold" />
-                </LinearLayout>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:text="Chi tiết  ›" android:textColor="@color/coffee" android:textSize="12sp" android:textStyle="bold" />
-            </LinearLayout>
+                android:layout_marginTop="12dp"
+                android:text="7 ngày gần nhất"
+                android:textColor="@color/muted"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+            <com.example.myapplication.ui.RevenueChartView
+                android:id="@+id/dashboard_revenue_chart"
+                android:layout_width="match_parent"
+                android:layout_height="138dp"
+                android:layout_marginTop="8dp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Chạm để xem doanh thu theo ngày"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -263,26 +299,9 @@
             android:layout_marginTop="10dp"
             android:orientation="horizontal">
             <LinearLayout
-                android:id="@+id/open_categories"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/card_bg"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
-                <TextView android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/icon_badge" android:gravity="center" android:text="☕" android:textColor="@color/coffee" android:textSize="18sp" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="9dp" android:text="Danh mục" android:textColor="@color/ink" android:textSize="13sp" android:textStyle="bold" />
-            </LinearLayout>
-            <LinearLayout
                 android:id="@+id/open_inventory"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
                 android:background="@drawable/card_bg"
                 android:clickable="true"
                 android:focusable="true"

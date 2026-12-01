@@ -147,11 +147,8 @@ public class OrderDetailScreen {
             statuses = new String[]{"COMPLETED", "CANCELLED"};
             labels = new String[]{"Hoàn thành", "Đã hủy"};
         }
-        new AlertDialog.Builder(activity)
-                .setTitle("Chuyển trạng thái đơn")
-                .setItems(labels, (dialog, which) -> updateStatus(statuses[which]))
-                .setNegativeButton("Đóng", null)
-                .show();
+        AdminDialogs.choose(activity, "Chuyển trạng thái đơn", labels,
+                which -> updateStatus(statuses[which]));
     }
 
     private void updateStatus(String status) {

@@ -3,6 +3,8 @@ package com.example.myapplication.ui;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -10,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.R;
 import com.example.myapplication.model.Category;
+import com.example.myapplication.model.Product;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,7 +28,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
 
     private final List<Category> categories = new ArrayList<>();
     private final Listener listener;
-    private Map<String, Integer> productCounts = new HashMap<>();
+    private Map<String, List<Product>> productsByCategory = new HashMap<>();
 
     public CategoryAdapter(Listener listener) {
         this.listener = listener;
@@ -37,8 +40,8 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
         notifyDataSetChanged();
     }
 
-    public void setProductCounts(Map<String, Integer> counts) {
-        productCounts = new HashMap<>(counts);
+    public void setProductsByCategory(Map<String, List<Product>> products) {
+        productsByCategory = new HashMap<>(products);
         notifyDataSetChanged();
     }
 
@@ -53,10 +56,29 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
         holder.name.setText(category.name);
         holder.description.setText(category.description == null || category.description.isEmpty()
                 ? "Chưa có mô tả" : category.description);
-        Integer count = productCounts.get(category.code.toUpperCase(java.util.Locale.ROOT));
-        holder.productCount.setText(count == null
-                ? "Đang tải số sản phẩm"
-                : count + " sản phẩm đang kinh doanh");
+        List<Product> products = productsByCategory.get(category.code.toUpperCase(java.util.Locale.ROOT));
+        int count = products == null ? 0 : products.size();
+        holder.productCount.setText(count + " sản phẩm");
+        holder.productsPreview.removeAllViews();
+        if (products != null) {
+            int shown = Math.min(3, products.size());
+            for (int i = 0; i < shown; i++) {
+                Product product = products.get(i);
+                View row = LayoutInflater.from(holder.itemView.getContext())
+                        .inflate(R.layout.item_product, holder.productsPreview, false);
+                ((TextView) row.findViewById(R.id.product_name)).setText(product.name);
+                TextView price = row.findViewById(R.id.product_price);
+                price.setText(java.text.NumberFormat.getNumberInstance(new java.util.Locale("vi", "VN"))
+                        .format(product.price) + " đ");
+                ((TextView) row.findViewById(R.id.product_description)).setText(
+                        product.description.isEmpty() ? "Chưa có mô tả" : product.description);
+                ProductImageLoader.load((ImageView) row.findViewById(R.id.product_image), product.imageUri);
+                row.findViewById(R.id.edit_product).setVisibility(View.GONE);
+                row.findViewById(R.id.delete_product).setVisibility(View.GONE);
+                row.setOnClickListener(v -> listener.onOpen(category));
+                holder.productsPreview.addView(row);
+            }
+        }
         holder.edit.setOnClickListener(v -> listener.onEdit(category));
         holder.delete.setOnClickListener(v -> listener.onDelete(category));
         holder.itemView.setOnClickListener(v -> listener.onOpen(category));
@@ -66,11 +88,13 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
 
     static class CategoryViewHolder extends RecyclerView.ViewHolder {
         final TextView name, description, productCount, edit, delete;
+        final LinearLayout productsPreview;
         CategoryViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.category_name);
             description = itemView.findViewById(R.id.category_description);
             productCount = itemView.findViewById(R.id.category_product_count);
+            productsPreview = itemView.findViewById(R.id.category_products_preview);
             edit = itemView.findViewById(R.id.edit_category);
             delete = itemView.findViewById(R.id.delete_category);
         }

@@ -25,11 +25,17 @@ public class OrderScreen {
     private LinearLayout filters, orderList;
     private TextView subtitle;
     private String selected = "Tất cả";
+    private final boolean todayOnly;
 
     public OrderScreen(Activity activity, Navigator navigator, BackendApi backendApi) {
+        this(activity, navigator, backendApi, false);
+    }
+
+    public OrderScreen(Activity activity, Navigator navigator, BackendApi backendApi, boolean todayOnly) {
         this.activity = activity;
         this.navigator = navigator;
         this.backendApi = backendApi;
+        this.todayOnly = todayOnly;
     }
 
     public void show() {
@@ -48,7 +54,7 @@ public class OrderScreen {
         back.setOnClickListener(v -> navigator.showDashboard());
         LinearLayout titleColumn = OrderUi.column(activity);
         titleColumn.addView(OrderUi.text(activity, "MỘC MIÊN / QUẢN TRỊ", 10, OrderUi.COFFEE, true));
-        titleColumn.addView(OrderUi.text(activity, "Đơn hàng", 25, OrderUi.INK, true));
+        titleColumn.addView(OrderUi.text(activity, todayOnly ? "Đơn hôm nay" : "Đơn hàng", 25, OrderUi.INK, true));
         LinearLayout.LayoutParams titleParams = OrderUi.params(0, -2);
         titleParams.weight = 1;
         titleParams.leftMargin = OrderUi.dp(activity, 12);
@@ -78,7 +84,7 @@ public class OrderScreen {
         backendApi.getAdminOrders(new BackendApi.Callback<List<Order>>() {
             @Override public void onSuccess(List<Order> result) {
                 orders = result == null ? new ArrayList<>() : result;
-                subtitle.setText(orders.size() + " đơn hàng từ backend");
+                subtitle.setText(visibleOrders().size() + (todayOnly ? " đơn tạo hôm nay" : " đơn hàng từ backend"));
                 renderOrders();
             }
             @Override public void onError(BackendApi.ApiError error) {
@@ -107,7 +113,8 @@ public class OrderScreen {
         if (orderList == null) return;
         orderList.removeAllViews();
         List<Order> visible = new ArrayList<>();
-        for (Order order : orders) if (selected.equals("Tất cả") || order.status.equals(selected)) visible.add(order);
+        for (Order order : visibleOrders())
+            if (selected.equals("Tất cả") || order.status.equals(selected)) visible.add(order);
         for (Order order : visible) {
             LinearLayout card = OrderUi.card(activity);
             LinearLayout top = OrderUi.row(activity);
@@ -143,11 +150,24 @@ public class OrderScreen {
         }
         if (visible.isEmpty()) {
             TextView empty = OrderUi.text(activity,
-                    orders.isEmpty() ? "Chưa có đơn hàng trên backend." : "Không có đơn hàng ở trạng thái này.",
+                    todayOnly && visibleOrders().isEmpty() ? "Hôm nay chưa có đơn hàng."
+                            : orders.isEmpty() ? "Chưa có đơn hàng trên backend."
+                            : "Không có đơn hàng ở trạng thái này.",
                     14, OrderUi.MUTED, false);
             empty.setGravity(Gravity.CENTER);
             empty.setPadding(0, OrderUi.dp(activity, 36), 0, OrderUi.dp(activity, 36));
             orderList.addView(empty);
         }
+    }
+
+    private List<Order> visibleOrders() {
+        if (!todayOnly) return orders;
+        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                .format(new java.util.Date());
+        List<Order> result = new ArrayList<>();
+        for (Order order : orders) {
+            if (order.dateTime != null && order.dateTime.startsWith(today)) result.add(order);
+        }
+        return result;
     }
 }

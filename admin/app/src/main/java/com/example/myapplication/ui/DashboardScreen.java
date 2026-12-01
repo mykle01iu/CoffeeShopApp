@@ -14,15 +14,18 @@ import androidx.appcompat.app.AlertDialog;
 import com.example.myapplication.R;
 import com.example.myapplication.auth.AccountStore;
 import com.example.myapplication.data.BackendApi;
-import com.example.myapplication.data.MockRevenue;
+import com.example.myapplication.data.BackendApi.AdminStatistics;
 import com.example.myapplication.model.Order;
 
 import java.text.SimpleDateFormat;
+import java.text.NumberFormat;
 import java.util.Date;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 public class DashboardScreen {
 
@@ -52,7 +55,7 @@ public class DashboardScreen {
         greeting.setText(accounts.isAdmin() ? "Chúc bạn một ngày làm việc hiệu quả." : "Chúc ca làm việc thuận lợi.");
         showOrdersLoading();
         loadOrders();
-        populateRevenueSummary();
+        loadStatistics();
         populateLowStockAlerts();
 
         View approvalsButton = activity.findViewById(R.id.open_account_approvals);
@@ -67,27 +70,71 @@ public class DashboardScreen {
         activity.findViewById(R.id.open_orders).setOnClickListener(v -> navigator.showOrders());
         activity.findViewById(R.id.open_orders_recent).setOnClickListener(v -> navigator.showOrders());
         activity.findViewById(R.id.revenue_summary_card).setOnClickListener(v -> navigator.showRevenue());
+        activity.findViewById(R.id.dashboard_total_orders_card).setOnClickListener(v -> navigator.showOrders());
+        activity.findViewById(R.id.dashboard_today_orders_card).setOnClickListener(v -> navigator.showTodayOrders());
+        activity.findViewById(R.id.dashboard_total_users_card).setOnClickListener(v -> navigator.showUsers());
+        activity.findViewById(R.id.dashboard_total_products_card).setOnClickListener(v -> navigator.showCategories());
         activity.findViewById(R.id.open_inventory).setOnClickListener(v -> showInventoryDetails());
-        activity.findViewById(R.id.open_categories).setOnClickListener(v -> navigator.showCategories());
     }
 
-    private void populateRevenueSummary() {
-        Calendar today = Calendar.getInstance(new Locale("vi", "VN"));
-        Calendar weekStart = MockRevenue.startOfWeek(today);
-        Calendar weekEnd = MockRevenue.endOfWeek(today);
-        if (weekEnd.after(today)) weekEnd = (Calendar) today.clone();
-        Calendar monthStart = (Calendar) today.clone();
-        monthStart.set(Calendar.DAY_OF_MONTH, 1);
-        MockRevenue.atStartOfDay(monthStart);
-        Calendar monthEnd = (Calendar) today.clone();
-        monthEnd.set(Calendar.DAY_OF_MONTH, monthEnd.getActualMaximum(Calendar.DAY_OF_MONTH));
-        if (monthEnd.after(today)) monthEnd = (Calendar) today.clone();
-        ((TextView) activity.findViewById(R.id.dashboard_revenue_today))
-                .setText(OrderUi.money(MockRevenue.forDay(today)));
-        ((TextView) activity.findViewById(R.id.dashboard_revenue_week))
-                .setText(OrderUi.money(MockRevenue.forRange(weekStart, weekEnd)));
-        ((TextView) activity.findViewById(R.id.dashboard_revenue_month))
-                .setText(OrderUi.money(MockRevenue.forRange(monthStart, monthEnd)));
+    private void loadStatistics() {
+        backendApi.getAdminStatistics(new BackendApi.Callback<AdminStatistics>() {
+            @Override public void onSuccess(AdminStatistics stats) {
+                if (activity.findViewById(R.id.dashboard_screen) == null) return;
+                ((TextView) activity.findViewById(R.id.dashboard_total_orders))
+                        .setText(String.valueOf(stats.totalOrders));
+                ((TextView) activity.findViewById(R.id.dashboard_total_users))
+                        .setText(String.valueOf(stats.totalUsers));
+                ((TextView) activity.findViewById(R.id.dashboard_total_products))
+                        .setText(String.valueOf(stats.totalProducts));
+
+                SimpleDateFormat dayFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                String todayKey = dayFormat.format(new Date());
+                long todayOrderCount = 0;
+                double todayRevenue = 0;
+                Map<String, Double> revenueByDate = new HashMap<>();
+                for (BackendApi.DailyStatistics row : stats.dailyStatistics) {
+                    revenueByDate.put(row.date, row.revenue);
+                    if (todayKey.equals(row.date)) {
+                        todayRevenue += row.revenue;
+                        todayOrderCount += row.orderCount;
+                    }
+                }
+                ((TextView) activity.findViewById(R.id.dashboard_today_orders))
+                        .setText(String.valueOf(todayOrderCount));
+                ((TextView) activity.findViewById(R.id.dashboard_revenue_today))
+                        .setText(money(todayRevenue));
+                Calendar chartEnd = Calendar.getInstance();
+                Calendar chartStart = (Calendar) chartEnd.clone();
+                chartStart.add(Calendar.DAY_OF_MONTH, -6);
+                float[] chartValues = new float[7];
+                for (int i = 0; i < chartValues.length; i++) {
+                    String key = dayFormat.format(chartStart.getTime());
+                    chartValues[i] = revenueByDate.getOrDefault(key, 0d).floatValue();
+                    chartStart.add(Calendar.DAY_OF_MONTH, 1);
+                }
+                ((RevenueChartView) activity.findViewById(R.id.dashboard_revenue_chart))
+                        .setDailyValues(chartValues, chartEnd);
+            }
+
+            @Override public void onError(BackendApi.ApiError error) {
+                if (activity.findViewById(R.id.dashboard_screen) == null) return;
+                ((TextView) activity.findViewById(R.id.dashboard_total_orders)).setText("—");
+                ((TextView) activity.findViewById(R.id.dashboard_today_orders)).setText("—");
+                ((TextView) activity.findViewById(R.id.dashboard_total_users)).setText("—");
+                ((TextView) activity.findViewById(R.id.dashboard_total_products)).setText("—");
+                ((TextView) activity.findViewById(R.id.dashboard_revenue_today))
+                        .setText("Không tải được thống kê");
+                ((RevenueChartView) activity.findViewById(R.id.dashboard_revenue_chart))
+                        .setDailyValues(null, Calendar.getInstance());
+            }
+        });
+    }
+
+    private String money(double amount) {
+        NumberFormat format = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
+        format.setMaximumFractionDigits(0);
+        return format.format(Math.round(amount)) + " đ";
     }
 
     private void loadOrders() {

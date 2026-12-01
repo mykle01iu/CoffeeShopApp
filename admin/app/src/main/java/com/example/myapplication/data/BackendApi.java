@@ -2,6 +2,7 @@ package com.example.myapplication.data;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.net.Uri;
 
 import com.example.myapplication.auth.SessionManager;
 import com.example.myapplication.model.Category;
@@ -54,6 +55,49 @@ public final class BackendApi {
         void onError(ApiError error);
     }
 
+    public static final class DailyStatistics {
+        public final String date;
+        public final long orderCount;
+        public final double revenue;
+
+        DailyStatistics(String date, long orderCount, double revenue) {
+            this.date = date;
+            this.orderCount = orderCount;
+            this.revenue = revenue;
+        }
+    }
+
+    public static final class AdminStatistics {
+        public final long totalOrders;
+        public final double totalRevenue;
+        public final long totalUsers;
+        public final long totalProducts;
+        public final List<DailyStatistics> dailyStatistics;
+
+        AdminStatistics(long totalOrders, double totalRevenue, long totalUsers,
+                        long totalProducts, List<DailyStatistics> dailyStatistics) {
+            this.totalOrders = totalOrders;
+            this.totalRevenue = totalRevenue;
+            this.totalUsers = totalUsers;
+            this.totalProducts = totalProducts;
+            this.dailyStatistics = dailyStatistics;
+        }
+    }
+
+    public static final class ProductSearchPage {
+        public final List<Product> products;
+        public final long totalElements;
+        public final int totalPages;
+        public final int page;
+
+        ProductSearchPage(List<Product> products, long totalElements, int totalPages, int page) {
+            this.products = products;
+            this.totalElements = totalElements;
+            this.totalPages = totalPages;
+            this.page = page;
+        }
+    }
+
     private interface Parser<T> {
         T parse(String body) throws Exception;
     }
@@ -84,6 +128,36 @@ public final class BackendApi {
                         item.optBoolean("available", true)));
             }
             return products;
+        }, callback);
+    }
+
+    /** Searches and filters products through the backend's pageable catalog endpoint. */
+    public void searchProducts(String search, String category, Boolean available,
+                               int page, int size, String sortBy, String direction,
+                               Callback<ProductSearchPage> callback) {
+        Uri.Builder url = Uri.parse(BASE_URL + "products/search").buildUpon();
+        if (search != null && !search.trim().isEmpty()) url.appendQueryParameter("search", search.trim());
+        if (category != null && !category.trim().isEmpty()) url.appendQueryParameter("category", category.trim());
+        if (available != null) url.appendQueryParameter("available", available.toString());
+        url.appendQueryParameter("page", String.valueOf(Math.max(0, page)));
+        url.appendQueryParameter("size", String.valueOf(Math.max(1, size)));
+        if (sortBy != null && !sortBy.isEmpty()) url.appendQueryParameter("sortBy", sortBy);
+        if (direction != null && !direction.isEmpty()) url.appendQueryParameter("direction", direction);
+        String path = url.build().toString().substring(BASE_URL.length());
+        request("GET", path, null, body -> {
+            JSONObject response = new JSONObject(body);
+            JSONArray rows = response.optJSONArray("content");
+            List<Product> products = new ArrayList<>();
+            if (rows != null) for (int i = 0; i < rows.length(); i++) {
+                JSONObject item = rows.optJSONObject(i);
+                if (item == null) continue;
+                products.add(new Product((int) item.optLong("id"), item.optString("category", ""),
+                        item.optString("name"), item.optDouble("price"),
+                        nullableString(item, "description"), nullableString(item, "imageUrl"),
+                        item.optBoolean("available", true)));
+            }
+            return new ProductSearchPage(products, response.optLong("totalElements"),
+                    response.optInt("totalPages"), response.optInt("number", page));
         }, callback);
     }
 
@@ -132,6 +206,24 @@ public final class BackendApi {
                         orderItems.toArray(new Order.Item[0])));
             }
             return orders;
+        }, callback);
+    }
+
+    /** Loads aggregate and daily reporting for the administrator dashboard. */
+    public void getAdminStatistics(Callback<AdminStatistics> callback) {
+        request("GET", "admin/statistics", null, body -> {
+            JSONObject response = new JSONObject(body);
+            JSONArray rows = response.optJSONArray("dailyStatistics");
+            List<DailyStatistics> daily = new ArrayList<>();
+            if (rows != null) for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.optJSONObject(i);
+                if (row == null) continue;
+                daily.add(new DailyStatistics(row.optString("date", ""),
+                        row.optLong("orderCount"), row.optDouble("revenue")));
+            }
+            return new AdminStatistics(response.optLong("totalOrders"),
+                    response.optDouble("totalRevenue"), response.optLong("totalUsers"),
+                    response.optLong("totalProducts"), daily);
         }, callback);
     }
 
