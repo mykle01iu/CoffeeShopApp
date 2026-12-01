@@ -58,6 +58,9 @@ public class SecurityConfig {
                                 "/api/auth/**"
                         ).permitAll()
 
+                        // ADMIN statistics API
+                        .requestMatchers("/api/admin/statistics/**").hasRole("ADMIN")
+
                         // ==============================
                         // 2. PRODUCT API
                         // ==============================
