@@ -15,6 +15,9 @@ import java.util.Optional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface OrderRepository
         extends JpaRepository<Order, Long> {
@@ -28,6 +31,19 @@ public interface OrderRepository
     // Ngay 6: Lay tat ca don hang cho Admin
         @EntityGraph(attributePaths = {"user", "details"})
         List<Order> findAllByOrderByCreatedAtDesc();
+
+    @EntityGraph(attributePaths = {"user"})
+    @Query("SELECT o FROM CoffeeOrder o WHERE "
+            + "(:status IS NULL OR UPPER(o.status) = UPPER(:status)) AND "
+            + "(:fromDate IS NULL OR o.createdAt >= :fromDate) AND "
+            + "(:toDateExclusive IS NULL OR o.createdAt < :toDateExclusive)")
+    Page<Order> searchAllOrders(@Param("status") String status,
+                                @Param("fromDate") LocalDateTime fromDate,
+                                @Param("toDateExclusive") LocalDateTime toDateExclusive,
+                                Pageable pageable);
+
+    @EntityGraph(attributePaths = {"user"})
+    Page<Order> findByUser_Id(Long userId, Pageable pageable);
 
     // Ngay 7: Khoa don hang trong luc cap nhat trang thai
         @Lock(LockModeType.PESSIMISTIC_WRITE)

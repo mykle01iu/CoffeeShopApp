@@ -3,8 +3,12 @@ package com.coffeeshop.backend.service;
 import com.coffeeshop.backend.dto.UpdateProfileRequest;
 import com.coffeeshop.backend.dto.UserProfileResponse;
 import com.coffeeshop.backend.entity.User;
+import com.coffeeshop.backend.entity.Role;
 import com.coffeeshop.backend.repository.UserRepository;
+import com.coffeeshop.backend.util.PageableFactory;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -13,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 @Service
 public class UserProfileService {
@@ -81,6 +87,35 @@ public class UserProfileService {
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<UserProfileResponse> searchUsers(Authentication authentication,
+                                                 String search, String roleName,
+                                                 Integer page, Integer size,
+                                                 String sortBy, String direction) {
+        if (!isAdmin(authentication)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Chi ADMIN duoc xem danh sach nguoi dung");
+        }
+        String normalizedSearch = search == null || search.isBlank() ? null : search.trim();
+        if (normalizedSearch != null && normalizedSearch.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Tu khoa tim kiem toi da 255 ky tu");
+        }
+        Role role = null;
+        if (roleName != null && !roleName.isBlank()) {
+            try {
+                role = Role.valueOf(roleName.trim().toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Role chi nhan USER hoac ADMIN");
+            }
+        }
+        Pageable pageable = PageableFactory.create(page, size, sortBy, direction,
+                Set.of("id", "name", "email", "role", "createdAt"));
+        return userRepository.searchUsers(normalizedSearch, role, pageable)
+                .map(this::toResponse);
     }
 
     // 4. Tim nguoi dung theo email trong JWT

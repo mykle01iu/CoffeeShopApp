@@ -8,6 +8,7 @@ import com.coffeeshop.backend.service.UserProfileService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -57,5 +58,18 @@ public class UserProfileController {
         return ResponseEntity.ok(
                 userProfileService.getAllUsers(authentication)
         );
+    }
+
+    @GetMapping("/admin/page")
+    public ResponseEntity<Page<UserProfileResponse>> searchUsers(
+            Authentication authentication,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String role,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String direction) {
+        return ResponseEntity.ok(userProfileService.searchUsers(authentication,
+                search, role, page, size, sortBy, direction));
     }
 }
