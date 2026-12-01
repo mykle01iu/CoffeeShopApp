@@ -2,11 +2,13 @@
 package com.coffeeshop.backend.config;
 
 import com.coffeeshop.backend.security.JwtAuthFilter;
+import com.coffeeshop.backend.security.ApiErrorResponseWriter;
 import jakarta.servlet.DispatcherType;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -18,9 +20,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final ApiErrorResponseWriter apiErrorResponseWriter;
 
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter,
+                          ApiErrorResponseWriter apiErrorResponseWriter) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.apiErrorResponseWriter = apiErrorResponseWriter;
     }
 
     @Bean
@@ -39,6 +44,17 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         )
+                )
+
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint((request, response, exception) ->
+                                apiErrorResponseWriter.write(request, response,
+                                        HttpStatus.UNAUTHORIZED,
+                                        "Can dang nhap de truy cap tai nguyen nay"))
+                        .accessDeniedHandler((request, response, exception) ->
+                                apiErrorResponseWriter.write(request, response,
+                                        HttpStatus.FORBIDDEN,
+                                        "Khong co quyen truy cap tai nguyen nay"))
                 )
 
                 .authorizeHttpRequests(auth -> auth

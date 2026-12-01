@@ -5,11 +5,16 @@ import com.coffeeshop.backend.dto.RegisterRequest;
 import com.coffeeshop.backend.entity.Role;
 import com.coffeeshop.backend.entity.User;
 import com.coffeeshop.backend.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AuthService {
+
+    private static final String INVALID_CREDENTIALS =
+            "Email hoặc mật khẩu không đúng";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -21,9 +26,11 @@ public class AuthService {
     }
 
     public User register(RegisterRequest request) {
-
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email đã tồn tại");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Email đã tồn tại"
+            );
         }
 
         User user = User.builder()
@@ -37,12 +44,17 @@ public class AuthService {
     }
 
     public User login(LoginRequest request) {
-
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Email hoặc mật khẩu không đúng"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        INVALID_CREDENTIALS
+                ));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Email hoặc mật khẩu không đúng");
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    INVALID_CREDENTIALS
+            );
         }
 
         return user;
