@@ -2,7 +2,9 @@
 package com.coffeeshop.backend.controller;
 
 import com.coffeeshop.backend.entity.Product;
+import com.coffeeshop.backend.dto.ProductRequest;
 import com.coffeeshop.backend.service.ProductService;
+import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.data.domain.Page;
@@ -56,10 +58,10 @@ public class ProductController {
     // 3. Them san pham - ADMIN
     @PostMapping
     public ResponseEntity<Product> createProduct(
-            @RequestBody Product product) {
+            @Valid @RequestBody ProductRequest request) {
 
         return ResponseEntity.ok(
-                productService.createProduct(product)
+                productService.createProduct(request == null ? null : request.toEntity())
         );
     }
 
@@ -67,10 +69,10 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<Product> updateProduct(
             @PathVariable Long id,
-            @RequestBody Product product) {
+            @Valid @RequestBody ProductRequest request) {
 
         return ResponseEntity.ok(
-                productService.updateProduct(id, product)
+                productService.updateProduct(id, request == null ? null : request.toEntity())
         );
     }
 

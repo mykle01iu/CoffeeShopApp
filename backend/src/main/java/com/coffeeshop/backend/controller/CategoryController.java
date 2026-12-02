@@ -2,7 +2,9 @@
 package com.coffeeshop.backend.controller;
 
 import com.coffeeshop.backend.entity.Category;
+import com.coffeeshop.backend.dto.CategoryRequest;
 import com.coffeeshop.backend.service.CategoryService;
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,9 +37,10 @@ public class CategoryController {
     // 3. Thêm danh mục
     @PostMapping
     public ResponseEntity<Category> createCategory(
-            @RequestBody Category request) {
+            @Valid @RequestBody CategoryRequest body) {
 
-        Category created = categoryService.createCategory(request);
+        Category created = categoryService.createCategory(
+                body == null ? null : body.toEntity());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -48,9 +51,10 @@ public class CategoryController {
     @PutMapping("/{id}")
     public Category updateCategory(
             @PathVariable Long id,
-            @RequestBody Category request) {
+            @Valid @RequestBody CategoryRequest body) {
 
-        return categoryService.updateCategory(id, request);
+        return categoryService.updateCategory(id,
+                body == null ? null : body.toEntity());
     }
 
     // 5. Xóa danh mục

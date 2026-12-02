@@ -109,6 +109,13 @@ public class ProductService {
     @Transactional
     public Product updateProduct(Long id, Product request) {
 
+        if (request == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Du lieu san pham khong hop le"
+            );
+        }
+
         Product product = getProductById(id);
 
         applyProductData(product, request, false);
