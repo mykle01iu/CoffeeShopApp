@@ -5,3 +5,24 @@
 .externalNativeBuild/
 .cxx/
 local.properties
+
+# Local secrets
+.env
+.env.*
+application-local.properties
+application-local.yml
+application-local.yaml
+application-secrets.properties
+application-secrets.yml
+application-secrets.yaml
+
+# MySQL backup artifacts (keep reusable seed SQL tracked)
+/backend/database/backups/
+*.backup.sql
+*-backup.sql
+*-backup-*.sql
+*-dump.sql
+*-dump-*.sql
+*.sql.gz
+*.dump
+*.backup
