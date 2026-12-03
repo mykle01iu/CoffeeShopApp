@@ -285,7 +285,11 @@ public class HomeActivity extends Activity {
         for (com.coffeeshop.client.catalog.model.Product item : ProductRepository.getProducts()) {
             if (item.id != id) continue;
             ProductOptionsSheet.show(this, item, null, (options, quantity) -> {
-                CartRepository.add(this, item, options, quantity);
+                CartRepository.ChangeResult result = CartRepository.add(this, item, options, quantity);
+                if (result != CartRepository.ChangeResult.OK) {
+                    Snackbar.make(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
+                    return;
+                }
                 updateCartBadge();
                 String size = options.size == null ? getString(R.string.options_no_size) : options.size.label;
                 Snackbar.make(findViewById(android.R.id.content), getString(R.string.options_added_snackbar, item.name, size, CartRepository.totalQuantity(this)), Snackbar.LENGTH_SHORT).show();

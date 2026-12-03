@@ -26,7 +26,6 @@ import com.coffeeshop.client.model.VoucherType;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 
-import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -170,10 +169,9 @@ public class CheckoutActivity extends AppCompatActivity {
         }
         int total = Math.max(0, subtotal + shipping - discount);
 
-        NumberFormat fmt = NumberFormat.getIntegerInstance(new Locale("vi", "VN"));
 
         if (selectedVoucher != null) {
-            voucherText.setText(selectedVoucher.code + " (-" + fmt.format(discount) + "đ) ✖");
+            voucherText.setText(selectedVoucher.code + " (-" + com.coffeeshop.client.ui.common.MoneyFormat.format(discount) + ") ✖");
             voucherText.setOnClickListener(v -> {
                 selectedVoucher = null;
                 VoucherRepository.clearSelectedVoucherCode(this);
@@ -185,10 +183,10 @@ public class CheckoutActivity extends AppCompatActivity {
             findViewById(R.id.checkoutVoucherRow).setOnClickListener(v -> openVoucherPicker());
         }
 
-        subtotalText.setText(fmt.format(subtotal) + "đ");
-        shippingText.setText(fmt.format(shipping) + "đ");
-        discountText.setText("-" + fmt.format(discount) + "đ");
-        totalText.setText(fmt.format(total) + "đ");
+        subtotalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(subtotal));
+        shippingText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(shipping));
+        discountText.setText("-" + com.coffeeshop.client.ui.common.MoneyFormat.format(discount));
+        totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(total));
     }
 
     private void performPlaceOrder() {

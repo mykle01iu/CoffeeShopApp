@@ -1,9 +1,7 @@
 package com.coffeeshop.client.ui.home;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -19,8 +17,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.coffeeshop.client.R;
-import com.coffeeshop.client.data.CartManager;
 import com.coffeeshop.client.data.CartRepository;
+import com.coffeeshop.client.catalog.data.ProductRepository;
+import com.coffeeshop.client.ui.common.MoneyFormat;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 
@@ -34,9 +33,7 @@ import java.util.Map;
 public class MenuActivity extends Activity {
     private final List<DrinkProduct> products = MenuCatalog.getProducts();
     private final Map<String, Boolean> favorites = new LinkedHashMap<>();
-    private final Map<String, Integer> cart = new LinkedHashMap<>();
-    private SharedPreferences preferences;
-    private SharedPreferences cartPreferences;
+    private android.content.SharedPreferences preferences;
     private LinearLayout productRows;
     private TextView resultCount;
     private TextView emptyState;
@@ -54,7 +51,6 @@ public class MenuActivity extends Activity {
         findViewById(R.id.openCatalogList).setOnClickListener(view ->
                 startActivity(new Intent(this, com.coffeeshop.client.catalog.ui.ProductListActivity.class)));
         preferences = getSharedPreferences("moc_mien_home", MODE_PRIVATE);
-        cartPreferences = CartRepository.getCartPreferences(this);
         productRows = findViewById(R.id.menuProductRows);
         resultCount = findViewById(R.id.menuResultCount);
         emptyState = findViewById(R.id.menuEmptyState);
@@ -66,12 +62,8 @@ public class MenuActivity extends Activity {
     }
 
     private void loadState() {
-        CartOptions.migrateOldCart(cartPreferences, products);
         for (DrinkProduct product : products) {
             favorites.put(product.id, preferences.getBoolean("favorite_" + product.id, false));
-            for (CartOptions.Selection option : CartOptions.selections(cartPreferences, product)) {
-                cart.put(product.id + "|" + option.token(), option.quantity);
-            }
         }
     }
 
@@ -187,7 +179,12 @@ public class MenuActivity extends Activity {
         name.setTypeface(FontUtils.inter(this, 600));
         ((TextView) card.findViewById(R.id.drinkDescription)).setText(product.description);
         TextView price = card.findViewById(R.id.drinkPrice);
-        price.setText(String.format(Locale.getDefault(), "%,d\u0111", CartOptions.price(product, "S")));
+        int productId;
+        try { productId = Integer.parseInt(product.id); } catch (NumberFormatException ignored) { productId = -1; }
+        com.coffeeshop.client.catalog.model.Product catalogProduct = null;
+        for (com.coffeeshop.client.catalog.model.Product candidate : ProductRepository.getProducts()) if (candidate.id == productId) catalogProduct = candidate;
+        int shownPrice = catalogProduct == null ? product.priceVnd : new com.coffeeshop.client.model.CartItem(catalogProduct, com.coffeeshop.client.data.OptionsConfig.forProduct(catalogProduct).defaults(this), 1).getUnitPrice();
+        price.setText(MoneyFormat.format(shownPrice));
         price.setTypeface(FontUtils.inter(this, 700));
         ImageButton favorite = card.findViewById(R.id.favoriteDrinkButton);
         updateFavoriteIcon(favorite, product);
@@ -220,7 +217,9 @@ public class MenuActivity extends Activity {
         for(com.coffeeshop.client.catalog.model.Product item:com.coffeeshop.client.catalog.data.ProductRepository.getProducts()) {
             if(item.id!=id) continue;
             ProductOptionsSheet.show(this,item,null,(options,quantity)->{
-                CartRepository.add(this,item,options,quantity); loadState();
+                CartRepository.ChangeResult result = CartRepository.add(this,item,options,quantity);
+                if (result != CartRepository.ChangeResult.OK) { showCartLimit(result); return; }
+                loadState();
                 String size=options.size==null?getString(R.string.options_no_size):options.size.label;
                 com.google.android.material.snackbar.Snackbar.make(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,item.name,size,CartRepository.totalQuantity(this)),com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
             });
@@ -237,28 +236,8 @@ public class MenuActivity extends Activity {
         findViewById(R.id.navProfileItem).setOnClickListener(profile);
     }
 
-    private void showCart() {
-        if (cart.isEmpty()) {
-            new AlertDialog.Builder(this).setTitle(R.string.nav_orders).setMessage(R.string.home_empty_cart)
-                    .setPositiveButton(android.R.string.ok, null).show();
-            return;
-        }
-        StringBuilder summary = new StringBuilder();
-        int total = 0;
-        for (Map.Entry<String, Integer> entry : cart.entrySet()) {
-            String[] parts = entry.getKey().split("\\|", 2);
-            for (DrinkProduct product : products) if (product.id.equals(parts[0])) {
-                CartOptions.Selection option = parts.length > 1 ? CartOptions.parseToken(parts[1]) : null;
-                if (option == null) continue;
-                if (summary.length() > 0) summary.append('\n');
-                summary.append(product.name).append(" \u00b7 ").append(CartOptions.description(option)).append(" \u00d7 ").append(entry.getValue());
-                total += CartOptions.price(product, option) * entry.getValue();
-            }
-        }
-        summary.append("\n\n").append(getString(R.string.home_favorite_subtotal,
-                String.format(Locale.getDefault(), "%,d\u0111", total)));
-        new AlertDialog.Builder(this).setTitle(R.string.home_cart_title).setMessage(summary.toString())
-                .setPositiveButton(android.R.string.ok, null).show();
+    private void showCartLimit(CartRepository.ChangeResult result) {
+        com.google.android.material.snackbar.Snackbar.make(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
     }
 
     private String normalize(String value) {

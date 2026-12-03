@@ -155,7 +155,12 @@ public class OrderDetailActivity extends Activity {
         }
 
         btnReorder.setOnClickListener(v -> {
-            OrderRepository.reorder(this, order);
+            com.coffeeshop.client.data.CartRepository.ChangeResult result = OrderRepository.reorder(this, order);
+            if (result != com.coffeeshop.client.data.CartRepository.ChangeResult.OK) {
+                Toast.makeText(this, result == com.coffeeshop.client.data.CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Toast.LENGTH_LONG).show();
+                startActivity(new Intent(this, CartActivity.class));
+                return;
+            }
             Toast.makeText(this, "Đã thêm các món vào giỏ hàng", Toast.LENGTH_SHORT).show();
             startActivity(new Intent(this, CartActivity.class));
         });

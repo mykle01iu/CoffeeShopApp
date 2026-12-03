@@ -116,11 +116,13 @@ public final class OrderRepository {
         return false;
     }
 
-    public static synchronized void reorder(Context context, Order order) {
-        if (context == null || order == null || order.items == null) return;
+    public static synchronized CartRepository.ChangeResult reorder(Context context, Order order) {
+        if (context == null || order == null || order.items == null) return CartRepository.ChangeResult.OK;
         for (CartItem item : order.items) {
-            CartRepository.add(context, item.product, item.options, item.quantity);
+            CartRepository.ChangeResult result = CartRepository.add(context, item.product, item.options, item.quantity);
+            if (result != CartRepository.ChangeResult.OK) return result;
         }
+        return CartRepository.ChangeResult.OK;
     }
 
     public static synchronized Order getOrderById(String orderId) {

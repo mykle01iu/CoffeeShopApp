@@ -5,7 +5,7 @@ import com.coffeeshop.client.catalog.model.Product;
 public final class CartItem {
     public final Product product;
     public final SelectedOptions options;
-    public int quantity;
+    public final int quantity;
 
     public CartItem(Product product, int quantity) {
         this(product, SelectedOptions.defaults(), quantity);
