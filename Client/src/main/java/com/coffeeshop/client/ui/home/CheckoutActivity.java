@@ -230,7 +230,12 @@ public class CheckoutActivity extends AppCompatActivity {
         if (deliveryInfo == null) return;
         String note = noteInput.getText().toString().trim();
         startPlacingState();
-        OrderRepository.placeOrderRemote(this, method, deliveryInfo, note, new OrderRepository.PlaceOrderCallback() {
+        int shippingFee = 15000;
+        int subtotal = CartRepository.selectedSubtotal(this);
+        int discount = VoucherRepository.calculateDiscount(selectedVoucher, subtotal, shippingFee);
+        if (selectedVoucher != null && selectedVoucher.type == VoucherType.FREESHIP) shippingFee = 0;
+        String voucherCode = selectedVoucher == null ? null : selectedVoucher.code;
+        OrderRepository.placeOrderRemote(this, method, deliveryInfo, note, shippingFee, discount, voucherCode, new OrderRepository.PlaceOrderCallback() {
             @Override
             public void onSuccess(Order order) {
                 if (isFinishing() || isDestroyed()) return;

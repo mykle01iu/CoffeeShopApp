@@ -36,6 +36,10 @@ public final class SessionManager {
     public static String getEmail(Context context) { return prefs(context).getString(KEY_EMAIL, ""); }
     public static String getRole(Context context) { return prefs(context).getString(KEY_ROLE, ""); }
 
+    public static void updateName(Context context, String name) {
+        prefs(context).edit().putString(KEY_NAME, name == null ? "" : name).apply();
+    }
+
     public static void clear(Context context) {
         prefs(context).edit().clear().apply();
     }

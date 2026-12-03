@@ -16,12 +16,16 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.PointsRepository;
 import com.coffeeshop.client.data.UserRepository;
 import com.coffeeshop.client.data.VoucherRepository;
+import com.coffeeshop.client.data.AuthRepository;
+import com.coffeeshop.client.data.ProfileRepository;
+import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.UserProfile;
 import com.coffeeshop.client.ui.auth.AuthChoiceActivity;
 import com.coffeeshop.client.ui.auth.LoginActivity;
 import com.coffeeshop.client.ui.auth.LocalAuthRepository;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.common.AuthExpiredHelper;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -64,8 +68,7 @@ public class ProfileActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ReferralActivity.class)));
 
         // Menu Rows - Group 3: Bảo mật & cài đặt
-        findViewById(R.id.profileChangePasswordRow).setOnClickListener(view ->
-                startActivity(new Intent(this, ChangePasswordActivity.class)));
+        findViewById(R.id.profileChangePasswordRow).setOnClickListener(view -> Toast.makeText(this, R.string.profile_password_coming_soon, Toast.LENGTH_SHORT).show());
 
         findViewById(R.id.profileSettingsRow).setOnClickListener(view ->
                 startActivity(new Intent(this, SettingsActivity.class)));
@@ -91,16 +94,8 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void renderProfile() {
-        boolean loggedIn = LocalAuthRepository.hasActiveSession(this);
+        boolean loggedIn = SessionManager.isLoggedIn(this);
         UserProfile user = UserRepository.getProfile(this);
-
-        String savedIdentifier = LocalAuthRepository.getLastRegisteredIdentifier(this);
-        String identifierValue = loggedIn ? LocalAuthRepository.getSessionIdentifier(this) : (savedIdentifier.isEmpty() ? user.phone : savedIdentifier);
-        String nameValue = loggedIn ? LocalAuthRepository.getSessionName(this) : user.name;
-        if (nameValue.isEmpty()) nameValue = user.name;
-        if (identifierValue.isEmpty()) identifierValue = user.phone;
-
-        boolean hasAccount = loggedIn || !identifierValue.isEmpty();
 
         TextView nameText = findViewById(R.id.profileNameText);
         TextView identifierText = findViewById(R.id.profileIdentifierText);
@@ -112,18 +107,17 @@ public class ProfileActivity extends AppCompatActivity {
 
         View loginButton = findViewById(R.id.profileLoginActionButton);
         View logoutButton = findViewById(R.id.profileLogoutButton);
+        View editButton = findViewById(R.id.profileEditButton);
 
-        if (hasAccount) {
-            nameText.setText(nameValue);
-            identifierText.setText(identifierValue);
-            loginButton.setVisibility(loggedIn ? View.GONE : View.VISIBLE);
-            logoutButton.setVisibility(loggedIn ? View.VISIBLE : View.GONE);
-        } else {
-            nameText.setText(user.name);
-            identifierText.setText(user.phone);
-            loginButton.setVisibility(View.VISIBLE);
-            logoutButton.setVisibility(View.GONE);
-        }
+        nameText.setText(loggedIn ? SessionManager.getName(this) : getString(R.string.profile_guest_name));
+        identifierText.setText(loggedIn ? SessionManager.getEmail(this) : getString(R.string.profile_login_to_sync));
+        loginButton.setVisibility(loggedIn ? View.GONE : View.VISIBLE);
+        logoutButton.setVisibility(loggedIn ? View.VISIBLE : View.GONE);
+        editButton.setVisibility(loggedIn ? View.VISIBLE : View.GONE);
+        if (loggedIn) ProfileRepository.fetchMe(this, new ProfileRepository.Callback() {
+            @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) { if (!isFinishing() && !isDestroyed()) { nameText.setText(profile.name); identifierText.setText(profile.email); } }
+            @Override public void onError(String message, boolean authExpired) { if (authExpired) AuthExpiredHelper.handle(ProfileActivity.this, message, 802); }
+        });
 
         if (user.avatarUri != null && !user.avatarUri.isEmpty()) {
             try {
@@ -172,22 +166,24 @@ public class ProfileActivity extends AppCompatActivity {
                 .setTitle("Xác nhận đăng xuất")
                 .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?")
                 .setPositiveButton("Đăng xuất", (dialog, which) -> {
-                    LocalAuthRepository.logout(this);
-                    renderProfile();
-                    Toast.makeText(this, "Đã đăng xuất tài khoản thành công.", Toast.LENGTH_SHORT).show();
+                    AuthRepository.logout(this);
+                    Intent intent = new Intent(this, AuthChoiceActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
     }
 
     private void openAccountSignIn() {
-        if (!LocalAuthRepository.getLastRegisteredIdentifier(this).isEmpty()) {
-            Intent intent = new Intent(this, LoginActivity.class);
-            intent.putExtra(LocalAuthRepository.EXTRA_IDENTIFIER,
-                    LocalAuthRepository.getLastRegisteredIdentifier(this));
-            startActivity(intent);
-        } else {
-            startActivity(new Intent(this, AuthChoiceActivity.class));
-        }
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.putExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, true);
+        startActivityForResult(intent, 802);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 802) renderProfile();
     }
 }

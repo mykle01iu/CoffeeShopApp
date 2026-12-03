@@ -15,12 +15,24 @@ import android.widget.Toast;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.OrderRepository;
+import com.coffeeshop.client.data.OrderExtrasStore;
+import com.coffeeshop.client.catalog.data.CatalogStore;
+import com.coffeeshop.client.data.session.SessionManager;
+import com.coffeeshop.client.model.OrderExtras;
+import com.coffeeshop.client.model.OrderItemView;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.model.Order;
 import com.coffeeshop.client.model.OrderStatus;
 import com.coffeeshop.client.model.PaymentMethod;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.model.OrderStatusUi;
+import com.coffeeshop.client.ui.common.MoneyFormat;
+import com.coffeeshop.client.ui.common.AuthExpiredHelper;
+import com.coffeeshop.client.data.remote.dto.OrderStatusHistoryDto;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -32,6 +44,8 @@ public class OrderDetailActivity extends Activity {
     private TextView subtotalText, shippingText, discountLabel, discountText, totalText, pointsEarnedText;
     private LinearLayout itemsContainer;
     private Button btnCancelOrder, btnReorder;
+    private boolean fetchingOrder;
+    private static final int REQUEST_LOGIN = 803;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,7 +79,7 @@ public class OrderDetailActivity extends Activity {
         btnCancelOrder = findViewById(R.id.btnCancelOrder);
         btnReorder = findViewById(R.id.btnReorder);
 
-        btnCancelOrder.setOnClickListener(v -> confirmCancelOrder());
+        btnCancelOrder.setVisibility(View.GONE); // TODO: Backend chưa có API huỷ đơn cho khách.
 
         loadOrderDetail();
     }
@@ -79,14 +93,19 @@ public class OrderDetailActivity extends Activity {
     private void loadOrderDetail() {
         Order order = OrderRepository.getOrderById(orderId);
         if (order == null) {
-            Toast.makeText(this, "Đơn hàng không tồn tại", Toast.LENGTH_SHORT).show();
-            finish();
+            if (fetchingOrder) return;
+            fetchingOrder = true;
+            OrderRepository.fetchMyOrders(this, new OrderRepository.OrdersCallback() {
+                @Override public void onSuccess(List<Order> orders) { if (!isFinishing() && !isDestroyed()) { fetchingOrder=false; loadOrderDetail(); } }
+                @Override public void onError(String message, boolean authExpired) { if (!isFinishing() && !isDestroyed()) { fetchingOrder=false; if (authExpired) AuthExpiredHelper.handle(OrderDetailActivity.this, message, REQUEST_LOGIN); else { Toast.makeText(OrderDetailActivity.this, message, Toast.LENGTH_SHORT).show(); finish(); } } }
+            });
             return;
         }
 
         codeText.setText(order.id);
         dateText.setText(order.createdAt);
-        addressText.setText(order.receiverName + " · " + order.phone + "\n" + order.address);
+        if (order.receiverName == null || order.receiverName.isEmpty()) addressText.setText(R.string.orders_missing_device_info);
+        else addressText.setText(order.receiverName + " · " + order.phone + "\n" + order.address);
 
         String methodStr = "Tiền mặt khi nhận hàng (COD)";
         if (order.paymentMethod == PaymentMethod.WALLET) {
@@ -94,92 +113,114 @@ public class OrderDetailActivity extends Activity {
         } else if (order.paymentMethod == PaymentMethod.CARD) {
             methodStr = "Thẻ ngân hàng (ATM / Credit)";
         }
-        paymentText.setText("Thanh toán: " + methodStr);
+        if (order.receiverName == null || order.receiverName.isEmpty()) paymentText.setText(R.string.orders_missing_device_info);
+        else paymentText.setText("Thanh toán: " + methodStr);
 
-        if (order.status == OrderStatus.PREPARING) {
-            statusChip.setText("ĐANG CHUẨN BỊ");
-            statusChip.setBackgroundColor(Color.parseColor("#FFF3E0"));
-            statusChip.setTextColor(Color.parseColor("#EF6C00"));
-            btnCancelOrder.setVisibility(View.VISIBLE);
-        } else if (order.status == OrderStatus.COMPLETED) {
-            statusChip.setText("HOÀN THÀNH");
-            statusChip.setBackgroundColor(Color.parseColor("#E8F5E9"));
-            statusChip.setTextColor(Color.parseColor("#2E7D32"));
-            btnCancelOrder.setVisibility(View.GONE);
-        } else {
-            statusChip.setText("ĐÃ HỦY");
-            statusChip.setBackgroundColor(Color.parseColor("#F5F5F5"));
-            statusChip.setTextColor(Color.parseColor("#757575"));
-            btnCancelOrder.setVisibility(View.GONE);
-        }
+        statusChip.setText(getString(OrderStatusUi.labelRes(order.status)));
+        statusChip.setBackgroundColor(OrderStatusUi.background(order.status));
+        statusChip.setTextColor(OrderStatusUi.foreground(order.status));
 
         itemsContainer.removeAllViews();
         NumberFormat fmt = NumberFormat.getIntegerInstance(new Locale("vi", "VN"));
 
-        if (order.items != null) {
+        if (order.itemViews != null) {
             LayoutInflater inflater = LayoutInflater.from(this);
-            for (CartItem item : order.items) {
+            for (OrderItemView item : order.itemViews) {
                 View itemView = inflater.inflate(R.layout.item_cart_line, itemsContainer, false);
-                ((TextView) itemView.findViewById(R.id.cartItemName)).setText(item.product.name);
-                ((TextView) itemView.findViewById(R.id.cartItemPrice)).setText(getString(R.string.money_vnd, fmt.format(item.getLineTotal())));
-                TextView optionSummary = itemView.findViewById(R.id.cartItemOptions); optionSummary.setText(item.getOptionSummary(this)); optionSummary.setVisibility(optionSummary.getText().length() == 0 ? View.GONE : View.VISIBLE);
-                TextView optionNote = itemView.findViewById(R.id.cartItemNote); optionNote.setText(getString(R.string.cart_note_format, item.options.note)); optionNote.setVisibility(item.options.note.isEmpty() ? View.GONE : View.VISIBLE);
+                ((TextView) itemView.findViewById(R.id.cartItemName)).setText(item.name);
+                ((TextView) itemView.findViewById(R.id.cartItemPrice)).setText(MoneyFormat.format(item.lineTotal));
+                TextView optionSummary = itemView.findViewById(R.id.cartItemOptions); optionSummary.setText(item.optionText); optionSummary.setVisibility(item.optionText.isEmpty() ? View.GONE : View.VISIBLE);
+                TextView optionNote = itemView.findViewById(R.id.cartItemNote); optionNote.setVisibility(View.GONE);
                 ((TextView) itemView.findViewById(R.id.cartItemQty)).setText("x" + item.quantity);
-                ((ImageView) itemView.findViewById(R.id.cartItemImage)).setImageResource(item.product.imageRes);
+                ((ImageView) itemView.findViewById(R.id.cartItemImage)).setImageResource(item.imageRes);
 
                 itemView.findViewById(R.id.btnCartMinus).setVisibility(View.GONE);
                 itemView.findViewById(R.id.btnCartPlus).setVisibility(View.GONE);
                 itemView.findViewById(R.id.btnRemoveCartItem).setVisibility(View.GONE);
+                itemView.findViewById(R.id.cartItemCheck).setVisibility(View.GONE);
 
                 itemsContainer.addView(itemView);
             }
         }
 
-        subtotalText.setText(fmt.format(order.subtotal) + "đ");
-        shippingText.setText(fmt.format(order.shippingFee) + "đ");
+        pointsEarnedText.setVisibility(View.GONE);
+        subtotalText.setText(MoneyFormat.format(order.subtotal));
+        shippingText.setText(MoneyFormat.format(order.shippingFee));
 
         if (order.voucherCode != null && !order.voucherCode.isEmpty()) {
             discountLabel.setText("Giảm giá (" + order.voucherCode + ")");
         } else {
             discountLabel.setText("Giảm giá");
         }
-        discountText.setText("-" + fmt.format(order.discount) + "đ");
+        discountText.setText("-" + MoneyFormat.format(order.discount));
 
-        totalText.setText(fmt.format(order.total) + "đ");
+        totalText.setText(MoneyFormat.format(order.total));
 
-        if (order.status == OrderStatus.COMPLETED && order.pointsEarned > 0) {
-            pointsEarnedText.setText("Tích lũy được +" + order.pointsEarned + " điểm");
-            pointsEarnedText.setVisibility(View.VISIBLE);
-        } else {
-            pointsEarnedText.setVisibility(View.GONE);
-        }
+        pointsEarnedText.setVisibility(View.GONE);
+        long backendId = getIntent().getLongExtra("orderBackendId", OrderRepository.getBackendId(order.id));
+        if (backendId > 0) loadHistory(backendId);
 
-        btnReorder.setOnClickListener(v -> {
-            com.coffeeshop.client.data.CartRepository.ChangeResult result = OrderRepository.reorder(this, order);
-            if (result != com.coffeeshop.client.data.CartRepository.ChangeResult.OK) {
-                Toast.makeText(this, result == com.coffeeshop.client.data.CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Toast.LENGTH_LONG).show();
-                startActivity(new Intent(this, CartActivity.class));
-                return;
-            }
-            Toast.makeText(this, "Đã thêm các món vào giỏ hàng", Toast.LENGTH_SHORT).show();
+        btnReorder.setOnClickListener(v -> beginReorder(order));
+    }
+
+    private void beginReorder(Order order) {
+        if (!CatalogStore.isLoaded()) {
+            btnReorder.setEnabled(false);
+            btnReorder.setText(R.string.orders_loading_menu);
+            CatalogStore.load(this, new CatalogStore.LoadCallback() {
+                @Override public void onLoaded() { if (!isFinishing() && !isDestroyed()) { btnReorder.setEnabled(true); btnReorder.setText(R.string.order_detail_reorder_button); performReorder(order); } }
+                @Override public void onError(String message) { if (!isFinishing() && !isDestroyed()) { btnReorder.setEnabled(true); btnReorder.setText(R.string.order_detail_reorder_button); Toast.makeText(OrderDetailActivity.this, message, Toast.LENGTH_LONG).show(); } }
+            });
+        } else performReorder(order);
+        if (!CatalogStore.isLoaded()) btnReorder.setText(R.string.orders_loading_menu);
+    }
+
+    private void performReorder(Order order) {
+        long backendId = getIntent().getLongExtra("orderBackendId", OrderRepository.getBackendId(order.id));
+        OrderExtras extras = backendId > 0 ? OrderExtrasStore.get(this, SessionManager.getEmail(this), backendId) : null;
+        OrderRepository.ReorderResult result = OrderRepository.reorderFromHistory(this, order, extras);
+        if (result.limit != null) {
+            Toast.makeText(this, result.limit == com.coffeeshop.client.data.CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, CartActivity.class));
+            return;
+        }
+        if (result.added == 0) { Toast.makeText(this, R.string.order_reorder_none_available, Toast.LENGTH_LONG).show(); return; }
+        Toast.makeText(this, getString(R.string.order_reorder_added, result.added) + (result.skipped > 0 ? getString(R.string.order_reorder_skipped, result.skipped) : ""), Toast.LENGTH_LONG).show();
+        startActivity(new Intent(this, CartActivity.class));
+    }
+
+    private void loadHistory(long backendId) {
+        View section = findViewById(R.id.detailHistorySection);
+        LinearLayout container = findViewById(R.id.detailHistoryContainer);
+        android.widget.ProgressBar progress = findViewById(R.id.detailHistoryProgress);
+        section.setVisibility(View.VISIBLE); progress.setVisibility(View.VISIBLE);
+        OrderRepository.fetchOrderHistory(this, backendId, new OrderRepository.HistoryCallback() {
+            @Override public void onSuccess(List<OrderStatusHistoryDto> history) {
+                if (isFinishing() || isDestroyed()) return;
+                progress.setVisibility(View.GONE);
+                if (history == null || history.isEmpty()) { section.setVisibility(View.GONE); return; }
+                Collections.sort(history, new Comparator<OrderStatusHistoryDto>() {
+                    @Override public int compare(OrderStatusHistoryDto a, OrderStatusHistoryDto b) { String x=a.changedAt==null?"":a.changedAt; String y=b.changedAt==null?"":b.changedAt; return x.compareTo(y); }
+                });
+                container.removeAllViews();
+                for (OrderStatusHistoryDto row : history) {
+                    TextView line = new TextView(OrderDetailActivity.this);
+                    String title = row.fromStatus == null ? "Đã tạo đơn" : OrderStatusUiText(row.fromStatus) + " → " + OrderStatusUiText(row.toStatus);
+                    line.setText("• " + title + (row.changedAt == null ? "" : "\n  " + com.coffeeshop.client.model.OrderMapper.formatCreatedAt(row.changedAt)));
+                    line.setTextColor(getColor(R.color.coffee_text)); line.setTextSize(13); line.setPadding(0, 8, 0, 4); container.addView(line);
+                }
+            }
+            @Override public void onError(String message, boolean authExpired) { if (!isFinishing() && !isDestroyed()) { progress.setVisibility(View.GONE); section.setVisibility(View.GONE); if (authExpired) AuthExpiredHelper.handle(OrderDetailActivity.this, message, REQUEST_LOGIN); } }
         });
     }
 
-    private void confirmCancelOrder() {
-        new AlertDialog.Builder(this)
-                .setTitle("Hủy đơn hàng")
-                .setMessage("Bạn có chắc chắn muốn hủy đơn hàng " + orderId + " không?")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Đồng ý", (dialog, which) -> {
-                    boolean cancelled = OrderRepository.cancelOrder(this, orderId);
-                    if (cancelled) {
-                        Toast.makeText(this, "Đã hủy đơn hàng " + orderId, Toast.LENGTH_SHORT).show();
-                        loadOrderDetail();
-                    } else {
-                        Toast.makeText(this, "Không thể hủy đơn hàng này", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .show();
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_LOGIN) {
+            if (resultCode == RESULT_OK) loadOrderDetail(); else finish();
+        }
     }
+
+    private String OrderStatusUiText(String status) { return getString(OrderStatusUi.labelRes(com.coffeeshop.client.model.OrderMapper.mapStatus(status))); }
+
 }

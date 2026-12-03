@@ -115,6 +115,7 @@
                 android:background="@drawable/bg_input"
                 android:hint="Nhập họ và tên"
                 android:inputType="textPersonName"
+                android:maxLength="100"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:textColor="@color/coffee_text"
@@ -146,12 +147,19 @@
                 android:layout_height="50dp"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_input"
-                android:enabled="false"
                 android:inputType="phone"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:textColor="@color/coffee_muted"
                 android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/editPhoneError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:textColor="@color/coffee_error"
+                android:textSize="12sp" />
 
             <!-- Email -->
             <TextView
@@ -170,12 +178,22 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_input"
                 android:hint="vidu@email.com"
+                android:enabled="false"
+                android:focusable="false"
                 android:inputType="textEmailAddress"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:textColor="@color/coffee_text"
                 android:textColorHint="@color/coffee_muted"
                 android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/profile_email_immutable"
+                android:textColor="@color/coffee_muted"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/editEmailError"
@@ -258,6 +276,14 @@
                     android:textColor="@color/coffee_text"
                     android:textSize="14sp" />
             </RadioGroup>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/profile_local_fields_note"
+                android:textColor="@color/coffee_muted"
+                android:textSize="12sp" />
 
             <!-- Nút Lưu thay đổi -->
             <Button

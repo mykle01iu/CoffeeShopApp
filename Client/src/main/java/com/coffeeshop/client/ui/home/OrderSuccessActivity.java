@@ -37,9 +37,10 @@ public class OrderSuccessActivity extends Activity {
 
         Button btnViewOrders = findViewById(R.id.btnViewOrders);
         btnViewOrders.setOnClickListener(v -> {
-            Intent intent = new Intent(this, OrderDetailActivity.class);
-            intent.putExtra("orderId", orderId);
+            Intent intent = new Intent(this, OrdersActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
+            finish();
         });
 
         Button btnBackToHome = findViewById(R.id.btnBackToHome);

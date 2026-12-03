@@ -1,0 +1,18 @@
+package com.coffeeshop.client.ui.common;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.widget.Toast;
+
+import com.coffeeshop.client.ui.auth.LoginActivity;
+
+public final class AuthExpiredHelper {
+    private AuthExpiredHelper() { }
+    public static void handle(Activity activity, String message, int requestCode) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
+        Intent login = new Intent(activity, LoginActivity.class);
+        login.putExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, true);
+        activity.startActivityForResult(login, requestCode);
+    }
+}

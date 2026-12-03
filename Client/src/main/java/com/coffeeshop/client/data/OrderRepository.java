@@ -1,171 +1,160 @@
 package com.coffeeshop.client.data;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
 
-import com.coffeeshop.client.model.CartItem;
-import com.coffeeshop.client.model.Order;
-import com.coffeeshop.client.model.OrderStatus;
-import com.coffeeshop.client.model.Address;
-import com.coffeeshop.client.model.PaymentMethod;
-import com.coffeeshop.client.model.Voucher;
-import com.coffeeshop.client.model.VoucherType;
-import com.coffeeshop.client.model.OrderLine;
-import com.coffeeshop.client.model.OrderMapper;
+import com.coffeeshop.client.R;
+import com.coffeeshop.client.catalog.data.CatalogStore;
+import com.coffeeshop.client.catalog.model.Product;
 import com.coffeeshop.client.data.remote.ApiClient;
 import com.coffeeshop.client.data.remote.ApiErrors;
 import com.coffeeshop.client.data.remote.dto.CreateOrderRequestDto;
 import com.coffeeshop.client.data.remote.dto.OrderResponseDto;
+import com.coffeeshop.client.data.remote.dto.OrderStatusHistoryDto;
 import com.coffeeshop.client.data.session.SessionManager;
+import com.coffeeshop.client.model.Address;
+import com.coffeeshop.client.model.CartItem;
+import com.coffeeshop.client.model.Order;
+import com.coffeeshop.client.model.OrderExtras;
+import com.coffeeshop.client.model.SelectedOptions;
+import com.coffeeshop.client.model.OrderLine;
+import com.coffeeshop.client.model.OrderMapper;
+import com.coffeeshop.client.model.OrderStatus;
+import com.coffeeshop.client.model.PaymentMethod;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Response;
 
 public final class OrderRepository {
-    private static int orderCounter = 82122;
-    private static final List<Order> ORDER_LIST = new ArrayList<>();
-    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
-
+    private static String cacheEmail = "";
+    private static final List<Order> ORDERS = new ArrayList<>();
+    private static final Map<String, Long> BACKEND_IDS = new HashMap<>();
     private OrderRepository() { }
 
-    public interface PlaceOrderCallback {
-        void onSuccess(Order order);
-        void onError(String message, boolean authExpired);
+    public interface PlaceOrderCallback { void onSuccess(Order order); void onError(String message, boolean authExpired); }
+    public interface OrdersCallback { void onSuccess(List<Order> orders); void onError(String message, boolean authExpired); }
+    public interface HistoryCallback { void onSuccess(List<OrderStatusHistoryDto> history); void onError(String message, boolean authExpired); }
+    public static final class ReorderResult {
+        public final int added, skipped;
+        public final CartRepository.ChangeResult limit;
+        ReorderResult(int added, int skipped, CartRepository.ChangeResult limit) { this.added=added; this.skipped=skipped; this.limit=limit; }
     }
 
+    private static synchronized void alignAccount(Context context) {
+        String email = SessionManager.getEmail(context);
+        if (email == null) email = "";
+        if (!email.equals(cacheEmail)) {
+            cacheEmail = email;
+            ORDERS.clear();
+            BACKEND_IDS.clear();
+        }
+    }
+
+    public static synchronized void clearCache() { ORDERS.clear(); BACKEND_IDS.clear(); cacheEmail = ""; }
     public static synchronized List<Order> getOrders(Context context) {
-        return Collections.unmodifiableList(new ArrayList<>(ORDER_LIST));
+        alignAccount(context);
+        return Collections.unmodifiableList(new ArrayList<>(ORDERS));
+    }
+    public static synchronized Order getCachedOrder(String id) {
+        for (Order order : ORDERS) if (order.id.equals(id)) return order;
+        return null;
+    }
+    public static synchronized Order getOrderById(String id) { return getCachedOrder(id); }
+    public static synchronized long getBackendId(String displayId) {
+        Long id = BACKEND_IDS.get(displayId);
+        return id == null ? -1L : id;
     }
 
-    /** @deprecated Đơn giả, không dùng cho Checkout. */
-    @Deprecated
-    public static synchronized Order placeOrder(Context context, PaymentMethod paymentMethod, Address delivery, String note, String voucherCode) {
-        if (context == null) return null;
-
-        List<CartItem> cartItems = CartRepository.getItems(context);
-        int subtotal = CartRepository.subtotal(context);
-        int shippingFee = 15000;
-
-        Voucher v = VoucherRepository.getVoucherByCode(voucherCode);
-        int discount = VoucherRepository.calculateDiscount(v, subtotal, shippingFee);
-        if (v != null && v.type == VoucherType.FREESHIP) {
-            shippingFee = 0;
-        }
-
-        int total = Math.max(0, subtotal + shippingFee - discount);
-        int pointsEarned = total / 10000; // 1 điểm cho mỗi 10.000đ
-        String orderId = "#" + String.format(Locale.getDefault(), "%06d", orderCounter++);
-        String dateStr = new SimpleDateFormat("HH:mm dd/MM/yyyy", Locale.getDefault()).format(new Date());
-
-        Order newOrder = new Order(
-                orderId,
-                cartItems,
-                subtotal,
-                shippingFee,
-                discount,
-                total,
-                voucherCode,
-                paymentMethod != null ? paymentMethod : PaymentMethod.CASH,
-                delivery.receiverName,
-                delivery.phone,
-                delivery.getFullAddress(),
-                note != null ? note : "",
-                dateStr,
-                OrderStatus.PREPARING,
-                pointsEarned
-        );
-
-        ORDER_LIST.add(0, newOrder);
-        CartRepository.clear(context);
-
-        // Giả lập: sau 15 giây tự chuyển sang COMPLETED và cộng điểm
-        MAIN_HANDLER.postDelayed(() -> completeOrder(newOrder.id), 15000L);
-
-        return newOrder;
-    }
-
-    /** Gửi giỏ hàng lên backend để tạo đơn thật. */
-    public static void placeOrderRemote(Context context, PaymentMethod method, Address delivery, String note, PlaceOrderCallback callback) {
-        if (context == null || callback == null) return;
+    public static void fetchMyOrders(Context context, OrdersCallback callback) {
         Context app = context.getApplicationContext();
-        List<OrderLine> orderLines = CartRepository.toSelectedOrderItems(app);
-        if (orderLines.isEmpty()) {
-            callback.onError("Chưa chọn món nào để đặt", false);
-            return;
-        }
-        if (orderLines.size() > 50) {
-            callback.onError("Giỏ tối đa 50 món", false);
-            return;
-        }
-
-        List<CartItem> cartItems = new ArrayList<>(CartRepository.getSelectedItems(app));
-        List<CreateOrderRequestDto.Item> requestItems = new ArrayList<>();
-        for (OrderLine line : orderLines) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
-        CreateOrderRequestDto request = new CreateOrderRequestDto(requestItems);
-
-        ApiClient.get(app).createOrder(request).enqueue(new retrofit2.Callback<OrderResponseDto>() {
-            @Override
-            public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
-                if (response.code() == 401 || response.code() == 403) {
-                    SessionManager.clear(app);
-                    callback.onError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", true);
-                    return;
+        ApiClient.get(app).getMyOrders().enqueue(new retrofit2.Callback<List<OrderResponseDto>>() {
+            @Override public void onResponse(Call<List<OrderResponseDto>> call, Response<List<OrderResponseDto>> response) {
+                if (response.code() == 401 || response.code() == 403) { expire(app, callback); return; }
+                if (!response.isSuccessful() || response.body() == null) {
+                    callback.onError(ApiErrors.fromResponse(response, "Không tải được danh sách đơn hàng"), false); return;
                 }
-                OrderResponseDto body = response.body();
-                if (!response.isSuccessful() || body == null || body.id == null) {
-                    callback.onError(orderError(response), false);
-                    return;
+                List<Order> mapped = new ArrayList<>();
+                Map<String, Long> ids = new HashMap<>();
+                for (OrderResponseDto dto : response.body()) {
+                    if (dto == null || dto.id == null) continue;
+                    Order order = OrderMapper.toOrder(dto, productId -> findProduct(productId),
+                            OrderExtrasStore.get(app, SessionManager.getEmail(app), dto.id), R.drawable.logo_moc_mien_icon);
+                    if (order != null) { mapped.add(order); ids.put(order.id, dto.id); }
                 }
-
-                int total = body.totalAmount == null ? 0 : body.totalAmount.intValue();
-                Address safeDelivery = delivery;
-                String receiverName = safeDelivery == null ? "" : safeDelivery.receiverName;
-                String phone = safeDelivery == null ? "" : safeDelivery.phone;
-                String fullAddress = safeDelivery == null ? "" : safeDelivery.getFullAddress();
-                PaymentMethod safeMethod = method == null ? PaymentMethod.CASH : method;
-                String createdAt = OrderMapper.formatCreatedAt(body.createdAt);
-                Order order = new Order(
-                        OrderMapper.formatOrderId(body.id),
-                        cartItems,
-                        total,
-                        0,
-                        0,
-                        total,
-                        null,
-                        safeMethod,
-                        receiverName,
-                        phone,
-                        fullAddress,
-                        note == null ? "" : note,
-                        createdAt,
-                        OrderMapper.mapStatus(body.status),
-                        0);
                 synchronized (OrderRepository.class) {
-                    ORDER_LIST.add(0, order);
+                    alignAccount(app); ORDERS.clear(); ORDERS.addAll(mapped); BACKEND_IDS.clear(); BACKEND_IDS.putAll(ids);
                 }
-                // Chỉ xoá các món vừa đặt; món chưa chọn vẫn nằm trong giỏ.
-                CartRepository.removeSelected(app);
-                callback.onSuccess(order);
+                callback.onSuccess(Collections.unmodifiableList(new ArrayList<>(mapped)));
             }
-
-            @Override
-            public void onFailure(Call<OrderResponseDto> call, Throwable throwable) {
-                callback.onError(ApiErrors.fromFailure(throwable), false);
+            @Override public void onFailure(Call<List<OrderResponseDto>> call, Throwable t) {
+                callback.onError(ApiErrors.fromFailure(t), false);
             }
         });
     }
 
+    private static Product findProduct(int id) {
+        for (Product product : CatalogStore.getProducts()) if (product.id == id) return product;
+        return null;
+    }
+
+    public static void fetchOrderHistory(Context context, long backendId, HistoryCallback callback) {
+        Context app = context.getApplicationContext();
+        ApiClient.get(app).getOrderHistory(backendId).enqueue(new retrofit2.Callback<List<OrderStatusHistoryDto>>() {
+            @Override public void onResponse(Call<List<OrderStatusHistoryDto>> call, Response<List<OrderStatusHistoryDto>> response) {
+                if (response.code() == 401 || response.code() == 403) { SessionManager.clear(app); clearCache(); callback.onError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", true); return; }
+                if (!response.isSuccessful() || response.body() == null) { callback.onError(ApiErrors.fromResponse(response, "Không tải được lịch sử trạng thái"), false); return; }
+                callback.onSuccess(response.body());
+            }
+            @Override public void onFailure(Call<List<OrderStatusHistoryDto>> call, Throwable t) { callback.onError(ApiErrors.fromFailure(t), false); }
+        });
+    }
+
+    private static void expire(Context context, OrdersCallback callback) {
+        SessionManager.clear(context); clearCache();
+        callback.onError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", true);
+    }
+
+    public static void placeOrderRemote(Context context, PaymentMethod method, Address delivery, String note,
+                                        int shippingFee, int discount, String voucherCode, PlaceOrderCallback callback) {
+        Context app = context.getApplicationContext();
+        List<OrderLine> lines = CartRepository.toSelectedOrderItems(app);
+        if (lines.isEmpty()) { callback.onError("Chưa chọn món nào để đặt", false); return; }
+        if (lines.size() > 50) { callback.onError("Giỏ tối đa 50 món", false); return; }
+        List<CartItem> cartItems = new ArrayList<>(CartRepository.getSelectedItems(app));
+        String accountEmail = SessionManager.getEmail(app);
+        List<CreateOrderRequestDto.Item> requestItems = new ArrayList<>();
+        for (OrderLine line : lines) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
+        ApiClient.get(app).createOrder(new CreateOrderRequestDto(requestItems)).enqueue(new retrofit2.Callback<OrderResponseDto>() {
+            @Override public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
+                if (response.code() == 401 || response.code() == 403) { SessionManager.clear(app); clearCache(); callback.onError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", true); return; }
+                OrderResponseDto dto = response.body();
+                if (!response.isSuccessful() || dto == null || dto.id == null) { callback.onError(orderError(response), false); return; }
+                String receiver = delivery == null ? "" : delivery.receiverName;
+                String phone = delivery == null ? "" : delivery.phone;
+                String address = delivery == null ? "" : delivery.getFullAddress();
+                OrderExtras extras = OrderExtrasStore.fromCart(cartItems, receiver, phone, address,
+                        (method == null ? PaymentMethod.CASH : method).name(), note == null ? "" : note);
+                extras.shippingFee = shippingFee;
+                extras.discount = discount;
+                extras.voucherCode = voucherCode;
+                OrderExtrasStore.save(app, accountEmail, dto.id, extras);
+                Order order = OrderMapper.toOrder(dto, productId -> findProduct(productId), extras, R.drawable.logo_moc_mien_icon);
+                synchronized (OrderRepository.class) { alignAccount(app); ORDERS.add(0, order); BACKEND_IDS.put(order.id, dto.id); }
+                CartRepository.removeSelected(app);
+                callback.onSuccess(order);
+            }
+            @Override public void onFailure(Call<OrderResponseDto> call, Throwable t) { callback.onError(ApiErrors.fromFailure(t), false); }
+        });
+    }
+
     private static String orderError(Response<?> response) {
-        String backendMessage = ApiErrors.fromResponse(response, "Không thể tạo đơn hàng. Vui lòng thử lại.");
-        switch (backendMessage) {
+        String msg = ApiErrors.fromResponse(response, "Không thể tạo đơn hàng. Vui lòng thử lại.");
+        switch (msg) {
             case "San pham bi trung trong don": return "Sản phẩm bị trùng trong đơn";
             case "San pham hoac so luong khong hop le": return "Sản phẩm hoặc số lượng không hợp lệ";
             case "Danh sach san pham khong hop le": return "Danh sách sản phẩm không hợp lệ";
@@ -175,48 +164,7 @@ public final class OrderRepository {
         }
         if (response.code() == 404) return "Không tìm thấy sản phẩm";
         if (response.code() == 409) return "Sản phẩm đang ngừng bán";
-        return backendMessage;
-    }
-
-    private static synchronized void completeOrder(String orderId) {
-        for (int i = 0; i < ORDER_LIST.size(); i++) {
-            Order o = ORDER_LIST.get(i);
-            if (o.id.equals(orderId) && o.status == OrderStatus.PREPARING) {
-                Order updated = new Order(
-                        o.id, o.items, o.subtotal, o.shippingFee, o.discount,
-                        o.total, o.voucherCode, o.paymentMethod, o.receiverName, o.phone, o.address,
-                        o.note, o.createdAt, OrderStatus.COMPLETED, o.pointsEarned
-                );
-                ORDER_LIST.set(i, updated);
-                if (o.pointsEarned > 0) {
-                    String dateStr = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
-                    PointsRepository.addTransaction("Đơn hàng " + o.id, o.pointsEarned, dateStr);
-                }
-                break;
-            }
-        }
-    }
-
-    public static synchronized boolean cancelOrder(Context context, String orderId) {
-        if (orderId == null) return false;
-        for (int i = 0; i < ORDER_LIST.size(); i++) {
-            Order o = ORDER_LIST.get(i);
-            if (o.id.equals(orderId) && o.status == OrderStatus.PREPARING) {
-                Order cancelled = new Order(
-                        o.id, o.items, o.subtotal, o.shippingFee, o.discount,
-                        o.total, o.voucherCode, o.paymentMethod, o.receiverName, o.phone, o.address,
-                        o.note, o.createdAt, OrderStatus.CANCELLED, 0
-                );
-                ORDER_LIST.set(i, cancelled);
-
-                // Trả lại voucher nếu có
-                if (o.voucherCode != null && !o.voucherCode.isEmpty()) {
-                    VoucherRepository.restore(context, o.voucherCode);
-                }
-                return true;
-            }
-        }
-        return false;
+        return msg;
     }
 
     public static synchronized CartRepository.ChangeResult reorder(Context context, Order order) {
@@ -228,11 +176,36 @@ public final class OrderRepository {
         return CartRepository.ChangeResult.OK;
     }
 
-    public static synchronized Order getOrderById(String orderId) {
-        if (orderId == null) return null;
-        for (Order o : ORDER_LIST) {
-            if (o.id.equals(orderId)) return o;
+    public static ReorderResult reorderFromHistory(Context context, Order order, OrderExtras extras) {
+        int added = 0;
+        int skipped = 0;
+        if (order == null || order.itemViews == null) return new ReorderResult(0, 0, null);
+        for (com.coffeeshop.client.model.OrderItemView view : order.itemViews) {
+            Product available = findProduct(view.productId);
+            if (available == null) { skipped++; continue; }
+            List<OrderExtras.Line> matching = new ArrayList<>();
+            if (extras != null && extras.lines != null) for (OrderExtras.Line line : extras.lines) if (line.productId == view.productId) matching.add(line);
+            if (matching.size() >= 2) {
+                for (OrderExtras.Line line : matching) {
+                    CartRepository.ChangeResult result = CartRepository.add(context, available, restoreOptions(line, available, context), line.quantity);
+                    if (result != CartRepository.ChangeResult.OK) return new ReorderResult(added, skipped, result);
+                    added += line.quantity;
+                }
+            } else {
+                SelectedOptions options = matching.size() == 1 ? restoreOptions(matching.get(0), available, context) : view.options;
+                CartRepository.ChangeResult result = CartRepository.add(context, available, options, view.quantity);
+                if (result != CartRepository.ChangeResult.OK) return new ReorderResult(added, skipped, result);
+                added += view.quantity;
+            }
         }
-        return null;
+        return new ReorderResult(added, skipped, null);
+    }
+
+    private static com.coffeeshop.client.model.SelectedOptions restoreOptions(OrderExtras.Line line, Product product, Context context) {
+        com.coffeeshop.client.model.SelectedOptions base = OrderMapper.optionsFrom(line);
+        java.util.Set<String> selected = new java.util.HashSet<>();
+        if (line.toppingIds != null) selected.addAll(line.toppingIds);
+        List<com.coffeeshop.client.model.Topping> toppings = OptionsConfig.toppings(product, selected, context);
+        return new com.coffeeshop.client.model.SelectedOptions(base.size, base.sugar, base.ice, toppings, base.warmUp, base.note);
     }
 }
