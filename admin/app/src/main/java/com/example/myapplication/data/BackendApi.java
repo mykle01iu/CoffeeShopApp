@@ -4,6 +4,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.net.Uri;
 
+import com.example.myapplication.BuildConfig;
 import com.example.myapplication.auth.SessionManager;
 import com.example.myapplication.model.Category;
 import com.example.myapplication.model.Product;
@@ -27,9 +28,7 @@ import java.util.concurrent.Executors;
 
 /** Category and product requests to the CoffeeShop backend. */
 public final class BackendApi {
-    // Android emulator -> backend on the development host.
-    // For a physical device, use the host computer's LAN IP instead.
-    private static final String BASE_URL = "http://10.0.2.2:8080/api/";
+    private static final String BASE_URL = BuildConfig.ADMIN_BACKEND_BASE_URL + "/api/";
     private static final int TIMEOUT_MS = 12000;
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(3);
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
@@ -185,7 +184,6 @@ public final class BackendApi {
                 JSONObject item = array.getJSONObject(i);
                 JSONArray lines = item.optJSONArray("items");
                 List<Order.Item> orderItems = new ArrayList<>();
-                int subtotal = 0;
                 if (lines != null) for (int j = 0; j < lines.length(); j++) {
                     JSONObject line = lines.optJSONObject(j);
                     if (line == null) continue;
@@ -193,16 +191,13 @@ public final class BackendApi {
                     int unitPrice = (int) Math.round(line.optDouble("unitPrice"));
                     if (quantity < 1) continue;
                     orderItems.add(new Order.Item(line.optString("productName", "Sản phẩm"), quantity, unitPrice));
-                    subtotal += (int) Math.round(line.optDouble("lineTotal", (double) quantity * unitPrice));
                 }
                 int total = (int) Math.round(item.optDouble("totalAmount"));
-                int deliveryFee = Math.max(0, total - subtotal);
                 String status = displayOrderStatus(item.optString("status", "PENDING"));
                 orders.add(new Order("#" + item.optLong("id"),
                         item.optString("customerName", "Khách hàng"),
-                        "", item.optString("createdAt", ""), status,
-                        "Thông tin nhận hàng", "Backend chưa cung cấp địa chỉ giao hàng",
-                        "Chưa có thông tin thanh toán", "", deliveryFee,
+                        item.optString("customerEmail", ""), item.optString("createdAt", ""),
+                        status, total,
                         orderItems.toArray(new Order.Item[0])));
             }
             return orders;
@@ -251,7 +246,9 @@ public final class BackendApi {
                         ? "Tạo đơn" : displayOrderStatus(item.optString("fromStatus"));
                 String toStatus = displayOrderStatus(item.optString("toStatus", ""));
                 String changedAt = item.optString("changedAt", "");
+                String changedBy = item.optString("changedBy", "");
                 history.add(fromStatus + " → " + toStatus
+                        + (changedBy.isEmpty() ? "" : " · Người thực hiện: " + changedBy)
                         + (changedAt.isEmpty() ? "" : " · " + changedAt));
             }
             return history;
@@ -268,13 +265,14 @@ public final class BackendApi {
         }
     }
 
-    public void createCategory(String code, String name, String description, Callback<Category> callback) {
+    public void createCategory(String code, String name, String description, boolean available,
+                               Callback<Category> callback) {
         JSONObject body = new JSONObject();
         try {
             body.put("code", code);
             body.put("name", name);
             body.put("description", description);
-            body.put("available", true);
+            body.put("available", available);
         } catch (Exception exception) {
             callback.onError(new ApiError(0, exception.getMessage()));
             return;
@@ -282,14 +280,14 @@ public final class BackendApi {
         request("POST", "categories", body, BackendApi::parseCategory, callback);
     }
 
-    public void updateCategory(Category category, String code, String name, String description,
+    public void updateCategory(Category category, String code, String name, String description, boolean available,
                                Callback<Category> callback) {
         JSONObject body = new JSONObject();
         try {
             body.put("code", code);
             body.put("name", name);
             body.put("description", description);
-            body.put("available", category.available);
+            body.put("available", available);
         } catch (Exception exception) {
             callback.onError(new ApiError(0, exception.getMessage()));
             return;
@@ -302,8 +300,8 @@ public final class BackendApi {
     }
 
     public void createProduct(String categoryCode, String name, double price, String description,
-                              String imageUrl, Callback<Product> callback) {
-        JSONObject body = productBody(categoryCode, name, price, description, imageUrl, true);
+                              String imageUrl, boolean available, Callback<Product> callback) {
+        JSONObject body = productBody(categoryCode, name, price, description, imageUrl, available);
         if (body == null) {
             callback.onError(new ApiError(0, "Không thể tạo dữ liệu sản phẩm."));
             return;
@@ -312,9 +310,9 @@ public final class BackendApi {
     }
 
     public void updateProduct(Product product, String categoryCode, String name, double price,
-                              String description, String imageUrl, Callback<Product> callback) {
-        JSONObject body = productBody(categoryCode, name, price, description, imageUrl,
-                product.available);
+                              String description, String imageUrl, boolean available,
+                              Callback<Product> callback) {
+        JSONObject body = productBody(categoryCode, name, price, description, imageUrl, available);
         if (body == null) {
             callback.onError(new ApiError(0, "Không thể tạo dữ liệu sản phẩm."));
             return;

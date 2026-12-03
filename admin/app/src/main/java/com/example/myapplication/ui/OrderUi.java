@@ -58,7 +58,7 @@ final class OrderUi {
         int bg, fg;
         switch (status) {
             case "Chờ xác nhận": bg = Color.rgb(255, 243, 205); fg = Color.rgb(143, 94, 0); break;
-            case "Đang chuẩn bị": bg = Color.rgb(232, 222, 255); fg = Color.rgb(92, 58, 150); break;
+            case "Đang chuẩn bị": bg = Color.rgb(224, 238, 252); fg = Color.rgb(40, 104, 170); break;
             case "Hoàn thành": bg = Color.rgb(220, 244, 228); fg = Color.rgb(39, 112, 65); break;
             default: bg = Color.rgb(252, 226, 224); fg = Color.rgb(160, 54, 48); break;
         }

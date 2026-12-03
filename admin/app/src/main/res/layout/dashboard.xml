@@ -267,24 +267,6 @@
             android:orientation="vertical"
             android:padding="14dp" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Cảnh báo tồn kho" android:textColor="@color/ink" android:textSize="17sp" android:textStyle="bold" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DỮ LIỆU MẪU" android:textColor="@color/muted" android:textSize="10sp" android:textStyle="bold" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/low_stock_list"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="15dp" />
-
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -293,25 +275,6 @@
             android:textColor="@color/ink"
             android:textSize="17sp"
             android:textStyle="bold" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
-            <LinearLayout
-                android:id="@+id/open_inventory"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/card_bg"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
-                <TextView android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/icon_badge" android:gravity="center" android:text="▦" android:textColor="@color/coffee" android:textSize="19sp" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="9dp" android:text="Tồn kho" android:textColor="@color/ink" android:textSize="13sp" android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/open_users"
@@ -328,25 +291,6 @@
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Danh sách người dùng" android:textColor="@color/ink" android:textSize="13sp" android:textStyle="bold" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Tìm kiếm theo tên hoặc email" android:textColor="@color/muted" android:textSize="11sp" />
-            </LinearLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="@color/coffee" android:textSize="22sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/open_account_approvals"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="14dp">
-            <TextView android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/icon_badge" android:gravity="center" android:text="✓" android:textColor="@color/coffee" android:textSize="19sp" android:textStyle="bold" />
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Duyệt tài khoản quản trị" android:textColor="@color/ink" android:textSize="13sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Chỉ dành cho quản trị viên" android:textColor="@color/muted" android:textSize="11sp" />
             </LinearLayout>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="@color/coffee" android:textSize="22sp" />
         </LinearLayout>

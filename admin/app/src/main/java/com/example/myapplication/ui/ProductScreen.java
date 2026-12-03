@@ -9,6 +9,7 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -109,6 +110,7 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
         EditText priceInput = form.findViewById(R.id.input_product_price);
         EditText descriptionInput = form.findViewById(R.id.input_product_description);
         EditText imageUrlInput = form.findViewById(R.id.input_product_image_url);
+        CheckBox availableInput = form.findViewById(R.id.input_product_available);
         ImageView preview = form.findViewById(R.id.product_image_preview);
         TextView previewButton = form.findViewById(R.id.preview_product_image);
 
@@ -121,6 +123,7 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
             nameInput.setText(product.name);
             priceInput.setText(BigDecimal.valueOf(product.price).stripTrailingZeros().toPlainString());
             descriptionInput.setText(product.description);
+            availableInput.setChecked(product.available);
         }
 
         String submitLabel = editing ? "Lưu" : "Thêm";
@@ -132,6 +135,7 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                     String priceText = priceInput.getText().toString().trim().replace(',', '.');
                     String description = descriptionInput.getText().toString().trim();
                     String imageUrl = imageUrlInput.getText().toString().trim();
+                    boolean available = availableInput.isChecked();
 
                     if (name.isEmpty()) { nameInput.setError("Vui lòng nhập tên sản phẩm"); return; }
                     if (name.length() > 255) { nameInput.setError("Tên sản phẩm tối đa 255 ký tự"); return; }
@@ -179,8 +183,8 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                     };
                     String categoryCode = editing ? product.categoryCode : selectedCategory;
                     if (editing) api.updateProduct(product, categoryCode, name, price, description,
-                            imageUrl, callback);
-                    else api.createProduct(categoryCode, name, price, description, imageUrl, callback);
+                            imageUrl, available, callback);
+                    else api.createProduct(categoryCode, name, price, description, imageUrl, available, callback);
                 }));
         dialog.show();
     }

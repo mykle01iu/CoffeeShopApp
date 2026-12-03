@@ -9,8 +9,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
-
 import com.example.myapplication.R;
 import com.example.myapplication.auth.AccountStore;
 import com.example.myapplication.data.BackendApi;
@@ -28,11 +26,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DashboardScreen {
-
-    private static final String[] LOW_STOCK_ITEMS = {
-            "Sữa đặc — còn 2 hộp",
-            "Hạt cà phê Arabica — còn 800g"
-    };
 
     private final Activity activity;
     private final Navigator navigator;
@@ -56,11 +49,6 @@ public class DashboardScreen {
         showOrdersLoading();
         loadOrders();
         loadStatistics();
-        populateLowStockAlerts();
-
-        View approvalsButton = activity.findViewById(R.id.open_account_approvals);
-        approvalsButton.setVisibility(accounts.isAdmin() ? View.VISIBLE : View.GONE);
-        approvalsButton.setOnClickListener(v -> new AccountApprovalDialog(activity, accounts).show());
 
         View usersButton = activity.findViewById(R.id.open_users);
         usersButton.setVisibility(accounts.isAdmin() ? View.VISIBLE : View.GONE);
@@ -74,7 +62,6 @@ public class DashboardScreen {
         activity.findViewById(R.id.dashboard_today_orders_card).setOnClickListener(v -> navigator.showTodayOrders());
         activity.findViewById(R.id.dashboard_total_users_card).setOnClickListener(v -> navigator.showUsers());
         activity.findViewById(R.id.dashboard_total_products_card).setOnClickListener(v -> navigator.showCategories());
-        activity.findViewById(R.id.open_inventory).setOnClickListener(v -> showInventoryDetails());
     }
 
     private void loadStatistics() {
@@ -246,42 +233,16 @@ public class DashboardScreen {
 
     private int statusColor(String status) {
         if ("Chờ xác nhận".equals(status)) return Color.rgb(143, 94, 0);
-        if ("Đang chuẩn bị".equals(status)) return Color.rgb(92, 58, 150);
+        if ("Đang chuẩn bị".equals(status)) return Color.rgb(40, 104, 170);
         if ("Hoàn thành".equals(status)) return Color.rgb(39, 112, 65);
         return Color.rgb(160, 54, 48);
     }
 
     private int statusBackground(String status) {
         if ("Chờ xác nhận".equals(status)) return Color.rgb(255, 243, 205);
-        if ("Đang chuẩn bị".equals(status)) return Color.rgb(232, 222, 255);
+        if ("Đang chuẩn bị".equals(status)) return Color.rgb(224, 238, 252);
         if ("Hoàn thành".equals(status)) return Color.rgb(220, 244, 228);
         return Color.rgb(252, 226, 224);
-    }
-
-    private void populateLowStockAlerts() {
-        LinearLayout alerts = activity.findViewById(R.id.low_stock_list);
-        alerts.removeAllViews();
-        for (int i = 0; i < LOW_STOCK_ITEMS.length; i++) {
-            TextView item = new TextView(activity);
-            item.setText(LOW_STOCK_ITEMS[i]);
-            item.setTextColor(Color.rgb(180, 35, 24));
-            item.setTextSize(13);
-            item.setTypeface(null, android.graphics.Typeface.BOLD);
-            if (i > 0) item.setPadding(0, UiUtils.dp(activity, 6), 0, 0);
-            alerts.addView(item);
-        }
-    }
-
-    private void showInventoryDetails() {
-        StringBuilder details = new StringBuilder();
-        for (String item : LOW_STOCK_ITEMS) {
-            details.append("• ").append(item).append("\n");
-        }
-        new AlertDialog.Builder(activity)
-                .setTitle("Kho · Cảnh báo tồn kho")
-                .setMessage(details.toString().trim())
-                .setPositiveButton("Đóng", null)
-                .show();
     }
 
 }

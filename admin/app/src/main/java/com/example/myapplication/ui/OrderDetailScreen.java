@@ -20,12 +20,18 @@ public class OrderDetailScreen {
     private final Order order;
     private final BackendApi backendApi;
     private LinearLayout historySection;
+    private LinearLayout statusRow;
+    private LinearLayout statusCard;
+    private LinearLayout progressIndicator;
+    private TextView updateStatusButton;
+    private String currentStatus;
 
     public OrderDetailScreen(Activity activity, Navigator navigator, Order order, BackendApi backendApi) {
         this.activity = activity;
         this.navigator = navigator;
         this.order = order;
         this.backendApi = backendApi;
+        this.currentStatus = order.status;
     }
 
     public void show() {
@@ -51,30 +57,22 @@ public class OrderDetailScreen {
         header.addView(heading, headingParams);
         root.addView(header);
 
-        LinearLayout statusCard = OrderUi.card(activity);
+        statusCard = OrderUi.card(activity);
         LinearLayout.LayoutParams statusParams = OrderUi.params(-1, -2);
         statusParams.topMargin = OrderUi.dp(activity, 18);
-        LinearLayout statusRow = OrderUi.row(activity);
-        LinearLayout statusInfo = OrderUi.column(activity);
-        statusInfo.addView(OrderUi.text(activity, "Trạng thái đơn hàng", 12, OrderUi.MUTED, false));
-        TextView date = OrderUi.text(activity, order.dateTime, 13, OrderUi.INK, true);
-        LinearLayout.LayoutParams dateParams = OrderUi.params(-2, -2);
-        dateParams.topMargin = OrderUi.dp(activity, 5);
-        statusInfo.addView(date, dateParams);
-        LinearLayout.LayoutParams infoParams = OrderUi.params(0, -2);
-        infoParams.weight = 1;
-        statusRow.addView(statusInfo, infoParams);
-        statusRow.addView(OrderUi.badge(activity, order.status));
+        statusRow = OrderUi.row(activity);
+        renderStatusRow();
         statusCard.addView(statusRow);
+        renderProgressIndicator();
         if (hasNextStatus()) {
-            TextView updateStatus = OrderUi.text(activity, "Cập nhật trạng thái", 13, Color.WHITE, true);
-            updateStatus.setGravity(Gravity.CENTER);
-            updateStatus.setPadding(0, OrderUi.dp(activity, 11), 0, OrderUi.dp(activity, 11));
-            updateStatus.setBackground(OrderUi.shape(OrderUi.COFFEE, OrderUi.dp(activity, 12)));
+            updateStatusButton = OrderUi.text(activity, nextActionLabel(), 13, Color.WHITE, true);
+            updateStatusButton.setGravity(Gravity.CENTER);
+            updateStatusButton.setPadding(0, OrderUi.dp(activity, 11), 0, OrderUi.dp(activity, 11));
+            updateStatusButton.setBackground(OrderUi.shape(OrderUi.COFFEE, OrderUi.dp(activity, 12)));
             LinearLayout.LayoutParams actionParams = OrderUi.params(-1, -2);
             actionParams.topMargin = OrderUi.dp(activity, 14);
-            statusCard.addView(updateStatus, actionParams);
-            updateStatus.setOnClickListener(v -> showStatusChoices());
+            statusCard.addView(updateStatusButton, actionParams);
+            updateStatusButton.setOnClickListener(v -> showStatusChoices());
         }
         root.addView(statusCard, statusParams);
 
@@ -88,9 +86,7 @@ public class OrderDetailScreen {
 
         LinearLayout customer = section("Khách hàng");
         addInfo(customer, "Tên khách", order.customer);
-        addInfo(customer, "Số điện thoại", order.phone);
-        addInfo(customer, order.fulfillment, order.address);
-        addInfo(customer, "Ghi chú", order.note.isEmpty() ? "Không có" : order.note);
+        if (!order.customerEmail.isEmpty()) addInfo(customer, "Email", order.customerEmail);
         addSection(root, customer);
 
         LinearLayout products = section("Sản phẩm trong đơn");
@@ -111,12 +107,9 @@ public class OrderDetailScreen {
         }
         addSection(root, products);
 
-        LinearLayout payment = section("Thanh toán");
-        addInfo(payment, "Phương thức", order.payment);
-        addInfo(payment, "Tạm tính", OrderUi.money(order.getSubtotal()));
-        addInfo(payment, "Phí giao hàng", order.deliveryFee == 0 ? "Miễn phí" : OrderUi.money(order.deliveryFee));
+        LinearLayout payment = section("Tổng đơn hàng");
         LinearLayout totalRow = OrderUi.row(activity);
-        TextView totalLabel = OrderUi.text(activity, "Tổng cộng", 14, OrderUi.INK, true);
+        TextView totalLabel = OrderUi.text(activity, "Tổng tiền", 14, OrderUi.INK, true);
         LinearLayout.LayoutParams totalLabelParams = OrderUi.params(0, -2);
         totalLabelParams.weight = 1;
         totalRow.addView(totalLabel, totalLabelParams);
@@ -134,13 +127,72 @@ public class OrderDetailScreen {
     }
 
     private boolean hasNextStatus() {
-        return "Chờ xác nhận".equals(order.status) || "Đang chuẩn bị".equals(order.status);
+        return "Chờ xác nhận".equals(currentStatus) || "Đang chuẩn bị".equals(currentStatus);
+    }
+
+    private String nextActionLabel() {
+        return "Chờ xác nhận".equals(currentStatus) ? "Chuyển sang đang chuẩn bị" : "Đánh dấu hoàn thành";
+    }
+
+    private void renderStatusRow() {
+        statusRow.removeAllViews();
+        LinearLayout info = OrderUi.column(activity);
+        info.addView(OrderUi.text(activity, "Trạng thái đơn hàng", 12, OrderUi.MUTED, false));
+        TextView date = OrderUi.text(activity, order.dateTime, 13, OrderUi.INK, true);
+        LinearLayout.LayoutParams dateParams = OrderUi.params(-2, -2);
+        dateParams.topMargin = OrderUi.dp(activity, 5);
+        info.addView(date, dateParams);
+        LinearLayout.LayoutParams infoParams = OrderUi.params(0, -2);
+        infoParams.weight = 1;
+        statusRow.addView(info, infoParams);
+        statusRow.addView(OrderUi.badge(activity, currentStatus));
+    }
+
+    private void renderProgressIndicator() {
+        if (progressIndicator != null) statusCard.removeView(progressIndicator);
+        progressIndicator = OrderUi.column(activity);
+        LinearLayout.LayoutParams params = OrderUi.params(-1, -2);
+        params.topMargin = OrderUi.dp(activity, 18);
+        if ("Đã hủy".equals(currentStatus)) {
+            TextView label = OrderUi.text(activity, "Đơn đã hủy", 13, Color.rgb(160, 54, 48), true);
+            label.setPadding(OrderUi.dp(activity, 12), OrderUi.dp(activity, 10), OrderUi.dp(activity, 12), OrderUi.dp(activity, 10));
+            label.setBackground(OrderUi.shape(Color.rgb(252, 226, 224), OrderUi.dp(activity, 10)));
+            progressIndicator.addView(label);
+        } else {
+            String[] labels = {"Chờ xác nhận", "Đang chuẩn bị", "Hoàn thành"};
+            int active = "Chờ xác nhận".equals(currentStatus) ? 0 : "Đang chuẩn bị".equals(currentStatus) ? 1 : 2;
+            LinearLayout row = OrderUi.row(activity);
+            for (int i = 0; i < labels.length; i++) {
+                int color = i <= active ? progressColor(i) : Color.rgb(205, 198, 191);
+                LinearLayout step = OrderUi.column(activity);
+                step.setGravity(Gravity.CENTER);
+                TextView dot = OrderUi.text(activity, i < active ? "✓" : "•", 18, color, true);
+                dot.setGravity(Gravity.CENTER);
+                step.addView(dot, OrderUi.params(-1, OrderUi.dp(activity, 24)));
+                TextView text = OrderUi.text(activity, labels[i], 10, color, i == active);
+                text.setGravity(Gravity.CENTER);
+                step.addView(text);
+                LinearLayout.LayoutParams stepParams = OrderUi.params(0, -2);
+                stepParams.weight = 1;
+                row.addView(step, stepParams);
+            }
+            progressIndicator.addView(row);
+        }
+        statusCard.addView(progressIndicator, 1, params);
+    }
+
+    private int progressColor(int step) {
+        switch (step) {
+            case 0: return Color.rgb(143, 94, 0);
+            case 1: return Color.rgb(40, 104, 170);
+            default: return Color.rgb(39, 112, 65);
+        }
     }
 
     private void showStatusChoices() {
         final String[] statuses;
         final String[] labels;
-        if ("Chờ xác nhận".equals(order.status)) {
+        if ("Chờ xác nhận".equals(currentStatus)) {
             statuses = new String[]{"PREPARING", "CANCELLED"};
             labels = new String[]{"Đang chuẩn bị", "Đã hủy"};
         } else {
@@ -148,19 +200,50 @@ public class OrderDetailScreen {
             labels = new String[]{"Hoàn thành", "Đã hủy"};
         }
         AdminDialogs.choose(activity, "Chuyển trạng thái đơn", labels,
-                which -> updateStatus(statuses[which]));
+                which -> confirmStatusChange(statuses[which], labels[which]));
+    }
+
+    private void confirmStatusChange(String status, String label) {
+        new AlertDialog.Builder(activity)
+                .setTitle("Xác nhận cập nhật")
+                .setMessage("Chuyển đơn " + order.id + " sang " + label + "?")
+                .setNegativeButton("Quay lại", null)
+                .setPositiveButton("Xác nhận", (dialog, which) -> updateStatus(status))
+                .show();
     }
 
     private void updateStatus(String status) {
+        if (updateStatusButton != null) updateStatusButton.setEnabled(false);
         backendApi.updateOrderStatus(orderId(), status, new BackendApi.Callback<String>() {
             @Override public void onSuccess(String result) {
-                Toast.makeText(activity, "Đã cập nhật trạng thái đơn hàng.", Toast.LENGTH_SHORT).show();
-                navigator.showOrders();
+                currentStatus = displayStatus(result);
+                renderStatusRow();
+                renderProgressIndicator();
+                if (!hasNextStatus() && updateStatusButton != null) {
+                    statusCard.removeView(updateStatusButton);
+                    updateStatusButton = null;
+                } else if (updateStatusButton != null) {
+                    updateStatusButton.setText(nextActionLabel());
+                    updateStatusButton.setEnabled(true);
+                }
+                Toast.makeText(activity, "Đơn đã chuyển sang " + currentStatus + ".", Toast.LENGTH_SHORT).show();
+                loadHistory();
             }
             @Override public void onError(BackendApi.ApiError error) {
+                if (updateStatusButton != null) updateStatusButton.setEnabled(true);
                 Toast.makeText(activity, "Không cập nhật được: " + error.message, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    private String displayStatus(String status) {
+        switch (status) {
+            case "PENDING": return "Chờ xác nhận";
+            case "PREPARING": return "Đang chuẩn bị";
+            case "COMPLETED": return "Hoàn thành";
+            case "CANCELLED": return "Đã hủy";
+            default: return status;
+        }
     }
 
     private void loadHistory() {

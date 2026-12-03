@@ -4,6 +4,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import com.example.myapplication.BuildConfig;
+
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -19,9 +21,7 @@ import java.util.concurrent.Executors;
 /** Authentication calls to the CoffeeShop backend. */
 public final class AuthApi {
     private static final String TAG = "AuthApi";
-    // Android emulator -> backend running on the development host.
-    // For a physical device, replace the host with the computer's LAN IP.
-    private static final String LOGIN_URL = "http://10.0.2.2:8080/api/auth/login";
+    private static final String LOGIN_URL = BuildConfig.ADMIN_BACKEND_BASE_URL + "/api/auth/login";
     private static final int TIMEOUT_MS = 10000;
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());

@@ -54,6 +54,9 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
     @Override public void onBindViewHolder(@NonNull CategoryViewHolder holder, int position) {
         Category category = categories.get(position);
         holder.name.setText(category.name);
+        holder.availability.setText(category.available ? "\u0110ang kinh doanh" : "T\u1ea1m ng\u1eebng kinh doanh");
+        holder.availability.setTextColor(category.available
+                ? android.graphics.Color.rgb(39, 112, 65) : android.graphics.Color.rgb(160, 54, 48));
         holder.description.setText(category.description == null || category.description.isEmpty()
                 ? "Chưa có mô tả" : category.description);
         List<Product> products = productsByCategory.get(category.code.toUpperCase(java.util.Locale.ROOT));
@@ -75,6 +78,10 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
                 ProductImageLoader.load((ImageView) row.findViewById(R.id.product_image), product.imageUri);
                 row.findViewById(R.id.edit_product).setVisibility(View.GONE);
                 row.findViewById(R.id.delete_product).setVisibility(View.GONE);
+                TextView availability = row.findViewById(R.id.product_availability);
+                availability.setText(product.available ? "\u0110ang kinh doanh" : "T\u1ea1m ng\u1eebng kinh doanh");
+                availability.setTextColor(product.available
+                        ? android.graphics.Color.rgb(39, 112, 65) : android.graphics.Color.rgb(160, 54, 48));
                 row.setOnClickListener(v -> listener.onOpen(category));
                 holder.productsPreview.addView(row);
             }
@@ -87,11 +94,12 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
     @Override public int getItemCount() { return categories.size(); }
 
     static class CategoryViewHolder extends RecyclerView.ViewHolder {
-        final TextView name, description, productCount, edit, delete;
+        final TextView name, availability, description, productCount, edit, delete;
         final LinearLayout productsPreview;
         CategoryViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.category_name);
+            availability = itemView.findViewById(R.id.category_availability);
             description = itemView.findViewById(R.id.category_description);
             productCount = itemView.findViewById(R.id.category_product_count);
             productsPreview = itemView.findViewById(R.id.category_products_preview);
