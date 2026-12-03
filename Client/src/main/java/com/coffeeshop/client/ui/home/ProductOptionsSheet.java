@@ -15,6 +15,9 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.catalog.model.Product;
 import com.coffeeshop.client.data.OptionsConfig;
 import com.coffeeshop.client.model.*;
+import com.coffeeshop.client.catalog.data.CatalogStore;
+import com.coffeeshop.client.ui.common.UiGuard;
+import com.google.android.material.snackbar.Snackbar;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -25,6 +28,15 @@ public final class ProductOptionsSheet {
     private ProductOptionsSheet(){}
     private static final class Draft { Size size; SugarLevel sugar; IceLevel ice; Set<String> toppings=new LinkedHashSet<>(); boolean warm; String note=""; int quantity=1; }
     public static void show(Activity activity,Product product,CartItem editing,Listener listener){
+        if (!CatalogStore.isLoaded()) {
+            View root = activity.findViewById(android.R.id.content);
+            Snackbar.make(root, R.string.menu_not_loaded, Snackbar.LENGTH_INDEFINITE)
+                    .setAction(R.string.state_retry, view -> CatalogStore.load(activity, new CatalogStore.LoadCallback() {
+                        @Override public void onLoaded() { if (UiGuard.isAlive(activity)) show(activity, product, editing, listener); }
+                        @Override public void onError(String message) { if (UiGuard.isAlive(activity)) Snackbar.make(root, message, Snackbar.LENGTH_LONG).show(); }
+                    })).show();
+            return;
+        }
         OptionsConfig config=OptionsConfig.forProduct(product); if(!config.hasOptions()) { listener.onConfirm(editing==null?config.defaults(activity):editing.options,editing==null?1:editing.quantity); return; }
         String draftKey=product.id+"_"+(editing==null?"new":editing.getLineKey()); Draft d=DRAFTS.get(draftKey);
         if(d==null){d=new Draft();d.size=editing==null?Size.S:editing.options.size;d.sugar=editing==null?SugarLevel.HUNDRED:editing.options.sugar;d.ice=editing==null?IceLevel.NORMAL:editing.options.ice;d.warm=editing!=null&&editing.options.warmUp;d.note=editing==null?"":editing.options.note;d.quantity=editing==null?1:editing.quantity;if(d.size==null)d.size=Size.S;if(d.sugar==null)d.sugar=SugarLevel.HUNDRED;if(d.ice==null)d.ice=IceLevel.NORMAL;if(editing!=null)for(Topping t:editing.options.toppings)d.toppings.add(t.id);DRAFTS.put(draftKey,d);}
@@ -56,7 +68,7 @@ public final class ProductOptionsSheet {
     private static GradientDrawable roundBg(int color,int radius,boolean topOnly){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadii(topOnly?new float[]{radius,radius,radius,radius,0,0,0,0}:new float[]{radius,radius,radius,radius,radius,radius,radius,radius});return d;}
     private static int dp(Activity a,int n){return Math.round(n*a.getResources().getDisplayMetrics().density);}
     private static int dp(android.content.Context a,int n){return Math.round(n*a.getResources().getDisplayMetrics().density);}
-    private static String money(Activity a,int n){return com.coffeeshop.client.ui.common.MoneyFormat.format(n);}
+    private static String money(Activity a,int n){return com.coffeeshop.client.ui.common.MoneyFormat.format(a, n);}
     private static String sugarLabel(Activity a,SugarLevel s){switch(s){case ZERO:return a.getString(R.string.options_sugar_0);case THIRTY:return a.getString(R.string.options_sugar_30);case FIFTY:return a.getString(R.string.options_sugar_50);case SEVENTY:return a.getString(R.string.options_sugar_70);default:return a.getString(R.string.options_sugar_100);}}
     private static String iceLabel(Activity a,IceLevel i){switch(i){case NONE:return a.getString(R.string.options_ice_none);case LESS:return a.getString(R.string.options_ice_less);case MORE:return a.getString(R.string.options_ice_more);default:return a.getString(R.string.options_ice_normal);}}
 }

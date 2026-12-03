@@ -21,6 +21,7 @@ import android.widget.Toast;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.AuthRepository;
+import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.home.HomeActivity;
@@ -33,6 +34,9 @@ public class LoginActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        if (SessionManager.consumeExpired(this)) {
+            Toast.makeText(this, R.string.session_expired_message, Toast.LENGTH_LONG).show();
+        }
         SystemInsets.apply(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
         ((TextView) findViewById(R.id.loginFormTitle)).setTypeface(FontUtils.lora(this, 600));

@@ -23,7 +23,10 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.AuthRepository;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import com.coffeeshop.client.ui.common.UiGuard;
 import com.coffeeshop.client.ui.home.HomeActivity;
+import com.google.android.material.snackbar.Snackbar;
 
 public class RegisterActivity extends Activity {
 
@@ -56,7 +59,7 @@ public class RegisterActivity extends Activity {
         findViewById(R.id.registerBackButton).setOnClickListener(view -> finish());
         findViewById(R.id.loginAction).setOnClickListener(view -> finish());
         findViewById(R.id.termsLegalAction).setOnClickListener(view ->
-                Toast.makeText(this, "Điều khoản sử dụng và Chính sách bảo mật của Mộc Miên Coffee", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.register_terms_notice, Toast.LENGTH_SHORT).show());
 
         addErrorClearingWatcher(nameInput, nameError);
         addErrorClearingWatcher(identifierInput, emailError);
@@ -103,39 +106,37 @@ public class RegisterActivity extends Activity {
             clearError(confirmPasswordError);
             clearError(generalError);
 
-            if (name.isEmpty()) {
-                showError(nameError, R.string.register_error_name_required);
+            AuthValidation.Error nameValidation = AuthValidation.validateName(name);
+            if (nameValidation != null) {
+                showError(nameError, AuthValidation.messageRes(nameValidation));
                 nameInput.requestFocus();
                 return;
             }
-            if (identifier.isEmpty()) {
-                showError(emailError, R.string.auth_identifier_required);
+            AuthValidation.Error emailValidation = AuthValidation.validateEmail(identifier);
+            if (emailValidation != null) {
+                showError(emailError, AuthValidation.messageRes(emailValidation));
                 identifierInput.requestFocus();
                 return;
             }
-            if (!AuthValidation.isValidEmail(identifier)) {
-                showError(emailError, R.string.auth_identifier_invalid);
-                identifierInput.requestFocus();
-                return;
-            }
-            if (password.isEmpty()) {
-                showError(passwordError, R.string.register_error_password_required);
+            AuthValidation.Error passwordValidation = AuthValidation.validatePasswordRegister(password);
+            if (passwordValidation != null) {
+                showError(passwordError, AuthValidation.messageRes(passwordValidation));
                 passwordInput.requestFocus();
                 return;
             }
-            if (!AuthValidation.isStrongEnoughPassword(password)) {
-                showError(passwordError, R.string.auth_password_rule);
-                passwordInput.requestFocus();
-                return;
-            }
-            if (!password.equals(confirmPassword)) {
-                showErrorDirect(confirmPasswordError, "Mật khẩu xác nhận không trùng khớp.");
+            AuthValidation.Error confirmValidation = AuthValidation.validateConfirmPassword(password, confirmPassword);
+            if (confirmValidation != null) {
+                showError(confirmPasswordError, AuthValidation.messageRes(confirmValidation));
                 confirmPasswordInput.requestFocus();
                 return;
             }
             if (!termsCheckBox.isChecked()) {
                 showError(generalError, R.string.register_error_terms_required);
                 termsCheckBox.requestFocus();
+                return;
+            }
+            if (!NetworkUtils.isOnline(this)) {
+                Snackbar.make(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
                 return;
             }
 
@@ -149,7 +150,7 @@ public class RegisterActivity extends Activity {
             AuthRepository.register(this, name, identifier, password, new AuthRepository.Callback() {
                 @Override
                 public void onSuccess() {
-                    if (isFinishing() || isDestroyed()) return;
+                    if (!UiGuard.isAlive(RegisterActivity.this)) return;
                     if (getIntent().getBooleanExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, false)) {
                         setResult(RESULT_OK);
                         finish();
@@ -163,8 +164,9 @@ public class RegisterActivity extends Activity {
 
                 @Override
                 public void onError(String errorMessage) {
-                    if (isFinishing() || isDestroyed()) return;
-                    showErrorDirect(generalError, errorMessage);
+                    if (!UiGuard.isAlive(RegisterActivity.this)) return;
+                    if (getString(R.string.auth_email_exists).equals(errorMessage)) showErrorDirect(emailError, errorMessage);
+                    else showErrorDirect(generalError, errorMessage);
                     registerButton.setEnabled(termsCheckBox.isChecked());
                     registerButton.setAlpha(termsCheckBox.isChecked() ? 1.0f : 0.5f);
                     registerButton.setText(R.string.register_create_button);

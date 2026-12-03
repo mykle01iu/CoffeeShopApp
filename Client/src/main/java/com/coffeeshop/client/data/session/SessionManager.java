@@ -10,6 +10,7 @@ public final class SessionManager {
     private static final String KEY_NAME = "name";
     private static final String KEY_EMAIL = "email";
     private static final String KEY_ROLE = "role";
+    private static final String KEY_EXPIRED = "session_expired";
 
     private SessionManager() { }
 
@@ -38,6 +39,15 @@ public final class SessionManager {
 
     public static void updateName(Context context, String name) {
         prefs(context).edit().putString(KEY_NAME, name == null ? "" : name).apply();
+    }
+
+    public static void markExpired(Context context, boolean expired) { prefs(context).edit().putBoolean(KEY_EXPIRED, expired).apply(); }
+
+    public static boolean consumeExpired(Context context) {
+        SharedPreferences preferences = prefs(context);
+        boolean expired = preferences.getBoolean(KEY_EXPIRED, false);
+        if (expired) preferences.edit().remove(KEY_EXPIRED).apply();
+        return expired;
     }
 
     public static void clear(Context context) {

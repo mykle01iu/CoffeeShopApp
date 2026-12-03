@@ -26,13 +26,19 @@ import com.coffeeshop.client.ui.auth.LocalAuthRepository;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.common.AuthExpiredHelper;
+import com.coffeeshop.client.ui.common.StateView;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import com.coffeeshop.client.ui.common.UiGuard;
 
 public class ProfileActivity extends AppCompatActivity {
+    private boolean fetchingProfile;
+    private StateView profileState;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
+        profileState = new StateView(findViewById(R.id.profileStateView));
         SystemInsets.apply(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
@@ -56,13 +62,13 @@ public class ProfileActivity extends AppCompatActivity {
         findViewById(R.id.profileFavoritesRow).setOnClickListener(view ->
                 startActivity(new Intent(this, FavoritesActivity.class)));
 
-        findViewById(R.id.profileMyReviewsRow).setOnClickListener(view -> showComingSoonToast("Đánh giá của tôi"));
+        findViewById(R.id.profileMyReviewsRow).setOnClickListener(view -> showComingSoonToast(getString(R.string.profile_reviews_coming_soon)));
 
         // Menu Rows - Group 2: Cá nhân
         findViewById(R.id.profileAddressRow).setOnClickListener(view ->
                 startActivity(new Intent(this, AddressActivity.class)));
 
-        findViewById(R.id.profilePaymentMethodRow).setOnClickListener(view -> showComingSoonToast("Phương thức thanh toán"));
+        findViewById(R.id.profilePaymentMethodRow).setOnClickListener(view -> showComingSoonToast(getString(R.string.profile_payment_coming_soon)));
 
         findViewById(R.id.profileReferralRow).setOnClickListener(view ->
                 startActivity(new Intent(this, ReferralActivity.class)));
@@ -114,10 +120,18 @@ public class ProfileActivity extends AppCompatActivity {
         loginButton.setVisibility(loggedIn ? View.GONE : View.VISIBLE);
         logoutButton.setVisibility(loggedIn ? View.VISIBLE : View.GONE);
         editButton.setVisibility(loggedIn ? View.VISIBLE : View.GONE);
-        if (loggedIn) ProfileRepository.fetchMe(this, new ProfileRepository.Callback() {
-            @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) { if (!isFinishing() && !isDestroyed()) { nameText.setText(profile.name); identifierText.setText(profile.email); } }
-            @Override public void onError(String message, boolean authExpired) { if (authExpired) AuthExpiredHelper.handle(ProfileActivity.this, message, 802); }
-        });
+        if (loggedIn) {
+            String savedName = SessionManager.getName(this);
+            if (savedName == null || savedName.trim().isEmpty()) {
+                findViewById(R.id.profileContent).setVisibility(View.GONE);
+                profileState.showLoading();
+                loadProfile(nameText, identifierText, true);
+            } else {
+                profileState.showContent();
+                findViewById(R.id.profileContent).setVisibility(View.VISIBLE);
+                if (NetworkUtils.isOnline(this)) loadProfile(nameText, identifierText, false);
+            }
+        }
 
         if (user.avatarUri != null && !user.avatarUri.isEmpty()) {
             try {
@@ -127,26 +141,56 @@ public class ProfileActivity extends AppCompatActivity {
 
         int points = PointsRepository.getTotalPoints();
         String tier = PointsRepository.getTier();
-        pointsText.setText(points + " điểm (Hạng " + tier + ")");
+        pointsText.setText(getString(R.string.profile_points_summary, points, tier));
         if (pointsProgressBar != null) {
             pointsProgressBar.setMax(200);
             pointsProgressBar.setProgress(Math.min(200, points));
         }
         int remaining = PointsRepository.getRemainingToNextTier();
         if (remaining > 0) {
-            tierText.setText("Còn " + remaining + " điểm nữa lên Hạng Vàng");
+            tierText.setText(getString(R.string.profile_points_to_gold, remaining));
         } else {
-            tierText.setText("Bạn đã đạt Hạng Vàng cao nhất");
+            tierText.setText(R.string.profile_gold_reached);
         }
 
         if (voucherBadge != null) {
             int activeVouchers = VoucherRepository.getActiveCount();
-            voucherBadge.setText(activeVouchers + " mã ›");
+            voucherBadge.setText(getString(R.string.profile_voucher_count, activeVouchers));
         }
     }
 
+    private void loadProfile(TextView nameText, TextView emailText, boolean requiredForDisplay) {
+        if (fetchingProfile || !SessionManager.isLoggedIn(this)) return;
+        if (!NetworkUtils.isOnline(this)) {
+            if (requiredForDisplay) profileState.showError(getString(R.string.offline_message), v -> loadProfile(nameText, emailText, true));
+            return;
+        }
+        fetchingProfile = true;
+        ProfileRepository.fetchMe(this, new ProfileRepository.Callback() {
+            @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
+                fetchingProfile = false;
+                if (!UiGuard.isAlive(ProfileActivity.this)) return;
+                if (profile != null) {
+                    nameText.setText(profile.name == null ? "" : profile.name);
+                    emailText.setText(profile.email == null ? "" : profile.email);
+                }
+                profileState.showContent();
+                findViewById(R.id.profileContent).setVisibility(View.VISIBLE);
+            }
+            @Override public void onError(String message, boolean authExpired) {
+                fetchingProfile = false;
+                if (!UiGuard.isAlive(ProfileActivity.this)) return;
+                if (authExpired) AuthExpiredHelper.handle(ProfileActivity.this, message, 802);
+                else if ((SessionManager.getName(ProfileActivity.this) == null || SessionManager.getName(ProfileActivity.this).trim().isEmpty())) {
+                    findViewById(R.id.profileContent).setVisibility(View.GONE);
+                    profileState.showError(message, v -> loadProfile(nameText, emailText, true));
+                }
+            }
+        });
+    }
+
     private void showComingSoonToast(String featureName) {
-        Toast.makeText(this, featureName + " - Tính năng sắp ra mắt", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.profile_coming_soon_format, featureName), Toast.LENGTH_SHORT).show();
     }
 
     private void showPointsHistorySheet() {
@@ -163,16 +207,16 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void showLogoutConfirmationDialog() {
         new AlertDialog.Builder(this)
-                .setTitle("Xác nhận đăng xuất")
-                .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?")
-                .setPositiveButton("Đăng xuất", (dialog, which) -> {
+                .setTitle(R.string.profile_logout_title)
+                .setMessage(R.string.profile_logout_message)
+                .setPositiveButton(R.string.profile_logout_confirm, (dialog, which) -> {
                     AuthRepository.logout(this);
                     Intent intent = new Intent(this, AuthChoiceActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
                     finish();
                 })
-                .setNegativeButton("Hủy", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 

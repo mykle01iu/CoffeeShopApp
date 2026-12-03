@@ -48,15 +48,15 @@ public class VoucherBottomSheet extends BottomSheetDialogFragment {
 
         subtitleText = view.findViewById(R.id.voucherHeaderSubtitle);
         int activeCount = VoucherRepository.getActiveCount();
-        subtitleText.setText(activeCount + " mã có hiệu lực");
+        subtitleText.setText(getString(R.string.voucher_active_count, activeCount));
 
         chipActive = view.findViewById(R.id.chipVoucherActive);
         chipUsed = view.findViewById(R.id.chipVoucherUsed);
         chipExpired = view.findViewById(R.id.chipVoucherExpired);
 
-        chipActive.setText("Có thể dùng (" + activeCount + ")");
-        chipUsed.setText("Đã dùng (" + VoucherRepository.getVoucherCount(VoucherStatus.USED) + ")");
-        chipExpired.setText("Hết hạn (" + VoucherRepository.getVoucherCount(VoucherStatus.EXPIRED) + ")");
+        chipActive.setText(getString(R.string.voucher_filter_available, activeCount));
+        chipUsed.setText(getString(R.string.voucher_filter_used, VoucherRepository.getVoucherCount(VoucherStatus.USED)));
+        chipExpired.setText(getString(R.string.voucher_filter_expired, VoucherRepository.getVoucherCount(VoucherStatus.EXPIRED)));
 
         recyclerView = view.findViewById(R.id.vouchersRecyclerView);
         emptyView = view.findViewById(R.id.vouchersEmptyView);
@@ -71,7 +71,7 @@ public class VoucherBottomSheet extends BottomSheetDialogFragment {
             public void onUseNow(Voucher voucher) {
                 if (getContext() == null) return;
                 VoucherRepository.setSelectedVoucherCode(getContext(), voucher.code);
-                Toast.makeText(getContext(), "Mã " + voucher.code + " sẽ được áp dụng ở bước thanh toán", Toast.LENGTH_LONG).show();
+            Toast.makeText(getContext(), getString(R.string.voucher_apply_checkout_format, voucher.code), Toast.LENGTH_LONG).show();
                 dismiss();
                 startActivity(new Intent(getContext(), ProductListActivity.class));
             }
@@ -120,9 +120,9 @@ public class VoucherBottomSheet extends BottomSheetDialogFragment {
         if (getContext() == null) return;
         ClipboardManager clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
-            ClipData clip = ClipData.newPlainText("Voucher Mộc Miên", code);
+            ClipData clip = ClipData.newPlainText(getString(R.string.voucher_clip_label), code);
             clipboard.setPrimaryClip(clip);
-            Toast.makeText(getContext(), "Đã sao chép mã " + code, Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), getString(R.string.voucher_copied_format, code), Toast.LENGTH_SHORT).show();
         }
     }
 

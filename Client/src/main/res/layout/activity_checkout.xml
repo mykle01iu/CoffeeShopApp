@@ -177,11 +177,29 @@
             android:background="@drawable/bg_input"
             android:hint="@string/checkout_note_hint"
             android:inputType="text"
+            android:maxLength="200"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:textColor="@color/coffee_text"
             android:textColorHint="@color/coffee_muted"
             android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/checkoutNoteCounter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:text="@string/checkout_note_counter_initial"
+            android:textColor="@color/coffee_muted"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/checkoutNoteError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/coffee_error"
+            android:textSize="12sp"
+            android:visibility="gone" />
 
         <!-- 4. Voucher ưu đãi -->
         <LinearLayout

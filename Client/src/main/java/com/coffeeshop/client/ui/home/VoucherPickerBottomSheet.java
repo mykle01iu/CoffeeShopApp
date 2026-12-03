@@ -81,7 +81,7 @@ public class VoucherPickerBottomSheet extends BottomSheetDialogFragment {
     private void applyTypedCode() {
         String code = voucherInput.getText().toString().trim();
         if (code.isEmpty()) {
-            voucherError.setText("Vui lòng nhập mã voucher");
+            voucherError.setText(R.string.voucher_enter_code_error);
             voucherError.setVisibility(View.VISIBLE);
             return;
         }
@@ -136,7 +136,7 @@ public class VoucherPickerBottomSheet extends BottomSheetDialogFragment {
             h.cardRoot.setAlpha(isEligible ? 1.0f : 0.45f);
 
             h.btnCopy.setVisibility(View.GONE);
-            h.btnUseNow.setText("Dùng");
+            h.btnUseNow.setText(R.string.voucher_use_now);
             h.btnUseNow.setVisibility(View.VISIBLE);
             h.btnUseNow.setEnabled(isEligible);
 

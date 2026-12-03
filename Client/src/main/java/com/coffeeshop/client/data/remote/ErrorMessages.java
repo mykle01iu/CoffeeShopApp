@@ -1,0 +1,48 @@
+package com.coffeeshop.client.data.remote;
+
+import java.util.Locale;
+
+/** Pure Java translation table for backend error messages. */
+public final class ErrorMessages {
+    private ErrorMessages() { }
+
+    public static String translate(String message, String fallback) {
+        if (message == null || message.trim().isEmpty()) return fallback;
+        String value = message.trim();
+        String key = value.toLowerCase(Locale.ROOT);
+        if (key.startsWith("khong the chuyen tu ")) return "Không thể đổi trạng thái đơn hàng.";
+        switch (key) {
+            case "loi he thong. vui long thu lai sau.": return "Hệ thống đang gặp sự cố. Vui lòng thử lại sau.";
+            case "du lieu json khong hop le":
+            case "du lieu request khong hop le": return "Dữ liệu gửi lên không hợp lệ.";
+            case "yeu cau khong hop le": return "Yêu cầu không hợp lệ.";
+            case "can dang nhap de truy cap tai nguyen nay":
+            case "can dang nhap": return "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.";
+            case "khong co quyen truy cap tai nguyen nay": return "Bạn không có quyền thực hiện thao tác này.";
+            case "khong co quyen xem lich su don hang": return "Bạn không có quyền xem đơn hàng này.";
+            case "nguoi dung khong ton tai": return "Tài khoản không còn tồn tại, vui lòng đăng nhập lại.";
+            case "khong tim thay nguoi dung": return "Không tìm thấy tài khoản.";
+            case "khong tim thay don hang": return "Không tìm thấy đơn hàng.";
+            case "danh sach san pham khong hop le": return "Danh sách sản phẩm không hợp lệ.";
+            case "san pham hoac so luong khong hop le": return "Sản phẩm hoặc số lượng không hợp lệ.";
+            case "san pham bi trung trong don": return "Sản phẩm bị trùng trong đơn.";
+            case "khong tim thay san pham": return "Không tìm thấy sản phẩm.";
+            case "san pham dang ngung ban": return "Sản phẩm đang ngừng bán.";
+            case "gia san pham khong hop le": return "Giá sản phẩm không hợp lệ.";
+            case "don hang phai co san pham": return "Đơn hàng phải có ít nhất 1 món.";
+            case "toi da 50 loai san pham": return "Mỗi đơn tối đa 50 món.";
+            case "so luong phai >= 1": return "Số lượng phải từ 1 trở lên.";
+            case "so luong toi da 100": return "Mỗi món tối đa 100 ly.";
+            case "ten khong duoc de trong": return "Tên không được để trống.";
+            case "ten phai co tu 1 den 100 ky tu":
+            case "ten khong duoc vuot qua 100 ky tu": return "Tên phải có từ 1 đến 100 ký tự.";
+            default:
+                return hasVietnameseDiacritics(value) ? value : fallback;
+        }
+    }
+
+    private static boolean hasVietnameseDiacritics(String value) {
+        for (int i = 0; i < value.length(); i++) if (value.charAt(i) > 127) return true;
+        return false;
+    }
+}

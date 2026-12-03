@@ -67,7 +67,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
 
         holder.drinkDescription.setText(product.getDescription());
 
-        holder.drinkPrice.setText(String.format(Locale.getDefault(), "%,.0fđ", product.getPrice()));
+        holder.drinkPrice.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(context, (int) Math.round(product.getPrice())));
         holder.drinkPrice.setTypeface(FontUtils.inter(context, 700));
 
         holder.favoriteButton.setOnClickListener(v -> {

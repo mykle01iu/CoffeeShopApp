@@ -14,6 +14,7 @@ import android.widget.Toast;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.catalog.data.ProductRepository;
+import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.catalog.data.ProductReviewRepository;
 import com.coffeeshop.client.catalog.model.Product;
 import com.coffeeshop.client.catalog.model.ProductReview;
@@ -55,12 +56,17 @@ public class ProductDetailActivity extends Activity {
             return;
         }
         Product selectedProduct=product;
-        findViewById(R.id.detailAddToCart).setOnClickListener(v->ProductOptionsSheet.show(this,selectedProduct,null,(options,quantity)->{
-            CartRepository.ChangeResult result=CartRepository.add(this,selectedProduct,options,quantity);
-            if(result!=CartRepository.ChangeResult.OK){Snackbar.make(findViewById(android.R.id.content),result==CartRepository.ChangeResult.LIMIT_PRODUCTS?R.string.cart_limit_products:R.string.cart_limit_quantity,Snackbar.LENGTH_LONG).show();return;}
-            String size=options.size==null?getString(R.string.options_no_size):options.size.label;
-            Snackbar.make(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,selectedProduct.name,size,CartRepository.totalQuantity(this)),Snackbar.LENGTH_SHORT).show();
-        }));
+        findViewById(R.id.detailAddToCart).setOnClickListener(v->{
+            if (!CatalogStore.isLoaded()) {
+                Snackbar.make(findViewById(android.R.id.content), R.string.menu_not_loaded, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.state_retry, retry -> CatalogStore.load(this, new CatalogStore.LoadCallback() {
+                            @Override public void onLoaded() { if (!isFinishing() && !isDestroyed()) showOptions(selectedProduct); }
+                            @Override public void onError(String message) { if (!isFinishing() && !isDestroyed()) Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show(); }
+                        })).show();
+                return;
+            }
+            showOptions(selectedProduct);
+        });
 
         ImageButton detailFavorite = findViewById(R.id.detailFavorite);
         if (detailFavorite != null) {
@@ -71,7 +77,7 @@ public class ProductDetailActivity extends Activity {
             detailFavorite.setOnClickListener(v -> {
                 boolean newFav = FavoriteRepository.toggleFavorite(this, finalProduct.id);
                 updateFavoriteBtn(detailFavorite, newFav);
-                Toast.makeText(this, newFav ? "Đã lưu " + finalProduct.name + " vào món yêu thích" : "Đã bỏ " + finalProduct.name + " khỏi món yêu thích", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(newFav ? R.string.home_favorite_added : R.string.home_favorite_removed, finalProduct.name), Toast.LENGTH_SHORT).show();
             });
         }
 
@@ -97,6 +103,15 @@ public class ProductDetailActivity extends Activity {
         }
 
         rating.setOnClickListener(v -> ((ScrollView) findViewById(R.id.detailScroll)).smoothScrollTo(0, findViewById(R.id.reviewListContainer).getTop()));
+    }
+
+    private void showOptions(Product selectedProduct) {
+        ProductOptionsSheet.show(this, selectedProduct, null, (options, quantity) -> {
+            CartRepository.ChangeResult result=CartRepository.add(this,selectedProduct,options,quantity);
+            if(result!=CartRepository.ChangeResult.OK){Snackbar.make(findViewById(android.R.id.content),result==CartRepository.ChangeResult.LIMIT_PRODUCTS?R.string.cart_limit_products:R.string.cart_limit_quantity,Snackbar.LENGTH_LONG).show();return;}
+            String size=options.size==null?getString(R.string.options_no_size):options.size.label;
+            Snackbar.make(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,selectedProduct.name,size,CartRepository.totalQuantity(this)),Snackbar.LENGTH_SHORT).show();
+        });
     }
 
     private void updateFavoriteBtn(ImageButton btn, boolean isFav) {

@@ -45,7 +45,7 @@ public class SettingsActivity extends Activity {
 
         switchPromo.setOnCheckedChangeListener((buttonView, isChecked) -> {
             SettingsRepository.setPromoNotificationsEnabled(this, isChecked);
-            Toast.makeText(this, isChecked ? "Đã bật thông báo khuyến mãi" : "Đã tắt thông báo khuyến mãi", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, isChecked ? R.string.settings_promotion_on : R.string.settings_promotion_off, Toast.LENGTH_SHORT).show();
         });
 
         themeRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
@@ -61,7 +61,7 @@ public class SettingsActivity extends Activity {
         langRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             String lang = checkedId == R.id.radioLangEn ? "en" : "vi";
             SettingsRepository.setLanguage(this, lang);
-            Toast.makeText(this, "Đã lưu cài đặt ngôn ngữ", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.settings_language_saved, Toast.LENGTH_SHORT).show();
         });
     }
 

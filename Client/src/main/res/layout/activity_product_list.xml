@@ -18,5 +18,6 @@
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/productList" android:layout_width="match_parent" android:layout_height="match_parent"
             android:clipToPadding="false" android:paddingHorizontal="16dp" android:paddingBottom="16dp" />
         <include android:id="@+id/productEmpty" layout="@layout/view_product_empty" android:visibility="gone" />
+        <include android:id="@+id/productStateView" layout="@layout/view_state" android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

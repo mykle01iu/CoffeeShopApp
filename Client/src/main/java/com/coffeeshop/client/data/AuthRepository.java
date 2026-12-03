@@ -12,6 +12,8 @@ import com.coffeeshop.client.data.remote.dto.RegisterRequestDto;
 import com.coffeeshop.client.data.remote.dto.RegisterResponseDto;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.ui.auth.LocalAuthRepository;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import com.coffeeshop.client.R;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -28,13 +30,14 @@ public final class AuthRepository {
     /** POST /api/auth/login -> lưu token + thông tin user. Callback chạy trên main thread. */
     public static void login(Context context, String email, String password, Callback callback) {
         Context app = context.getApplicationContext();
+        if (!NetworkUtils.isOnline(app)) { callback.onError(app.getString(R.string.offline_message)); return; }
         ApiClient.get(app).login(new LoginRequestDto(email.trim(), password))
                 .enqueue(new retrofit2.Callback<AuthResponseDto>() {
                     @Override
                     public void onResponse(Call<AuthResponseDto> call, Response<AuthResponseDto> response) {
                         AuthResponseDto body = response.body();
                         if (!response.isSuccessful() || body == null || body.token == null || body.token.isEmpty()) {
-                            String fallback = "Email hoặc mật khẩu không đúng";
+                            String fallback = app.getString(R.string.login_error_fallback);
                             String message = response.code() == 401 || response.code() == 403
                                     ? fallback : ApiErrors.fromResponse(response, fallback);
                             callback.onError(message);
@@ -50,7 +53,7 @@ public final class AuthRepository {
 
                     @Override
                     public void onFailure(Call<AuthResponseDto> call, Throwable t) {
-                        callback.onError(ApiErrors.fromFailure(t));
+                        if (!call.isCanceled()) callback.onError(ApiErrors.fromFailure(t));
                     }
                 });
     }
@@ -58,12 +61,13 @@ public final class AuthRepository {
     /** POST /api/auth/register. Backend không trả token nên đăng ký xong sẽ tự đăng nhập. */
     public static void register(Context context, String name, String email, String password, Callback callback) {
         Context app = context.getApplicationContext();
+        if (!NetworkUtils.isOnline(app)) { callback.onError(app.getString(R.string.offline_message)); return; }
         ApiClient.get(app).register(new RegisterRequestDto(name.trim(), email.trim(), password))
                 .enqueue(new retrofit2.Callback<RegisterResponseDto>() {
                     @Override
                     public void onResponse(Call<RegisterResponseDto> call, Response<RegisterResponseDto> response) {
                         if (!response.isSuccessful()) {
-                            callback.onError(ApiErrors.fromResponse(response, "Đăng ký không thành công. Vui lòng thử lại."));
+                            callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.register_error_fallback)));
                             return;
                         }
                         login(app, email, password, callback);
@@ -71,7 +75,7 @@ public final class AuthRepository {
 
                     @Override
                     public void onFailure(Call<RegisterResponseDto> call, Throwable t) {
-                        callback.onError(ApiErrors.fromFailure(t));
+                        if (!call.isCanceled()) callback.onError(ApiErrors.fromFailure(t));
                     }
                 });
     }
@@ -93,7 +97,7 @@ public final class AuthRepository {
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             boolean valid = LocalAuthRepository.checkPassword(context, oldPassword);
             if (!valid) {
-                if (callback != null) callback.onError("Mật khẩu hiện tại không đúng");
+                if (callback != null) callback.onError(context.getString(R.string.password_current_invalid));
                 return;
             }
             LocalAuthRepository.setAccountPassword(context, newPassword);

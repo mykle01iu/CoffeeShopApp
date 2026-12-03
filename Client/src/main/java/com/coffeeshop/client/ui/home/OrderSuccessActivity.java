@@ -30,7 +30,7 @@ public class OrderSuccessActivity extends Activity {
 
         if (order != null) {
             codeText.setText(order.id);
-            totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(order.total));
+            totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, order.total));
         } else if (orderId != null) {
             codeText.setText(orderId);
         }

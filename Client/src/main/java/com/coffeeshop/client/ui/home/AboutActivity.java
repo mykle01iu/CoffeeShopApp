@@ -39,9 +39,9 @@ public class AboutActivity extends Activity {
         if (versionText != null) {
             try {
                 PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-                versionText.setText("Phiên bản " + pInfo.versionName);
+            versionText.setText(getString(R.string.about_version_format, pInfo.versionName));
             } catch (PackageManager.NameNotFoundException ignored) {
-                versionText.setText("Phiên bản 1.0");
+            versionText.setText(R.string.about_version_fallback);
             }
         }
 
