@@ -1,0 +1,25 @@
+# Maven output and local build state
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Secrets and local environment files
+.env
+.env.*
+**/.env
+**/.env.*
+src/main/resources/application-local.properties
+src/main/resources/application-local.yml
+src/main/resources/application-local.yaml
+
+# IDE, VCS, and OS files
+.git/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local documentation and database assets are not needed to build the JAR
+docs/
+database/
+HELP.md
