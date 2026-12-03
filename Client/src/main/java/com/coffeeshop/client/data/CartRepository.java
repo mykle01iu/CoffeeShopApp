@@ -101,7 +101,7 @@ public final class CartRepository {
             if (options == null) options = OptionsConfig.forProduct(product).defaults(context);
             items.add(new CartItem(product, options, quantity));
         }
-        return Collections.unmodifiableList(items);
+        return Collections.unmodifiableList(CartItemOrder.sort(items, ProductRepository.getProducts()));
     }
 
     /** Tăng số lượng một dòng và kiểm tra giới hạn gộp theo sản phẩm. */
