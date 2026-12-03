@@ -35,6 +35,16 @@
             android:textColor="@color/coffee_text"
             android:textSize="22sp"
             android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/cartSelectAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:buttonTint="@color/coffee_brown"
+            android:text="@string/cart_select_all"
+            android:textColor="@color/coffee_text"
+            android:textSize="13sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Main Content Area -->
@@ -113,6 +123,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/cartSubtotalLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tạm tính"

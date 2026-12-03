@@ -2,7 +2,9 @@ package com.coffeeshop.client.data.remote;
 
 import com.coffeeshop.client.data.remote.dto.AuthResponseDto;
 import com.coffeeshop.client.data.remote.dto.CategoryDto;
+import com.coffeeshop.client.data.remote.dto.CreateOrderRequestDto;
 import com.coffeeshop.client.data.remote.dto.LoginRequestDto;
+import com.coffeeshop.client.data.remote.dto.OrderResponseDto;
 import com.coffeeshop.client.data.remote.dto.ProductDto;
 import com.coffeeshop.client.data.remote.dto.RegisterRequestDto;
 import com.coffeeshop.client.data.remote.dto.RegisterResponseDto;
@@ -28,4 +30,10 @@ public interface ApiService {
 
     @GET("products")
     Call<List<ProductDto>> getProducts();
+
+    @POST("orders")
+    Call<OrderResponseDto> createOrder(@Body CreateOrderRequestDto body);
+
+    @GET("orders/my")
+    Call<List<OrderResponseDto>> getMyOrders();
 }

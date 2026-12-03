@@ -302,4 +302,18 @@
     <string name="cart_undo">Hoàn tác</string>
     <string name="cart_unavailable_removed">Một số món đã ngừng bán và được bỏ khỏi giỏ</string>
     <string name="cart_estimated_price_note">Giá size/topping là giá tạm tính tại app</string>
+    <string name="checkout_backend_total_note">Tổng cuối cùng do hệ thống tính khi đặt hàng</string>
+    <string name="checkout_login_returned">Đã đăng nhập, bấm Đặt hàng để tiếp tục</string>
+    <string name="checkout_placing_order">Đang đặt hàng...</string>
+    <string name="menu_cart_button">Giỏ hàng</string>
+    <string name="menu_cart_button_count">Giỏ hàng (%1$d)</string>
+    <string name="cart_select_all">Tất cả</string>
+    <string name="cart_select_item">Chọn món này để đặt</string>
+    <string name="cart_subtotal_selected">Tạm tính (%1$d ly đã chọn)</string>
+    <string name="cart_checkout_count">Thanh toán (%1$d)</string>
+    <string name="cart_none_selected">Chưa chọn món nào để đặt</string>
+    <string name="cart_confirm_remove_title">Xoá món</string>
+    <string name="cart_confirm_remove_message">Bạn có muốn xoá \"%1$s\" khỏi giỏ hàng không?</string>
+    <string name="cart_confirm_remove_yes">Có</string>
+    <string name="cart_confirm_remove_no">Không</string>
 </resources>

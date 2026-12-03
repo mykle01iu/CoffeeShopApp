@@ -337,6 +337,13 @@
                     android:textStyle="bold"
                     tools:text="60.000đ" />
             </LinearLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/checkout_backend_total_note"
+                android:textColor="@color/coffee_muted"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <!-- Place order -->

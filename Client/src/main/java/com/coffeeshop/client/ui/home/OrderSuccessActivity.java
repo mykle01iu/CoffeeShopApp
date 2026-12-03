@@ -12,8 +12,6 @@ import com.coffeeshop.client.model.Order;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 
-import java.text.NumberFormat;
-import java.util.Locale;
 
 public class OrderSuccessActivity extends Activity {
 
@@ -32,7 +30,7 @@ public class OrderSuccessActivity extends Activity {
 
         if (order != null) {
             codeText.setText(order.id);
-            totalText.setText(NumberFormat.getIntegerInstance(new Locale("vi", "VN")).format(order.total) + "đ");
+            totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(order.total));
         } else if (orderId != null) {
             codeText.setText(orderId);
         }
@@ -45,11 +43,18 @@ public class OrderSuccessActivity extends Activity {
         });
 
         Button btnBackToHome = findViewById(R.id.btnBackToHome);
-        btnBackToHome.setOnClickListener(v -> {
-            Intent intent = new Intent(this, HomeActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-            finish();
-        });
+        btnBackToHome.setOnClickListener(v -> navigateHome());
+    }
+
+    @Override
+    public void onBackPressed() {
+        navigateHome();
+    }
+
+    private void navigateHome() {
+        Intent intent = new Intent(this, HomeActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
     }
 }

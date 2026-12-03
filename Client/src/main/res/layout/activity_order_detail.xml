@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_weight="1"
-                android:text="Chi tiáº¿t Ä‘Æ¡n hÃ ng"
+                android:text="Chi tiết đơn hàng"
                 android:textColor="@color/coffee_text"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -89,7 +89,7 @@
                 android:paddingEnd="14dp"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                tools:text="ÄANG CHUáº¨N Bá»Š" />
+                tools:text="ĐANG CHUẨN BỊ" />
         </LinearLayout>
 
         <!-- Items Container -->
@@ -98,7 +98,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:layout_marginStart="4dp"
-            android:text="MÃ³n Ä‘Ã£ Ä‘áº·t"
+            android:text="Món đã đặt"
             android:textColor="@color/coffee_brown"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -116,7 +116,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:layout_marginStart="4dp"
-            android:text="ThÃ´ng tin giao hÃ ng"
+            android:text="Thông tin giao hàng"
             android:textColor="@color/coffee_brown"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -145,7 +145,7 @@
                 android:layout_marginTop="6dp"
                 android:textColor="@color/coffee_muted"
                 android:textSize="13sp"
-                tools:text="Thanh toÃ¡n: Tiá»n máº·t khi nháº­n hÃ ng" />
+                tools:text="Thanh toán: Tiền mặt khi nhận hàng" />
         </LinearLayout>
 
         <!-- Cost Summary -->
@@ -154,7 +154,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:layout_marginStart="4dp"
-            android:text="TÃ³m táº¯t thanh toÃ¡n"
+            android:text="Tóm tắt thanh toán"
             android:textColor="@color/coffee_brown"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -176,7 +176,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Táº¡m tÃ­nh"
+                    android:text="Tạm tính"
                     android:textColor="@color/coffee_muted"
                     android:textSize="14sp" />
 
@@ -187,7 +187,7 @@
                     android:textColor="@color/coffee_text"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    tools:text="78.000Ä‘" />
+                    tools:text="78.000đ" />
             </LinearLayout>
 
             <LinearLayout
@@ -200,7 +200,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="PhÃ­ giao hÃ ng"
+                    android:text="Phí giao hàng"
                     android:textColor="@color/coffee_muted"
                     android:textSize="14sp" />
 
@@ -208,7 +208,7 @@
                     android:id="@+id/detailShippingText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="15.000Ä‘"
+                    android:text="15.000đ"
                     android:textColor="@color/coffee_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -225,7 +225,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Giáº£m giÃ¡"
+                    android:text="Giảm giá"
                     android:textColor="@color/coffee_muted"
                     android:textSize="14sp" />
 
@@ -233,7 +233,7 @@
                     android:id="@+id/detailDiscountText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="-0Ä‘"
+                    android:text="-0đ"
                     android:textColor="#43A047"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -256,7 +256,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Tá»•ng cá»™ng"
+                    android:text="Tổng cộng"
                     android:textColor="@color/coffee_text"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -268,7 +268,7 @@
                     android:textColor="@color/coffee_accent"
                     android:textSize="20sp"
                     android:textStyle="bold"
-                    tools:text="93.000Ä‘" />
+                    tools:text="93.000đ" />
             </LinearLayout>
 
             <!-- Loyalty Points Banner -->
@@ -284,7 +284,7 @@
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:visibility="gone"
-                tools:text="TÃ­ch lÅ©y Ä‘Æ°á»£c +9 Ä‘iá»ƒm" />
+                tools:text="Tích lũy được +9 điểm" />
         </LinearLayout>
 
         <!-- Bottom Action Buttons -->
@@ -299,7 +299,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:background="@drawable/bg_filter_button"
-                android:text="Há»§y Ä‘Æ¡n hÃ ng"
+                android:text="Hủy đơn hàng"
                 android:textAllCaps="false"
                 android:textColor="@color/coffee_error"
                 android:textSize="15sp"
@@ -312,7 +312,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_primary_button"
-                android:text="Äáº·t láº¡i Ä‘Æ¡n nÃ y"
+                android:text="Đặt lại đơn này"
                 android:textAllCaps="false"
                 android:textColor="@color/coffee_surface"
                 android:textSize="15sp"

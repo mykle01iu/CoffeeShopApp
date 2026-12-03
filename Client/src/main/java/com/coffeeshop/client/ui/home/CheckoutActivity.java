@@ -2,6 +2,8 @@ package com.coffeeshop.client.ui.home;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -16,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.data.OrderRepository;
+import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.data.VoucherRepository;
 import com.coffeeshop.client.model.Order;
 import com.coffeeshop.client.model.Address;
@@ -25,12 +28,12 @@ import com.coffeeshop.client.model.Voucher;
 import com.coffeeshop.client.model.VoucherType;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.auth.LoginActivity;
+import com.google.android.material.snackbar.Snackbar;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 
 public class CheckoutActivity extends AppCompatActivity {
+    private static final int REQUEST_LOGIN = 701;
 
     private TextView addressText, voucherText, subtotalText, shippingText, discountText, totalText;
     private Address deliveryInfo;
@@ -40,11 +43,18 @@ public class CheckoutActivity extends AppCompatActivity {
     private EditText noteInput;
 
     private Voucher selectedVoucher = null;
+    private boolean placing;
+    private int previousRequestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_checkout);
+        if (CartRepository.getSelectedItems(this).isEmpty()) {
+            Toast.makeText(this, "Chưa chọn món nào để đặt", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         SystemInsets.apply(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
@@ -94,6 +104,14 @@ public class CheckoutActivity extends AppCompatActivity {
         super.onSaveInstanceState(out);
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_LOGIN && resultCode == RESULT_OK && SessionManager.isLoggedIn(this)) {
+            Snackbar.make(findViewById(android.R.id.content), R.string.checkout_login_returned, Snackbar.LENGTH_LONG).show();
+        }
+    }
+
     private void changeDeliveryInfo() {
         if (AddressRepository.get(this).getAddresses().isEmpty()) {
             AddressDialogs.showForm(this, null, a -> { deliveryInfo=a; renderDeliveryInfo(); });
@@ -131,7 +149,7 @@ public class CheckoutActivity extends AppCompatActivity {
         String preselectedCode = VoucherRepository.getSelectedVoucherCode(this);
         if (preselectedCode != null && !preselectedCode.isEmpty()) {
             Voucher v = VoucherRepository.getVoucherByCode(preselectedCode);
-            int subtotal = CartRepository.subtotal(this);
+            int subtotal = CartRepository.selectedSubtotal(this);
             if (v != null && VoucherRepository.validate(this, v.code, subtotal) == null) {
                 selectedVoucher = v;
             }
@@ -139,7 +157,7 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     private void openVoucherPicker() {
-        int subtotal = CartRepository.subtotal(this);
+        int subtotal = CartRepository.selectedSubtotal(this);
         VoucherPickerBottomSheet picker = new VoucherPickerBottomSheet(subtotal, voucher -> {
             selectedVoucher = voucher;
             if (voucher != null) {
@@ -151,7 +169,7 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     private void calculateSummary() {
-        int subtotal = CartRepository.subtotal(this);
+        int subtotal = CartRepository.selectedSubtotal(this);
         int shipping = 15000;
 
         if (selectedVoucher != null) {
@@ -190,6 +208,17 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     private void performPlaceOrder() {
+        if (placing) return;
+        if (CartRepository.getSelectedItems(this).isEmpty()) {
+            Toast.makeText(this, "Chưa chọn món nào để đặt", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        if (!SessionManager.isLoggedIn(this)) {
+            openLoginForResult();
+            return;
+        }
+
         PaymentMethod method = PaymentMethod.CASH;
         int checkedId = paymentGroup.getCheckedRadioButtonId();
         if (checkedId == R.id.radioWallet) {
@@ -200,21 +229,58 @@ public class CheckoutActivity extends AppCompatActivity {
 
         if (deliveryInfo == null) return;
         String note = noteInput.getText().toString().trim();
-        String voucherCode = selectedVoucher != null ? selectedVoucher.code : null;
-
-        Order order = OrderRepository.placeOrder(this, method, deliveryInfo, note, voucherCode);
-
-        if (order != null) {
-            if (selectedVoucher != null) {
-                String todayStr = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
-                VoucherRepository.markUsed(this, selectedVoucher.code, todayStr);
+        startPlacingState();
+        OrderRepository.placeOrderRemote(this, method, deliveryInfo, note, new OrderRepository.PlaceOrderCallback() {
+            @Override
+            public void onSuccess(Order order) {
+                if (isFinishing() || isDestroyed()) return;
+                placing = false;
+                restorePlaceOrderButton();
+                restoreOrientation();
+                Intent intent = new Intent(CheckoutActivity.this, OrderSuccessActivity.class);
+                intent.putExtra("orderId", order.id);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                startActivity(intent);
+                finish();
             }
 
-            Intent intent = new Intent(this, OrderSuccessActivity.class);
-            intent.putExtra("orderId", order.id);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-            finish();
-        }
+            @Override
+            public void onError(String message, boolean authExpired) {
+                if (isFinishing() || isDestroyed()) return;
+                placing = false;
+                restorePlaceOrderButton();
+                restoreOrientation();
+                Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show();
+                if (authExpired) openLoginForResult();
+            }
+        });
+    }
+
+    private void openLoginForResult() {
+        Intent login = new Intent(this, LoginActivity.class);
+        login.putExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, true);
+        startActivityForResult(login, REQUEST_LOGIN);
+    }
+
+    private void startPlacingState() {
+        placing = true;
+        previousRequestedOrientation = getRequestedOrientation();
+        int orientation = getResources().getConfiguration().orientation;
+        setRequestedOrientation(orientation == Configuration.ORIENTATION_LANDSCAPE
+                ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        btnPlaceOrder.setEnabled(false);
+        btnPlaceOrder.setAlpha(0.6f);
+        btnPlaceOrder.setText(R.string.checkout_placing_order);
+    }
+
+    private void restorePlaceOrderButton() {
+        btnPlaceOrder.setEnabled(deliveryInfo != null);
+        btnPlaceOrder.setAlpha(deliveryInfo != null ? 1f : 0.55f);
+        btnPlaceOrder.setText(R.string.checkout_place_order_button);
+    }
+
+    private void restoreOrientation() {
+        setRequestedOrientation(previousRequestedOrientation);
     }
 }
