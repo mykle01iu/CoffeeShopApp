@@ -29,6 +29,15 @@ android {
         targetSdk 35
         versionCode 1
         versionName '1.0'
+
+        // Địa chỉ backend. Emulator thường: http://10.0.2.2:8080/api/
+        // Emulator dùng "adb reverse tcp:8080 tcp:8080": http://127.0.0.1:8080/api/
+        // Điện thoại thật: http://<IP-LAN-máy-chạy-backend>:8080/api/
+        buildConfigField 'String', 'BASE_URL', '"http://10.0.2.2:8080/api/"'
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {

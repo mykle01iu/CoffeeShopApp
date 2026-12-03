@@ -48,8 +48,12 @@ public class ProductListActivity extends Activity {
         empty.findViewById(R.id.resetFilters).setOnClickListener(v -> { search.setText(""); viewModel.clearFilters(); });
     }
     private void buildChips() {
-        for(int label:categoryLabels) {
-            String category=getString(label);
+        java.util.List<String> categoryNames=new java.util.ArrayList<>();
+        if(com.coffeeshop.client.catalog.data.CatalogStore.isLoaded()) {
+            categoryNames.add(getString(R.string.category_all_catalog));
+            for(com.coffeeshop.client.catalog.data.CatalogStore.CategoryItem item:com.coffeeshop.client.catalog.data.CatalogStore.getCategories()) categoryNames.add(item.name);
+        } else for(int label:categoryLabels) categoryNames.add(getString(label));
+        for(String category:categoryNames) {
             TextView chip=new TextView(this); chip.setText(category); chip.setTextSize(13); chip.setTypeface(null, Typeface.BOLD); chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(16),0,dp(16),0); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(38)); lp.setMarginEnd(dp(8)); chips.addView(chip,lp);
             chip.setOnClickListener(v -> viewModel.setCategory(category));

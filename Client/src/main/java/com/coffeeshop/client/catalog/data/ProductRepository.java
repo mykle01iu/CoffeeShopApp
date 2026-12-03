@@ -8,7 +8,15 @@ import java.util.List;
 
 public final class ProductRepository {
     private ProductRepository() { }
+
+    /** Sản phẩm từ backend nếu đã tải được, nếu chưa thì dùng danh sách mẫu bên dưới. */
     public static List<Product> getProducts() {
+        if (CatalogStore.isLoaded()) return CatalogStore.getProducts();
+        return getFallbackProducts();
+    }
+
+    /** Danh sách mẫu cũ: dùng khi chưa kết nối được backend và để lấy ảnh/đánh giá theo tên món. */
+    public static List<Product> getFallbackProducts() {
         return Collections.unmodifiableList(Arrays.asList(
             new Product(1, "Nâu đá", "Cà phê", 29000, 4.9f, 35, "Cà phê phin sữa đá đậm đà, thơm ngon mỗi ngày.", R.drawable.nauda),
             new Product(2, "Bạc xỉu", "Cà phê", 35000, 4.8f, 28, "Sữa thơm hòa cùng cà phê dịu nhẹ.", R.drawable.bacxiu),

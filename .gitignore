@@ -26,3 +26,5 @@ application-secrets.yaml
 *.sql.gz
 *.dump
 *.backup
+.gradle-home/
+.android/

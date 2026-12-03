@@ -20,6 +20,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.coffeeshop.client.R;
+import com.coffeeshop.client.data.AuthRepository;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.home.HomeActivity;
@@ -112,7 +113,7 @@ public class RegisterActivity extends Activity {
                 identifierInput.requestFocus();
                 return;
             }
-            if (!AuthValidation.isValidIdentifier(identifier)) {
+            if (!AuthValidation.isValidEmail(identifier)) {
                 showError(emailError, R.string.auth_identifier_invalid);
                 identifierInput.requestFocus();
                 return;
@@ -145,35 +146,27 @@ public class RegisterActivity extends Activity {
             registerArrow.setVisibility(View.GONE);
             registerProgress.setVisibility(View.VISIBLE);
 
-            new Thread(() -> {
-                try {
-                    boolean registered = LocalAuthRepository.register(this, name, identifier, password);
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        if (!registered) {
-                            showError(generalError, R.string.auth_account_exists);
-                            registerButton.setEnabled(true);
-                            registerButton.setAlpha(1.0f);
-                            registerButton.setText(R.string.register_create_button);
-                            registerArrow.setVisibility(View.VISIBLE);
-                            registerProgress.setVisibility(View.GONE);
-                            return;
-                        }
-                        startActivity(new Intent(this, HomeActivity.class));
-                        finish();
-                    });
-                } catch (Exception exception) {
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        showError(generalError, R.string.auth_account_exists);
-                        registerButton.setEnabled(true);
-                        registerButton.setAlpha(1.0f);
-                        registerButton.setText(R.string.register_create_button);
-                        registerArrow.setVisibility(View.VISIBLE);
-                        registerProgress.setVisibility(View.GONE);
-                    });
+            AuthRepository.register(this, name, identifier, password, new AuthRepository.Callback() {
+                @Override
+                public void onSuccess() {
+                    if (isFinishing() || isDestroyed()) return;
+                    Intent home = new Intent(RegisterActivity.this, HomeActivity.class);
+                    home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(home);
+                    finish();
                 }
-            }, "moc-mien-register").start();
+
+                @Override
+                public void onError(String errorMessage) {
+                    if (isFinishing() || isDestroyed()) return;
+                    showErrorDirect(generalError, errorMessage);
+                    registerButton.setEnabled(termsCheckBox.isChecked());
+                    registerButton.setAlpha(termsCheckBox.isChecked() ? 1.0f : 0.5f);
+                    registerButton.setText(R.string.register_create_button);
+                    registerArrow.setVisibility(View.VISIBLE);
+                    registerProgress.setVisibility(View.GONE);
+                }
+            });
         });
     }
 

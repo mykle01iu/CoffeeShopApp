@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.coffeeshop.client.data.CartManager;
 import com.coffeeshop.client.data.CartRepository;
+import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.catalog.data.ProductRepository;
 import com.google.android.material.snackbar.Snackbar;
 import com.coffeeshop.client.data.AddressRepository;
@@ -108,6 +109,7 @@ public class HomeActivity extends Activity {
         productsRecyclerView.setHasFixedSize(true);
         productsRecyclerView.setAdapter(productAdapter);
         setupSearch();
+        ensureCatalogLoaded();
 
         findViewById(R.id.promoOrderButton).setOnClickListener(view -> scrollToProducts());
         findViewById(R.id.popularSeeAll).setOnClickListener(view -> {
@@ -156,6 +158,29 @@ public class HomeActivity extends Activity {
         }
         updateCartBadge();
         updateProducts(currentQuery());
+    }
+
+    /**
+     * Nếu chưa tải được menu từ backend (ví dụ backend chưa chạy lúc mở app) thì thử tải lại.
+     * Tải xong sẽ dựng lại màn hình để mọi danh sách dùng dữ liệu thật.
+     */
+    private void ensureCatalogLoaded() {
+        if (CatalogStore.isLoaded()) return;
+        CatalogStore.load(this, new CatalogStore.LoadCallback() {
+            @Override
+            public void onLoaded() {
+                if (!isFinishing() && !isDestroyed()) recreate();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                Snackbar.make(findViewById(android.R.id.content),
+                                "Đang hiển thị menu mẫu. " + message, Snackbar.LENGTH_INDEFINITE)
+                        .setAction("Thử lại", view -> ensureCatalogLoaded())
+                        .show();
+            }
+        });
     }
 
     @Override
