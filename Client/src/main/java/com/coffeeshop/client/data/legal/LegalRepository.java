@@ -1,3 +1,4 @@
+// Dữ liệu mẫu tĩnh – giữ trong code, sẽ chuyển sang backend sau.
 package com.coffeeshop.client.data.legal;
 
 import com.coffeeshop.client.data.support.SupportInfo;

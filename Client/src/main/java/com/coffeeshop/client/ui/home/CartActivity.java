@@ -145,7 +145,7 @@ public class CartActivity extends Activity {
         selectAll.setChecked(!empty && selectedKeys.size() == items.size());
         if (!empty) {
             int selectedQuantity = CartRepository.selectedQuantity(this);
-            subtotalText.setText(MoneyFormat.format(CartRepository.selectedSubtotal(this)));
+            subtotalText.setText(MoneyFormat.format(this, CartRepository.selectedSubtotal(this)));
             subtotalLabel.setText(getString(R.string.cart_subtotal_selected, selectedQuantity));
             checkoutButton.setText(getString(R.string.cart_checkout_count, selectedQuantity));
             boolean canCheckout = !selectedKeys.isEmpty();
@@ -237,7 +237,7 @@ public class CartActivity extends Activity {
         @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
             CartItem item = items.get(position);
             holder.name.setText(item.product.name);
-            holder.price.setText(MoneyFormat.format(item.getLineTotal()));
+            holder.price.setText(MoneyFormat.format(holder.itemView.getContext(), item.getLineTotal()));
             holder.qty.setText(String.valueOf(item.quantity));
             holder.image.setImageResource(item.product.imageRes);
             String summary = item.getOptionSummary(holder.itemView.getContext());

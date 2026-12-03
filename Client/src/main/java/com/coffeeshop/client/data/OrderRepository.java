@@ -20,6 +20,7 @@ import com.coffeeshop.client.model.OrderLine;
 import com.coffeeshop.client.model.OrderMapper;
 import com.coffeeshop.client.model.OrderStatus;
 import com.coffeeshop.client.model.PaymentMethod;
+import com.coffeeshop.client.ui.common.NetworkUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -72,11 +73,12 @@ public final class OrderRepository {
 
     public static void fetchMyOrders(Context context, OrdersCallback callback) {
         Context app = context.getApplicationContext();
+        if (!NetworkUtils.isOnline(app)) { callback.onError(app.getString(R.string.offline_message), false); return; }
         ApiClient.get(app).getMyOrders().enqueue(new retrofit2.Callback<List<OrderResponseDto>>() {
             @Override public void onResponse(Call<List<OrderResponseDto>> call, Response<List<OrderResponseDto>> response) {
-                if (response.code() == 401 || response.code() == 403) { expire(app, callback); return; }
+                if (response.code() == 401) { callback.onError(app.getString(R.string.session_expired_message), true); return; }
                 if (!response.isSuccessful() || response.body() == null) {
-                    callback.onError(ApiErrors.fromResponse(response, "Không tải được danh sách đơn hàng"), false); return;
+                    callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.order_fetch_error)), false); return;
                 }
                 List<Order> mapped = new ArrayList<>();
                 Map<String, Long> ids = new HashMap<>();
@@ -92,7 +94,7 @@ public final class OrderRepository {
                 callback.onSuccess(Collections.unmodifiableList(new ArrayList<>(mapped)));
             }
             @Override public void onFailure(Call<List<OrderResponseDto>> call, Throwable t) {
-                callback.onError(ApiErrors.fromFailure(t), false);
+                if (!call.isCanceled()) callback.onError(ApiErrors.fromFailure(t), false);
             }
         });
     }
@@ -104,36 +106,38 @@ public final class OrderRepository {
 
     public static void fetchOrderHistory(Context context, long backendId, HistoryCallback callback) {
         Context app = context.getApplicationContext();
+        if (!NetworkUtils.isOnline(app)) { callback.onError(app.getString(R.string.offline_message), false); return; }
         ApiClient.get(app).getOrderHistory(backendId).enqueue(new retrofit2.Callback<List<OrderStatusHistoryDto>>() {
             @Override public void onResponse(Call<List<OrderStatusHistoryDto>> call, Response<List<OrderStatusHistoryDto>> response) {
-                if (response.code() == 401 || response.code() == 403) { SessionManager.clear(app); clearCache(); callback.onError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", true); return; }
-                if (!response.isSuccessful() || response.body() == null) { callback.onError(ApiErrors.fromResponse(response, "Không tải được lịch sử trạng thái"), false); return; }
+                if (response.code() == 401) { callback.onError(app.getString(R.string.session_expired_message), true); return; }
+                if (!response.isSuccessful() || response.body() == null) { callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.order_history_fetch_error)), false); return; }
                 callback.onSuccess(response.body());
             }
-            @Override public void onFailure(Call<List<OrderStatusHistoryDto>> call, Throwable t) { callback.onError(ApiErrors.fromFailure(t), false); }
+            @Override public void onFailure(Call<List<OrderStatusHistoryDto>> call, Throwable t) { if (!call.isCanceled()) callback.onError(ApiErrors.fromFailure(t), false); }
         });
     }
 
     private static void expire(Context context, OrdersCallback callback) {
         SessionManager.clear(context); clearCache();
-        callback.onError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", true);
+        callback.onError(context.getString(R.string.session_expired_message), true);
     }
 
     public static void placeOrderRemote(Context context, PaymentMethod method, Address delivery, String note,
                                         int shippingFee, int discount, String voucherCode, PlaceOrderCallback callback) {
         Context app = context.getApplicationContext();
+        if (!NetworkUtils.isOnline(app)) { callback.onError(app.getString(R.string.offline_message), false); return; }
         List<OrderLine> lines = CartRepository.toSelectedOrderItems(app);
-        if (lines.isEmpty()) { callback.onError("Chưa chọn món nào để đặt", false); return; }
-        if (lines.size() > 50) { callback.onError("Giỏ tối đa 50 món", false); return; }
+        if (lines.isEmpty()) { callback.onError(app.getString(R.string.checkout_no_selected_items), false); return; }
+        if (lines.size() > 50) { callback.onError(app.getString(R.string.cart_limit_products), false); return; }
         List<CartItem> cartItems = new ArrayList<>(CartRepository.getSelectedItems(app));
         String accountEmail = SessionManager.getEmail(app);
         List<CreateOrderRequestDto.Item> requestItems = new ArrayList<>();
         for (OrderLine line : lines) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
         ApiClient.get(app).createOrder(new CreateOrderRequestDto(requestItems)).enqueue(new retrofit2.Callback<OrderResponseDto>() {
             @Override public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
-                if (response.code() == 401 || response.code() == 403) { SessionManager.clear(app); clearCache(); callback.onError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", true); return; }
+                if (response.code() == 401) { callback.onError(app.getString(R.string.session_expired_message), true); return; }
                 OrderResponseDto dto = response.body();
-                if (!response.isSuccessful() || dto == null || dto.id == null) { callback.onError(orderError(response), false); return; }
+                if (!response.isSuccessful() || dto == null || dto.id == null) { callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.order_create_error)), false); return; }
                 String receiver = delivery == null ? "" : delivery.receiverName;
                 String phone = delivery == null ? "" : delivery.phone;
                 String address = delivery == null ? "" : delivery.getFullAddress();
@@ -148,23 +152,8 @@ public final class OrderRepository {
                 CartRepository.removeSelected(app);
                 callback.onSuccess(order);
             }
-            @Override public void onFailure(Call<OrderResponseDto> call, Throwable t) { callback.onError(ApiErrors.fromFailure(t), false); }
+            @Override public void onFailure(Call<OrderResponseDto> call, Throwable t) { if (!call.isCanceled()) callback.onError(ApiErrors.fromFailure(t), false); }
         });
-    }
-
-    private static String orderError(Response<?> response) {
-        String msg = ApiErrors.fromResponse(response, "Không thể tạo đơn hàng. Vui lòng thử lại.");
-        switch (msg) {
-            case "San pham bi trung trong don": return "Sản phẩm bị trùng trong đơn";
-            case "San pham hoac so luong khong hop le": return "Sản phẩm hoặc số lượng không hợp lệ";
-            case "Danh sach san pham khong hop le": return "Danh sách sản phẩm không hợp lệ";
-            case "Khong tim thay san pham": return "Không tìm thấy sản phẩm";
-            case "San pham dang ngung ban": return "Sản phẩm đang ngừng bán";
-            default: break;
-        }
-        if (response.code() == 404) return "Không tìm thấy sản phẩm";
-        if (response.code() == 409) return "Sản phẩm đang ngừng bán";
-        return msg;
     }
 
     public static synchronized CartRepository.ChangeResult reorder(Context context, Order order) {

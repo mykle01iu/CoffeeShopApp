@@ -22,12 +22,22 @@ final class AuthInterceptor implements Interceptor {
     public Response intercept(Chain chain) throws IOException {
         Request original = chain.request();
         String token = SessionManager.getToken(appContext);
-        if (token == null || token.isEmpty() || original.header("Authorization") != null) {
-            return chain.proceed(original);
+        Request authorized = original;
+        if (token != null && !token.isEmpty() && original.header("Authorization") == null) {
+            authorized = original.newBuilder().header("Authorization", "Bearer " + token).build();
         }
-        Request authorized = original.newBuilder()
-                .header("Authorization", "Bearer " + token)
-                .build();
-        return chain.proceed(authorized);
+        return expireIfNeeded(chain.proceed(authorized), authorized);
+    }
+
+    private Response expireIfNeeded(Response response, Request request) {
+        String path = request.url().encodedPath();
+        boolean authEndpoint = path.contains("/auth/");
+        if (response.code() == 401 && request.header("Authorization") != null && !authEndpoint) {
+            SessionManager.clear(appContext);
+            com.coffeeshop.client.data.OrderRepository.clearCache();
+            com.coffeeshop.client.ui.auth.LocalAuthRepository.logout(appContext);
+            SessionManager.markExpired(appContext, true);
+        }
+        return response;
     }
 }

@@ -1,9 +1,9 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+﻿<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/coffee_cream"
-    android:fillViewport="true"
-    android:overScrollMode="never">
+>
+    <ScrollView android:id="@+id/profileContent" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/coffee_cream" android:fillViewport="true" android:overScrollMode="never">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -717,3 +717,5 @@
             android:textStyle="bold" />
     </LinearLayout>
 </ScrollView>
+    <include android:id="@+id/profileStateView" layout="@layout/view_state" android:visibility="gone" />
+</FrameLayout>

@@ -1,3 +1,4 @@
+// Dữ liệu mẫu tĩnh – giữ trong code, sẽ chuyển sang backend sau.
 package com.coffeeshop.client.data.payment;
 
 import androidx.lifecycle.LiveData;
@@ -152,7 +153,7 @@ public class PaymentRepository {
         int sum = 0;
         boolean alternate = false;
         for (int i = clean.length() - 1; i >= 0; i--) {
-            int n = Integer.parseInt(clean.substring(i, i + 1));
+            int n = clean.charAt(i) - '0';
             if (alternate) {
                 n *= 2;
                 if (n > 9) n = (n % 10) + 1;

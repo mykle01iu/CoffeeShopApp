@@ -20,6 +20,7 @@ import com.coffeeshop.client.ui.auth.LoginActivity;
 import com.coffeeshop.client.model.OrderStatusUi;
 import com.coffeeshop.client.ui.common.MoneyFormat;
 import com.coffeeshop.client.ui.common.AuthExpiredHelper;
+import com.coffeeshop.client.ui.common.UiGuard;
 import com.google.android.material.snackbar.Snackbar;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
@@ -133,8 +134,8 @@ public class OrdersActivity extends Activity {
         boolean hasData = !OrderRepository.getOrders(this).isEmpty();
         if (!hasData) showState(State.LOADING);
         OrderRepository.fetchMyOrders(this, new OrderRepository.OrdersCallback() {
-            @Override public void onSuccess(List<Order> orders) { loading=false; if (!isFinishing() && !isDestroyed()) { swipeRefresh.setRefreshing(false); selectFilter(selectedFilter); } }
-            @Override public void onError(String message, boolean authExpired) { loading=false; if (!isFinishing() && !isDestroyed()) { swipeRefresh.setRefreshing(false); if (authExpired) { showState(State.NOT_LOGGED_IN); AuthExpiredHelper.handle(OrdersActivity.this, message, REQUEST_LOGIN); } else if (hasData) { selectFilter(selectedFilter); Toast.makeText(OrdersActivity.this, message, Toast.LENGTH_LONG).show(); } else showState(State.ERROR); } }
+            @Override public void onSuccess(List<Order> orders) { loading=false; if (UiGuard.isAlive(OrdersActivity.this)) { swipeRefresh.setRefreshing(false); selectFilter(selectedFilter); } }
+            @Override public void onError(String message, boolean authExpired) { loading=false; if (UiGuard.isAlive(OrdersActivity.this)) { swipeRefresh.setRefreshing(false); if (authExpired) { showState(State.NOT_LOGGED_IN); AuthExpiredHelper.handle(OrdersActivity.this, message, REQUEST_LOGIN); } else if (hasData) { selectFilter(selectedFilter); Toast.makeText(OrdersActivity.this, message, Toast.LENGTH_LONG).show(); } else showState(State.ERROR); } }
         });
     }
 
@@ -235,7 +236,7 @@ public class OrdersActivity extends Activity {
             Order order = items.get(position);
             h.code.setText(order.id);
             h.date.setText(order.createdAt);
-            h.total.setText(MoneyFormat.format(order.total));
+            h.total.setText(MoneyFormat.format(h.itemView.getContext(), order.total));
 
             StringBuilder summary = new StringBuilder();
             int totalCount = 0;
@@ -250,7 +251,7 @@ public class OrdersActivity extends Activity {
                 }
             }
             h.summary.setText(summary.toString());
-            h.itemCount.setText(totalCount + " món");
+            h.itemCount.setText(h.itemView.getContext().getString(R.string.order_item_count_format, totalCount));
 
             h.statusChip.setText(h.itemView.getContext().getString(OrderStatusUi.labelRes(order.status)));
             h.statusChip.setBackgroundColor(OrderStatusUi.background(order.status));

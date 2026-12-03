@@ -22,6 +22,8 @@ import com.coffeeshop.client.catalog.data.ProductRepository;
 import com.coffeeshop.client.ui.common.MoneyFormat;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.common.StateView;
+import com.coffeeshop.client.catalog.data.CatalogStore;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -31,7 +33,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MenuActivity extends Activity {
-    private final List<DrinkProduct> products = MenuCatalog.getProducts();
+    private List<DrinkProduct> products = MenuCatalog.getProducts();
     private final Map<String, Boolean> favorites = new LinkedHashMap<>();
     private android.content.SharedPreferences preferences;
     private LinearLayout productRows;
@@ -39,6 +41,7 @@ public class MenuActivity extends Activity {
     private TextView emptyState;
     private String category = "all";
     private TextView selectedChip;
+    private StateView catalogState;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,10 +59,12 @@ public class MenuActivity extends Activity {
         productRows = findViewById(R.id.menuProductRows);
         resultCount = findViewById(R.id.menuResultCount);
         emptyState = findViewById(R.id.menuEmptyState);
+        catalogState = new StateView(findViewById(R.id.menuCatalogState));
         loadState();
         createCategories();
         setupSearch();
-        renderProducts("");
+        if (CatalogStore.isLoaded()) { products = MenuCatalog.getProducts(); renderProducts(""); catalogState.showContent(); }
+        else { productRows.setVisibility(View.GONE); catalogState.showLoading(); ensureCatalogLoaded(); }
         setupNavigation();
     }
 
@@ -67,6 +72,16 @@ public class MenuActivity extends Activity {
     protected void onResume() {
         super.onResume();
         updateCartButton();
+        if (!CatalogStore.isLoaded()) ensureCatalogLoaded();
+    }
+
+    private void ensureCatalogLoaded() {
+        if (CatalogStore.isLoaded()) { products=MenuCatalog.getProducts(); catalogState.showContent(); createCategories(); renderProducts(currentQuery()); return; }
+        catalogState.showLoading(); productRows.setVisibility(View.GONE);
+        CatalogStore.load(this, new CatalogStore.LoadCallback() {
+            @Override public void onLoaded() { if (!isFinishing() && !isDestroyed()) { products=MenuCatalog.getProducts(); catalogState.showContent(); createCategories(); renderProducts(currentQuery()); } }
+            @Override public void onError(String message) { if (!isFinishing() && !isDestroyed()) catalogState.showError(message, view -> ensureCatalogLoaded()); }
+        });
     }
 
     /** Hiển thị "Giỏ hàng (n)" với n là tổng số ly trong giỏ. */
@@ -199,7 +214,7 @@ public class MenuActivity extends Activity {
         com.coffeeshop.client.catalog.model.Product catalogProduct = null;
         for (com.coffeeshop.client.catalog.model.Product candidate : ProductRepository.getProducts()) if (candidate.id == productId) catalogProduct = candidate;
         int shownPrice = catalogProduct == null ? product.priceVnd : new com.coffeeshop.client.model.CartItem(catalogProduct, com.coffeeshop.client.data.OptionsConfig.forProduct(catalogProduct).defaults(this), 1).getUnitPrice();
-        price.setText(MoneyFormat.format(shownPrice));
+        price.setText(MoneyFormat.format(this, shownPrice));
         price.setTypeface(FontUtils.inter(this, 700));
         ImageButton favorite = card.findViewById(R.id.favoriteDrinkButton);
         updateFavoriteIcon(favorite, product);

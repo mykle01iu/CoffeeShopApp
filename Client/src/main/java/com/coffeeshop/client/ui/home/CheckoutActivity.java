@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -19,6 +21,7 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.data.OrderRepository;
 import com.coffeeshop.client.data.session.SessionManager;
+import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.data.VoucherRepository;
 import com.coffeeshop.client.model.Order;
 import com.coffeeshop.client.model.Address;
@@ -28,6 +31,10 @@ import com.coffeeshop.client.model.Voucher;
 import com.coffeeshop.client.model.VoucherType;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import com.coffeeshop.client.ui.common.UiGuard;
+import com.coffeeshop.client.ui.auth.AuthValidation;
+import com.coffeeshop.client.ui.common.AuthExpiredHelper;
 import com.coffeeshop.client.ui.auth.LoginActivity;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -35,7 +42,7 @@ import com.google.android.material.snackbar.Snackbar;
 public class CheckoutActivity extends AppCompatActivity {
     private static final int REQUEST_LOGIN = 701;
 
-    private TextView addressText, voucherText, subtotalText, shippingText, discountText, totalText;
+    private TextView addressText, voucherText, subtotalText, shippingText, discountText, totalText, noteError;
     private Address deliveryInfo;
     private Button btnPlaceOrder;
     private RadioGroup paymentGroup;
@@ -51,7 +58,7 @@ public class CheckoutActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_checkout);
         if (CartRepository.getSelectedItems(this).isEmpty()) {
-            Toast.makeText(this, "Chưa chọn món nào để đặt", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.checkout_no_selected_items, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -75,6 +82,15 @@ public class CheckoutActivity extends AppCompatActivity {
         radioWallet = findViewById(R.id.radioWallet);
         radioCard = findViewById(R.id.radioCard);
         noteInput = findViewById(R.id.checkoutNoteInput);
+        TextView noteCounter = findViewById(R.id.checkoutNoteCounter);
+        noteError = findViewById(R.id.checkoutNoteError);
+        updateNoteCounter(noteCounter);
+        noteInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s,int start,int count,int after) { }
+            @Override public void onTextChanged(CharSequence s,int start,int before,int count) { updateNoteCounter(noteCounter); noteError.setVisibility(View.GONE); }
+            @Override public void afterTextChanged(Editable s) { }
+        });
+        pruneUnavailableAfterCatalogLoad();
 
         subtotalText = findViewById(R.id.summarySubtotalText);
         shippingText = findViewById(R.id.summaryShippingText);
@@ -175,7 +191,7 @@ public class CheckoutActivity extends AppCompatActivity {
         if (selectedVoucher != null) {
             String validationError = VoucherRepository.validate(this, selectedVoucher.code, subtotal);
             if (validationError != null) {
-                Toast.makeText(this, "Mã " + selectedVoucher.code + " không còn áp dụng được cho đơn này", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getString(R.string.checkout_voucher_invalid, selectedVoucher.code), Toast.LENGTH_LONG).show();
                 selectedVoucher = null;
                 VoucherRepository.clearSelectedVoucherCode(this);
             }
@@ -189,7 +205,7 @@ public class CheckoutActivity extends AppCompatActivity {
 
 
         if (selectedVoucher != null) {
-            voucherText.setText(selectedVoucher.code + " (-" + com.coffeeshop.client.ui.common.MoneyFormat.format(discount) + ") ✖");
+            voucherText.setText(selectedVoucher.code + " (-" + com.coffeeshop.client.ui.common.MoneyFormat.format(this, discount) + ") ✖");
             voucherText.setOnClickListener(v -> {
                 selectedVoucher = null;
                 VoucherRepository.clearSelectedVoucherCode(this);
@@ -197,20 +213,20 @@ public class CheckoutActivity extends AppCompatActivity {
                 findViewById(R.id.checkoutVoucherRow).setOnClickListener(view -> openVoucherPicker());
             });
         } else {
-            voucherText.setText("Chọn hoặc nhập mã ›");
+            voucherText.setText(R.string.checkout_choose_voucher);
             findViewById(R.id.checkoutVoucherRow).setOnClickListener(v -> openVoucherPicker());
         }
 
-        subtotalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(subtotal));
-        shippingText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(shipping));
-        discountText.setText("-" + com.coffeeshop.client.ui.common.MoneyFormat.format(discount));
-        totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(total));
+        subtotalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, subtotal));
+        shippingText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, shipping));
+        discountText.setText("-" + com.coffeeshop.client.ui.common.MoneyFormat.format(this, discount));
+        totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, total));
     }
 
     private void performPlaceOrder() {
         if (placing) return;
         if (CartRepository.getSelectedItems(this).isEmpty()) {
-            Toast.makeText(this, "Chưa chọn món nào để đặt", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.checkout_no_selected_items, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -229,6 +245,16 @@ public class CheckoutActivity extends AppCompatActivity {
 
         if (deliveryInfo == null) return;
         String note = noteInput.getText().toString().trim();
+        AuthValidation.Error noteValidation = AuthValidation.validateNote(note, 200);
+        if (noteValidation != null) {
+            noteError.setText(AuthValidation.messageRes(noteValidation));
+            noteError.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (!NetworkUtils.isOnline(this)) {
+            Snackbar.make(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
+            return;
+        }
         startPlacingState();
         int shippingFee = 15000;
         int subtotal = CartRepository.selectedSubtotal(this);
@@ -238,7 +264,7 @@ public class CheckoutActivity extends AppCompatActivity {
         OrderRepository.placeOrderRemote(this, method, deliveryInfo, note, shippingFee, discount, voucherCode, new OrderRepository.PlaceOrderCallback() {
             @Override
             public void onSuccess(Order order) {
-                if (isFinishing() || isDestroyed()) return;
+                if (!UiGuard.isAlive(CheckoutActivity.this)) return;
                 placing = false;
                 restorePlaceOrderButton();
                 restoreOrientation();
@@ -251,12 +277,16 @@ public class CheckoutActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message, boolean authExpired) {
-                if (isFinishing() || isDestroyed()) return;
+                if (!UiGuard.isAlive(CheckoutActivity.this)) return;
                 placing = false;
                 restorePlaceOrderButton();
                 restoreOrientation();
-                Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show();
-                if (authExpired) openLoginForResult();
+                if (authExpired) {
+                    AuthExpiredHelper.handle(CheckoutActivity.this, message, REQUEST_LOGIN);
+                } else {
+                    Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.state_retry, v -> performPlaceOrder()).show();
+                }
             }
         });
     }
@@ -287,5 +317,26 @@ public class CheckoutActivity extends AppCompatActivity {
 
     private void restoreOrientation() {
         setRequestedOrientation(previousRequestedOrientation);
+    }
+
+    private void updateNoteCounter(TextView counter) {
+        if (counter != null) counter.setText(getString(R.string.checkout_note_counter, noteInput.getText().length()));
+    }
+
+    private void pruneUnavailableAfterCatalogLoad() {
+        if (CatalogStore.isLoaded()) {
+            showPrunedCount(CartRepository.pruneUnavailable(this));
+            return;
+        }
+        CatalogStore.load(this, new CatalogStore.LoadCallback() {
+            @Override public void onLoaded() {
+                if (UiGuard.isAlive(CheckoutActivity.this)) showPrunedCount(CartRepository.pruneUnavailable(CheckoutActivity.this));
+            }
+            @Override public void onError(String message) { }
+        });
+    }
+
+    private void showPrunedCount(int count) {
+        if (count > 0) Toast.makeText(this, getString(R.string.checkout_pruned_unavailable, count), Toast.LENGTH_SHORT).show();
     }
 }

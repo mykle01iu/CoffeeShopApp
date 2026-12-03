@@ -8,6 +8,7 @@ import com.coffeeshop.client.catalog.model.Product;
 import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.data.remote.ApiClient;
 import com.coffeeshop.client.data.remote.ApiErrors;
+import com.coffeeshop.client.ui.common.NetworkUtils;
 import com.coffeeshop.client.data.remote.dto.CategoryDto;
 import com.coffeeshop.client.data.remote.dto.ProductDto;
 
@@ -76,6 +77,7 @@ public final class CatalogStore {
     /** Tải danh mục rồi sản phẩm. Gọi nhiều lần cùng lúc thì chỉ có một request thật. */
     public static void load(Context context, LoadCallback callback) {
         Context app = context.getApplicationContext();
+        if (!NetworkUtils.isOnline(app)) { if (callback != null) callback.onError(app.getString(R.string.offline_message)); return; }
         synchronized (CatalogStore.class) {
             if (callback != null) pending.add(callback);
             if (loading) return;
@@ -85,7 +87,7 @@ public final class CatalogStore {
             @Override
             public void onResponse(Call<List<CategoryDto>> call, Response<List<CategoryDto>> response) {
                 if (!response.isSuccessful() || response.body() == null) {
-                    finish(false, ApiErrors.fromResponse(response, "Không tải được danh mục."));
+                    finish(false, ApiErrors.fromResponse(response, app.getString(R.string.catalog_category_error_fallback)));
                     return;
                 }
                 loadProducts(app, response.body());
@@ -93,6 +95,7 @@ public final class CatalogStore {
 
             @Override
             public void onFailure(Call<List<CategoryDto>> call, Throwable t) {
+                if (call.isCanceled()) { finishCancelled(); return; }
                 finish(false, ApiErrors.fromFailure(t));
             }
         });
@@ -103,7 +106,7 @@ public final class CatalogStore {
             @Override
             public void onResponse(Call<List<ProductDto>> call, Response<List<ProductDto>> response) {
                 if (!response.isSuccessful() || response.body() == null) {
-                    finish(false, ApiErrors.fromResponse(response, "Không tải được sản phẩm."));
+                    finish(false, ApiErrors.fromResponse(response, app.getString(R.string.catalog_products_error_fallback)));
                     return;
                 }
                 apply(app, categoryDtos, response.body());
@@ -112,6 +115,7 @@ public final class CatalogStore {
 
             @Override
             public void onFailure(Call<List<ProductDto>> call, Throwable t) {
+                if (call.isCanceled()) { finishCancelled(); return; }
                 finish(false, ApiErrors.fromFailure(t));
             }
         });
@@ -120,6 +124,8 @@ public final class CatalogStore {
     private static synchronized void apply(Context app, List<CategoryDto> categoryDtos, List<ProductDto> productDtos) {
         Map<String, String> nameByCode = new HashMap<>();
         List<CategoryItem> newCategories = new ArrayList<>();
+        if (categoryDtos == null) categoryDtos = Collections.emptyList();
+        if (productDtos == null) productDtos = Collections.emptyList();
         for (CategoryDto dto : categoryDtos) {
             if (dto == null || dto.code == null || dto.code.trim().isEmpty()) continue;
             // Backend dùng Boolean; chỉ đưa danh mục được bật rõ ràng vào menu.
@@ -181,6 +187,10 @@ public final class CatalogStore {
             if (success) callback.onLoaded();
             else callback.onError(error);
         }
+    }
+
+    private static void finishCancelled() {
+        synchronized (CatalogStore.class) { loading = false; pending.clear(); }
     }
 
     private static Map<String, Product> localProductsByName() {

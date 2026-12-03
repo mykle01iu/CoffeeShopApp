@@ -9,6 +9,8 @@ import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.ui.auth.LocalAuthRepository;
 import retrofit2.Call;
 import retrofit2.Response;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import com.coffeeshop.client.R;
 
 public final class ProfileRepository {
     public interface Callback { void onSuccess(UserProfileDto profile); void onError(String message, boolean authExpired); }
@@ -17,24 +19,23 @@ public final class ProfileRepository {
     public static void updateName(Context context, String name, Callback callback) { request(context, name, callback); }
     private static void request(Context context, String name, Callback callback) {
         Context app = context.getApplicationContext();
+        if (!NetworkUtils.isOnline(app)) { callback.onError(app.getString(R.string.offline_message), false); return; }
         Call<UserProfileDto> call = name == null ? ApiClient.get(app).getMe() : ApiClient.get(app).updateMe(new UpdateProfileRequestDto(name.trim()));
         call.enqueue(new retrofit2.Callback<UserProfileDto>() {
             @Override public void onResponse(Call<UserProfileDto> call, Response<UserProfileDto> response) {
-                if (response.code() == 401 || response.code() == 403) {
-                    SessionManager.clear(app); callback.onError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", true); return;
+                if (response.code() == 401) {
+                    callback.onError(app.getString(R.string.session_expired_message), true); return;
                 }
                 UserProfileDto dto = response.body();
                 if (!response.isSuccessful() || dto == null) {
-                    String error = ApiErrors.fromResponse(response, "Không thể cập nhật hồ sơ");
-                    if ("Ten khong duoc de trong".equals(error)) error = "Tên không được để trống";
-                    if ("Ten phai co tu 1 den 100 ky tu".equals(error) || "Ten khong duoc vuot qua 100 ky tu".equals(error)) error = "Tên phải có từ 1 đến 100 ký tự";
+                    String error = ApiErrors.fromResponse(response, app.getString(R.string.profile_update_error_fallback));
                     callback.onError(error, false); return;
                 }
                 SessionManager.updateName(app, dto.name);
                 LocalAuthRepository.saveRemoteSession(app, dto.name, dto.email);
                 callback.onSuccess(dto);
             }
-            @Override public void onFailure(Call<UserProfileDto> call, Throwable t) { callback.onError(ApiErrors.fromFailure(t), false); }
+            @Override public void onFailure(Call<UserProfileDto> call, Throwable t) { if (!call.isCanceled()) callback.onError(ApiErrors.fromFailure(t), false); }
         });
     }
 }

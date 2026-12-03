@@ -59,7 +59,7 @@ public final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Ho
         h.favoriteBtn.setOnClickListener(v -> {
             boolean newFav = FavoriteRepository.toggleFavorite(ctx, p.id);
             updateFavoriteIcon(h.favoriteBtn, newFav);
-            Toast.makeText(ctx, newFav ? "Đã lưu " + p.name + " vào món yêu thích" : "Đã bỏ " + p.name + " khỏi món yêu thích", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, ctx.getString(newFav ? R.string.home_favorite_added : R.string.home_favorite_removed, p.name), Toast.LENGTH_SHORT).show();
         });
         h.addBtn.setVisibility(onClick.supportsAdd()?View.VISIBLE:View.GONE);
         h.addBtn.setOnClickListener(v->onClick.onAdd(p,v));

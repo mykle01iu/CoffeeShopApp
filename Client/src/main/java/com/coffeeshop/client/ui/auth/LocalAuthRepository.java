@@ -154,7 +154,6 @@ public final class LocalAuthRepository {
     }
 
     public static void logout(Context context) {
-        com.coffeeshop.client.data.CartRepository.clear(context);
         context.getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE).edit().clear().apply();
         com.coffeeshop.client.data.session.SessionManager.clear(context);
     }

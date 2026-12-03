@@ -122,11 +122,11 @@ public class ChangePasswordActivity extends Activity {
             updateStrengthIndicator(newPass);
 
             if (newPass.length() < 8 || !newPass.matches(".*[A-Za-z].*") || !newPass.matches(".*[0-9].*")) {
-                newError.setText("Mật khẩu mới cần tối thiểu 8 ký tự, có cả chữ và số.");
+                newError.setText(R.string.password_new_rule_error);
                 newError.setVisibility(View.VISIBLE);
                 isValid = false;
             } else if (!currentPass.isEmpty() && newPass.equals(currentPass)) {
-                newError.setText("Mật khẩu mới không được trùng với mật khẩu hiện tại.");
+                newError.setText(R.string.password_same_error);
                 newError.setVisibility(View.VISIBLE);
                 isValid = false;
             }
@@ -135,7 +135,7 @@ public class ChangePasswordActivity extends Activity {
         if (confirmPass.isEmpty()) {
             isValid = false;
         } else if (!confirmPass.equals(newPass)) {
-            confirmError.setText("Mật khẩu xác nhận không khớp.");
+                confirmError.setText(R.string.password_confirm_error);
             confirmError.setVisibility(View.VISIBLE);
             isValid = false;
         }
@@ -154,13 +154,13 @@ public class ChangePasswordActivity extends Activity {
         strengthBar.setProgress(score);
 
         if (score < 50) {
-            strengthText.setText("Yếu");
+            strengthText.setText(R.string.password_strength_weak);
             strengthText.setTextColor(Color.parseColor("#E53935"));
         } else if (score < 80) {
-            strengthText.setText("Trung bình");
+            strengthText.setText(R.string.password_strength_medium);
             strengthText.setTextColor(Color.parseColor("#FB8C00"));
         } else {
-            strengthText.setText("Mạnh");
+            strengthText.setText(R.string.password_strength_strong);
             strengthText.setTextColor(Color.parseColor("#43A047"));
         }
     }
@@ -176,7 +176,7 @@ public class ChangePasswordActivity extends Activity {
         AuthRepository.changePassword(this, currentPass, newPass, new AuthRepository.Callback() {
             @Override
             public void onSuccess() {
-                Toast.makeText(ChangePasswordActivity.this, "Đổi mật khẩu thành công!", Toast.LENGTH_LONG).show();
+            Toast.makeText(ChangePasswordActivity.this, R.string.password_change_success, Toast.LENGTH_LONG).show();
                 clearPasswords();
                 finish();
             }

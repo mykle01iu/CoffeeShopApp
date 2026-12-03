@@ -38,18 +38,18 @@ public class ReferralActivity extends Activity {
     private void copyCodeToClipboard() {
         ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
-            ClipData clip = ClipData.newPlainText("Mã giới thiệu Mộc Miên", REFERRAL_CODE);
+            ClipData clip = ClipData.newPlainText(getString(R.string.referral_clip_label), REFERRAL_CODE);
             clipboard.setPrimaryClip(clip);
             Toast.makeText(this, R.string.referral_code_copied, Toast.LENGTH_SHORT).show();
         }
     }
 
     private void shareReferralCode() {
-        String message = "Tham gia Mộc Miên Coffee và nhập mã " + REFERRAL_CODE + " để nhận ngay 20 điểm thưởng khi hoàn tất đơn hàng đầu tiên nhé!";
+        String message = getString(R.string.referral_share_message, REFERRAL_CODE);
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType("text/plain");
-        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Mời dùng Mộc Miên Coffee");
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.referral_share_subject));
         shareIntent.putExtra(Intent.EXTRA_TEXT, message);
-        startActivity(Intent.createChooser(shareIntent, "Chia sẻ mã giới thiệu qua"));
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.referral_share_chooser)));
     }
 }

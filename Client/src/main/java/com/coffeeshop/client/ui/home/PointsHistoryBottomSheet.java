@@ -47,11 +47,11 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
         ProgressBar pointsProgressBar = view.findViewById(R.id.sheetPointsProgressBar);
         TextView tierHintText = view.findViewById(R.id.sheetTierHintText);
 
-        pointsTotalText.setText(totalPoints + " điểm");
+        pointsTotalText.setText(getString(R.string.points_total_format, totalPoints));
         pointsProgressBar.setMax(200);
         pointsProgressBar.setProgress(totalPoints);
         int remaining = Math.max(0, 200 - totalPoints);
-        tierHintText.setText("Còn " + remaining + " điểm nữa lên Hạng Vàng");
+        tierHintText.setText(getString(R.string.points_to_gold_format, remaining));
 
         chipAll = view.findViewById(R.id.chipAll);
         chipReceived = view.findViewById(R.id.chipReceived);
@@ -71,7 +71,7 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
         Button btnRedeem = view.findViewById(R.id.btnRedeemGift);
         Button btnClose = view.findViewById(R.id.btnCloseSheet);
 
-        btnRedeem.setOnClickListener(v -> Toast.makeText(getContext(), "Tính năng đổi quà sắp ra mắt!", Toast.LENGTH_SHORT).show());
+        btnRedeem.setOnClickListener(v -> Toast.makeText(getContext(), R.string.points_voucher_coming_soon, Toast.LENGTH_SHORT).show());
         btnClose.setOnClickListener(v -> dismiss());
 
         selectFilter(0);

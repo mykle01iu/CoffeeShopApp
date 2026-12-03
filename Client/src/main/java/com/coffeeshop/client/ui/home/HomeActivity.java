@@ -35,6 +35,7 @@ import com.coffeeshop.client.model.Category;
 import com.coffeeshop.client.model.Product;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.common.StateView;
 import com.coffeeshop.client.adapter.CategoryAdapter;
 import com.coffeeshop.client.ui.home.adapter.ProductAdapter;
 
@@ -47,7 +48,7 @@ import java.util.Map;
 
 public class HomeActivity extends Activity {
     private final List<DrinkProduct> products = MenuCatalog.getProducts();
-    private final List<Product> homeProducts = MockData.getProducts();
+    private final List<Product> homeProducts = new ArrayList<>();
     private final Map<String, Integer> selectedDrinks = new LinkedHashMap<>();
     private final Map<String, Boolean> favorites = new LinkedHashMap<>();
     private ScrollView homeScrollView;
@@ -59,6 +60,7 @@ public class HomeActivity extends Activity {
     private SharedPreferences homePreferences;
     private String selectedCategory = "all";
     private boolean favoritesOnly;
+    private StateView catalogState;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,6 +79,7 @@ public class HomeActivity extends Activity {
         productsRecyclerView = findViewById(R.id.productsRecyclerView);
         productsSection = findViewById(R.id.popularTitle);
         emptyProducts = findViewById(R.id.homeEmptyProducts);
+        catalogState = new StateView(findViewById(R.id.homeCatalogState));
         homePreferences = getSharedPreferences("moc_mien_home", MODE_PRIVATE);
 
         loadSavedState();
@@ -95,14 +98,16 @@ public class HomeActivity extends Activity {
 
             @Override
             public void onProductClick(Product product) {
-                DrinkProduct source = findDrinkProduct(product.getId());
-                if (source != null) addDrink(source);
+                addCatalogProduct(product);
             }
 
             @Override
             public void onFavoriteClick(Product product) {
-                DrinkProduct source = findDrinkProduct(product.getId());
-                if (source != null) toggleFavorite(source);
+                int id = parseNumericId(product.getId());
+                boolean favorite = FavoriteRepository.toggleFavorite(HomeActivity.this, id);
+                favorites.put(product.getId(), favorite);
+                homePreferences.edit().putBoolean("favorite_" + product.getId(), favorite).apply();
+                updateProducts(currentQuery());
             }
         });
         productsRecyclerView.setLayoutManager(new LinearLayoutManager(this, RecyclerView.HORIZONTAL, false));
@@ -157,7 +162,8 @@ public class HomeActivity extends Activity {
             addressDescription.setText(R.string.home_address_description);
         }
         updateCartBadge();
-        updateProducts(currentQuery());
+        if (CatalogStore.isLoaded()) { catalogState.showContent(); updateProducts(currentQuery()); }
+        else ensureCatalogLoaded();
     }
 
     /**
@@ -165,22 +171,40 @@ public class HomeActivity extends Activity {
      * Tải xong sẽ dựng lại màn hình để mọi danh sách dùng dữ liệu thật.
      */
     private void ensureCatalogLoaded() {
-        if (CatalogStore.isLoaded()) return;
+        if (CatalogStore.isLoaded()) {
+            syncHomeProductsFromCatalog();
+            catalogState.showContent();
+            updateProducts(currentQuery());
+            return;
+        }
+        catalogState.showLoading();
+        productsRecyclerView.setVisibility(View.GONE);
+        emptyProducts.setVisibility(View.GONE);
         CatalogStore.load(this, new CatalogStore.LoadCallback() {
             @Override
             public void onLoaded() {
-                if (!isFinishing() && !isDestroyed()) recreate();
+                if (!isFinishing() && !isDestroyed()) {
+                    syncHomeProductsFromCatalog();
+                    catalogState.showContent();
+                    recreate();
+                }
             }
 
             @Override
             public void onError(String message) {
                 if (isFinishing() || isDestroyed()) return;
-                Snackbar.make(findViewById(android.R.id.content),
-                                "Đang hiển thị menu mẫu. " + message, Snackbar.LENGTH_INDEFINITE)
-                        .setAction("Thử lại", view -> ensureCatalogLoaded())
-                        .show();
+                catalogState.showError(message, view -> ensureCatalogLoaded());
             }
         });
+    }
+
+    private void syncHomeProductsFromCatalog() {
+        homeProducts.clear();
+        for (com.coffeeshop.client.catalog.model.Product item : CatalogStore.getProducts()) {
+            homeProducts.add(new Product(String.valueOf(item.id), CatalogStore.categoryKeyOf(item.id), item.name,
+                    item.description, item.price, item.rating, item.imageRes));
+        }
+        if (productAdapter != null) productAdapter.updateData(homeProducts);
     }
 
     @Override
@@ -229,6 +253,8 @@ public class HomeActivity extends Activity {
     }
 
     private void updateProducts(String query) {
+        if (!CatalogStore.isLoaded()) { productsRecyclerView.setVisibility(View.GONE); catalogState.showLoading(); return; }
+        catalogState.showContent();
         String normalizedQuery = normalize(query);
         List<Product> visible = new ArrayList<>();
         for (Product product : homeProducts) {
@@ -293,6 +319,25 @@ public class HomeActivity extends Activity {
                 updateCartBadge();
                 String size = options.size == null ? getString(R.string.options_no_size) : options.size.label;
                 Snackbar.make(findViewById(android.R.id.content), getString(R.string.options_added_snackbar, item.name, size, CartRepository.totalQuantity(this)), Snackbar.LENGTH_SHORT).show();
+            });
+            return;
+        }
+    }
+
+    private void addCatalogProduct(Product selected) {
+        if (!CatalogStore.isLoaded()) { ensureCatalogLoaded(); return; }
+        int productId = parseNumericId(selected.getId());
+        for (com.coffeeshop.client.catalog.model.Product product : CatalogStore.getProducts()) {
+            if (product.id != productId) continue;
+            ProductOptionsSheet.show(this, product, null, (options, quantity) -> {
+                CartRepository.ChangeResult result = CartRepository.add(this, product, options, quantity);
+                if (result != CartRepository.ChangeResult.OK) {
+                    Snackbar.make(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
+                    return;
+                }
+                updateCartBadge();
+                String size = options.size == null ? getString(R.string.options_no_size) : options.size.label;
+                Snackbar.make(findViewById(android.R.id.content), getString(R.string.options_added_snackbar, product.name, size, CartRepository.totalQuantity(this)), Snackbar.LENGTH_SHORT).show();
             });
             return;
         }

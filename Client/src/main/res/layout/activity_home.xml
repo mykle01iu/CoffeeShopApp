@@ -276,6 +276,13 @@
                 android:textSize="14sp"
                 android:visibility="gone" />
 
+            <include
+                android:id="@+id/homeCatalogState"
+                layout="@layout/view_state"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/homeAddressRow"
                 android:layout_width="match_parent"

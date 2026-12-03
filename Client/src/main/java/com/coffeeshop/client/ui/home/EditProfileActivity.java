@@ -25,6 +25,10 @@ import com.coffeeshop.client.ui.auth.LocalAuthRepository;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.common.AuthExpiredHelper;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import com.coffeeshop.client.ui.common.UiGuard;
+import com.coffeeshop.client.ui.auth.AuthValidation;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Calendar;
 import java.util.Locale;
@@ -56,6 +60,8 @@ public class EditProfileActivity extends Activity {
         avatarImage = findViewById(R.id.editAvatarImage);
         nameInput = findViewById(R.id.editNameInput);
         phoneInput = findViewById(R.id.editPhoneInput);
+        nameInput.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)});
+        phoneInput.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(10)});
         emailInput = findViewById(R.id.editEmailInput);
         emailInput.setEnabled(false);
         emailInput.setFocusable(false);
@@ -85,6 +91,11 @@ public class EditProfileActivity extends Activity {
         };
 
         nameInput.addTextChangedListener(watcher);
+        phoneInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { phoneError.setVisibility(View.GONE); }
+            @Override public void afterTextChanged(Editable s) { }
+        });
 
         loadCurrentProfile();
         saveButton.setOnClickListener(v -> saveProfileChanges());
@@ -167,12 +178,11 @@ public class EditProfileActivity extends Activity {
 
     private void validateForm() {
         String name = nameInput.getText().toString().trim();
-        boolean isValid = !name.isEmpty() && name.length() <= 100;
-
-        if (name.isEmpty()) {
-            nameError.setText(R.string.profile_name_required);
+        AuthValidation.Error error = AuthValidation.validateName(name);
+        boolean isValid = error == null;
+        if (error != null) {
+            nameError.setText(AuthValidation.messageRes(error));
             nameError.setVisibility(View.VISIBLE);
-            isValid = false;
         } else {
             nameError.setVisibility(View.GONE);
         }
@@ -196,7 +206,9 @@ public class EditProfileActivity extends Activity {
         }
 
         UserProfile oldUser = UserRepository.getProfile(this);
-        if (!phone.isEmpty() && !phone.matches("^0\\d{9}$")) { phoneError.setText(R.string.profile_phone_invalid); phoneError.setVisibility(View.VISIBLE); return; }
+        AuthValidation.Error nameValidation = AuthValidation.validateName(name);
+        if (nameValidation != null) { nameError.setText(AuthValidation.messageRes(nameValidation)); nameError.setVisibility(View.VISIBLE); return; }
+        if (AuthValidation.validatePhone(phone, false) != null) { phoneError.setText(AuthValidation.messageRes(AuthValidation.Error.PHONE_INVALID)); phoneError.setVisibility(View.VISIBLE); return; }
         phoneError.setVisibility(View.GONE);
         UserProfile updated = new UserProfile(name, phone, email, birthday, gender, currentAvatarUri, oldUser.points, oldUser.tier);
         if (name.equals(SessionManager.getName(this))) {
@@ -204,16 +216,20 @@ public class EditProfileActivity extends Activity {
             LocalAuthRepository.updateUserProfile(this, name, phone, null);
             Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish(); return;
         }
+        if (!NetworkUtils.isOnline(this)) {
+            Snackbar.make(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
+            return;
+        }
         saveButton.setEnabled(false); saveButton.setText(R.string.profile_saving);
         ProfileRepository.updateName(this, name, new ProfileRepository.Callback() {
             @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
-                if (isFinishing() || isDestroyed()) return;
+                if (!UiGuard.isAlive(EditProfileActivity.this)) return;
                 UserRepository.saveProfile(EditProfileActivity.this, updated);
                 LocalAuthRepository.updateUserProfile(EditProfileActivity.this, name, phone, null);
                 Toast.makeText(EditProfileActivity.this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish();
             }
             @Override public void onError(String message, boolean authExpired) {
-                if (isFinishing() || isDestroyed()) return;
+                if (!UiGuard.isAlive(EditProfileActivity.this)) return;
                 nameError.setText(message); nameError.setVisibility(View.VISIBLE); saveButton.setEnabled(true); saveButton.setText(R.string.profile_save);
                 if (authExpired) AuthExpiredHelper.handle(EditProfileActivity.this, message, 804);
             }

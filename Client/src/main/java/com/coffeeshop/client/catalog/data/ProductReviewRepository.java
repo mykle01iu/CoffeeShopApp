@@ -1,3 +1,4 @@
+// Dữ liệu mẫu tĩnh – giữ trong code, sẽ chuyển sang backend sau.
 package com.coffeeshop.client.catalog.data;
 
 import com.coffeeshop.client.catalog.model.Product;
