@@ -148,6 +148,34 @@
                 tools:text="Thanh toán: Tiền mặt khi nhận hàng" />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/detailHistorySection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_product_card"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lịch sử trạng thái"
+                android:textColor="@color/coffee_brown"
+                android:textStyle="bold" />
+            <ProgressBar
+                android:id="@+id/detailHistoryProgress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center_horizontal" />
+            <LinearLayout
+                android:id="@+id/detailHistoryContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
         <!-- Cost Summary -->
         <TextView
             android:layout_width="wrap_content"

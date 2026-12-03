@@ -7,7 +7,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -19,10 +18,13 @@ import android.widget.Toast;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.UserRepository;
+import com.coffeeshop.client.data.ProfileRepository;
+import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.UserProfile;
 import com.coffeeshop.client.ui.auth.LocalAuthRepository;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.common.AuthExpiredHelper;
 
 import java.util.Calendar;
 import java.util.Locale;
@@ -34,6 +36,7 @@ public class EditProfileActivity extends Activity {
     private ImageView avatarImage;
     private EditText nameInput, phoneInput, emailInput, birthdayInput;
     private TextView nameError, emailError;
+    private TextView phoneError;
     private RadioGroup genderRadioGroup;
     private RadioButton radioFemale, radioMale, radioOther;
     private Button saveButton;
@@ -46,6 +49,7 @@ public class EditProfileActivity extends Activity {
         setContentView(R.layout.activity_edit_profile);
         SystemInsets.apply(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
+        if (!SessionManager.isLoggedIn(this)) { Toast.makeText(this, R.string.profile_please_login, Toast.LENGTH_SHORT).show(); finish(); return; }
 
         findViewById(R.id.editProfileBack).setOnClickListener(v -> finish());
 
@@ -53,10 +57,14 @@ public class EditProfileActivity extends Activity {
         nameInput = findViewById(R.id.editNameInput);
         phoneInput = findViewById(R.id.editPhoneInput);
         emailInput = findViewById(R.id.editEmailInput);
+        emailInput.setEnabled(false);
+        emailInput.setFocusable(false);
+        emailInput.setAlpha(0.62f);
         birthdayInput = findViewById(R.id.editBirthdayInput);
 
         nameError = findViewById(R.id.editNameError);
         emailError = findViewById(R.id.editEmailError);
+        phoneError = findViewById(R.id.editPhoneError);
 
         genderRadioGroup = findViewById(R.id.editGenderRadioGroup);
         radioFemale = findViewById(R.id.radioGenderFemale);
@@ -77,7 +85,6 @@ public class EditProfileActivity extends Activity {
         };
 
         nameInput.addTextChangedListener(watcher);
-        emailInput.addTextChangedListener(watcher);
 
         loadCurrentProfile();
         saveButton.setOnClickListener(v -> saveProfileChanges());
@@ -85,16 +92,16 @@ public class EditProfileActivity extends Activity {
 
     private void loadCurrentProfile() {
         UserProfile user = UserRepository.getProfile(this);
-        boolean loggedIn = LocalAuthRepository.hasActiveSession(this);
+        boolean loggedIn = SessionManager.isLoggedIn(this);
 
-        String currentName = loggedIn ? LocalAuthRepository.getSessionName(this) : user.name;
+        String currentName = loggedIn ? SessionManager.getName(this) : user.name;
         if (currentName.isEmpty()) currentName = user.name;
-        String currentPhone = loggedIn ? LocalAuthRepository.getSessionIdentifier(this) : user.phone;
+        String currentPhone = user.phone;
         if (currentPhone.isEmpty()) currentPhone = user.phone;
 
         nameInput.setText(currentName);
         phoneInput.setText(currentPhone);
-        emailInput.setText(user.email);
+        emailInput.setText(SessionManager.getEmail(this));
         birthdayInput.setText(user.birthday);
 
         currentAvatarUri = user.avatarUri;
@@ -124,6 +131,7 @@ public class EditProfileActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 804) { if (resultCode == RESULT_OK) { loadCurrentProfile(); saveProfileChanges(); } else finish(); return; }
         if (requestCode == REQUEST_PICK_AVATAR && resultCode == RESULT_OK && data != null && data.getData() != null) {
             Uri imageUri = data.getData();
             currentAvatarUri = imageUri.toString();
@@ -159,29 +167,17 @@ public class EditProfileActivity extends Activity {
 
     private void validateForm() {
         String name = nameInput.getText().toString().trim();
-        String email = emailInput.getText().toString().trim();
-
-        boolean isValid = true;
+        boolean isValid = !name.isEmpty() && name.length() <= 100;
 
         if (name.isEmpty()) {
-            nameError.setText("Vui lòng nhập họ và tên.");
+            nameError.setText(R.string.profile_name_required);
             nameError.setVisibility(View.VISIBLE);
             isValid = false;
         } else {
             nameError.setVisibility(View.GONE);
         }
 
-        if (email.isEmpty()) {
-            emailError.setText("Vui lòng nhập địa chỉ email.");
-            emailError.setVisibility(View.VISIBLE);
-            isValid = false;
-        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            emailError.setText("Email không đúng định dạng.");
-            emailError.setVisibility(View.VISIBLE);
-            isValid = false;
-        } else {
-            emailError.setVisibility(View.GONE);
-        }
+        emailError.setVisibility(View.GONE);
 
         saveButton.setEnabled(isValid);
     }
@@ -189,7 +185,7 @@ public class EditProfileActivity extends Activity {
     private void saveProfileChanges() {
         String name = nameInput.getText().toString().trim();
         String phone = phoneInput.getText().toString().trim();
-        String email = emailInput.getText().toString().trim();
+        String email = SessionManager.getEmail(this);
         String birthday = birthdayInput.getText().toString().trim();
 
         String gender = "Nữ";
@@ -200,12 +196,28 @@ public class EditProfileActivity extends Activity {
         }
 
         UserProfile oldUser = UserRepository.getProfile(this);
+        if (!phone.isEmpty() && !phone.matches("^0\\d{9}$")) { phoneError.setText(R.string.profile_phone_invalid); phoneError.setVisibility(View.VISIBLE); return; }
+        phoneError.setVisibility(View.GONE);
         UserProfile updated = new UserProfile(name, phone, email, birthday, gender, currentAvatarUri, oldUser.points, oldUser.tier);
-
-        UserRepository.saveProfile(this, updated);
-        LocalAuthRepository.updateUserProfile(this, name, phone, email);
-
-        Toast.makeText(this, "Đã lưu thay đổi", Toast.LENGTH_SHORT).show();
-        finish();
+        if (name.equals(SessionManager.getName(this))) {
+            UserRepository.saveProfile(this, updated);
+            LocalAuthRepository.updateUserProfile(this, name, phone, null);
+            Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish(); return;
+        }
+        saveButton.setEnabled(false); saveButton.setText(R.string.profile_saving);
+        ProfileRepository.updateName(this, name, new ProfileRepository.Callback() {
+            @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
+                if (isFinishing() || isDestroyed()) return;
+                UserRepository.saveProfile(EditProfileActivity.this, updated);
+                LocalAuthRepository.updateUserProfile(EditProfileActivity.this, name, phone, null);
+                Toast.makeText(EditProfileActivity.this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish();
+            }
+            @Override public void onError(String message, boolean authExpired) {
+                if (isFinishing() || isDestroyed()) return;
+                nameError.setText(message); nameError.setVisibility(View.VISIBLE); saveButton.setEnabled(true); saveButton.setText(R.string.profile_save);
+                if (authExpired) AuthExpiredHelper.handle(EditProfileActivity.this, message, 804);
+            }
+        });
     }
+
 }

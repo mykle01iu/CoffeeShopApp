@@ -12,9 +12,9 @@ public final class UserRepository {
 
     public static UserProfile getProfile(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String name = prefs.getString("name", "Quynh Luong");
-        String phone = prefs.getString("phone", "0849396218");
-        String email = prefs.getString("email", "quynhluong@gmail.com");
+        String name = prefs.getString("name", "");
+        String phone = prefs.getString("phone", "");
+        String email = prefs.getString("email", "");
         String birthday = prefs.getString("birthday", "15/08/2000");
         String gender = prefs.getString("gender", "Nữ");
         String avatarUri = prefs.getString("avatarUri", "");

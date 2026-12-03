@@ -83,6 +83,7 @@ public final class AuthRepository {
     /** Xóa token và phiên đăng nhập. */
     public static void logout(Context context) {
         CartRepository.clear(context);
+        OrderRepository.clearCache();
         SessionManager.clear(context);
         LocalAuthRepository.logout(context);
     }

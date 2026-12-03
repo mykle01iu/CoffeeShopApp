@@ -131,7 +131,7 @@ public final class LocalAuthRepository {
         if (newName != null && !newName.trim().isEmpty()) {
             String name = newName.trim();
             String phone = newPhone != null ? newPhone.trim() : "";
-            String email = newEmail != null ? newEmail.trim() : "";
+            String email = newEmail != null ? newEmail.trim() : context.getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE).getString("email", "");
             String currentIdentifier = getSessionIdentifier(context);
             String idToSave = !phone.isEmpty() ? phone : currentIdentifier;
 
