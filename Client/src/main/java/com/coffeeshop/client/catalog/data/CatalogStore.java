@@ -4,7 +4,6 @@ import android.content.Context;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.catalog.model.Product;
-import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.data.remote.ApiClient;
 import com.coffeeshop.client.data.remote.ApiErrors;
 import com.coffeeshop.client.data.remote.dto.CategoryDto;
@@ -50,8 +49,6 @@ public final class CatalogStore {
         }
     }
 
-    private static final String PREFS = "moc_mien_catalog";
-    private static final String KEY_CART_RESET = "cart_reset_for_api_ids";
 
     private static volatile boolean loaded;
     private static volatile List<Product> products = Collections.emptyList();
@@ -159,18 +156,6 @@ public final class CatalogStore {
         categories = Collections.unmodifiableList(newCategories);
         products = Collections.unmodifiableList(newProducts);
         loaded = true;
-        resetCartOnceForApiIds(app);
-    }
-
-    /**
-     * Giỏ hàng cũ lưu theo id mock (1..15), không khớp id trong database.
-     * Xóa giỏ một lần duy nhất khi lần đầu chuyển sang dữ liệu backend.
-     */
-    private static void resetCartOnceForApiIds(Context app) {
-        android.content.SharedPreferences prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (prefs.getBoolean(KEY_CART_RESET, false)) return;
-        CartRepository.clear(app);
-        prefs.edit().putBoolean(KEY_CART_RESET, true).apply();
     }
 
     private static void finish(boolean success, String error) {

@@ -295,4 +295,10 @@
     <string name="card_saved_toast">Thêm thẻ ngân hàng thành công</string>
     <string name="checkout_link_now">Liên kết ngay</string>
     <string name="checkout_not_linked">Chưa liên kết</string>
+    <string name="cart_limit_quantity">Mỗi món tối đa 100 ly</string>
+    <string name="cart_limit_products">Giỏ tối đa 50 món</string>
+    <string name="cart_removed_snackbar">Đã xoá %1$s</string>
+    <string name="cart_undo">Hoàn tác</string>
+    <string name="cart_unavailable_removed">Một số món đã ngừng bán và được bỏ khỏi giỏ</string>
+    <string name="cart_estimated_price_note">Giá size/topping là giá tạm tính tại app</string>
 </resources>

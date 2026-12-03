@@ -15,7 +15,6 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.catalog.model.Product;
 import com.coffeeshop.client.data.OptionsConfig;
 import com.coffeeshop.client.model.*;
-import java.text.NumberFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -46,7 +45,7 @@ public final class ProductOptionsSheet {
         add.setOnClickListener(v->{List<Topping> toppings=OptionsConfig.toppings(product,draft.toppings,activity);SelectedOptions selected=new SelectedOptions(config.size?draft.size:null,config.sugar?draft.sugar:null,config.ice?draft.ice:null,toppings,draft.warm,draft.note);listener.onConfirm(selected,draft.quantity);DRAFTS.remove(draftKey);dialog.dismiss();});
         int maxHeight=Math.min(dp(activity,650),activity.getResources().getDisplayMetrics().heightPixels-dp(activity,56));root.setLayoutParams(new android.view.ViewGroup.LayoutParams(-1,maxHeight));dialog.setContentView(root);dialog.show();
     }
-    private static void refreshButton(TextView b,Activity a,Product p,Draft d,CartItem old){if(b==null)return;int total=p.price+(d.size==null?0:d.size.priceDelta);OptionsConfig c=OptionsConfig.forProduct(p);for(ToppingOption t:c.toppings)if(d.toppings.contains(t.id))total+=t.price;total*=d.quantity;b.setText(a.getString(old==null?R.string.options_add_to_cart:R.string.options_update,money(a,total)));}
+    private static void refreshButton(TextView b,Activity a,Product p,Draft d,CartItem old){if(b==null)return;OptionsConfig c=OptionsConfig.forProduct(p);SelectedOptions options=new SelectedOptions(c.size?d.size:null,c.sugar?d.sugar:null,c.ice?d.ice:null,OptionsConfig.toppings(p,d.toppings,a),d.warm,d.note);int total=new CartItem(p,options,d.quantity).getLineTotal();b.setText(a.getString(old==null?R.string.options_add_to_cart:R.string.options_update,money(a,total)));}
     private static void singleSelect(ChipGroup g,Chip selected){for(int i=0;i<g.getChildCount();i++)((Chip)g.getChildAt(i)).setChecked(g.getChildAt(i)==selected);}
     private static ChipGroup chips(Activity a,LinearLayout parent){HorizontalScrollView scroll=new HorizontalScrollView(a);scroll.setHorizontalScrollBarEnabled(false);ChipGroup g=new ChipGroup(a);g.setSingleLine(true);scroll.addView(g);parent.addView(scroll);return g;}
     private static Chip chip(Activity a,ChipGroup g,String label,boolean check){Chip c=new Chip(a);c.setText(label);c.setCheckable(true);c.setChecked(check);c.setChipBackgroundColorResource(R.color.coffee_cream);c.setTextColor(a.getColor(R.color.coffee_brown));return c;}
@@ -57,7 +56,7 @@ public final class ProductOptionsSheet {
     private static GradientDrawable roundBg(int color,int radius,boolean topOnly){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadii(topOnly?new float[]{radius,radius,radius,radius,0,0,0,0}:new float[]{radius,radius,radius,radius,radius,radius,radius,radius});return d;}
     private static int dp(Activity a,int n){return Math.round(n*a.getResources().getDisplayMetrics().density);}
     private static int dp(android.content.Context a,int n){return Math.round(n*a.getResources().getDisplayMetrics().density);}
-    private static String money(Activity a,int n){return a.getString(R.string.money_vnd,NumberFormat.getIntegerInstance(new Locale("vi","VN")).format(n));}
+    private static String money(Activity a,int n){return com.coffeeshop.client.ui.common.MoneyFormat.format(n);}
     private static String sugarLabel(Activity a,SugarLevel s){switch(s){case ZERO:return a.getString(R.string.options_sugar_0);case THIRTY:return a.getString(R.string.options_sugar_30);case FIFTY:return a.getString(R.string.options_sugar_50);case SEVENTY:return a.getString(R.string.options_sugar_70);default:return a.getString(R.string.options_sugar_100);}}
     private static String iceLabel(Activity a,IceLevel i){switch(i){case NONE:return a.getString(R.string.options_ice_none);case LESS:return a.getString(R.string.options_ice_less);case MORE:return a.getString(R.string.options_ice_more);default:return a.getString(R.string.options_ice_normal);}}
 }

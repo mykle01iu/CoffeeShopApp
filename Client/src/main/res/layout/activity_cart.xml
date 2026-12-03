@@ -127,6 +127,12 @@
                 android:textSize="20sp"
                 android:textStyle="bold"
                 tools:text="45.000đ" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/cart_estimated_price_note"
+                android:textColor="@color/coffee_muted"
+                android:textSize="10sp" />
         </LinearLayout>
 
         <Button

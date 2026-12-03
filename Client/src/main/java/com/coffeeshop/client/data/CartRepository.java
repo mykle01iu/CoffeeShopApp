@@ -2,51 +2,288 @@ package com.coffeeshop.client.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+
+import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.catalog.data.ProductRepository;
 import com.coffeeshop.client.catalog.model.Product;
-import com.coffeeshop.client.model.*;
-import com.coffeeshop.client.ui.home.CartOptions;
-import com.coffeeshop.client.ui.home.DrinkProduct;
-import com.coffeeshop.client.ui.home.MenuCatalog;
+import com.coffeeshop.client.model.CartItem;
+import com.coffeeshop.client.model.IceLevel;
+import com.coffeeshop.client.model.SelectedOptions;
+import com.coffeeshop.client.model.Size;
+import com.coffeeshop.client.model.SugarLevel;
+import com.coffeeshop.client.model.Topping;
+import com.coffeeshop.client.model.OrderLine;
+import com.coffeeshop.client.model.OrderLineMerger;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.util.*;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Lưu và đọc giỏ hàng cục bộ bằng SharedPreferences. */
 public final class CartRepository {
-    private static final String PREF_NAME="moc_mien_cart", LINE="line_", META="line_meta_";
-    private CartRepository(){}
-    private static SharedPreferences prefs(Context c){SharedPreferences sp=c.getApplicationContext().getSharedPreferences(PREF_NAME,Context.MODE_PRIVATE);migrateHomeCart(c,sp);return sp;}
-    private static synchronized void migrateHomeCart(Context c,SharedPreferences cart){SharedPreferences home=c.getApplicationContext().getSharedPreferences("moc_mien_home",Context.MODE_PRIVATE);SharedPreferences.Editor into=cart.edit(),out=home.edit();boolean changed=false;for(Map.Entry<String,?> e:home.getAll().entrySet()){String k=e.getKey();if((k.startsWith("cart_item_")||k.startsWith("cart_")||k.startsWith("qty_"))&&e.getValue() instanceof Integer){int q=(Integer)e.getValue();if(q>0)into.putInt(k,cart.getInt(k,0)+q);out.remove(k);changed=true;}}if(changed){into.apply();out.apply();}}
-    public static SharedPreferences getCartPreferences(Context c){return c==null?null:prefs(c);}
+    public static final int MAX_QTY_PER_PRODUCT = 100;
+    public static final int MAX_DISTINCT_PRODUCTS = 50;
+    private static final String PREF_NAME = "moc_mien_cart";
+    private static final String LINE_PREFIX = "line_";
+    private static final String META_PREFIX = "line_meta_";
 
-    public static synchronized void add(Context c,Product p,SelectedOptions options,int quantity){if(c==null||p==null||quantity<=0)return;SharedPreferences sp=prefs(c);SelectedOptions o=options==null?SelectedOptions.defaults():options;String k=lineKey(p.id,o);int n=sp.getInt(k,0)+quantity;sp.edit().putInt(k,n).putString(META+p.id+"_"+o.optionsHash(),serialize(o)).apply();}
-    public static void add(Context c,Product p){if(p!=null)add(c,p,OptionsConfig.forProduct(p).defaults(c),1);}
-    public static void addSelection(Context c,DrinkProduct dp,CartOptions.Selection s){if(c==null||dp==null)return;Product p=findByStringId(dp.id);if(p==null)return; add(c,p,fromLegacySelection(c,p,s),1);}
-    public static synchronized void update(Context c,CartItem old,SelectedOptions next,int quantity){if(c==null||old==null)return;remove(c,old);if(quantity>0)add(c,old.product,next,quantity);}
-    public static synchronized List<CartItem> getItems(Context c){if(c==null)return Collections.emptyList();SharedPreferences sp=prefs(c);migrateLegacy(c,sp);List<CartItem> out=new ArrayList<>();for(Product p:ProductRepository.getProducts())for(String k:sp.getAll().keySet())if(k.startsWith(LINE+p.id+"_")){int qty=sp.getInt(k,0);if(qty<=0)continue;int hash;try{hash=Integer.parseInt(k.substring((LINE+p.id+"_").length()));}catch(Exception e){continue;}SelectedOptions o=deserialize(sp.getString(META+p.id+"_"+hash,null));if(o==null)o=OptionsConfig.forProduct(p).defaults(c);out.add(new CartItem(p,o,qty));}return Collections.unmodifiableList(out);}
-    public static synchronized void increase(Context c,CartItem item){setQuantity(c,item,item==null?0:item.quantity+1);}
-    public static synchronized void decrease(Context c,CartItem item){setQuantity(c,item,item==null?0:item.quantity-1);}
-    public static synchronized void setQuantity(Context c,CartItem item,int q){if(c==null||item==null)return;SharedPreferences sp=prefs(c);String k=lineKey(item.product.id,item.options);if(q<=0)sp.edit().remove(k).remove(META+item.product.id+"_"+item.options.optionsHash()).apply();else sp.edit().putInt(k,q).apply();}
-    public static synchronized void remove(Context c,CartItem item){if(c==null||item==null)return;SharedPreferences sp=prefs(c);sp.edit().remove(lineKey(item.product.id,item.options)).remove(META+item.product.id+"_"+item.options.optionsHash()).apply();}
-    /** Compatibility entry points for existing callers; operate on the first matching line. */
-    public static void increase(Context c,int id){CartItem i=findFirst(c,id);if(i!=null)increase(c,i);}
-    public static void decrease(Context c,int id){CartItem i=findFirst(c,id);if(i!=null)decrease(c,i);}
-    public static void remove(Context c,int id){for(CartItem i:new ArrayList<>(getItems(c)))if(i.product.id==id)remove(c,i);}
-    public static synchronized void clear(Context c){if(c==null)return;SharedPreferences sp=prefs(c);SharedPreferences.Editor e=sp.edit();for(String k:sp.getAll().keySet())if(k.startsWith(LINE)||k.startsWith(META)||k.startsWith("cart_item_")||k.startsWith("cart_")||k.startsWith("qty_"))e.remove(k);e.apply();}
-    public static int subtotal(Context c){int n=0;for(CartItem i:getItems(c))n+=i.getLineTotal();return n;}
-    public static int totalQuantity(Context c){int n=0;for(CartItem i:getItems(c))n+=i.quantity;return n;}
-    private static String lineKey(int id,SelectedOptions o){return LINE+id+"_"+o.optionsHash();}
-    private static CartItem findFirst(Context c,int id){for(CartItem i:getItems(c))if(i.product.id==id)return i;return null;}
-    private static Product findByStringId(String id){List<DrinkProduct> ds=MenuCatalog.getProducts();List<Product> ps=ProductRepository.getProducts();int numeric=parseProductId(id,ps,ds);for(Product p:ps)if(p.id==numeric)return p;return null;}
-    private static Product findById(List<Product> ps,int id){for(Product p:ps)if(p.id==id)return p;return null;}
-    private static SelectedOptions fromLegacySelection(Context c,Product p,CartOptions.Selection s){if(s==null)return OptionsConfig.forProduct(p).defaults(c);OptionsConfig config=OptionsConfig.forProduct(p);Size size=Size.S;try{size=Size.valueOf(s.size);}catch(Exception ignored){}SugarLevel sugar=SugarLevel.HUNDRED;try{sugar=SugarLevel.valueOf(s.sugar);}catch(Exception ignored){if("50".equals(s.sugar))sugar=SugarLevel.FIFTY;else if("70".equals(s.sugar))sugar=SugarLevel.SEVENTY;else if("0".equals(s.sugar))sugar=SugarLevel.ZERO;}IceLevel ice=IceLevel.NORMAL;if("less".equals(s.ice))ice=IceLevel.LESS;else if("none".equals(s.ice))ice=IceLevel.NONE;Set<String> ids=new HashSet<>();for(String t:s.toppings.split(",")){if("salt".equals(t))ids.add("cheese");else if("espresso".equals(t))ids.add(t);else if("pearls".equals(t))ids.add(t);}return new SelectedOptions(config.size?size:null,config.sugar?sugar:null,config.ice?ice:null,OptionsConfig.toppings(p,ids,c),false,"");}
-    private static String serialize(SelectedOptions o){try{JSONObject j=new JSONObject();j.put("size",o.size==null?"":o.size.name());j.put("sugar",o.sugar==null?"":o.sugar.name());j.put("ice",o.ice==null?"":o.ice.name());j.put("warm",o.warmUp);j.put("note",o.note);JSONArray a=new JSONArray();for(Topping t:o.toppings){JSONObject x=new JSONObject();x.put("id",t.id);x.put("name",t.name);x.put("price",t.price);a.put(x);}j.put("toppings",a);return j.toString();}catch(Exception e){return "";}}
-    private static SelectedOptions deserialize(String raw){if(raw==null)return null;try{JSONObject j=new JSONObject(raw);Size s=j.optString("size").isEmpty()?null:Size.valueOf(j.getString("size"));SugarLevel g=j.optString("sugar").isEmpty()?null:SugarLevel.valueOf(j.getString("sugar"));IceLevel i=j.optString("ice").isEmpty()?null:IceLevel.valueOf(j.getString("ice"));List<Topping> ts=new ArrayList<>();JSONArray a=j.optJSONArray("toppings");if(a!=null)for(int x=0;x<a.length();x++){JSONObject t=a.getJSONObject(x);ts.add(new Topping(t.getString("id"),t.getString("name"),t.getInt("price")));}return new SelectedOptions(s,g,i,ts,j.optBoolean("warm"),j.optString("note"));}catch(Exception e){return null;}}
-    private static synchronized void migrateLegacy(Context c,SharedPreferences sp){SharedPreferences.Editor e=sp.edit();boolean changed=false;Map<String,?> all=new HashMap<>(sp.getAll());List<Product> products=ProductRepository.getProducts();List<DrinkProduct> drinks=MenuCatalog.getProducts();for(Map.Entry<String,?> entry:all.entrySet()){String key=entry.getKey();if(!(entry.getValue() instanceof Integer)||((Integer)entry.getValue())<=0||key.startsWith(LINE)||key.startsWith(META))continue;int id=-1;SelectedOptions options=null;String token=null;
-      if(key.startsWith("qty_")){try{id=Integer.parseInt(key.substring(4));}catch(Exception ignored){}}
-      else if(key.startsWith("cart_item_")){String tail=key.substring(10);int bar=tail.indexOf('|');String rawId=bar<0?tail:tail.substring(0,bar);id=parseProductId(rawId,products,drinks);if(bar>=0)token=tail.substring(bar+1);}
-      else if(key.startsWith("cart_")){String tail=key.substring(5);int underscore=tail.lastIndexOf('_');String rawId=tail;String size=null;if(underscore>0&&"SML".contains(tail.substring(underscore+1))){rawId=tail.substring(0,underscore);size=tail.substring(underscore+1);}id=parseProductId(rawId,products,drinks);if(size!=null)options=new SelectedOptions(Size.valueOf(size),SugarLevel.HUNDRED,IceLevel.NORMAL,Collections.emptyList(),false,"");}
-      Product p=findById(products,id);if(p==null)continue;if(token!=null){CartOptions.Selection old=CartOptions.parseToken(token);options=fromLegacySelection(c,p,old);}if(options==null)options=OptionsConfig.forProduct(p).defaults(c);String dest=lineKey(id,options);int qty=(Integer)entry.getValue();e.putInt(dest,sp.getInt(dest,0)+qty).putString(META+id+"_"+options.optionsHash(),serialize(options)).remove(key);changed=true;}
-      if(changed)e.apply();}
-    private static int parseProductId(String raw,List<Product> products,List<DrinkProduct> drinks){try{return Integer.parseInt(raw);}catch(Exception ignored){}for(int i=0;i<drinks.size()&&i<products.size();i++)if(drinks.get(i).id.equals(raw))return products.get(i).id;return -1;}
+    /** Kết quả khi thay đổi giỏ hàng. */
+    public enum ChangeResult { OK, LIMIT_QUANTITY, LIMIT_PRODUCTS }
+
+    private CartRepository() { }
+
+    /** Thêm số lượng sản phẩm với tuỳ chọn đã chọn vào giỏ. */
+    public static synchronized ChangeResult add(Context context, Product product, SelectedOptions options, int quantity) {
+        if (context == null || product == null || quantity <= 0) return ChangeResult.OK;
+        SharedPreferences preferences = preferences(context);
+        SelectedOptions selected = options == null ? SelectedOptions.defaults() : options;
+        int currentProductQuantity = quantityForProduct(preferences, product.id);
+        if (currentProductQuantity + quantity > MAX_QTY_PER_PRODUCT) return ChangeResult.LIMIT_QUANTITY;
+        if (currentProductQuantity == 0 && distinctProductCount(preferences) >= MAX_DISTINCT_PRODUCTS) return ChangeResult.LIMIT_PRODUCTS;
+        String key = lineKey(product.id, selected);
+        String metaKey = metaKey(product.id, selected);
+        preferences.edit().putInt(key, preferences.getInt(key, 0) + quantity).putString(metaKey, serialize(selected)).apply();
+        return ChangeResult.OK;
+    }
+
+    /** Thêm một sản phẩm với tuỳ chọn mặc định. */
+    public static ChangeResult add(Context context, Product product) {
+        return product == null ? ChangeResult.OK : add(context, product, OptionsConfig.forProduct(product).defaults(context), 1);
+    }
+
+    /** Cập nhật tuỳ chọn và số lượng của một dòng, gộp vào dòng trùng tuỳ chọn nếu có. */
+    public static synchronized ChangeResult update(Context context, CartItem oldItem, SelectedOptions nextOptions, int quantity) {
+        if (context == null || oldItem == null) return ChangeResult.OK;
+        SharedPreferences preferences = preferences(context);
+        SelectedOptions next = nextOptions == null ? SelectedOptions.defaults() : nextOptions;
+        int currentProductQuantity = quantityForProduct(preferences, oldItem.product.id) - oldItem.quantity;
+        if (quantity > 0 && currentProductQuantity + quantity > MAX_QTY_PER_PRODUCT) return ChangeResult.LIMIT_QUANTITY;
+        String oldKey = lineKey(oldItem.product.id, oldItem.options);
+        String oldMeta = metaKey(oldItem.product.id, oldItem.options);
+        SharedPreferences.Editor editor = preferences.edit().remove(oldKey).remove(oldMeta);
+        if (quantity > 0) {
+            String newKey = lineKey(oldItem.product.id, next);
+            String newMeta = metaKey(oldItem.product.id, next);
+            int existingTarget = preferences.getInt(newKey, 0) - (newKey.equals(oldKey) ? oldItem.quantity : 0);
+            int merged = existingTarget + quantity;
+            if (merged > MAX_QTY_PER_PRODUCT) return ChangeResult.LIMIT_QUANTITY;
+            editor.putInt(newKey, merged).putString(newMeta, serialize(next));
+        }
+        editor.apply();
+        return ChangeResult.OK;
+    }
+
+    /** Trả các dòng giỏ, gắn sản phẩm và giá mới nhất từ catalog hiện tại. */
+    public static synchronized List<CartItem> getItems(Context context) {
+        if (context == null) return Collections.emptyList();
+        SharedPreferences preferences = preferences(context);
+        migrateNoteKeys(preferences);
+        Map<Integer, Product> products = productsById();
+        List<CartItem> items = new ArrayList<>();
+        for (Map.Entry<String, ?> entry : preferences.getAll().entrySet()) {
+            String key = entry.getKey();
+            if (!key.startsWith(LINE_PREFIX) || !(entry.getValue() instanceof Integer)) continue;
+            int quantity = (Integer) entry.getValue();
+            if (quantity <= 0) continue;
+            int separator = key.indexOf('_', LINE_PREFIX.length());
+            if (separator < 0) continue;
+            int productId;
+            try { productId = Integer.parseInt(key.substring(LINE_PREFIX.length(), separator)); } catch (NumberFormatException exception) { continue; }
+            Product product = products.get(productId);
+            if (product == null) continue;
+            String hash = key.substring(separator + 1);
+            SelectedOptions options = deserialize(preferences.getString(META_PREFIX + productId + "_" + hash, null));
+            if (options == null) options = OptionsConfig.forProduct(product).defaults(context);
+            items.add(new CartItem(product, options, quantity));
+        }
+        return Collections.unmodifiableList(items);
+    }
+
+    /** Tăng số lượng một dòng và kiểm tra giới hạn gộp theo sản phẩm. */
+    public static synchronized ChangeResult increase(Context context, CartItem item) {
+        if (context == null || item == null) return ChangeResult.OK;
+        SharedPreferences preferences = preferences(context);
+        int currentQuantity = preferences.getInt(lineKey(item.product.id, item.options), 0);
+        return currentQuantity <= 0 ? ChangeResult.OK : setQuantity(context, item, currentQuantity + 1);
+    }
+
+    /** Giảm số lượng một dòng; số lượng không dương sẽ xoá dòng. */
+    public static synchronized ChangeResult decrease(Context context, CartItem item) {
+        if (context == null || item == null) return ChangeResult.OK;
+        SharedPreferences preferences = preferences(context);
+        int currentQuantity = preferences.getInt(lineKey(item.product.id, item.options), 0);
+        return currentQuantity <= 0 ? ChangeResult.OK : setQuantity(context, item, currentQuantity - 1);
+    }
+
+    /** Đặt số lượng một dòng trong giới hạn tổng của cùng sản phẩm. */
+    public static synchronized ChangeResult setQuantity(Context context, CartItem item, int quantity) {
+        if (context == null || item == null) return ChangeResult.OK;
+        SharedPreferences preferences = preferences(context);
+        String key = lineKey(item.product.id, item.options);
+        int currentLineQuantity = preferences.getInt(key, 0);
+        if (currentLineQuantity <= 0) return ChangeResult.OK;
+        int otherQuantity = quantityForProduct(preferences, item.product.id) - currentLineQuantity;
+        if (quantity > 0 && otherQuantity + quantity > MAX_QTY_PER_PRODUCT) return ChangeResult.LIMIT_QUANTITY;
+        String meta = metaKey(item.product.id, item.options);
+        SharedPreferences.Editor editor = preferences.edit();
+        if (quantity <= 0) editor.remove(key).remove(meta);
+        else editor.putInt(key, quantity);
+        editor.apply();
+        return ChangeResult.OK;
+    }
+
+    /** Xoá một dòng giỏ theo sản phẩm và tuỳ chọn. */
+    public static synchronized void remove(Context context, CartItem item) {
+        if (context == null || item == null) return;
+        preferences(context).edit().remove(lineKey(item.product.id, item.options)).remove(metaKey(item.product.id, item.options)).apply();
+    }
+
+    /** Xoá toàn bộ dữ liệu giỏ hàng. */
+    public static synchronized void clear(Context context) {
+        if (context == null) return;
+        SharedPreferences preferences = preferences(context);
+        SharedPreferences.Editor editor = preferences.edit();
+        for (String key : preferences.getAll().keySet()) if (key.startsWith(LINE_PREFIX) || key.startsWith(META_PREFIX)) editor.remove(key);
+        editor.apply();
+    }
+
+    /** Tính tạm tính theo giá hiện tại và tuỳ chọn từng dòng. */
+    public static int subtotal(Context context) {
+        int total = 0;
+        for (CartItem item : getItems(context)) total += item.getLineTotal();
+        return total;
+    }
+
+    /** Tính tổng số ly hoặc món trong giỏ. */
+    public static int totalQuantity(Context context) {
+        int total = 0;
+        for (CartItem item : getItems(context)) total += item.quantity;
+        return total;
+    }
+
+    /** Xoá các dòng không còn trong catalog đã tải và trả số dòng đã xoá. */
+    public static synchronized int pruneUnavailable(Context context) {
+        if (context == null || !CatalogStore.isLoaded()) return 0;
+        SharedPreferences preferences = preferences(context);
+        Map<Integer, Product> products = productsById();
+        SharedPreferences.Editor editor = preferences.edit();
+        int removed = 0;
+        for (String key : preferences.getAll().keySet()) {
+            if (!key.startsWith(LINE_PREFIX)) continue;
+            int separator = key.indexOf('_', LINE_PREFIX.length());
+            if (separator < 0) continue;
+            try {
+                int productId = Integer.parseInt(key.substring(LINE_PREFIX.length(), separator));
+                if (!products.containsKey(productId)) {
+                    editor.remove(key).remove(META_PREFIX + key.substring(LINE_PREFIX.length()));
+                    removed++;
+                }
+            } catch (NumberFormatException ignored) { }
+        }
+        if (removed > 0) editor.apply();
+        return removed;
+    }
+
+    /** Tạo danh sách đặt hàng, gộp các dòng cùng productId và bỏ số lượng không hợp lệ. */
+    public static List<OrderLine> toOrderItems(Context context) {
+        return OrderLineMerger.merge(getItems(context));
+    }
+
+    private static SharedPreferences preferences(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+    }
+
+    private static Map<Integer, Product> productsById() {
+        Map<Integer, Product> products = new HashMap<>();
+        for (Product product : ProductRepository.getProducts()) if (product != null) products.put(product.id, product);
+        return products;
+    }
+
+    private static int quantityForProduct(SharedPreferences preferences, int productId) {
+        int quantity = 0;
+        String prefix = LINE_PREFIX + productId + "_";
+        for (Map.Entry<String, ?> entry : preferences.getAll().entrySet()) if (entry.getKey().startsWith(prefix) && entry.getValue() instanceof Integer) quantity += (Integer) entry.getValue();
+        return quantity;
+    }
+
+    private static void migrateNoteKeys(SharedPreferences preferences) {
+        SharedPreferences.Editor editor = preferences.edit();
+        boolean changed = false;
+        Map<String, ?> entries = new HashMap<>(preferences.getAll());
+        for (Map.Entry<String, ?> entry : entries.entrySet()) {
+            String key = entry.getKey();
+            if (!key.startsWith(LINE_PREFIX) || !(entry.getValue() instanceof Integer)) continue;
+            int separator = key.indexOf('_', LINE_PREFIX.length());
+            if (separator < 0) continue;
+            int productId;
+            try { productId = Integer.parseInt(key.substring(LINE_PREFIX.length(), separator)); } catch (NumberFormatException exception) { continue; }
+            String oldHash = key.substring(separator + 1);
+            SelectedOptions options = deserialize(preferences.getString(META_PREFIX + productId + "_" + oldHash, null));
+            if (options == null || options.note.isEmpty() || oldHash.equals(String.valueOf(options.optionsHash()))) continue;
+            String newKey = lineKey(productId, options);
+            String newMeta = metaKey(productId, options);
+            int quantity = (Integer) entry.getValue();
+            editor.putInt(newKey, preferences.getInt(newKey, 0) + quantity).putString(newMeta, serialize(options));
+            editor.remove(key).remove(META_PREFIX + productId + "_" + oldHash);
+            changed = true;
+        }
+        if (changed) editor.apply();
+    }
+
+    private static int distinctProductCount(SharedPreferences preferences) {
+        Map<String, Boolean> products = new HashMap<>();
+        for (Map.Entry<String, ?> entry : preferences.getAll().entrySet()) {
+            String key = entry.getKey();
+            if (!key.startsWith(LINE_PREFIX) || !(entry.getValue() instanceof Integer) || (Integer) entry.getValue() <= 0) continue;
+            int separator = key.indexOf('_', LINE_PREFIX.length());
+            if (separator > 0) products.put(key.substring(LINE_PREFIX.length(), separator), Boolean.TRUE);
+        }
+        return products.size();
+    }
+
+    private static String lineKey(int productId, SelectedOptions options) { return LINE_PREFIX + productId + "_" + options.optionsHash(); }
+    private static String metaKey(int productId, SelectedOptions options) { return META_PREFIX + productId + "_" + options.optionsHash(); }
+
+    private static String serialize(SelectedOptions options) {
+        try {
+            JSONObject json = new JSONObject();
+            json.put("size", options.size == null ? "" : options.size.name());
+            json.put("sugar", options.sugar == null ? "" : options.sugar.name());
+            json.put("ice", options.ice == null ? "" : options.ice.name());
+            json.put("warm", options.warmUp);
+            json.put("note", options.note);
+            JSONArray toppings = new JSONArray();
+            for (Topping topping : options.toppings) {
+                JSONObject item = new JSONObject();
+                item.put("id", topping.id);
+                item.put("name", topping.name);
+                item.put("price", topping.price);
+                toppings.put(item);
+            }
+            json.put("toppings", toppings);
+            return json.toString();
+        } catch (Exception exception) { return ""; }
+    }
+
+    private static SelectedOptions deserialize(String raw) {
+        if (raw == null) return null;
+        try {
+            JSONObject json = new JSONObject(raw);
+            String size = json.optString("size");
+            String sugar = json.optString("sugar");
+            String ice = json.optString("ice");
+            List<Topping> toppings = new ArrayList<>();
+            JSONArray array = json.optJSONArray("toppings");
+            if (array != null) for (int index = 0; index < array.length(); index++) {
+                JSONObject topping = array.getJSONObject(index);
+                toppings.add(new Topping(topping.getString("id"), topping.getString("name"), topping.getInt("price")));
+            }
+            return new SelectedOptions(size.isEmpty() ? null : Size.valueOf(size), sugar.isEmpty() ? null : SugarLevel.valueOf(sugar), ice.isEmpty() ? null : IceLevel.valueOf(ice), toppings, json.optBoolean("warm"), json.optString("note"));
+        } catch (Exception exception) { return null; }
+    }
 }
