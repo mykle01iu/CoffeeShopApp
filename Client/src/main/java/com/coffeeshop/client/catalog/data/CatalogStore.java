@@ -1,9 +1,11 @@
 package com.coffeeshop.client.catalog.data;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.catalog.model.Product;
+import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.data.remote.ApiClient;
 import com.coffeeshop.client.data.remote.ApiErrors;
 import com.coffeeshop.client.data.remote.dto.CategoryDto;
@@ -27,6 +29,8 @@ import retrofit2.Response;
  * nên mọi màn hình (Home, Menu, danh sách, chi tiết, giỏ hàng) dùng cùng một nguồn.
  */
 public final class CatalogStore {
+    private static final String PREFS = "moc_mien_catalog";
+    private static final String KEY_CART_RESET = "cart_reset_for_api_ids";
 
     public interface LoadCallback {
         void onLoaded();
@@ -156,6 +160,14 @@ public final class CatalogStore {
         categories = Collections.unmodifiableList(newCategories);
         products = Collections.unmodifiableList(newProducts);
         loaded = true;
+        resetCartOnceForApiIds(app);
+    }
+
+    private static void resetCartOnceForApiIds(Context app) {
+        SharedPreferences preferences = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (preferences.getBoolean(KEY_CART_RESET, false)) return;
+        CartRepository.clear(app);
+        preferences.edit().putBoolean(KEY_CART_RESET, true).apply();
     }
 
     private static void finish(boolean success, String error) {

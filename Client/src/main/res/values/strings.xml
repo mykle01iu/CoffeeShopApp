@@ -188,6 +188,7 @@
     <!-- Checkout & Cart & Order Flow -->
     <string name="cart_screen_title">Giỏ hàng</string>
     <string name="cart_empty_title">Giỏ hàng đang trống</string>
+    <string name="cart_menu_unavailable">Chưa tải được menu, vui lòng thử lại</string>
     <string name="cart_subtotal_label">Tạm tính</string>
     <string name="cart_checkout_button">Thanh toán</string>
 

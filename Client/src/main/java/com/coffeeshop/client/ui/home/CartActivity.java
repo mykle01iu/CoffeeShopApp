@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.coffeeshop.client.R;
+import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.ui.common.FontUtils;
@@ -24,6 +25,7 @@ import com.coffeeshop.client.ui.common.SystemInsets;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /** Màn hình giỏ hàng cục bộ. */
@@ -32,6 +34,7 @@ public class CartActivity extends Activity {
     private View emptyView;
     private View bottomBar;
     private TextView subtotalText;
+    private TextView emptyMessage;
     private CartAdapter adapter;
 
     @Override
@@ -44,6 +47,7 @@ public class CartActivity extends Activity {
         findViewById(R.id.cartBack).setOnClickListener(view -> finish());
         recyclerView = findViewById(R.id.cartRecyclerView);
         emptyView = findViewById(R.id.cartEmptyView);
+        emptyMessage = findViewById(R.id.cartEmptyMessage);
         bottomBar = findViewById(R.id.cartBottomBar);
         subtotalText = findViewById(R.id.cartSubtotalText);
         findViewById(R.id.btnBrowseMenu).setOnClickListener(view -> {
@@ -82,7 +86,6 @@ public class CartActivity extends Activity {
         });
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
-        loadCart();
     }
 
     @Override protected void onResume() {
@@ -91,6 +94,15 @@ public class CartActivity extends Activity {
     }
 
     private void loadCart() {
+        if (!CatalogStore.isLoaded()) {
+            adapter.submit(Collections.emptyList());
+            recyclerView.setVisibility(View.GONE);
+            bottomBar.setVisibility(View.GONE);
+            emptyMessage.setText(R.string.cart_menu_unavailable);
+            emptyView.setVisibility(View.VISIBLE);
+            return;
+        }
+
         int removed = CartRepository.pruneUnavailable(this);
         if (removed > 0) Snackbar.make(findViewById(android.R.id.content), R.string.cart_unavailable_removed, Snackbar.LENGTH_LONG).show();
         List<CartItem> items = CartRepository.getItems(this);
@@ -99,6 +111,7 @@ public class CartActivity extends Activity {
         recyclerView.setVisibility(empty ? View.GONE : View.VISIBLE);
         bottomBar.setVisibility(empty ? View.GONE : View.VISIBLE);
         emptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
+        emptyMessage.setText(R.string.cart_empty_title);
         if (!empty) subtotalText.setText(MoneyFormat.format(CartRepository.subtotal(this)));
     }
 
@@ -140,12 +153,24 @@ public class CartActivity extends Activity {
                 @Override public boolean areContentsTheSame(int oldPosition, int newPosition) {
                     CartItem oldItem = items.get(oldPosition);
                     CartItem newItem = next.get(newPosition);
-                    return oldItem.quantity == newItem.quantity && oldItem.getLineTotal() == newItem.getLineTotal() && oldItem.options.note.equals(newItem.options.note);
+                    return oldItem.quantity == newItem.quantity
+                            && oldItem.getLineTotal() == newItem.getLineTotal()
+                            && oldItem.options.note.equals(newItem.options.note)
+                            && totalQuantityForProduct(items, oldItem.product.id)
+                            == totalQuantityForProduct(next, newItem.product.id);
                 }
             });
             items.clear();
             items.addAll(next);
             diff.dispatchUpdatesTo(this);
+        }
+
+        private static int totalQuantityForProduct(List<CartItem> cartItems, int productId) {
+            int total = 0;
+            for (CartItem cartItem : cartItems) {
+                if (cartItem.product.id == productId) total += cartItem.quantity;
+            }
+            return total;
         }
 
         @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
