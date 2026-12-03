@@ -11,6 +11,13 @@ import com.coffeeshop.client.model.Address;
 import com.coffeeshop.client.model.PaymentMethod;
 import com.coffeeshop.client.model.Voucher;
 import com.coffeeshop.client.model.VoucherType;
+import com.coffeeshop.client.model.OrderLine;
+import com.coffeeshop.client.model.OrderMapper;
+import com.coffeeshop.client.data.remote.ApiClient;
+import com.coffeeshop.client.data.remote.ApiErrors;
+import com.coffeeshop.client.data.remote.dto.CreateOrderRequestDto;
+import com.coffeeshop.client.data.remote.dto.OrderResponseDto;
+import com.coffeeshop.client.data.session.SessionManager;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -19,6 +26,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import retrofit2.Call;
+import retrofit2.Response;
+
 public final class OrderRepository {
     private static int orderCounter = 82122;
     private static final List<Order> ORDER_LIST = new ArrayList<>();
@@ -26,10 +36,17 @@ public final class OrderRepository {
 
     private OrderRepository() { }
 
+    public interface PlaceOrderCallback {
+        void onSuccess(Order order);
+        void onError(String message, boolean authExpired);
+    }
+
     public static synchronized List<Order> getOrders(Context context) {
         return Collections.unmodifiableList(new ArrayList<>(ORDER_LIST));
     }
 
+    /** @deprecated Đơn giả, không dùng cho Checkout. */
+    @Deprecated
     public static synchronized Order placeOrder(Context context, PaymentMethod paymentMethod, Address delivery, String note, String voucherCode) {
         if (context == null) return null;
 
@@ -73,6 +90,92 @@ public final class OrderRepository {
         MAIN_HANDLER.postDelayed(() -> completeOrder(newOrder.id), 15000L);
 
         return newOrder;
+    }
+
+    /** Gửi giỏ hàng lên backend để tạo đơn thật. */
+    public static void placeOrderRemote(Context context, PaymentMethod method, Address delivery, String note, PlaceOrderCallback callback) {
+        if (context == null || callback == null) return;
+        Context app = context.getApplicationContext();
+        List<OrderLine> orderLines = CartRepository.toSelectedOrderItems(app);
+        if (orderLines.isEmpty()) {
+            callback.onError("Chưa chọn món nào để đặt", false);
+            return;
+        }
+        if (orderLines.size() > 50) {
+            callback.onError("Giỏ tối đa 50 món", false);
+            return;
+        }
+
+        List<CartItem> cartItems = new ArrayList<>(CartRepository.getSelectedItems(app));
+        List<CreateOrderRequestDto.Item> requestItems = new ArrayList<>();
+        for (OrderLine line : orderLines) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
+        CreateOrderRequestDto request = new CreateOrderRequestDto(requestItems);
+
+        ApiClient.get(app).createOrder(request).enqueue(new retrofit2.Callback<OrderResponseDto>() {
+            @Override
+            public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
+                if (response.code() == 401 || response.code() == 403) {
+                    SessionManager.clear(app);
+                    callback.onError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", true);
+                    return;
+                }
+                OrderResponseDto body = response.body();
+                if (!response.isSuccessful() || body == null || body.id == null) {
+                    callback.onError(orderError(response), false);
+                    return;
+                }
+
+                int total = body.totalAmount == null ? 0 : body.totalAmount.intValue();
+                Address safeDelivery = delivery;
+                String receiverName = safeDelivery == null ? "" : safeDelivery.receiverName;
+                String phone = safeDelivery == null ? "" : safeDelivery.phone;
+                String fullAddress = safeDelivery == null ? "" : safeDelivery.getFullAddress();
+                PaymentMethod safeMethod = method == null ? PaymentMethod.CASH : method;
+                String createdAt = OrderMapper.formatCreatedAt(body.createdAt);
+                Order order = new Order(
+                        OrderMapper.formatOrderId(body.id),
+                        cartItems,
+                        total,
+                        0,
+                        0,
+                        total,
+                        null,
+                        safeMethod,
+                        receiverName,
+                        phone,
+                        fullAddress,
+                        note == null ? "" : note,
+                        createdAt,
+                        OrderMapper.mapStatus(body.status),
+                        0);
+                synchronized (OrderRepository.class) {
+                    ORDER_LIST.add(0, order);
+                }
+                // Chỉ xoá các món vừa đặt; món chưa chọn vẫn nằm trong giỏ.
+                CartRepository.removeSelected(app);
+                callback.onSuccess(order);
+            }
+
+            @Override
+            public void onFailure(Call<OrderResponseDto> call, Throwable throwable) {
+                callback.onError(ApiErrors.fromFailure(throwable), false);
+            }
+        });
+    }
+
+    private static String orderError(Response<?> response) {
+        String backendMessage = ApiErrors.fromResponse(response, "Không thể tạo đơn hàng. Vui lòng thử lại.");
+        switch (backendMessage) {
+            case "San pham bi trung trong don": return "Sản phẩm bị trùng trong đơn";
+            case "San pham hoac so luong khong hop le": return "Sản phẩm hoặc số lượng không hợp lệ";
+            case "Danh sach san pham khong hop le": return "Danh sách sản phẩm không hợp lệ";
+            case "Khong tim thay san pham": return "Không tìm thấy sản phẩm";
+            case "San pham dang ngung ban": return "Sản phẩm đang ngừng bán";
+            default: break;
+        }
+        if (response.code() == 404) return "Không tìm thấy sản phẩm";
+        if (response.code() == 409) return "Sản phẩm đang ngừng bán";
+        return backendMessage;
     }
 
     private static synchronized void completeOrder(String orderId) {

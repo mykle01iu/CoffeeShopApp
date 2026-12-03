@@ -48,8 +48,10 @@ public class MenuActivity extends Activity {
         FontUtils.applyInter(findViewById(android.R.id.content));
         findViewById(R.id.menuTitle).setFocusable(true);
         ((TextView) findViewById(R.id.menuTitle)).setTypeface(FontUtils.lora(this, 500));
+        // Nút góc trên mở giỏ hàng (Danh sách món vẫn mở được từ màn Đơn hàng / Voucher).
         findViewById(R.id.openCatalogList).setOnClickListener(view ->
-                startActivity(new Intent(this, com.coffeeshop.client.catalog.ui.ProductListActivity.class)));
+                startActivity(new Intent(this, CartActivity.class)));
+        updateCartButton();
         preferences = getSharedPreferences("moc_mien_home", MODE_PRIVATE);
         productRows = findViewById(R.id.menuProductRows);
         resultCount = findViewById(R.id.menuResultCount);
@@ -59,6 +61,19 @@ public class MenuActivity extends Activity {
         setupSearch();
         renderProducts("");
         setupNavigation();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateCartButton();
+    }
+
+    /** Hiển thị "Giỏ hàng (n)" với n là tổng số ly trong giỏ. */
+    private void updateCartButton() {
+        TextView cartButton = findViewById(R.id.openCatalogList);
+        int count = CartRepository.totalQuantity(this);
+        cartButton.setText(count > 0 ? getString(R.string.menu_cart_button_count, count) : getString(R.string.menu_cart_button));
     }
 
     private void loadState() {
@@ -220,6 +235,7 @@ public class MenuActivity extends Activity {
                 CartRepository.ChangeResult result = CartRepository.add(this,item,options,quantity);
                 if (result != CartRepository.ChangeResult.OK) { showCartLimit(result); return; }
                 loadState();
+                updateCartButton();
                 String size=options.size==null?getString(R.string.options_no_size):options.size.label;
                 com.google.android.material.snackbar.Snackbar.make(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,item.name,size,CartRepository.totalQuantity(this)),com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
             });

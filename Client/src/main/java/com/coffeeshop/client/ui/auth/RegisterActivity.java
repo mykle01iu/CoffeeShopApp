@@ -150,6 +150,11 @@ public class RegisterActivity extends Activity {
                 @Override
                 public void onSuccess() {
                     if (isFinishing() || isDestroyed()) return;
+                    if (getIntent().getBooleanExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, false)) {
+                        setResult(RESULT_OK);
+                        finish();
+                        return;
+                    }
                     Intent home = new Intent(RegisterActivity.this, HomeActivity.class);
                     home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(home);

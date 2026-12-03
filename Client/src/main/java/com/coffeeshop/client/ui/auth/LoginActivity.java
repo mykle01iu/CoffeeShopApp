@@ -26,6 +26,9 @@ import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.home.HomeActivity;
 
 public class LoginActivity extends Activity {
+    public static final String EXTRA_RETURN_AFTER_LOGIN = "RETURN_AFTER_LOGIN";
+    private static final int REQUEST_REGISTER = 702;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -104,6 +107,11 @@ public class LoginActivity extends Activity {
                 @Override
                 public void onSuccess() {
                     if (isFinishing() || isDestroyed()) return;
+                    if (getIntent().getBooleanExtra(EXTRA_RETURN_AFTER_LOGIN, false)) {
+                        setResult(RESULT_OK);
+                        finish();
+                        return;
+                    }
                     Intent home = new Intent(LoginActivity.this, HomeActivity.class);
                     home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(home);
@@ -134,8 +142,22 @@ public class LoginActivity extends Activity {
 
         findViewById(R.id.facebookLoginButton).setOnClickListener(view -> showSocialSignInNotice("Facebook"));
         findViewById(R.id.googleLoginButton).setOnClickListener(view -> showSocialSignInNotice("Google"));
-        findViewById(R.id.registerAction).setOnClickListener(view ->
-                startActivity(new Intent(this, RegisterActivity.class)));
+        findViewById(R.id.registerAction).setOnClickListener(view -> {
+            Intent register = new Intent(this, RegisterActivity.class);
+            boolean returnAfterLogin = getIntent().getBooleanExtra(EXTRA_RETURN_AFTER_LOGIN, false);
+            if (returnAfterLogin) register.putExtra(EXTRA_RETURN_AFTER_LOGIN, true);
+            startActivityForResult(register, REQUEST_REGISTER);
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_REGISTER && resultCode == RESULT_OK
+                && getIntent().getBooleanExtra(EXTRA_RETURN_AFTER_LOGIN, false)) {
+            setResult(RESULT_OK);
+            finish();
+        }
     }
 
     private void addErrorClearingWatcher(EditText input, TextView error) {
