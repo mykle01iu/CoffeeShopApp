@@ -46,4 +46,12 @@
         android:minLines="2"
         android:paddingHorizontal="14dp"
         android:paddingVertical="11dp" />
+
+    <CheckBox
+        android:id="@+id/input_category_available"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:checked="true"
+        android:text="Danh m&#7909;c &#273;ang ho&#7841;t &#273;&#7897;ng" />
 </LinearLayout>

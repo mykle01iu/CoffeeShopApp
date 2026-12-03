@@ -80,5 +80,12 @@
             android:contentDescription="Ảnh xem trước sản phẩm"
             android:scaleType="centerCrop"
             android:src="@drawable/splash" />
+        <CheckBox
+            android:id="@+id/input_product_available"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:checked="true"
+            android:text="Cho ph&#233;p kinh doanh s&#7843;n ph&#7849;m" />
     </LinearLayout>
 </ScrollView>

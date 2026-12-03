@@ -3,6 +3,7 @@ package com.example.myapplication.ui;
 import android.app.Activity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -94,11 +95,13 @@ public class CategoryScreen implements CategoryAdapter.Listener {
         EditText codeInput = form.findViewById(R.id.input_category_code);
         EditText nameInput = form.findViewById(R.id.input_category_name);
         EditText descriptionInput = form.findViewById(R.id.input_category_description);
+        CheckBox availableInput = form.findViewById(R.id.input_category_available);
         if (editing) {
             codeInput.setText(category.code);
             codeInput.setEnabled(false); // Product.category refers to this stable code.
             nameInput.setText(category.name);
             descriptionInput.setText(category.description);
+            availableInput.setChecked(category.available);
         }
 
         String submitLabel = editing ? "Lưu" : "Thêm";
@@ -109,6 +112,7 @@ public class CategoryScreen implements CategoryAdapter.Listener {
                     String code = codeInput.getText().toString().trim().toUpperCase(Locale.ROOT);
                     String name = nameInput.getText().toString().trim();
                     String description = descriptionInput.getText().toString().trim();
+                    boolean available = availableInput.isChecked();
                     if (code.isEmpty()) { codeInput.setError("Vui lòng nhập mã danh mục"); return; }
                     if (code.length() > 50) { codeInput.setError("Mã danh mục tối đa 50 ký tự"); return; }
                     if (name.isEmpty()) { nameInput.setError("Vui lòng nhập tên danh mục"); return; }
@@ -142,8 +146,8 @@ public class CategoryScreen implements CategoryAdapter.Listener {
                             }
                         }
                     };
-                    if (editing) api.updateCategory(category, code, name, description, callback);
-                    else api.createCategory(code, name, description, callback);
+                    if (editing) api.updateCategory(category, code, name, description, available, callback);
+                    else api.createCategory(code, name, description, available, callback);
                 }));
         dialog.show();
     }

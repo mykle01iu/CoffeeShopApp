@@ -121,6 +121,9 @@ final class SectionedProductAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                     .format(product.price) + " đ");
             row.description.setText(product.description.isEmpty() ? "Chưa có mô tả" : product.description);
             ProductImageLoader.load(row.image, product.imageUri);
+            row.availability.setText(product.available ? "\u0110ang kinh doanh" : "T\u1ea1m ng\u1eebng kinh doanh");
+            row.availability.setTextColor(product.available
+                    ? Color.rgb(39, 112, 65) : Color.rgb(160, 54, 48));
             row.edit.setOnClickListener(v -> listener.onEdit(product));
             row.delete.setOnClickListener(v -> listener.onDelete(product));
         }
@@ -153,13 +156,14 @@ final class SectionedProductAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private static final class ProductHolder extends RecyclerView.ViewHolder {
         final ImageView image;
-        final TextView name, price, description, edit, delete;
+        final TextView name, price, description, availability, edit, delete;
         ProductHolder(View item) {
             super(item);
             image = item.findViewById(R.id.product_image);
             name = item.findViewById(R.id.product_name);
             price = item.findViewById(R.id.product_price);
             description = item.findViewById(R.id.product_description);
+            availability = item.findViewById(R.id.product_availability);
             edit = item.findViewById(R.id.edit_product);
             delete = item.findViewById(R.id.delete_product);
         }

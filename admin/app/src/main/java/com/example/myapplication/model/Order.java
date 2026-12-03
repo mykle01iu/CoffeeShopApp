@@ -19,6 +19,7 @@ public class Order {
 
     public final String id;
     public final String customer;
+    public final String customerEmail;
     public final String phone;
     public final String dateTime;
     public final String status;
@@ -27,13 +28,28 @@ public class Order {
     public final String payment;
     public final String note;
     public final int deliveryFee;
+    public final int totalAmount;
     public final List<Item> items;
 
     public Order(String id, String customer, String phone, String dateTime, String status,
                  String fulfillment, String address, String payment, String note,
                  int deliveryFee, Item... items) {
+        this(id, customer, "", phone, dateTime, status, fulfillment, address, payment, note,
+                deliveryFee, -1, items);
+    }
+
+    public Order(String id, String customer, String customerEmail, String dateTime,
+                 String status, int totalAmount, Item... items) {
+        this(id, customer, customerEmail, "", dateTime, status, "", "", "", "", 0,
+                totalAmount, items);
+    }
+
+    private Order(String id, String customer, String customerEmail, String phone, String dateTime,
+                  String status, String fulfillment, String address, String payment, String note,
+                  int deliveryFee, int totalAmount, Item... items) {
         this.id = id;
         this.customer = customer;
+        this.customerEmail = customerEmail == null ? "" : customerEmail;
         this.phone = phone;
         this.dateTime = dateTime;
         this.status = status;
@@ -42,6 +58,7 @@ public class Order {
         this.payment = payment;
         this.note = note;
         this.deliveryFee = deliveryFee;
+        this.totalAmount = totalAmount;
         this.items = new ArrayList<>();
         java.util.Collections.addAll(this.items, items);
     }
@@ -52,7 +69,7 @@ public class Order {
         return total;
     }
 
-    public int getTotal() { return getSubtotal() + deliveryFee; }
+    public int getTotal() { return totalAmount >= 0 ? totalAmount : getSubtotal() + deliveryFee; }
 
     public String getItemSummary() {
         int count = 0;
