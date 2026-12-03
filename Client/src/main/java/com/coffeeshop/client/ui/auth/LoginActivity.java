@@ -20,6 +20,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.coffeeshop.client.R;
+import com.coffeeshop.client.data.AuthRepository;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.home.HomeActivity;
@@ -35,7 +36,8 @@ public class LoginActivity extends Activity {
 
         EditText identifierInput = findViewById(R.id.emailInput);
         String savedIdentifier = getIntent().getStringExtra(LocalAuthRepository.EXTRA_IDENTIFIER);
-        if (savedIdentifier != null) identifierInput.setText(savedIdentifier);
+        // Backend chỉ đăng nhập bằng email nên chỉ điền sẵn khi giá trị là email.
+        if (AuthValidation.isValidEmail(savedIdentifier)) identifierInput.setText(savedIdentifier.trim());
         EditText passwordInput = findViewById(R.id.passwordInput);
         TextView emailError = findViewById(R.id.emailErrorText);
         TextView passwordError = findViewById(R.id.passwordErrorText);
@@ -79,7 +81,7 @@ public class LoginActivity extends Activity {
                 identifierInput.requestFocus();
                 return;
             }
-            if (!AuthValidation.isValidIdentifier(identifier)) {
+            if (!AuthValidation.isValidEmail(identifier)) {
                 showError(emailError, R.string.auth_identifier_invalid);
                 identifierInput.requestFocus();
                 return;
@@ -89,11 +91,8 @@ public class LoginActivity extends Activity {
                 passwordInput.requestFocus();
                 return;
             }
-            if (!AuthValidation.isStrongEnoughPassword(password)) {
-                showError(passwordError, R.string.auth_password_rule);
-                passwordInput.requestFocus();
-                return;
-            }
+            // Không áp quy tắc độ mạnh mật khẩu khi đăng nhập: tài khoản tạo trước đó
+            // (ví dụ tài khoản admin/test) có thể dùng mật khẩu theo quy tắc của backend.
 
             hideKeyboard(passwordInput);
             loginButton.setEnabled(false);
@@ -101,35 +100,28 @@ public class LoginActivity extends Activity {
             loginButton.setText(R.string.login_processing);
             loginArrow.setVisibility(View.GONE);
             loginProgress.setVisibility(View.VISIBLE);
-            new Thread(() -> {
-                try {
-                    boolean authenticated = LocalAuthRepository.authenticate(this, identifier, password);
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        if (!authenticated) {
-                            showError(passwordError, R.string.auth_credentials_invalid);
-                            loginButton.setEnabled(true);
-                            loginButton.setAlpha(1f);
-                            loginButton.setText(R.string.login_button);
-                            loginArrow.setVisibility(View.VISIBLE);
-                            loginProgress.setVisibility(View.GONE);
-                            return;
-                        }
-                        startActivity(new Intent(this, HomeActivity.class));
-                        finish();
-                    });
-                } catch (Exception exception) {
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        showError(passwordError, R.string.auth_credentials_invalid);
-                        loginButton.setEnabled(true);
-                        loginButton.setAlpha(1f);
-                        loginButton.setText(R.string.login_button);
-                        loginArrow.setVisibility(View.VISIBLE);
-                        loginProgress.setVisibility(View.GONE);
-                    });
+            AuthRepository.login(this, identifier, password, new AuthRepository.Callback() {
+                @Override
+                public void onSuccess() {
+                    if (isFinishing() || isDestroyed()) return;
+                    Intent home = new Intent(LoginActivity.this, HomeActivity.class);
+                    home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(home);
+                    finish();
                 }
-            }, "moc-mien-login").start();
+
+                @Override
+                public void onError(String errorMessage) {
+                    if (isFinishing() || isDestroyed()) return;
+                    passwordError.setText(errorMessage);
+                    passwordError.setVisibility(View.VISIBLE);
+                    loginButton.setEnabled(true);
+                    loginButton.setAlpha(1f);
+                    loginButton.setText(R.string.login_button);
+                    loginArrow.setVisibility(View.VISIBLE);
+                    loginProgress.setVisibility(View.GONE);
+                }
+            });
         });
 
         passwordInput.setOnEditorActionListener((view, actionId, event) -> {

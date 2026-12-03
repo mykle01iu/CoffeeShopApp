@@ -2,6 +2,10 @@ package com.coffeeshop.client.ui.home;
 
 import com.coffeeshop.client.R;
 
+import com.coffeeshop.client.catalog.data.CatalogStore;
+import com.coffeeshop.client.catalog.model.Product;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -9,7 +13,23 @@ import java.util.List;
 public final class MenuCatalog {
     private MenuCatalog() { }
 
+    /**
+     * Danh sách món cho Home/Menu. Khi đã tải được backend thì id = id trong database
+     * (dạng chuỗi, ví dụ "2") và category = mã danh mục chữ thường (ví dụ "tea").
+     */
     public static List<DrinkProduct> getProducts() {
+        if (CatalogStore.isLoaded()) {
+            List<DrinkProduct> result = new ArrayList<>();
+            for (Product p : CatalogStore.getProducts()) {
+                result.add(new DrinkProduct(String.valueOf(p.id), p.name, p.description,
+                        CatalogStore.categoryKeyOf(p.id), p.price, p.rating, p.imageRes));
+            }
+            return Collections.unmodifiableList(result);
+        }
+        return getFallbackProducts();
+    }
+
+    private static List<DrinkProduct> getFallbackProducts() {
         return Collections.unmodifiableList(Arrays.asList(
                 // 1. Nâu đá
                 new DrinkProduct("nau_da", "Nâu đá", "Cà phê phin sữa đá đậm đà, thơm ngon mỗi ngày.", "coffee", 29000, 4.9f, R.drawable.nauda),

@@ -77,12 +77,29 @@ public class MenuActivity extends Activity {
 
     private void createCategories() {
         LinearLayout container = findViewById(R.id.menuCategoryContainer);
-        String[] keys = {"all", "coffee", "tea", "smoothie", "latte", "snack"};
-        int[] labels = {R.string.category_all, R.string.category_coffee, R.string.category_tea,
-                R.string.category_smoothie, R.string.category_latte, R.string.category_snacks};
-        for (int i = 0; i < keys.length; i++) {
+        List<String> keys = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        keys.add("all");
+        labels.add(getString(R.string.category_all));
+        if (com.coffeeshop.client.catalog.data.CatalogStore.isLoaded()) {
+            // Danh mục thật từ GET /api/categories
+            for (com.coffeeshop.client.catalog.data.CatalogStore.CategoryItem item
+                    : com.coffeeshop.client.catalog.data.CatalogStore.getCategories()) {
+                keys.add(item.key());
+                labels.add(item.name);
+            }
+        } else {
+            String[] fallbackKeys = {"coffee", "tea", "smoothie", "latte", "snack"};
+            int[] fallbackLabels = {R.string.category_coffee, R.string.category_tea,
+                    R.string.category_smoothie, R.string.category_latte, R.string.category_snacks};
+            for (int i = 0; i < fallbackKeys.length; i++) {
+                keys.add(fallbackKeys[i]);
+                labels.add(getString(fallbackLabels[i]));
+            }
+        }
+        for (int i = 0; i < keys.size(); i++) {
             TextView chip = new TextView(this);
-            chip.setText(labels[i]);
+            chip.setText(labels.get(i));
             chip.setTextSize(13);
             chip.setTypeface(FontUtils.inter(this, 600));
             chip.setGravity(android.view.Gravity.CENTER);
@@ -91,7 +108,7 @@ public class MenuActivity extends Activity {
                     ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
             params.setMarginEnd(dp(8));
             container.addView(chip, params);
-            String key = keys[i];
+            String key = keys.get(i);
             chip.setOnClickListener(view -> selectCategory(key, chip));
             if (i == 0) selectedChip = chip;
         }

@@ -90,6 +90,16 @@ public final class LocalAuthRepository {
                 .apply();
     }
 
+    /** Ghi tên/email của tài khoản backend vào phiên local để các màn Profile cũ hiển thị đúng. */
+    public static void saveRemoteSession(Context context, String name, String email) {
+        context.getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean("logged_in", true)
+                .putString("name", name == null ? "" : name.trim())
+                .putString("identifier", email == null ? "" : email.trim())
+                .putString("email", email == null ? "" : email.trim())
+                .apply();
+    }
+
     public static boolean hasActiveSession(Context context) {
         return context.getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE)
                 .getBoolean("logged_in", false);
@@ -145,6 +155,7 @@ public final class LocalAuthRepository {
 
     public static void logout(Context context) {
         context.getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+        com.coffeeshop.client.data.session.SessionManager.clear(context);
     }
 
     private static String accountKey(String identifier) {
