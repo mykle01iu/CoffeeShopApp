@@ -37,6 +37,7 @@ public class ChangePasswordActivity extends Activity {
         setContentView(R.layout.activity_change_password);
         SystemInsets.apply(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
+        ((TextView) findViewById(R.id.changePasswordTitle)).setTypeface(FontUtils.lora(this, 600));
 
         findViewById(R.id.changePasswordBack).setOnClickListener(v -> finish());
 
@@ -155,13 +156,13 @@ public class ChangePasswordActivity extends Activity {
 
         if (score < 50) {
             strengthText.setText(R.string.password_strength_weak);
-            strengthText.setTextColor(Color.parseColor("#E53935"));
+            strengthText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.coffee_error));
         } else if (score < 80) {
             strengthText.setText(R.string.password_strength_medium);
-            strengthText.setTextColor(Color.parseColor("#FB8C00"));
+            strengthText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.coffee_warning));
         } else {
             strengthText.setText(R.string.password_strength_strong);
-            strengthText.setTextColor(Color.parseColor("#43A047"));
+            strengthText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.coffee_success));
         }
     }
 

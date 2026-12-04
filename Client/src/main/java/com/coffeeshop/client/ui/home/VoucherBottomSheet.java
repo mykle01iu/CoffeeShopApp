@@ -23,6 +23,7 @@ import com.coffeeshop.client.catalog.ui.ProductListActivity;
 import com.coffeeshop.client.data.VoucherRepository;
 import com.coffeeshop.client.model.Voucher;
 import com.coffeeshop.client.model.VoucherStatus;
+import com.coffeeshop.client.ui.common.FontUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import java.util.ArrayList;
@@ -45,6 +46,12 @@ public class VoucherBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        FontUtils.applyInter(view);
+
+        TextView titleText = view.findViewById(R.id.voucherSheetTitle);
+        if (titleText != null && getContext() != null) {
+            titleText.setTypeface(FontUtils.lora(getContext(), 600));
+        }
 
         subtitleText = view.findViewById(R.id.voucherHeaderSubtitle);
         int activeCount = VoucherRepository.getActiveCount();

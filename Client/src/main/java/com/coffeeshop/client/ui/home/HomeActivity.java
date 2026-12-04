@@ -301,7 +301,7 @@ public class HomeActivity extends Activity {
         int numId = parseNumericId(product.id);
         boolean isFavorite = FavoriteRepository.isFavorite(this, numId) || Boolean.TRUE.equals(favorites.get(product.id));
         button.setImageResource(isFavorite ? R.drawable.ic_favorite_filled : R.drawable.ic_favorite_border);
-        button.setColorFilter(Color.parseColor(isFavorite ? "#E53935" : "#7D6C61"));
+        button.setColorFilter(androidx.core.content.ContextCompat.getColor(this, isFavorite ? R.color.coffee_error : R.color.coffee_muted));
         button.setContentDescription(getString(isFavorite ? R.string.home_favorite_removed : R.string.home_favorite_added, product.name));
     }
 
@@ -313,12 +313,12 @@ public class HomeActivity extends Activity {
             ProductOptionsSheet.show(this, item, null, (options, quantity) -> {
                 CartRepository.ChangeResult result = CartRepository.add(this, item, options, quantity);
                 if (result != CartRepository.ChangeResult.OK) {
-                    Snackbar.make(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
+                    com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
                     return;
                 }
                 updateCartBadge();
                 String size = options.size == null ? getString(R.string.options_no_size) : options.size.label;
-                Snackbar.make(findViewById(android.R.id.content), getString(R.string.options_added_snackbar, item.name, size, CartRepository.totalQuantity(this)), Snackbar.LENGTH_SHORT).show();
+                com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), getString(R.string.options_added_snackbar, item.name, size, CartRepository.totalQuantity(this)), Snackbar.LENGTH_SHORT).show();
             });
             return;
         }
@@ -332,12 +332,12 @@ public class HomeActivity extends Activity {
             ProductOptionsSheet.show(this, product, null, (options, quantity) -> {
                 CartRepository.ChangeResult result = CartRepository.add(this, product, options, quantity);
                 if (result != CartRepository.ChangeResult.OK) {
-                    Snackbar.make(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
+                    com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
                     return;
                 }
                 updateCartBadge();
                 String size = options.size == null ? getString(R.string.options_no_size) : options.size.label;
-                Snackbar.make(findViewById(android.R.id.content), getString(R.string.options_added_snackbar, product.name, size, CartRepository.totalQuantity(this)), Snackbar.LENGTH_SHORT).show();
+                com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), getString(R.string.options_added_snackbar, product.name, size, CartRepository.totalQuantity(this)), Snackbar.LENGTH_SHORT).show();
             });
             return;
         }

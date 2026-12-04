@@ -103,7 +103,7 @@ public class AboutActivity extends Activity {
         try {
             startActivity(intent);
         } catch (ActivityNotFoundException e) {
-            Snackbar.make(findViewById(android.R.id.content), getString(R.string.support_no_app_toast), Snackbar.LENGTH_SHORT).show();
+            com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), getString(R.string.support_no_app_toast), Snackbar.LENGTH_SHORT).show();
         }
     }
 }

@@ -58,7 +58,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         Product product = products.get(position);
 
-        holder.drinkImage.setImageResource(product.getImageRes());
+        com.coffeeshop.client.ui.common.ImageLoader.load(holder.drinkImage, product);
         holder.drinkImage.setContentDescription(product.getName());
         holder.drinkRating.setText(context.getString(R.string.home_rating_format, product.getRating()));
 

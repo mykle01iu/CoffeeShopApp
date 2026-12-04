@@ -116,7 +116,7 @@ public class LegalActivity extends Activity {
             TextView chip = new TextView(this);
             String chipLabel = extractChipText(section.getHeading());
             chip.setText(chipLabel);
-            chip.setTextSize(13);
+            chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_caption));
             chip.setTypeface(FontUtils.inter(this, 600));
             chip.setPadding(dp(14), dp(8), dp(14), dp(8));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

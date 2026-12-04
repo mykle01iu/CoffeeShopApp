@@ -254,8 +254,8 @@ public class OrdersActivity extends Activity {
             h.itemCount.setText(h.itemView.getContext().getString(R.string.order_item_count_format, totalCount));
 
             h.statusChip.setText(h.itemView.getContext().getString(OrderStatusUi.labelRes(order.status)));
-            h.statusChip.setBackgroundColor(OrderStatusUi.background(order.status));
-            h.statusChip.setTextColor(OrderStatusUi.foreground(order.status));
+            h.statusChip.setBackgroundColor(OrderStatusUi.background(h.itemView.getContext(), order.status));
+            h.statusChip.setTextColor(OrderStatusUi.foreground(h.itemView.getContext(), order.status));
 
             h.cardRoot.setOnClickListener(v -> { if (listener != null) listener.onClick(order); });
         }

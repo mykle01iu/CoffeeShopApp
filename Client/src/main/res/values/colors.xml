@@ -13,4 +13,20 @@
     <color name="coffee_promo_badge">#EDE5DA</color>
     <color name="coffee_border">#DCD1C3</color>
     <color name="coffee_error">#AD3E32</color>
+    <color name="coffee_success">#2E7D32</color>
+    <color name="coffee_warning">#EF6C00</color>
+    <color name="coffee_info">#1565C0</color>
+    <color name="coffee_divider">#DCD1C3</color>
+    <color name="coffee_overlay">#66000000</color>
+    <color name="coffee_neutral_handle">#CABEB2</color>
+    <color name="coffee_dialog_text">#4C372C</color>
+    <color name="coffee_field_text">#392B23</color>
+    <color name="status_pending_bg">#E3F2FD</color>
+    <color name="status_pending_fg">#1565C0</color>
+    <color name="status_preparing_bg">#FFF3E0</color>
+    <color name="status_preparing_fg">#EF6C00</color>
+    <color name="status_completed_bg">#E8F5E9</color>
+    <color name="status_completed_fg">#2E7D32</color>
+    <color name="status_cancelled_bg">#F5F5F5</color>
+    <color name="status_cancelled_fg">#757575</color>
 </resources>

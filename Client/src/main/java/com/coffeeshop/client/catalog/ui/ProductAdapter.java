@@ -51,7 +51,7 @@ public final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Ho
         h.category.setText(p.category);
         h.price.setText(ctx.getString(R.string.product_price_format, NumberFormat.getIntegerInstance(new Locale("vi", "VN")).format(p.price)));
         h.rating.setText(ctx.getString(R.string.product_rating_format, stars(p.rating), p.rating, p.reviewCount));
-        h.image.setImageResource(p.imageRes);
+        com.coffeeshop.client.ui.common.ImageLoader.load(h.image, p);
 
         boolean isFav = FavoriteRepository.isFavorite(ctx, p.id);
         updateFavoriteIcon(h.favoriteBtn, isFav);
@@ -70,10 +70,10 @@ public final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Ho
     private void updateFavoriteIcon(ImageButton btn, boolean isFavorite) {
         if (isFavorite) {
             btn.setImageResource(R.drawable.ic_favorite_filled);
-            btn.setColorFilter(Color.parseColor("#E53935"));
+            btn.setColorFilter(androidx.core.content.ContextCompat.getColor(btn.getContext(), R.color.coffee_error));
         } else {
             btn.setImageResource(R.drawable.ic_favorite_border);
-            btn.setColorFilter(Color.parseColor("#7D6C61"));
+            btn.setColorFilter(androidx.core.content.ContextCompat.getColor(btn.getContext(), R.color.coffee_muted));
         }
     }
 

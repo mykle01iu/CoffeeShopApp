@@ -124,7 +124,7 @@ public class CheckoutActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_LOGIN && resultCode == RESULT_OK && SessionManager.isLoggedIn(this)) {
-            Snackbar.make(findViewById(android.R.id.content), R.string.checkout_login_returned, Snackbar.LENGTH_LONG).show();
+            com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.checkout_login_returned, Snackbar.LENGTH_LONG).show();
         }
     }
 
@@ -252,7 +252,7 @@ public class CheckoutActivity extends AppCompatActivity {
             return;
         }
         if (!NetworkUtils.isOnline(this)) {
-            Snackbar.make(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
+            com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
             return;
         }
         startPlacingState();
@@ -284,7 +284,7 @@ public class CheckoutActivity extends AppCompatActivity {
                 if (authExpired) {
                     AuthExpiredHelper.handle(CheckoutActivity.this, message, REQUEST_LOGIN);
                 } else {
-                    Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG)
+                    com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG)
                             .setAction(R.string.state_retry, v -> performPlaceOrder()).show();
                 }
             }

@@ -53,6 +53,7 @@ public class EditProfileActivity extends Activity {
         setContentView(R.layout.activity_edit_profile);
         SystemInsets.apply(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
+        ((TextView) findViewById(R.id.editProfileTitle)).setTypeface(FontUtils.lora(this, 600));
         if (!SessionManager.isLoggedIn(this)) { Toast.makeText(this, R.string.profile_please_login, Toast.LENGTH_SHORT).show(); finish(); return; }
 
         findViewById(R.id.editProfileBack).setOnClickListener(v -> finish());
@@ -217,7 +218,7 @@ public class EditProfileActivity extends Activity {
             Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish(); return;
         }
         if (!NetworkUtils.isOnline(this)) {
-            Snackbar.make(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
+            com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
             return;
         }
         saveButton.setEnabled(false); saveButton.setText(R.string.profile_saving);

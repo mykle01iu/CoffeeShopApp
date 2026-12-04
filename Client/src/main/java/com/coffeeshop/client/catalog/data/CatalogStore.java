@@ -155,11 +155,12 @@ public final class CatalogStore {
             // Backend chưa có ảnh/đánh giá: dùng ảnh có sẵn trong app nếu trùng tên, nếu không dùng logo.
             Product local = localByName.get(normalize(dto.name));
             int imageRes = local != null ? local.imageRes : R.drawable.logo_moc_mien_icon;
-            float rating = local != null ? local.rating : 0f;
-            int reviewCount = local != null ? local.reviewCount : 0;
+            float rating = 0f;
+            int reviewCount = 0;
+            String imageUrl = dto.imageUrl == null || dto.imageUrl.trim().isEmpty() ? null : dto.imageUrl.trim();
 
             newProducts.add(new Product(id, dto.name.trim(), categoryName, price, rating, reviewCount,
-                    dto.description == null ? "" : dto.description.trim(), imageRes));
+                    dto.description == null ? "" : dto.description.trim(), imageRes, imageUrl));
             categoryCodeByProductId.put(id, code);
         }
 

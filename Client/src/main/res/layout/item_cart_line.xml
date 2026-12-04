@@ -48,7 +48,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/coffee_text"
-            android:textSize="15sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold"
             tools:text="Nâu đá" />
 
@@ -58,7 +58,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:textColor="@color/coffee_muted"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:visibility="gone"
             tools:text="Size M · 50% đường · Ít đá" />
 
@@ -68,7 +68,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textColor="@color/coffee_muted"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:visibility="gone"
             tools:text="Ghi chú: Ít ngọt" />
 
@@ -85,45 +85,45 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textColor="@color/coffee_accent"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 tools:text="29.000đ" />
 
             <!-- Quantity Selector (- qty +) -->
             <TextView
                 android:id="@+id/btnCartMinus"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_filter_button"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:text="−"
                 android:textColor="@color/coffee_brown"
-                android:textSize="18sp"
+                android:textSize="@dimen/text_section"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/cartItemQty"
-                android:layout_width="30dp"
+                android:layout_width="48dp"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:textColor="@color/coffee_text"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 tools:text="1" />
 
             <TextView
                 android:id="@+id/btnCartPlus"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_filter_button"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:text="+"
                 android:textColor="@color/coffee_brown"
-                android:textSize="18sp"
+                android:textSize="@dimen/text_section"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
@@ -131,8 +131,8 @@
     <!-- Remove Item Button -->
     <ImageButton
         android:id="@+id/btnRemoveCartItem"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="top"
         android:layout_marginStart="4dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"

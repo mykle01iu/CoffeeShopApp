@@ -12,9 +12,12 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup;
+import com.coffeeshop.client.ui.home.adapter.MenuProductAdapter;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.CartRepository;
@@ -36,7 +39,8 @@ public class MenuActivity extends Activity {
     private List<DrinkProduct> products = MenuCatalog.getProducts();
     private final Map<String, Boolean> favorites = new LinkedHashMap<>();
     private android.content.SharedPreferences preferences;
-    private LinearLayout productRows;
+    private RecyclerView productRows;
+    private MenuProductAdapter productAdapter;
     private TextView resultCount;
     private TextView emptyState;
     private String category = "all";
@@ -57,6 +61,21 @@ public class MenuActivity extends Activity {
         updateCartButton();
         preferences = getSharedPreferences("moc_mien_home", MODE_PRIVATE);
         productRows = findViewById(R.id.menuProductRows);
+        int columns = getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
+        productRows.setLayoutManager(new GridLayoutManager(this, columns));
+        productRows.setHasFixedSize(true);
+        productRows.setNestedScrollingEnabled(false);
+        productAdapter = new MenuProductAdapter(new MenuProductAdapter.Actions() {
+            @Override public boolean isFavorite(DrinkProduct product) { return Boolean.TRUE.equals(favorites.get(product.id)); }
+            @Override public void onOpen(DrinkProduct product) { addToCart(product); }
+            @Override public void onProductClick(DrinkProduct product) {
+                try { startActivity(new Intent(MenuActivity.this, com.coffeeshop.client.catalog.ui.ProductDetailActivity.class)
+                        .putExtra(com.coffeeshop.client.catalog.ui.ProductDetailActivity.EXTRA_PRODUCT_ID, Integer.parseInt(product.id))); }
+                catch (NumberFormatException ignored) { }
+            }
+            @Override public void onFavorite(DrinkProduct product) { toggleFavorite(product); }
+        });
+        productRows.setAdapter(productAdapter);
         resultCount = findViewById(R.id.menuResultCount);
         emptyState = findViewById(R.id.menuEmptyState);
         catalogState = new StateView(findViewById(R.id.menuCatalogState));
@@ -122,7 +141,7 @@ public class MenuActivity extends Activity {
         for (int i = 0; i < keys.size(); i++) {
             TextView chip = new TextView(this);
             chip.setText(labels.get(i));
-            chip.setTextSize(13);
+            chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_caption));
             chip.setTypeface(FontUtils.inter(this, 600));
             chip.setGravity(android.view.Gravity.CENTER);
             chip.setPadding(dp(16), 0, dp(16), 0);
@@ -176,19 +195,7 @@ public class MenuActivity extends Activity {
                     || normalize(product.description).contains(normalized);
             if (matchesCategory && matchesQuery) visible.add(product);
         }
-        productRows.removeAllViews();
-        float density = getResources().getDisplayMetrics().density;
-        int cardWidth = Math.round((getResources().getDisplayMetrics().widthPixels / density - 60f) / 2f * density);
-        for (int i = 0; i < visible.size(); i += 2) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (i > 0) rowParams.topMargin = dp(12);
-            productRows.addView(row, rowParams);
-            bindCard(row, visible.get(i), cardWidth);
-            if (i + 1 < visible.size()) bindCard(row, visible.get(i + 1), cardWidth);
-        }
+        productAdapter.submitList(visible);
         resultCount.setText(getString(R.string.menu_result_count, visible.size()));
         boolean empty = visible.isEmpty();
         productRows.setVisibility(empty ? View.GONE : View.VISIBLE);
@@ -252,7 +259,7 @@ public class MenuActivity extends Activity {
                 loadState();
                 updateCartButton();
                 String size=options.size==null?getString(R.string.options_no_size):options.size.label;
-                com.google.android.material.snackbar.Snackbar.make(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,item.name,size,CartRepository.totalQuantity(this)),com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+                com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,item.name,size,CartRepository.totalQuantity(this)),com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
             });
             return;
         }
@@ -261,14 +268,14 @@ public class MenuActivity extends Activity {
         findViewById(R.id.navHomeItem).setOnClickListener(view -> {
             finish();
         });
-        findViewById(R.id.navMenuItem).setOnClickListener(view -> ((ScrollView) findViewById(R.id.menuScrollView)).smoothScrollTo(0, 0));
+        findViewById(R.id.navMenuItem).setOnClickListener(view -> productRows.smoothScrollToPosition(0));
         findViewById(R.id.navOrdersItem).setOnClickListener(view -> startActivity(new Intent(this, OrdersActivity.class)));
         View.OnClickListener profile = view -> startActivity(new Intent(this, ProfileActivity.class));
         findViewById(R.id.navProfileItem).setOnClickListener(profile);
     }
 
     private void showCartLimit(CartRepository.ChangeResult result) {
-        com.google.android.material.snackbar.Snackbar.make(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
+        com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
     }
 
     private String normalize(String value) {

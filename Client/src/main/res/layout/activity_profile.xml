@@ -1,4 +1,4 @@
-﻿<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/coffee_cream"
@@ -39,7 +39,7 @@
                 android:layout_weight="1"
                 android:text="Tài khoản của tôi"
                 android:textColor="@color/coffee_text"
-                android:textSize="22sp"
+                android:textSize="@dimen/text_title"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -78,21 +78,23 @@
 
                 <TextView
                     android:id="@+id/profileNameText"
+                    android:maxLines="1" android:ellipsize="end"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Quynh Luong"
                     android:textColor="@color/coffee_text"
-                    android:textSize="18sp"
+                    android:textSize="@dimen/text_section"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/profileIdentifierText"
+                    android:maxLines="1" android:ellipsize="end"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="0849396218"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="13sp" />
+                    android:textSize="@dimen/text_caption" />
             </LinearLayout>
 
             <TextView
@@ -107,7 +109,7 @@
                 android:paddingEnd="12dp"
                 android:text="Chỉnh sửa"
                 android:textColor="@color/coffee_brown"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_caption"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -142,7 +144,7 @@
                         android:letterSpacing="0.05"
                         android:text="ĐIỂM TÍCH LŨY MỘC MIÊN"
                         android:textColor="@color/coffee_brown"
-                        android:textSize="11sp"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <TextView
@@ -152,7 +154,7 @@
                         android:layout_marginTop="4dp"
                         android:text="120 điểm (Hạng Thân Thiết)"
                         android:textColor="@color/coffee_text"
-                        android:textSize="18sp"
+                        android:textSize="@dimen/text_section"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -161,7 +163,7 @@
                     android:layout_height="wrap_content"
                     android:text="Lịch sử ›"
                     android:textColor="@color/coffee_brown"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_caption"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -182,7 +184,7 @@
                 android:layout_marginTop="8dp"
                 android:text="Còn 80 điểm nữa lên Hạng Vàng"
                 android:textColor="@color/coffee_muted"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
         <!-- Nhóm 1: Đơn hàng & ưu đãi -->
@@ -193,7 +195,7 @@
             android:layout_marginStart="4dp"
             android:text="Đơn hàng &amp; ưu đãi"
             android:textColor="@color/coffee_brown"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -229,7 +231,7 @@
                     android:layout_weight="1"
                     android:text="Lịch sử đơn hàng"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -237,7 +239,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="18sp" />
+                    android:textSize="@dimen/text_section" />
             </LinearLayout>
 
             <View
@@ -271,7 +273,7 @@
                     android:layout_weight="1"
                     android:text="Voucher của tôi"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -280,7 +282,7 @@
                     android:layout_height="wrap_content"
                     android:text="2 mã ›"
                     android:textColor="@color/coffee_brown"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_caption"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -315,7 +317,7 @@
                     android:layout_weight="1"
                     android:text="Món yêu thích"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -323,7 +325,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="18sp" />
+                    android:textSize="@dimen/text_section" />
             </LinearLayout>
 
             <View
@@ -357,7 +359,7 @@
                     android:layout_weight="1"
                     android:text="Đánh giá của tôi"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -365,7 +367,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="18sp" />
+                    android:textSize="@dimen/text_section" />
             </LinearLayout>
         </LinearLayout>
 
@@ -377,7 +379,7 @@
             android:layout_marginStart="4dp"
             android:text="Cá nhân"
             android:textColor="@color/coffee_brown"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -413,7 +415,7 @@
                     android:layout_weight="1"
                     android:text="Quản lý địa chỉ"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -421,7 +423,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="18sp" />
+                    android:textSize="@dimen/text_section" />
             </LinearLayout>
 
             <View
@@ -455,7 +457,7 @@
                     android:layout_weight="1"
                     android:text="Phương thức thanh toán"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -463,7 +465,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="18sp" />
+                    android:textSize="@dimen/text_section" />
             </LinearLayout>
 
             <View
@@ -497,7 +499,7 @@
                     android:layout_weight="1"
                     android:text="Giới thiệu bạn bè"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -505,7 +507,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="18sp" />
+                    android:textSize="@dimen/text_section" />
             </LinearLayout>
         </LinearLayout>
 
@@ -517,7 +519,7 @@
             android:layout_marginStart="4dp"
             android:text="Bảo mật &amp; cài đặt"
             android:textColor="@color/coffee_brown"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -553,7 +555,7 @@
                     android:layout_weight="1"
                     android:text="Đổi mật khẩu"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -561,7 +563,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="18sp" />
+                    android:textSize="@dimen/text_section" />
             </LinearLayout>
 
             <View
@@ -595,7 +597,7 @@
                     android:layout_weight="1"
                     android:text="Cài đặt"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -603,7 +605,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="18sp" />
+                    android:textSize="@dimen/text_section" />
             </LinearLayout>
 
             <View
@@ -637,7 +639,7 @@
                     android:layout_weight="1"
                     android:text="Liên hệ hỗ trợ"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -645,7 +647,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="18sp" />
+                    android:textSize="@dimen/text_section" />
             </LinearLayout>
 
             <View
@@ -679,7 +681,7 @@
                     android:layout_weight="1"
                     android:text="Về ứng dụng"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <TextView
@@ -687,7 +689,7 @@
                     android:layout_height="wrap_content"
                     android:text="v1.0 ›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/text_caption" />
             </LinearLayout>
         </LinearLayout>
 
@@ -701,7 +703,7 @@
             android:text="Đăng nhập / Tạo tài khoản"
             android:textAllCaps="false"
             android:textColor="@color/coffee_surface"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold" />
 
         <Button
@@ -713,7 +715,7 @@
             android:text="Đăng xuất"
             android:textAllCaps="false"
             android:textColor="@color/coffee_error"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold" />
     </LinearLayout>
 </ScrollView>

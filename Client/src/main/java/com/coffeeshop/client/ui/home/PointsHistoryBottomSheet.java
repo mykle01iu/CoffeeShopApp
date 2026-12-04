@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.PointsRepository;
 import com.coffeeshop.client.model.PointTransaction;
+import com.coffeeshop.client.ui.common.FontUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import java.util.ArrayList;
@@ -41,6 +42,12 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        FontUtils.applyInter(view);
+
+        TextView titleText = view.findViewById(R.id.pointsHistoryTitle);
+        if (titleText != null && getContext() != null) {
+            titleText.setTypeface(FontUtils.lora(getContext(), 600));
+        }
 
         int totalPoints = PointsRepository.getTotalPoints();
         TextView pointsTotalText = view.findViewById(R.id.sheetPointsTotalText);
@@ -128,14 +135,14 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
 
             if (item.points > 0) {
                 h.points.setText("+" + item.points);
-                h.points.setTextColor(Color.parseColor("#43A047"));
+                h.points.setTextColor(androidx.core.content.ContextCompat.getColor(h.points.getContext(), R.color.coffee_success));
                 h.icon.setImageResource(R.drawable.ic_arrow_up_right);
-                h.icon.setColorFilter(Color.parseColor("#43A047"));
+                h.icon.setColorFilter(androidx.core.content.ContextCompat.getColor(h.icon.getContext(), R.color.coffee_success));
             } else {
                 h.points.setText(String.valueOf(item.points));
-                h.points.setTextColor(Color.parseColor("#E53935"));
+                h.points.setTextColor(androidx.core.content.ContextCompat.getColor(h.points.getContext(), R.color.coffee_error));
                 h.icon.setImageResource(R.drawable.ic_arrow_back);
-                h.icon.setColorFilter(Color.parseColor("#E53935"));
+                h.icon.setColorFilter(androidx.core.content.ContextCompat.getColor(h.icon.getContext(), R.color.coffee_error));
             }
         }
 
