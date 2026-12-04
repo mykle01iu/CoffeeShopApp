@@ -29,6 +29,7 @@ android {
         targetSdk 35
         versionCode 1
         versionName '1.0'
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         // Địa chỉ backend. Emulator thường: http://10.0.2.2:8080/api/
         // Emulator dùng "adb reverse tcp:8080 tcp:8080": http://127.0.0.1:8080/api/
@@ -58,4 +59,9 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:4.16.0'
     implementation 'com.google.zxing:core:3.5.3'
     testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:rules:1.6.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-contrib:3.7.0'
 }

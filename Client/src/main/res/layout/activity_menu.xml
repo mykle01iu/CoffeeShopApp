@@ -128,14 +128,14 @@
                 android:textColor="@color/coffee_muted"
                 android:textSize="@dimen/text_caption" />
 
-            <LinearLayout
+            <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/menuProductRows"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="24dp"
                 android:layout_marginTop="12dp"
                 android:layout_marginEnd="24dp"
-                android:orientation="vertical" />
+                android:overScrollMode="never" />
 
             <include
                 android:id="@+id/menuCatalogState"

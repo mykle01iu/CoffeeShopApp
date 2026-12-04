@@ -27,12 +27,20 @@ public final class ProductListViewModel {
     public void clearFilters() { query=""; category="Tất cả"; publish(); }
     private void publish() { if(observer!=null) observer.onStateChanged(getState()); }
     private List<Product> filter() {
-        String q=normalize(query); List<Product> result=new ArrayList<>();
+        List<Product> result=new ArrayList<>();
         for(Product p:ProductRepository.getProducts())
-            if((category.equals("Tất cả") || p.category.equals(category)) && (q.isEmpty() || normalize(p.name).contains(q))) result.add(p);
+            if(matchesProduct(p, query, category)) result.add(p);
         return result;
     }
-    private static String normalize(String value) {
+    static boolean matchesProduct(Product product, String query, String category) {
+        return (category.equals("Tất cả") || product.category.equals(category))
+                && matchesQuery(product.name, query);
+    }
+    static boolean matchesQuery(String name, String query) {
+        String normalizedQuery = normalize(query);
+        return normalizedQuery.isEmpty() || normalize(name).contains(normalizedQuery);
+    }
+    static String normalize(String value) {
         return Normalizer.normalize(value.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "").replace('đ','d').trim();
     }
