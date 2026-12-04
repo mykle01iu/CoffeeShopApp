@@ -33,7 +33,7 @@
             android:layout_weight="1"
             android:text="Giỏ hàng"
             android:textColor="@color/coffee_text"
-            android:textSize="22sp"
+            android:textSize="@dimen/text_title"
             android:textStyle="bold" />
 
         <CheckBox
@@ -43,7 +43,7 @@
             android:buttonTint="@color/coffee_brown"
             android:text="@string/cart_select_all"
             android:textColor="@color/coffee_text"
-            android:textSize="13sp"
+            android:textSize="@dimen/text_caption"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -87,7 +87,7 @@
                 android:layout_marginTop="16dp"
                 android:text="Giỏ hàng đang trống"
                 android:textColor="@color/coffee_text"
-                android:textSize="20sp"
+                android:textSize="@dimen/text_section"
                 android:textStyle="bold" />
 
             <Button
@@ -101,7 +101,7 @@
                 android:text="Xem thực đơn"
                 android:textAllCaps="false"
                 android:textColor="@color/coffee_surface"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold" />
         </LinearLayout>
     </FrameLayout>
@@ -128,7 +128,7 @@
                 android:layout_height="wrap_content"
                 android:text="Tạm tính"
                 android:textColor="@color/coffee_muted"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_caption" />
 
             <TextView
                 android:id="@+id/cartSubtotalText"
@@ -136,7 +136,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textColor="@color/coffee_accent"
-                android:textSize="20sp"
+                android:textSize="@dimen/text_section"
                 android:textStyle="bold"
                 tools:text="45.000đ" />
             <TextView
@@ -144,7 +144,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/cart_estimated_price_note"
                 android:textColor="@color/coffee_muted"
-                android:textSize="10sp" />
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
         <Button
@@ -157,7 +157,7 @@
             android:text="Thanh toán"
             android:textAllCaps="false"
             android:textColor="@color/coffee_surface"
-            android:textSize="15sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

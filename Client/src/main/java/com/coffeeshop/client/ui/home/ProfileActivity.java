@@ -206,7 +206,7 @@ public class ProfileActivity extends AppCompatActivity {
 
 
     private void showLogoutConfirmationDialog() {
-        new AlertDialog.Builder(this)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.profile_logout_title)
                 .setMessage(R.string.profile_logout_message)
                 .setPositiveButton(R.string.profile_logout_confirm, (dialog, which) -> {

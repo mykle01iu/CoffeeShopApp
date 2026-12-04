@@ -1,4 +1,4 @@
-﻿<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -41,7 +41,7 @@
                 android:layout_weight="1"
                 android:text="Chi tiết đơn hàng"
                 android:textColor="@color/coffee_text"
-                android:textSize="22sp"
+                android:textSize="@dimen/text_title"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -50,7 +50,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/bg_product_card"
+            android:background="@drawable/bg_product_card" android:foreground="?attr/selectableItemBackground"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="16dp">
@@ -66,7 +66,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/coffee_text"
-                    android:textSize="18sp"
+                    android:textSize="@dimen/text_section"
                     android:textStyle="bold"
                     tools:text="#082122" />
 
@@ -76,7 +76,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_caption"
                     tools:text="14:30 09/11/2026" />
             </LinearLayout>
 
@@ -88,7 +88,7 @@
                 android:gravity="center"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_caption"
                 android:textStyle="bold"
                 tools:text="ĐANG CHUẨN BỊ" />
         </LinearLayout>
@@ -101,7 +101,7 @@
             android:layout_marginStart="4dp"
             android:text="Món đã đặt"
             android:textColor="@color/coffee_brown"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -119,14 +119,14 @@
             android:layout_marginStart="4dp"
             android:text="Thông tin giao hàng"
             android:textColor="@color/coffee_brown"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:background="@drawable/bg_product_card"
+            android:background="@drawable/bg_product_card" android:foreground="?attr/selectableItemBackground"
             android:orientation="vertical"
             android:padding="16dp">
 
@@ -134,10 +134,11 @@
                 android:id="@+id/detailAddressText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:maxLines="3"
+                android:ellipsize="end"
                 android:textColor="@color/coffee_text"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                 />
+                android:textSize="@dimen/text_body"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/detailPaymentText"
@@ -145,7 +146,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:textColor="@color/coffee_muted"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_caption"
                 tools:text="Thanh toán: Tiền mặt khi nhận hàng" />
         </LinearLayout>
 
@@ -154,7 +155,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:background="@drawable/bg_product_card"
+            android:background="@drawable/bg_product_card" android:foreground="?attr/selectableItemBackground"
             android:orientation="vertical"
             android:padding="14dp"
             android:visibility="gone">
@@ -185,14 +186,14 @@
             android:layout_marginStart="4dp"
             android:text="Tóm tắt thanh toán"
             android:textColor="@color/coffee_brown"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:background="@drawable/bg_product_card"
+            android:background="@drawable/bg_product_card" android:foreground="?attr/selectableItemBackground"
             android:orientation="vertical"
             android:padding="16dp">
 
@@ -207,14 +208,14 @@
                     android:layout_weight="1"
                     android:text="Tạm tính"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_body" />
 
                 <TextView
                     android:id="@+id/detailSubtotalText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold"
                     tools:text="78.000đ" />
             </LinearLayout>
@@ -231,7 +232,7 @@
                     android:layout_weight="1"
                     android:text="Phí giao hàng"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_body" />
 
                 <TextView
                     android:id="@+id/detailShippingText"
@@ -239,7 +240,7 @@
                     android:layout_height="wrap_content"
                     android:text="15.000đ"
                     android:textColor="@color/coffee_text"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -256,15 +257,15 @@
                     android:layout_weight="1"
                     android:text="Giảm giá"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_body" />
 
                 <TextView
                     android:id="@+id/detailDiscountText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-0đ"
-                    android:textColor="#43A047"
-                    android:textSize="14sp"
+                    android:textColor="@color/coffee_success"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -287,7 +288,7 @@
                     android:layout_weight="1"
                     android:text="Tổng cộng"
                     android:textColor="@color/coffee_text"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_card_title"
                     android:textStyle="bold" />
 
                 <TextView
@@ -295,7 +296,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/coffee_accent"
-                    android:textSize="20sp"
+                    android:textSize="@dimen/text_section"
                     android:textStyle="bold"
                     tools:text="93.000đ" />
             </LinearLayout>
@@ -309,8 +310,8 @@
                 android:background="@drawable/bg_promo_badge"
                 android:gravity="center"
                 android:padding="10dp"
-                android:textColor="#2E7D32"
-                android:textSize="13sp"
+                android:textColor="@color/status_completed_fg"
+                android:textSize="@dimen/text_caption"
                 android:textStyle="bold"
                 android:visibility="gone"
                 tools:text="Tích lũy được +9 điểm" />
@@ -331,7 +332,7 @@
                 android:text="Hủy đơn hàng"
                 android:textAllCaps="false"
                 android:textColor="@color/coffee_error"
-                android:textSize="15sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 android:visibility="gone" />
 
@@ -344,7 +345,7 @@
                 android:text="Đặt lại đơn này"
                 android:textAllCaps="false"
                 android:textColor="@color/coffee_surface"
-                android:textSize="15sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

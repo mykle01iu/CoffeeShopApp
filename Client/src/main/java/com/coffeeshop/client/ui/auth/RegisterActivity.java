@@ -136,7 +136,7 @@ public class RegisterActivity extends Activity {
                 return;
             }
             if (!NetworkUtils.isOnline(this)) {
-                Snackbar.make(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
+                com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
                 return;
             }
 

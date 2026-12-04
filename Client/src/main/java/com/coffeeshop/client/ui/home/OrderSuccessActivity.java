@@ -21,6 +21,7 @@ public class OrderSuccessActivity extends Activity {
         setContentView(R.layout.activity_order_success);
         SystemInsets.apply(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
+        ((TextView) findViewById(R.id.orderSuccessTitle)).setTypeface(FontUtils.lora(this, 600));
 
         String orderId = getIntent().getStringExtra("orderId");
         Order order = OrderRepository.getOrderById(orderId);

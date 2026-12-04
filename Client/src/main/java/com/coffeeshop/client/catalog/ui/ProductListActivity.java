@@ -36,13 +36,16 @@ public class ProductListActivity extends Activity {
     private final int[] categoryLabels={R.string.category_all_catalog,R.string.category_coffee_catalog,R.string.category_tea_catalog,R.string.category_smoothie_catalog,R.string.category_cake_catalog,R.string.category_other_catalog};
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); setContentView(R.layout.activity_product_list);
+        com.coffeeshop.client.ui.common.SystemInsets.apply(this);
+        com.coffeeshop.client.ui.common.FontUtils.applyInter(findViewById(android.R.id.content));
+        ((TextView) findViewById(R.id.productListTitle)).setTypeface(com.coffeeshop.client.ui.common.FontUtils.lora(this, 600));
         search=findViewById(R.id.productSearch); clear=findViewById(R.id.clearSearch); chips=findViewById(R.id.categoryChips);
         list=findViewById(R.id.productList); empty=findViewById(R.id.productEmpty);
         stateView=new StateView(findViewById(R.id.productStateView));
         productAdapter=new ProductAdapter(new ProductAdapter.OnClick(){
             @Override public void onClick(Product p){startActivity(new Intent(ProductListActivity.this,ProductDetailActivity.class).putExtra(ProductDetailActivity.EXTRA_PRODUCT_ID,p.id));}
             @Override public boolean supportsAdd(){return true;}
-            @Override public void onAdd(Product p,View anchor){ProductOptionsSheet.show(ProductListActivity.this,p,null,(options,quantity)->{CartRepository.ChangeResult result=CartRepository.add(ProductListActivity.this,p,options,quantity);if(result!=CartRepository.ChangeResult.OK){Snackbar.make(findViewById(android.R.id.content),result==CartRepository.ChangeResult.LIMIT_PRODUCTS?R.string.cart_limit_products:R.string.cart_limit_quantity,Snackbar.LENGTH_LONG).show();return;}String size=options.size==null?getString(R.string.options_no_size):options.size.label;Snackbar.make(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,p.name,size,CartRepository.totalQuantity(ProductListActivity.this)),Snackbar.LENGTH_SHORT).show();});}
+            @Override public void onAdd(Product p,View anchor){ProductOptionsSheet.show(ProductListActivity.this,p,null,(options,quantity)->{CartRepository.ChangeResult result=CartRepository.add(ProductListActivity.this,p,options,quantity);if(result!=CartRepository.ChangeResult.OK){com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content),result==CartRepository.ChangeResult.LIMIT_PRODUCTS?R.string.cart_limit_products:R.string.cart_limit_quantity,Snackbar.LENGTH_LONG).show();return;}String size=options.size==null?getString(R.string.options_no_size):options.size.label;com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,p.name,size,CartRepository.totalQuantity(ProductListActivity.this)),Snackbar.LENGTH_SHORT).show();});}
         });
         list.setLayoutManager(new LinearLayoutManager(this)); list.setAdapter(productAdapter);
         if (CatalogStore.isLoaded()) onCatalogReady(); else ensureCatalogLoaded();
@@ -76,7 +79,7 @@ public class ProductListActivity extends Activity {
             for(com.coffeeshop.client.catalog.data.CatalogStore.CategoryItem item:com.coffeeshop.client.catalog.data.CatalogStore.getCategories()) categoryNames.add(item.name);
         } else for(int label:categoryLabels) categoryNames.add(getString(label));
         for(String category:categoryNames) {
-            TextView chip=new TextView(this); chip.setText(category); chip.setTextSize(13); chip.setTypeface(null, Typeface.BOLD); chip.setGravity(Gravity.CENTER);
+            TextView chip=new TextView(this); chip.setText(category); chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_caption)); chip.setTypeface(null, Typeface.BOLD); chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(16),0,dp(16),0); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(38)); lp.setMarginEnd(dp(8)); chips.addView(chip,lp);
             chip.setOnClickListener(v -> viewModel.setCategory(category));
         }

@@ -11,12 +11,14 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.payment.PaymentRepository;
+import com.coffeeshop.client.ui.common.FontUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
@@ -52,6 +54,12 @@ public class LinkWalletBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        FontUtils.applyInter(view);
+
+        TextView titleText = view.findViewById(R.id.walletSheetTitle);
+        if (titleText != null && getContext() != null) {
+            titleText.setTypeface(FontUtils.lora(getContext(), 600));
+        }
 
         chipGroupProvider = view.findViewById(R.id.chipGroupWalletProvider);
         tilPhone = view.findViewById(R.id.tilWalletPhone);
@@ -113,7 +121,7 @@ public class LinkWalletBottomSheet extends BottomSheetDialogFragment {
             if (!isAdded()) return;
             PaymentRepository.getInstance().addWallet(selectedProvider, phone);
             if (getActivity() != null && getActivity().findViewById(android.R.id.content) != null) {
-                Snackbar.make(getActivity().findViewById(android.R.id.content),
+                com.coffeeshop.client.ui.common.Snack.show(getActivity().findViewById(android.R.id.content),
                         getString(R.string.wallet_linked_toast), Snackbar.LENGTH_SHORT).show();
             }
             if (callback != null) {

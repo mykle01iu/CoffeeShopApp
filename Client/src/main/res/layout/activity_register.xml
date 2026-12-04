@@ -39,7 +39,7 @@
                 android:includeFontPadding="false"
                 android:text="@string/login_brand_name"
                 android:textColor="@color/coffee_text"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold" />
 
             <ImageView
@@ -77,7 +77,7 @@
                 android:includeFontPadding="false"
                 android:text="@string/register_subtitle"
                 android:textColor="@color/coffee_muted"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_body" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -102,7 +102,7 @@
                         android:letterSpacing="0.05"
                         android:text="@string/register_offer_eyebrow"
                         android:textColor="@color/coffee_brown"
-                        android:textSize="11sp"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <TextView
@@ -113,7 +113,7 @@
                         android:lineSpacingExtra="2dp"
                         android:text="@string/register_offer_text"
                         android:textColor="@color/coffee_text"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_card_title"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -149,7 +149,7 @@
                         android:gravity="center_vertical"
                         android:text="@string/name_hint"
                         android:textColor="@color/coffee_text"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <EditText
@@ -172,7 +172,7 @@
                         android:singleLine="true"
                         android:textColor="@color/coffee_text"
                         android:textColorHint="@color/coffee_muted"
-                        android:textSize="14sp" />
+                        android:textSize="@dimen/text_body" />
 
                     <TextView
                         android:id="@+id/nameErrorText"
@@ -180,7 +180,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:textColor="@color/coffee_error"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_caption"
                         android:visibility="gone" />
                 </LinearLayout>
 
@@ -196,7 +196,7 @@
                         android:gravity="center_vertical"
                         android:text="Email"
                         android:textColor="@color/coffee_text"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <EditText
@@ -219,7 +219,7 @@
                         android:singleLine="true"
                         android:textColor="@color/coffee_text"
                         android:textColorHint="@color/coffee_muted"
-                        android:textSize="14sp" />
+                        android:textSize="@dimen/text_body" />
 
                     <TextView
                         android:id="@+id/emailErrorText"
@@ -227,7 +227,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:textColor="@color/coffee_error"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_caption"
                         android:visibility="gone" />
                 </LinearLayout>
 
@@ -243,7 +243,7 @@
                         android:gravity="center_vertical"
                         android:text="@string/password_label"
                         android:textColor="@color/coffee_text"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <FrameLayout
@@ -270,7 +270,7 @@
                             android:singleLine="true"
                             android:textColor="@color/coffee_text"
                             android:textColorHint="@color/coffee_muted"
-                            android:textSize="14sp" />
+                            android:textSize="@dimen/text_body" />
 
                         <ImageButton
                             android:id="@+id/registerPasswordVisibilityButton"
@@ -291,7 +291,7 @@
                         android:gravity="center_vertical"
                         android:text="@string/auth_password_hint_rule"
                         android:textColor="@color/coffee_muted"
-                        android:textSize="12sp" />
+                        android:textSize="@dimen/text_caption" />
 
                     <TextView
                         android:id="@+id/passwordErrorText"
@@ -299,7 +299,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:textColor="@color/coffee_error"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_caption"
                         android:visibility="gone" />
                 </LinearLayout>
 
@@ -315,7 +315,7 @@
                         android:gravity="center_vertical"
                         android:text="Xác nhận mật khẩu"
                         android:textColor="@color/coffee_text"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <FrameLayout
@@ -341,7 +341,7 @@
                             android:singleLine="true"
                             android:textColor="@color/coffee_text"
                             android:textColorHint="@color/coffee_muted"
-                            android:textSize="14sp" />
+                            android:textSize="@dimen/text_body" />
 
                         <ImageButton
                             android:id="@+id/confirmPasswordVisibilityButton"
@@ -361,7 +361,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:textColor="@color/coffee_error"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_caption"
                         android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
@@ -394,7 +394,7 @@
                         android:lineSpacingExtra="3dp"
                         android:text="Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật của Mộc Miên."
                         android:textColor="@color/coffee_text"
-                        android:textSize="12sp" />
+                        android:textSize="@dimen/text_caption" />
 
                     <TextView
                         android:id="@+id/termsLegalAction"
@@ -406,7 +406,7 @@
                         android:gravity="center_vertical"
                         android:text="Điều khoản · Chính sách bảo mật"
                         android:textColor="@color/coffee_brown"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
@@ -417,7 +417,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:textColor="@color/coffee_error"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_caption"
                 android:visibility="gone" />
 
             <FrameLayout
@@ -434,7 +434,7 @@
                     android:text="@string/register_create_button"
                     android:textAllCaps="false"
                     android:textColor="@color/coffee_surface"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -470,7 +470,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/has_account"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/text_caption" />
 
                 <TextView
                     android:id="@+id/loginAction"
@@ -484,7 +484,7 @@
                     android:paddingEnd="4dp"
                     android:text="@string/login_button"
                     android:textColor="@color/coffee_brown"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_caption"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>

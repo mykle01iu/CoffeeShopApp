@@ -73,11 +73,11 @@ public class FavoritesActivity extends Activity {
                 ProductOptionsSheet.show(FavoritesActivity.this, product, null, (options, quantity) -> {
                     CartRepository.ChangeResult result = CartRepository.add(FavoritesActivity.this, product, options, quantity);
                     if (result != CartRepository.ChangeResult.OK) {
-                        Snackbar.make(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
+                        com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
                         return;
                     }
                     String size = options.size == null ? getString(R.string.options_no_size) : options.size.label;
-                    Snackbar.make(findViewById(android.R.id.content),
+                    com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content),
                             getString(R.string.options_added_snackbar, product.name, size, CartRepository.totalQuantity(FavoritesActivity.this)),
                             Snackbar.LENGTH_SHORT).show();
                 });

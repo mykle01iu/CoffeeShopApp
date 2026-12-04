@@ -3,6 +3,7 @@
     android:layout_width="176dp"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_product_card"
+    android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical"
     android:padding="8dp">
 
@@ -30,13 +31,13 @@
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
             android:textColor="@color/coffee_text"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold" />
 
         <ImageButton
             android:id="@+id/favoriteDrinkButton"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_gravity="top|end"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/home_show_favorites"
@@ -48,14 +49,14 @@
     <TextView
         android:id="@+id/drinkName"
         android:layout_width="match_parent"
-        android:layout_height="22dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:ellipsize="end"
         android:gravity="center_vertical"
         android:includeFontPadding="false"
-        android:maxLines="1"
+        android:maxLines="2"
         android:textColor="@color/coffee_text"
-        android:textSize="14sp"
+        android:textSize="@dimen/text_body"
         android:textStyle="bold" />
 
     <TextView
@@ -69,7 +70,7 @@
         android:maxLines="1"
         android:text="Đá · Size M · 350 ml"
         android:textColor="@color/coffee_muted"
-        android:textSize="11sp" />
+        android:textSize="@dimen/text_caption" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -87,13 +88,13 @@
             android:gravity="center_vertical"
             android:includeFontPadding="false"
             android:textColor="@color/coffee_text"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/addDrinkButton"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_add_button"
             android:clickable="true"
             android:contentDescription="@string/add_iced_drink"
@@ -101,7 +102,7 @@
             android:gravity="center"
             android:text="+"
             android:textColor="@color/coffee_surface"
-            android:textSize="20sp"
+            android:textSize="@dimen/text_section"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

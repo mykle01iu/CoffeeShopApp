@@ -71,7 +71,7 @@ public class CartActivity extends Activity {
         });
         checkoutButton.setOnClickListener(view -> {
             if (CartRepository.getSelectedItems(this).isEmpty()) {
-                Snackbar.make(findViewById(android.R.id.content), R.string.cart_none_selected, Snackbar.LENGTH_SHORT).show();
+                com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.cart_none_selected, Snackbar.LENGTH_SHORT).show();
                 return;
             }
             startActivity(new Intent(this, CheckoutActivity.class));
@@ -106,7 +106,7 @@ public class CartActivity extends Activity {
                         return;
                     }
                     loadCart();
-                    Snackbar.make(findViewById(android.R.id.content), getString(R.string.options_updated_snackbar, item.product.name, CartRepository.totalQuantity(CartActivity.this)), Snackbar.LENGTH_SHORT).show();
+                    com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), getString(R.string.options_updated_snackbar, item.product.name, CartRepository.totalQuantity(CartActivity.this)), Snackbar.LENGTH_SHORT).show();
                 });
             }
         });
@@ -131,7 +131,7 @@ public class CartActivity extends Activity {
         }
 
         int removed = CartRepository.pruneUnavailable(this);
-        if (removed > 0) Snackbar.make(findViewById(android.R.id.content), R.string.cart_unavailable_removed, Snackbar.LENGTH_LONG).show();
+        if (removed > 0) com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.cart_unavailable_removed, Snackbar.LENGTH_LONG).show();
         List<CartItem> items = CartRepository.getItems(this);
         Set<String> selectedKeys = new HashSet<>();
         for (CartItem item : CartRepository.getSelectedItems(this)) selectedKeys.add(item.getLineKey());
@@ -156,12 +156,12 @@ public class CartActivity extends Activity {
 
     private void showLimit(CartRepository.ChangeResult result) {
         int message = result == CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity;
-        Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show();
+        com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show();
     }
 
     /** Hỏi lại trước khi xoá món khi bấm "−" lúc số lượng chỉ còn 1. */
     private void confirmRemove(CartItem item) {
-        new android.app.AlertDialog.Builder(this)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.cart_confirm_remove_title)
                 .setMessage(getString(R.string.cart_confirm_remove_message, item.product.name))
                 .setPositiveButton(R.string.cart_confirm_remove_yes, (dialog, which) -> removeWithUndo(item))
@@ -172,7 +172,7 @@ public class CartActivity extends Activity {
     private void removeWithUndo(CartItem item) {
         CartRepository.remove(this, item);
         loadCart();
-        Snackbar.make(findViewById(android.R.id.content), getString(R.string.cart_removed_snackbar, item.product.name), Snackbar.LENGTH_LONG)
+        com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), getString(R.string.cart_removed_snackbar, item.product.name), Snackbar.LENGTH_LONG)
                 .setAction(R.string.cart_undo, view -> {
                     CartRepository.ChangeResult result = CartRepository.add(this, item.product, item.options, item.quantity);
                     if (result != CartRepository.ChangeResult.OK) showLimit(result);
@@ -239,7 +239,7 @@ public class CartActivity extends Activity {
             holder.name.setText(item.product.name);
             holder.price.setText(MoneyFormat.format(holder.itemView.getContext(), item.getLineTotal()));
             holder.qty.setText(String.valueOf(item.quantity));
-            holder.image.setImageResource(item.product.imageRes);
+            com.coffeeshop.client.ui.common.ImageLoader.load(holder.image, item.product);
             String summary = item.getOptionSummary(holder.itemView.getContext());
             holder.options.setText(summary);
             holder.options.setVisibility(summary.isEmpty() ? View.GONE : View.VISIBLE);

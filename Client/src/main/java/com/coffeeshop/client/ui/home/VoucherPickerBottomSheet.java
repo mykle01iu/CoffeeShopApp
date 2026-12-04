@@ -21,6 +21,7 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.VoucherRepository;
 import com.coffeeshop.client.model.Voucher;
 import com.coffeeshop.client.model.VoucherStatus;
+import com.coffeeshop.client.ui.common.FontUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import java.util.ArrayList;
@@ -54,6 +55,12 @@ public class VoucherPickerBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        FontUtils.applyInter(view);
+
+        TextView titleText = view.findViewById(R.id.voucherPickerTitle);
+        if (titleText != null && getContext() != null) {
+            titleText.setTypeface(FontUtils.lora(getContext(), 600));
+        }
 
         voucherInput = view.findViewById(R.id.pickerVoucherInput);
         voucherError = view.findViewById(R.id.pickerVoucherError);
@@ -130,7 +137,7 @@ public class VoucherPickerBottomSheet extends BottomSheetDialogFragment {
             boolean isEligible = (errorMsg == null);
 
             h.condition.setText(isEligible ? v.condition : errorMsg);
-            h.condition.setTextColor(isEligible ? Color.parseColor("#7D6C61") : Color.parseColor("#E53935"));
+            h.condition.setTextColor(isEligible ? androidx.core.content.ContextCompat.getColor(h.condition.getContext(), R.color.coffee_muted) : androidx.core.content.ContextCompat.getColor(h.condition.getContext(), R.color.coffee_error));
             h.note.setText(v.note);
 
             h.cardRoot.setAlpha(isEligible ? 1.0f : 0.45f);

@@ -5,6 +5,7 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     android:background="@drawable/bg_product_card"
+    android:foreground="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
@@ -28,7 +29,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/coffee_text"
-                android:textSize="15sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 tools:text="#082122" />
 
@@ -38,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textColor="@color/coffee_muted"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_caption"
                 tools:text="14:30 09/11/2026" />
         </LinearLayout>
 
@@ -50,7 +51,7 @@
             android:gravity="center"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_caption"
             android:textStyle="bold"
             tools:text="ĐANG CHUẨN BỊ" />
     </LinearLayout>
@@ -70,7 +71,7 @@
         android:ellipsize="end"
         android:maxLines="2"
         android:textColor="@color/coffee_text"
-        android:textSize="13sp"
+        android:textSize="@dimen/text_caption"
         tools:text="Nâu đá (x2), Bạc xỉu (x1)" />
 
     <!-- Total Row -->
@@ -87,7 +88,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/coffee_muted"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_caption"
             tools:text="3 món" />
 
         <TextView
@@ -95,7 +96,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/coffee_accent"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_card_title"
             android:textStyle="bold"
             tools:text="93.000đ" />
     </LinearLayout>

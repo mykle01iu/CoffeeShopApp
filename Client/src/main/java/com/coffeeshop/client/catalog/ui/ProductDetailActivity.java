@@ -33,6 +33,8 @@ public class ProductDetailActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_product_detail);
+        com.coffeeshop.client.ui.common.SystemInsets.apply(this);
+        com.coffeeshop.client.ui.common.FontUtils.applyInter(findViewById(android.R.id.content));
 
         findViewById(R.id.detailBack).setOnClickListener(v -> finish());
 
@@ -58,10 +60,10 @@ public class ProductDetailActivity extends Activity {
         Product selectedProduct=product;
         findViewById(R.id.detailAddToCart).setOnClickListener(v->{
             if (!CatalogStore.isLoaded()) {
-                Snackbar.make(findViewById(android.R.id.content), R.string.menu_not_loaded, Snackbar.LENGTH_LONG)
+                com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.menu_not_loaded, Snackbar.LENGTH_LONG)
                         .setAction(R.string.state_retry, retry -> CatalogStore.load(this, new CatalogStore.LoadCallback() {
                             @Override public void onLoaded() { if (!isFinishing() && !isDestroyed()) showOptions(selectedProduct); }
-                            @Override public void onError(String message) { if (!isFinishing() && !isDestroyed()) Snackbar.make(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show(); }
+                            @Override public void onError(String message) { if (!isFinishing() && !isDestroyed()) com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show(); }
                         })).show();
                 return;
             }
@@ -81,8 +83,9 @@ public class ProductDetailActivity extends Activity {
             });
         }
 
-        ((ImageView) findViewById(R.id.detailImage)).setImageResource(product.imageRes);
+        com.coffeeshop.client.ui.common.ImageLoader.load((ImageView) findViewById(R.id.detailImage), product);
         ((TextView) findViewById(R.id.detailName)).setText(product.name);
+        ((TextView) findViewById(R.id.detailName)).setTypeface(com.coffeeshop.client.ui.common.FontUtils.lora(this, 600));
         ((TextView) findViewById(R.id.detailCategory)).setText(product.category);
         ((TextView) findViewById(R.id.detailPrice)).setText(getString(R.string.product_price_format, NumberFormat.getIntegerInstance(new Locale("vi", "VN")).format(product.price)));
 
@@ -108,19 +111,19 @@ public class ProductDetailActivity extends Activity {
     private void showOptions(Product selectedProduct) {
         ProductOptionsSheet.show(this, selectedProduct, null, (options, quantity) -> {
             CartRepository.ChangeResult result=CartRepository.add(this,selectedProduct,options,quantity);
-            if(result!=CartRepository.ChangeResult.OK){Snackbar.make(findViewById(android.R.id.content),result==CartRepository.ChangeResult.LIMIT_PRODUCTS?R.string.cart_limit_products:R.string.cart_limit_quantity,Snackbar.LENGTH_LONG).show();return;}
+            if(result!=CartRepository.ChangeResult.OK){com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content),result==CartRepository.ChangeResult.LIMIT_PRODUCTS?R.string.cart_limit_products:R.string.cart_limit_quantity,Snackbar.LENGTH_LONG).show();return;}
             String size=options.size==null?getString(R.string.options_no_size):options.size.label;
-            Snackbar.make(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,selectedProduct.name,size,CartRepository.totalQuantity(this)),Snackbar.LENGTH_SHORT).show();
+            com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content),getString(R.string.options_added_snackbar,selectedProduct.name,size,CartRepository.totalQuantity(this)),Snackbar.LENGTH_SHORT).show();
         });
     }
 
     private void updateFavoriteBtn(ImageButton btn, boolean isFav) {
         if (isFav) {
             btn.setImageResource(R.drawable.ic_favorite_filled);
-            btn.setColorFilter(Color.parseColor("#E53935"));
+            btn.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.coffee_error));
         } else {
             btn.setImageResource(R.drawable.ic_favorite_border);
-            btn.setColorFilter(Color.parseColor("#7D6C61"));
+            btn.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.coffee_muted));
         }
     }
 

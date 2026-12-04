@@ -133,8 +133,8 @@ public class OrderDetailActivity extends Activity {
         else paymentText.setText(getString(R.string.order_payment_format, methodStr));
 
         statusChip.setText(getString(OrderStatusUi.labelRes(order.status)));
-        statusChip.setBackgroundColor(OrderStatusUi.background(order.status));
-        statusChip.setTextColor(OrderStatusUi.foreground(order.status));
+        statusChip.setBackgroundColor(OrderStatusUi.background(this, order.status));
+        statusChip.setTextColor(OrderStatusUi.foreground(this, order.status));
 
         itemsContainer.removeAllViews();
         NumberFormat fmt = NumberFormat.getIntegerInstance(new Locale("vi", "VN"));
@@ -148,7 +148,7 @@ public class OrderDetailActivity extends Activity {
                 TextView optionSummary = itemView.findViewById(R.id.cartItemOptions); optionSummary.setText(item.optionText); optionSummary.setVisibility(item.optionText.isEmpty() ? View.GONE : View.VISIBLE);
                 TextView optionNote = itemView.findViewById(R.id.cartItemNote); optionNote.setVisibility(View.GONE);
                 ((TextView) itemView.findViewById(R.id.cartItemQty)).setText("x" + item.quantity);
-                ((ImageView) itemView.findViewById(R.id.cartItemImage)).setImageResource(item.imageRes);
+                com.coffeeshop.client.ui.common.ImageLoader.load((ImageView) itemView.findViewById(R.id.cartItemImage), item.productId, item.imageRes);
 
                 itemView.findViewById(R.id.btnCartMinus).setVisibility(View.GONE);
                 itemView.findViewById(R.id.btnCartPlus).setVisibility(View.GONE);
@@ -223,7 +223,7 @@ public class OrderDetailActivity extends Activity {
                     TextView line = new TextView(OrderDetailActivity.this);
                     String title = row.fromStatus == null ? getString(R.string.order_history_created) : getString(R.string.order_history_transition, OrderStatusUiText(row.fromStatus), OrderStatusUiText(row.toStatus));
                     line.setText("• " + title + (row.changedAt == null ? "" : "\n  " + com.coffeeshop.client.model.OrderMapper.formatCreatedAt(row.changedAt)));
-                    line.setTextColor(getColor(R.color.coffee_text)); line.setTextSize(13); line.setPadding(0, 8, 0, 4); container.addView(line);
+                    line.setTextColor(getColor(R.color.coffee_text)); line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,getResources().getDimension(R.dimen.text_caption)); line.setPadding(0, 8, 0, 4); container.addView(line);
                 }
             }
             @Override public void onError(String message, boolean authExpired) { if (UiGuard.isAlive(OrderDetailActivity.this)) { progress.setVisibility(View.GONE); section.setVisibility(View.GONE); if (authExpired) AuthExpiredHelper.handle(OrderDetailActivity.this, message, REQUEST_LOGIN); } }

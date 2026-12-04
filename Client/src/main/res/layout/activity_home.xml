@@ -41,7 +41,7 @@
                         android:layout_height="wrap_content"
                         android:text="Chào bạn"
                         android:textColor="@color/coffee_muted"
-                        android:textSize="14sp" />
+                        android:textSize="@dimen/text_body" />
 
                     <TextView
                         android:id="@+id/homeBrandName"
@@ -86,7 +86,7 @@
                         android:background="@drawable/bg_add_button"
                         android:gravity="center"
                         android:textColor="@color/coffee_surface"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold"
                         android:visibility="gone" />
                 </FrameLayout>
@@ -122,7 +122,7 @@
                     android:singleLine="true"
                     android:textColor="@color/coffee_text"
                     android:textColorHint="@color/coffee_muted"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_body" />
             </LinearLayout>
 
             <LinearLayout
@@ -152,7 +152,7 @@
                         android:letterSpacing="0.05"
                         android:text="MÓN QUÀ LÀM QUEN"
                         android:textColor="@color/coffee_brown"
-                        android:textSize="11sp"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <TextView
@@ -172,7 +172,7 @@
                         android:layout_marginTop="2dp"
                         android:text="Cho đơn hàng đầu tiên."
                         android:textColor="@color/coffee_muted"
-                        android:textSize="13sp" />
+                        android:textSize="@dimen/text_caption" />
 
                     <Button
                         android:id="@+id/promoOrderButton"
@@ -188,7 +188,7 @@
                         android:text="Đặt ngay ➔"
                         android:textAllCaps="false"
                         android:textColor="@color/coffee_surface"
-                        android:textSize="14sp"
+                        android:textSize="@dimen/text_body"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -234,7 +234,7 @@
                     android:layout_weight="1"
                     android:text="@string/popular_title"
                     android:textColor="@color/coffee_text"
-                    android:textSize="22sp"
+                    android:textSize="@dimen/text_title"
                     android:textStyle="bold" />
 
                 <TextView
@@ -249,7 +249,7 @@
                     android:paddingEnd="8dp"
                     android:text="@string/see_all"
                     android:textColor="@color/coffee_brown"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_caption"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -273,7 +273,7 @@
                 android:gravity="center"
                 android:text="@string/home_category_empty"
                 android:textColor="@color/coffee_muted"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:visibility="gone" />
 
             <include
@@ -318,7 +318,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/home_add_address"
                         android:textColor="@color/coffee_text"
-                        android:textSize="14sp"
+                        android:textSize="@dimen/text_body"
                         android:textStyle="bold" />
 
                     <TextView
@@ -328,7 +328,7 @@
                         android:layout_marginTop="2dp"
                         android:text="@string/home_address_description"
                         android:textColor="@color/coffee_muted"
-                        android:textSize="11sp" />
+                        android:textSize="@dimen/text_caption" />
                 </LinearLayout>
 
                 <TextView
@@ -336,7 +336,7 @@
                     android:layout_height="wrap_content"
                     android:text="›"
                     android:textColor="@color/coffee_muted"
-                    android:textSize="24sp" />
+                    android:textSize="@dimen/text_title" />
             </LinearLayout>
 
         </LinearLayout>
@@ -385,7 +385,7 @@
                 android:layout_marginTop="2dp"
                 android:text="@string/nav_home"
                 android:textColor="@color/coffee_brown"
-                android:textSize="11sp"
+                android:textSize="@dimen/text_caption"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -413,7 +413,7 @@
                 android:layout_marginTop="3dp"
                 android:text="@string/nav_menu"
                 android:textColor="@color/coffee_muted"
-                android:textSize="11sp" />
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
         <LinearLayout
@@ -440,7 +440,7 @@
                 android:layout_marginTop="3dp"
                 android:text="@string/nav_orders"
                 android:textColor="@color/coffee_muted"
-                android:textSize="11sp" />
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
         <LinearLayout
@@ -467,7 +467,7 @@
                 android:layout_marginTop="3dp"
                 android:text="@string/nav_profile"
                 android:textColor="@color/coffee_muted"
-                android:textSize="11sp" />
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

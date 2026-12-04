@@ -58,7 +58,7 @@ public final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Pr
     @Override
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         Product product = products.get(position);
-        holder.image.setImageResource(product.getImageRes());
+        com.coffeeshop.client.ui.common.ImageLoader.load(holder.image, product);
         holder.image.setContentDescription(product.getName());
         holder.rating.setText(holder.itemView.getContext().getString(
                 R.string.home_rating_format, product.getRating()));
@@ -71,10 +71,10 @@ public final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Pr
         boolean favorite = listener != null && listener.isFavorite(product);
         if (favorite) {
             holder.favorite.setImageResource(R.drawable.ic_favorite_filled);
-            holder.favorite.setColorFilter(Color.parseColor("#E53935"));
+            holder.favorite.setColorFilter(androidx.core.content.ContextCompat.getColor(holder.favorite.getContext(), R.color.coffee_error));
         } else {
             holder.favorite.setImageResource(R.drawable.ic_favorite_border);
-            holder.favorite.setColorFilter(Color.parseColor("#7D6C61"));
+            holder.favorite.setColorFilter(androidx.core.content.ContextCompat.getColor(holder.favorite.getContext(), R.color.coffee_muted));
         }
         holder.favorite.setContentDescription(holder.itemView.getContext().getString(
                 favorite ? R.string.home_favorite_removed : R.string.home_favorite_added, product.getName()));
