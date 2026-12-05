@@ -56,6 +56,11 @@ public class CheckoutActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Order alreadyCompleted = OrderRepository.consumeCompletedOrder();
+        if (alreadyCompleted != null) {
+            openOrderSuccess(alreadyCompleted);
+            return;
+        }
         setContentView(R.layout.activity_checkout);
         if (CartRepository.getSelectedItems(this).isEmpty()) {
             Toast.makeText(this, R.string.checkout_no_selected_items, Toast.LENGTH_SHORT).show();
@@ -82,6 +87,13 @@ public class CheckoutActivity extends AppCompatActivity {
         radioWallet = findViewById(R.id.radioWallet);
         radioCard = findViewById(R.id.radioCard);
         noteInput = findViewById(R.id.checkoutNoteInput);
+        if (savedInstanceState != null) {
+            int checkedPayment = savedInstanceState.getInt("checkout.payment", R.id.radioCash);
+            paymentGroup.check(checkedPayment);
+            noteInput.setText(savedInstanceState.getString("checkout.note", noteInput.getText().toString()));
+            String voucherCode = savedInstanceState.getString("checkout.voucher");
+            selectedVoucher = voucherCode == null ? null : VoucherRepository.getVoucherByCode(voucherCode);
+        }
         TextView noteCounter = findViewById(R.id.checkoutNoteCounter);
         noteError = findViewById(R.id.checkoutNoteError);
         updateNoteCounter(noteCounter);
@@ -105,18 +117,44 @@ public class CheckoutActivity extends AppCompatActivity {
         checkPreselectedVoucher();
         calculateSummary();
         renderDeliveryInfo();
+        if (OrderRepository.isPlaceOrderInFlight()) {
+            placing = true;
+            startPlacingState();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        OrderRepository.setCheckoutListener(this, new OrderRepository.PlaceOrderCallback() {
+            @Override public void onSuccess(Order order) { handleOrderSuccess(order); }
+            @Override public void onError(String message, boolean authExpired) { }
+        });
+        Order completed = OrderRepository.consumeCompletedOrder();
+        if (completed != null) {
+            handleOrderSuccess(completed);
+            return;
+        }
+        if (placing && !OrderRepository.isPlaceOrderInFlight()) {
+            placing = false;
+            restorePlaceOrderButton();
+            restoreOrientation();
+        }
         checkPreselectedVoucher();
         calculateSummary();
         renderDeliveryInfo();
     }
 
+    @Override protected void onPause() {
+        OrderRepository.clearCheckoutListener(this);
+        super.onPause();
+    }
+
     @Override protected void onSaveInstanceState(Bundle out) {
         if (deliveryInfo != null) out.putSerializable("checkout.delivery", deliveryInfo);
+        if (paymentGroup != null && paymentGroup.getCheckedRadioButtonId() != -1) out.putInt("checkout.payment", paymentGroup.getCheckedRadioButtonId());
+        if (selectedVoucher != null) out.putString("checkout.voucher", selectedVoucher.code);
+        if (noteInput != null) out.putString("checkout.note", noteInput.getText().toString());
         super.onSaveInstanceState(out);
     }
 
@@ -264,15 +302,7 @@ public class CheckoutActivity extends AppCompatActivity {
         OrderRepository.placeOrderRemote(this, method, deliveryInfo, note, shippingFee, discount, voucherCode, new OrderRepository.PlaceOrderCallback() {
             @Override
             public void onSuccess(Order order) {
-                if (!UiGuard.isAlive(CheckoutActivity.this)) return;
-                placing = false;
-                restorePlaceOrderButton();
-                restoreOrientation();
-                Intent intent = new Intent(CheckoutActivity.this, OrderSuccessActivity.class);
-                intent.putExtra("orderId", order.id);
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                startActivity(intent);
-                finish();
+                handleOrderSuccess(order);
             }
 
             @Override
@@ -289,6 +319,23 @@ public class CheckoutActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    private void handleOrderSuccess(Order order) {
+        if (!UiGuard.isAlive(this)) return;
+        OrderRepository.consumeCompletedOrder();
+        placing = false;
+        restorePlaceOrderButton();
+        restoreOrientation();
+        openOrderSuccess(order);
+    }
+
+    private void openOrderSuccess(Order order) {
+        Intent intent = new Intent(this, OrderSuccessActivity.class);
+        intent.putExtra("orderId", order.id);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void openLoginForResult() {

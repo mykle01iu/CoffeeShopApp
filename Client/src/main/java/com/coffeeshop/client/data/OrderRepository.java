@@ -35,6 +35,10 @@ public final class OrderRepository {
     private static String cacheEmail = "";
     private static final List<Order> ORDERS = new ArrayList<>();
     private static final Map<String, Long> BACKEND_IDS = new HashMap<>();
+    private static boolean placeOrderInFlight;
+    private static Order completedOrderPendingCheckout;
+    private static Object checkoutListenerOwner;
+    private static PlaceOrderCallback checkoutListener;
     private OrderRepository() { }
 
     public interface PlaceOrderCallback { void onSuccess(Order order); void onError(String message, boolean authExpired); }
@@ -69,6 +73,23 @@ public final class OrderRepository {
     public static synchronized long getBackendId(String displayId) {
         Long id = BACKEND_IDS.get(displayId);
         return id == null ? -1L : id;
+    }
+
+    public static synchronized boolean isPlaceOrderInFlight() { return placeOrderInFlight; }
+
+    public static synchronized Order consumeCompletedOrder() {
+        Order order = completedOrderPendingCheckout;
+        completedOrderPendingCheckout = null;
+        return order;
+    }
+
+    public static synchronized void setCheckoutListener(Object owner, PlaceOrderCallback listener) {
+        checkoutListenerOwner = owner;
+        checkoutListener = listener;
+    }
+
+    public static synchronized void clearCheckoutListener(Object owner) {
+        if (checkoutListenerOwner == owner) { checkoutListenerOwner = null; checkoutListener = null; }
     }
 
     public static void fetchMyOrders(Context context, OrdersCallback callback) {
@@ -125,19 +146,26 @@ public final class OrderRepository {
     public static void placeOrderRemote(Context context, PaymentMethod method, Address delivery, String note,
                                         int shippingFee, int discount, String voucherCode, PlaceOrderCallback callback) {
         Context app = context.getApplicationContext();
-        if (!NetworkUtils.isOnline(app)) { callback.onError(app.getString(R.string.offline_message), false); return; }
+        synchronized (OrderRepository.class) {
+            if (placeOrderInFlight) {
+                callback.onError(app.getString(R.string.checkout_order_in_progress), false);
+                return;
+            }
+            placeOrderInFlight = true;
+        }
+        if (!NetworkUtils.isOnline(app)) { endPlaceOrder(); callback.onError(app.getString(R.string.offline_message), false); return; }
         List<OrderLine> lines = CartRepository.toSelectedOrderItems(app);
-        if (lines.isEmpty()) { callback.onError(app.getString(R.string.checkout_no_selected_items), false); return; }
-        if (lines.size() > 50) { callback.onError(app.getString(R.string.cart_limit_products), false); return; }
+        if (lines.isEmpty()) { endPlaceOrder(); callback.onError(app.getString(R.string.checkout_no_selected_items), false); return; }
+        if (lines.size() > 50) { endPlaceOrder(); callback.onError(app.getString(R.string.cart_limit_products), false); return; }
         List<CartItem> cartItems = new ArrayList<>(CartRepository.getSelectedItems(app));
         String accountEmail = SessionManager.getEmail(app);
         List<CreateOrderRequestDto.Item> requestItems = new ArrayList<>();
         for (OrderLine line : lines) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
         ApiClient.get(app).createOrder(new CreateOrderRequestDto(requestItems)).enqueue(new retrofit2.Callback<OrderResponseDto>() {
             @Override public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
-                if (response.code() == 401) { callback.onError(app.getString(R.string.session_expired_message), true); return; }
+                if (response.code() == 401) { endPlaceOrder(); callback.onError(app.getString(R.string.session_expired_message), true); return; }
                 OrderResponseDto dto = response.body();
-                if (!response.isSuccessful() || dto == null || dto.id == null) { callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.order_create_error)), false); return; }
+                if (!response.isSuccessful() || dto == null || dto.id == null) { endPlaceOrder(); callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.order_create_error)), false); return; }
                 String receiver = delivery == null ? "" : delivery.receiverName;
                 String phone = delivery == null ? "" : delivery.phone;
                 String address = delivery == null ? "" : delivery.getFullAddress();
@@ -148,13 +176,17 @@ public final class OrderRepository {
                 extras.voucherCode = voucherCode;
                 OrderExtrasStore.save(app, accountEmail, dto.id, extras);
                 Order order = OrderMapper.toOrder(dto, productId -> findProduct(productId), extras, R.drawable.logo_moc_mien_icon);
-                synchronized (OrderRepository.class) { alignAccount(app); ORDERS.add(0, order); BACKEND_IDS.put(order.id, dto.id); }
+                synchronized (OrderRepository.class) { alignAccount(app); ORDERS.add(0, order); BACKEND_IDS.put(order.id, dto.id); completedOrderPendingCheckout = order; placeOrderInFlight = false; }
                 CartRepository.removeSelected(app);
-                callback.onSuccess(order);
+                PlaceOrderCallback activeListener;
+                synchronized (OrderRepository.class) { activeListener = checkoutListener; }
+                (activeListener == null ? callback : activeListener).onSuccess(order);
             }
-            @Override public void onFailure(Call<OrderResponseDto> call, Throwable t) { if (!call.isCanceled()) callback.onError(ApiErrors.fromFailure(t), false); }
+            @Override public void onFailure(Call<OrderResponseDto> call, Throwable t) { if (!call.isCanceled()) { endPlaceOrder(); callback.onError(ApiErrors.fromFailure(t), false); } }
         });
     }
+
+    private static synchronized void endPlaceOrder() { placeOrderInFlight = false; }
 
     public static synchronized CartRepository.ChangeResult reorder(Context context, Order order) {
         if (context == null || order == null || order.items == null) return CartRepository.ChangeResult.OK;
