@@ -314,6 +314,13 @@ public class CheckoutActivity extends AppCompatActivity {
 
     private void handlePlaceOrderError(String message, boolean authExpired) {
         if (!UiGuard.isAlive(this)) return;
+        if (OrderRepository.isPlaceOrderInFlight()) {
+            placing = true;
+            btnPlaceOrder.setEnabled(false);
+            btnPlaceOrder.setAlpha(0.6f);
+            btnPlaceOrder.setText(R.string.checkout_placing_order);
+            return;
+        }
         placing = false;
         restorePlaceOrderButton();
         restoreOrientation();
