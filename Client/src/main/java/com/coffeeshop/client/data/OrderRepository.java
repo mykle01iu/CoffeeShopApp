@@ -163,9 +163,9 @@ public final class OrderRepository {
         for (OrderLine line : lines) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
         ApiClient.get(app).createOrder(new CreateOrderRequestDto(requestItems)).enqueue(new retrofit2.Callback<OrderResponseDto>() {
             @Override public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
-                if (response.code() == 401) { endPlaceOrder(); callback.onError(app.getString(R.string.session_expired_message), true); return; }
+                if (response.code() == 401) { notifyPlaceOrderError(callback, app.getString(R.string.session_expired_message), true); return; }
                 OrderResponseDto dto = response.body();
-                if (!response.isSuccessful() || dto == null || dto.id == null) { endPlaceOrder(); callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.order_create_error)), false); return; }
+                if (!response.isSuccessful() || dto == null || dto.id == null) { notifyPlaceOrderError(callback, ApiErrors.fromResponse(response, app.getString(R.string.order_create_error)), false); return; }
                 String receiver = delivery == null ? "" : delivery.receiverName;
                 String phone = delivery == null ? "" : delivery.phone;
                 String address = delivery == null ? "" : delivery.getFullAddress();
@@ -182,11 +182,20 @@ public final class OrderRepository {
                 synchronized (OrderRepository.class) { activeListener = checkoutListener; }
                 (activeListener == null ? callback : activeListener).onSuccess(order);
             }
-            @Override public void onFailure(Call<OrderResponseDto> call, Throwable t) { if (!call.isCanceled()) { endPlaceOrder(); callback.onError(ApiErrors.fromFailure(t), false); } }
+            @Override public void onFailure(Call<OrderResponseDto> call, Throwable t) {
+                if (call.isCanceled()) endPlaceOrder();
+                else notifyPlaceOrderError(callback, ApiErrors.fromFailure(t), false);
+            }
         });
     }
 
     private static synchronized void endPlaceOrder() { placeOrderInFlight = false; }
+
+    private static void notifyPlaceOrderError(PlaceOrderCallback fallback, String message, boolean authExpired) {
+        PlaceOrderCallback activeListener;
+        synchronized (OrderRepository.class) { placeOrderInFlight = false; activeListener = checkoutListener; }
+        (activeListener == null ? fallback : activeListener).onError(message, authExpired);
+    }
 
     public static synchronized CartRepository.ChangeResult reorder(Context context, Order order) {
         if (context == null || order == null || order.items == null) return CartRepository.ChangeResult.OK;

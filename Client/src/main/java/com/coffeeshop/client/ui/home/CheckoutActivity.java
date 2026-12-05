@@ -128,7 +128,7 @@ public class CheckoutActivity extends AppCompatActivity {
         super.onResume();
         OrderRepository.setCheckoutListener(this, new OrderRepository.PlaceOrderCallback() {
             @Override public void onSuccess(Order order) { handleOrderSuccess(order); }
-            @Override public void onError(String message, boolean authExpired) { }
+            @Override public void onError(String message, boolean authExpired) { handlePlaceOrderError(message, authExpired); }
         });
         Order completed = OrderRepository.consumeCompletedOrder();
         if (completed != null) {
@@ -307,18 +307,22 @@ public class CheckoutActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message, boolean authExpired) {
-                if (!UiGuard.isAlive(CheckoutActivity.this)) return;
-                placing = false;
-                restorePlaceOrderButton();
-                restoreOrientation();
-                if (authExpired) {
-                    AuthExpiredHelper.handle(CheckoutActivity.this, message, REQUEST_LOGIN);
-                } else {
-                    com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG)
-                            .setAction(R.string.state_retry, v -> performPlaceOrder()).show();
-                }
+                handlePlaceOrderError(message, authExpired);
             }
         });
+    }
+
+    private void handlePlaceOrderError(String message, boolean authExpired) {
+        if (!UiGuard.isAlive(this)) return;
+        placing = false;
+        restorePlaceOrderButton();
+        restoreOrientation();
+        if (authExpired) {
+            AuthExpiredHelper.handle(this, message, REQUEST_LOGIN);
+        } else {
+            com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.state_retry, v -> performPlaceOrder()).show();
+        }
     }
 
     private void handleOrderSuccess(Order order) {
