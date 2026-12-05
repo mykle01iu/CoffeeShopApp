@@ -23,12 +23,18 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.AuthRepository;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.coffeeshop.client.ui.common.AuthExpiredHelper;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.home.HomeActivity;
 
 public class LoginActivity extends Activity {
     public static final String EXTRA_RETURN_AFTER_LOGIN = "RETURN_AFTER_LOGIN";
     private static final int REQUEST_REGISTER = 702;
+
+    @Override protected void onDestroy() {
+        if (isFinishing()) AuthExpiredHelper.onLoginFinished();
+        super.onDestroy();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
