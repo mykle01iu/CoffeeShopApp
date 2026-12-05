@@ -90,7 +90,10 @@ public class ProductDetailActivity extends Activity {
         ((TextView) findViewById(R.id.detailPrice)).setText(getString(R.string.product_price_format, NumberFormat.getIntegerInstance(new Locale("vi", "VN")).format(product.price)));
 
         TextView rating = findViewById(R.id.detailRating);
-        rating.setText(getString(R.string.product_rating_format, stars(product.rating), product.rating, product.reviewCount));
+        rating.setVisibility(product.rating > 0f ? View.VISIBLE : View.GONE);
+        if (product.rating > 0f) {
+            rating.setText(getString(R.string.product_rating_format, stars(product.rating), product.rating, product.reviewCount));
+        }
         ((TextView) findViewById(R.id.detailDescription)).setText(product.description);
         ((TextView) findViewById(R.id.reviewCount)).setText(getString(R.string.product_review_count_format, product.reviewCount));
 
@@ -100,7 +103,11 @@ public class ProductDetailActivity extends Activity {
             View row = inflater.inflate(R.layout.item_product_review, reviewList, false);
             ((TextView) row.findViewById(R.id.reviewAuthor)).setText(review.author);
             ((TextView) row.findViewById(R.id.reviewDate)).setText(review.date);
-            ((TextView) row.findViewById(R.id.reviewStars)).setText(getString(R.string.product_review_stars_format, stars(review.rating), review.rating));
+            TextView reviewStars = row.findViewById(R.id.reviewStars);
+            reviewStars.setVisibility(review.rating > 0f ? View.VISIBLE : View.GONE);
+            if (review.rating > 0f) {
+                reviewStars.setText(getString(R.string.product_review_stars_format, stars(review.rating), review.rating));
+            }
             ((TextView) row.findViewById(R.id.reviewComment)).setText(review.comment);
             reviewList.addView(row);
         }

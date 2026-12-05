@@ -237,6 +237,21 @@ public final class MainFlowE2ETest {
         }
     }
 
+    @Test
+    public void testE2E09_homeHidesRatingWhenNoReviews() {
+        try (ActivityScenario<HomeActivity> ignored = ActivityScenario.launch(HomeActivity.class)) {
+            try {
+                waitForView(R.id.productsRecyclerView);
+                waitForViewGroupChild(R.id.productsRecyclerView);
+                onView(withId(R.id.productsRecyclerView)).perform(
+                        androidx.test.espresso.contrib.RecyclerViewActions.actionOnItemAtPosition(0,
+                                assertChildVisibility(R.id.drinkRating, View.GONE)));
+            } finally {
+                capture("E2E-09");
+            }
+        }
+    }
+
     private static void login(String email, String password) {
         type(R.id.emailInput, email);
         type(R.id.passwordInput, password);
@@ -273,6 +288,21 @@ public final class MainFlowE2ETest {
                 assertTrue("Child view " + childId + " was not found", child != null);
                 child.performClick();
                 uiController.loopMainThreadUntilIdle();
+            }
+        };
+    }
+
+    private static ViewAction assertChildVisibility(int childId, int visibility) {
+        return new ViewAction() {
+            @Override public Matcher<View> getConstraints() {
+                return Matchers.allOf(isDisplayed(),
+                        androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom(ViewGroup.class));
+            }
+            @Override public String getDescription() { return "assert child visibility"; }
+            @Override public void perform(UiController uiController, View view) {
+                View child = view.findViewById(childId);
+                assertTrue("Expected child view", child != null);
+                assertEquals("Unexpected child visibility", visibility, child.getVisibility());
             }
         };
     }

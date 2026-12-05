@@ -224,7 +224,9 @@ public class MenuActivity extends Activity {
         row.addView(card, params);
         ((ImageView) card.findViewById(R.id.drinkImage)).setImageResource(product.imageRes);
         ((ImageView) card.findViewById(R.id.drinkImage)).setContentDescription(product.name);
-        ((TextView) card.findViewById(R.id.drinkRating)).setText(getString(R.string.home_rating_format, product.rating));
+        TextView rating = card.findViewById(R.id.drinkRating);
+        rating.setVisibility(product.rating > 0f ? View.VISIBLE : View.GONE);
+        if (product.rating > 0f) rating.setText(getString(R.string.home_rating_format, product.rating));
         TextView name = card.findViewById(R.id.drinkName);
         name.setText(product.name);
         name.setTypeface(FontUtils.inter(this, 600));

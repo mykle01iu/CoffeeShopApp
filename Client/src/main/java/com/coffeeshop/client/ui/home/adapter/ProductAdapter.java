@@ -60,8 +60,11 @@ public final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Pr
         Product product = products.get(position);
         com.coffeeshop.client.ui.common.ImageLoader.load(holder.image, product);
         holder.image.setContentDescription(product.getName());
-        holder.rating.setText(holder.itemView.getContext().getString(
-                R.string.home_rating_format, product.getRating()));
+        holder.rating.setVisibility(product.getRating() > 0f ? View.VISIBLE : View.GONE);
+        if (product.getRating() > 0f) {
+            holder.rating.setText(holder.itemView.getContext().getString(
+                    R.string.home_rating_format, product.getRating()));
+        }
         holder.name.setText(product.getName());
         holder.name.setTypeface(FontUtils.inter(holder.itemView.getContext(), 600));
         holder.description.setText(product.getDescription());

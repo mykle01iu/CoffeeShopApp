@@ -50,7 +50,10 @@ public final class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Ho
         h.name.setText(p.name);
         h.category.setText(p.category);
         h.price.setText(ctx.getString(R.string.product_price_format, NumberFormat.getIntegerInstance(new Locale("vi", "VN")).format(p.price)));
-        h.rating.setText(ctx.getString(R.string.product_rating_format, stars(p.rating), p.rating, p.reviewCount));
+        h.rating.setVisibility(p.rating > 0f ? View.VISIBLE : View.GONE);
+        if (p.rating > 0f) {
+            h.rating.setText(ctx.getString(R.string.product_rating_format, stars(p.rating), p.rating, p.reviewCount));
+        }
         com.coffeeshop.client.ui.common.ImageLoader.load(h.image, p);
 
         boolean isFav = FavoriteRepository.isFavorite(ctx, p.id);
