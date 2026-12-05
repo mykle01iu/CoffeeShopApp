@@ -342,6 +342,7 @@
     <string name="profile_save">Lưu thay đổi</string>
     <string name="profile_saved">Đã lưu thay đổi</string>
     <string name="offline_message">Không có kết nối mạng. Vui lòng kiểm tra Wi-Fi hoặc dữ liệu di động.</string>
+    <string name="offline_catalog_stale">Bạn đang offline – thực đơn có thể chưa cập nhật</string>
     <string name="session_expired_message">Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.</string>
     <string name="register_terms_notice">Điều khoản sử dụng và Chính sách bảo mật của Mộc Miên Coffee</string>
     <string name="checkout_no_selected_items">Chưa chọn món nào để đặt</string>

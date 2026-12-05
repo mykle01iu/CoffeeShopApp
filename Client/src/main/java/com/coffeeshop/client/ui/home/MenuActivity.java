@@ -26,6 +26,8 @@ import com.coffeeshop.client.ui.common.MoneyFormat;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.common.StateView;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import com.coffeeshop.client.ui.common.Snack;
 import com.coffeeshop.client.catalog.data.CatalogStore;
 
 import java.text.Normalizer;
@@ -36,6 +38,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MenuActivity extends Activity {
+    private boolean offlineNoticeShown;
     private List<DrinkProduct> products = MenuCatalog.getProducts();
     private final Map<String, Boolean> favorites = new LinkedHashMap<>();
     private android.content.SharedPreferences preferences;
@@ -92,6 +95,17 @@ public class MenuActivity extends Activity {
         super.onResume();
         updateCartButton();
         if (!CatalogStore.isLoaded()) ensureCatalogLoaded();
+        if (CatalogStore.isLoaded() && !NetworkUtils.isOnline(this) && !offlineNoticeShown) {
+            offlineNoticeShown = true;
+            Snack.show(findViewById(android.R.id.content), R.string.offline_catalog_stale,
+                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        offlineNoticeShown = false;
+        super.onPause();
     }
 
     private void ensureCatalogLoaded() {
