@@ -28,6 +28,7 @@ import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.common.StateView;
 import com.coffeeshop.client.ui.common.NetworkUtils;
 import com.coffeeshop.client.ui.common.Snack;
+import com.coffeeshop.client.ui.common.UiGuard;
 import com.coffeeshop.client.catalog.data.CatalogStore;
 
 import java.text.Normalizer;
@@ -112,8 +113,8 @@ public class MenuActivity extends Activity {
         if (CatalogStore.isLoaded()) { products=MenuCatalog.getProducts(); catalogState.showContent(); createCategories(); renderProducts(currentQuery()); return; }
         catalogState.showLoading(); productRows.setVisibility(View.GONE);
         CatalogStore.load(this, new CatalogStore.LoadCallback() {
-            @Override public void onLoaded() { if (!isFinishing() && !isDestroyed()) { products=MenuCatalog.getProducts(); catalogState.showContent(); createCategories(); renderProducts(currentQuery()); } }
-            @Override public void onError(String message) { if (!isFinishing() && !isDestroyed()) catalogState.showError(message, view -> ensureCatalogLoaded()); }
+            @Override public void onLoaded() { if (UiGuard.isAlive(MenuActivity.this)) { products=MenuCatalog.getProducts(); catalogState.showContent(); createCategories(); renderProducts(currentQuery()); } }
+            @Override public void onError(String message) { if (UiGuard.isAlive(MenuActivity.this)) catalogState.showError(message, view -> ensureCatalogLoaded()); }
         });
     }
 

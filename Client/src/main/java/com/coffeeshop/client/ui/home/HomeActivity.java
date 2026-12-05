@@ -38,6 +38,7 @@ import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.common.StateView;
 import com.coffeeshop.client.ui.common.NetworkUtils;
 import com.coffeeshop.client.ui.common.Snack;
+import com.coffeeshop.client.ui.common.UiGuard;
 import com.coffeeshop.client.adapter.CategoryAdapter;
 import com.coffeeshop.client.ui.home.adapter.ProductAdapter;
 
@@ -197,7 +198,7 @@ public class HomeActivity extends Activity {
         CatalogStore.load(this, new CatalogStore.LoadCallback() {
             @Override
             public void onLoaded() {
-                if (!isFinishing() && !isDestroyed()) {
+                if (UiGuard.isAlive(HomeActivity.this)) {
                     syncHomeProductsFromCatalog();
                     catalogState.showContent();
                     recreate();
@@ -206,7 +207,7 @@ public class HomeActivity extends Activity {
 
             @Override
             public void onError(String message) {
-                if (isFinishing() || isDestroyed()) return;
+                if (!UiGuard.isAlive(HomeActivity.this)) return;
                 catalogState.showError(message, view -> ensureCatalogLoaded());
             }
         });

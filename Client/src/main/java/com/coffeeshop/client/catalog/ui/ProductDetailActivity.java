@@ -21,6 +21,7 @@ import com.coffeeshop.client.catalog.model.ProductReview;
 import com.coffeeshop.client.data.FavoriteRepository;
 import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.ui.home.ProductOptionsSheet;
+import com.coffeeshop.client.ui.common.UiGuard;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.text.NumberFormat;
@@ -62,8 +63,8 @@ public class ProductDetailActivity extends Activity {
             if (!CatalogStore.isLoaded()) {
                 com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.menu_not_loaded, Snackbar.LENGTH_LONG)
                         .setAction(R.string.state_retry, retry -> CatalogStore.load(this, new CatalogStore.LoadCallback() {
-                            @Override public void onLoaded() { if (!isFinishing() && !isDestroyed()) showOptions(selectedProduct); }
-                            @Override public void onError(String message) { if (!isFinishing() && !isDestroyed()) com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show(); }
+                            @Override public void onLoaded() { if (UiGuard.isAlive(ProductDetailActivity.this)) showOptions(selectedProduct); }
+                            @Override public void onError(String message) { if (UiGuard.isAlive(ProductDetailActivity.this)) com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), message, Snackbar.LENGTH_LONG).show(); }
                         })).show();
                 return;
             }

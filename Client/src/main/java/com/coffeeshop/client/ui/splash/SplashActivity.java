@@ -20,6 +20,7 @@ import com.coffeeshop.client.ui.home.HomeActivity;
 import com.coffeeshop.client.ui.auth.AuthChoiceActivity;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.common.UiGuard;
 
 public class SplashActivity extends Activity {
     private static final long MIN_SPLASH_MILLIS = 2100L;
@@ -55,8 +56,8 @@ public class SplashActivity extends Activity {
 
         // Tải danh mục + sản phẩm từ backend trong lúc hiển thị splash.
         CatalogStore.LoadCallback catalogCallback = new CatalogStore.LoadCallback() {
-            @Override public void onLoaded() { onCatalogFinished(); }
-            @Override public void onError(String message) { onCatalogFinished(); }
+            @Override public void onLoaded() { if (UiGuard.isAlive(SplashActivity.this)) onCatalogFinished(); }
+            @Override public void onError(String message) { if (UiGuard.isAlive(SplashActivity.this)) onCatalogFinished(); }
         };
         if (CatalogStore.isLoaded()) catalogReady = true;
         else CatalogStore.load(this, catalogCallback);

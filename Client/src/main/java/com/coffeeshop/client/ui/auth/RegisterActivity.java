@@ -29,6 +29,7 @@ import com.coffeeshop.client.ui.home.HomeActivity;
 import com.google.android.material.snackbar.Snackbar;
 
 public class RegisterActivity extends Activity {
+    private boolean registerInFlight;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -95,6 +96,7 @@ public class RegisterActivity extends Activity {
         });
 
         registerButton.setOnClickListener(view -> {
+            if (registerInFlight) return;
             String name = nameInput.getText().toString().trim();
             String identifier = identifierInput.getText().toString().trim();
             String password = passwordInput.getText().toString();
@@ -146,11 +148,13 @@ public class RegisterActivity extends Activity {
             registerButton.setText(R.string.register_processing);
             registerArrow.setVisibility(View.GONE);
             registerProgress.setVisibility(View.VISIBLE);
+            registerInFlight = true;
 
             AuthRepository.register(this, name, identifier, password, new AuthRepository.Callback() {
                 @Override
                 public void onSuccess() {
                     if (!UiGuard.isAlive(RegisterActivity.this)) return;
+                    registerInFlight = false;
                     if (getIntent().getBooleanExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, false)) {
                         setResult(RESULT_OK);
                         finish();
@@ -165,6 +169,7 @@ public class RegisterActivity extends Activity {
                 @Override
                 public void onError(String errorMessage) {
                     if (!UiGuard.isAlive(RegisterActivity.this)) return;
+                    registerInFlight = false;
                     if (getString(R.string.auth_email_exists).equals(errorMessage)) showErrorDirect(emailError, errorMessage);
                     else showErrorDirect(generalError, errorMessage);
                     registerButton.setEnabled(termsCheckBox.isChecked());

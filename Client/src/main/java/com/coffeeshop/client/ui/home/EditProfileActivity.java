@@ -44,6 +44,7 @@ public class EditProfileActivity extends Activity {
     private RadioGroup genderRadioGroup;
     private RadioButton radioFemale, radioMale, radioOther;
     private Button saveButton;
+    private boolean savingProfile;
 
     private String currentAvatarUri = "";
 
@@ -194,6 +195,7 @@ public class EditProfileActivity extends Activity {
     }
 
     private void saveProfileChanges() {
+        if (savingProfile) return;
         String name = nameInput.getText().toString().trim();
         String phone = phoneInput.getText().toString().trim();
         String email = SessionManager.getEmail(this);
@@ -222,15 +224,18 @@ public class EditProfileActivity extends Activity {
             return;
         }
         saveButton.setEnabled(false); saveButton.setText(R.string.profile_saving);
+        savingProfile = true;
         ProfileRepository.updateName(this, name, new ProfileRepository.Callback() {
             @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
                 if (!UiGuard.isAlive(EditProfileActivity.this)) return;
+                savingProfile = false;
                 UserRepository.saveProfile(EditProfileActivity.this, updated);
                 LocalAuthRepository.updateUserProfile(EditProfileActivity.this, name, phone, null);
                 Toast.makeText(EditProfileActivity.this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish();
             }
             @Override public void onError(String message, boolean authExpired) {
                 if (!UiGuard.isAlive(EditProfileActivity.this)) return;
+                savingProfile = false;
                 nameError.setText(message); nameError.setVisibility(View.VISIBLE); saveButton.setEnabled(true); saveButton.setText(R.string.profile_save);
                 if (authExpired) AuthExpiredHelper.handle(EditProfileActivity.this, message, 804);
             }
