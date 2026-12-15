@@ -262,7 +262,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/cart_subtotal_label"
+                    android:text="@string/order_items_amount_label"
                     android:textColor="@color/coffee_muted"
                     android:textSize="@dimen/text_body" />
 
@@ -359,7 +359,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="@string/checkout_backend_total_note"
+                android:text="@string/order_local_totals_note"
                 android:textColor="@color/coffee_muted"
                 android:textSize="@dimen/text_caption" />
         </LinearLayout>

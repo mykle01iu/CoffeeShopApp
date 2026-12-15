@@ -3,12 +3,14 @@ package com.coffeeshop.client.ui.home;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.OrderRepository;
 import com.coffeeshop.client.model.Order;
+import com.coffeeshop.client.model.OrderTotals;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 
@@ -28,12 +30,29 @@ public class OrderSuccessActivity extends Activity {
 
         TextView codeText = findViewById(R.id.orderCodeText);
         TextView totalText = findViewById(R.id.orderTotalText);
+        TextView itemsTotal = findViewById(R.id.orderSuccessItemsTotal);
+        TextView shipping = findViewById(R.id.orderSuccessShipping);
+        TextView discount = findViewById(R.id.orderSuccessDiscount);
+        View localRows = findViewById(R.id.orderSuccessLocalTotals);
+        View localNote = findViewById(R.id.orderSuccessTotalsNote);
 
         if (order != null) {
             codeText.setText(order.id);
-            totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, order.total));
+            OrderTotals.Result totals = order.hasLocalTotals
+                    ? OrderTotals.payable(order.total, order.shippingFee, order.discount)
+                    : OrderTotals.payable(order.total, (Integer) null, null);
+            totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, totals.amount));
+            localRows.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
+            localNote.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
+            if (totals.hasLocalAdjustments) {
+                itemsTotal.setText(getString(R.string.order_items_amount_label) + ": " + com.coffeeshop.client.ui.common.MoneyFormat.format(this, order.total));
+                shipping.setText(getString(R.string.checkout_shipping_label) + ": " + com.coffeeshop.client.ui.common.MoneyFormat.format(this, order.shippingFee));
+                discount.setText(getString(R.string.checkout_discount_label) + ": -" + com.coffeeshop.client.ui.common.MoneyFormat.format(this, order.discount));
+            }
         } else if (orderId != null) {
             codeText.setText(orderId);
+            localRows.setVisibility(View.GONE);
+            localNote.setVisibility(View.GONE);
         }
 
         Button btnViewOrders = findViewById(R.id.btnViewOrders);

@@ -104,7 +104,7 @@ public final class OrderMapper {
         String note = extras == null ? "" : extras.note;
         return new Order(base.id, mappedItems, views, base.subtotal, extras == null ? 0 : extras.shippingFee,
                 extras == null ? 0 : extras.discount, base.total, extras == null ? null : extras.voucherCode,
-                method, receiver, phone, address, note, base.createdAt, base.status, 0);
+                method, receiver, phone, address, note, base.createdAt, base.status, 0, extras != null);
     }
 
     public static SelectedOptions optionsFrom(OrderExtras.Line line) {

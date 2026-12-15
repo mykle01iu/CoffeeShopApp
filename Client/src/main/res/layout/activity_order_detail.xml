@@ -206,7 +206,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Tạm tính"
+                    android:text="@string/order_items_amount_label"
                     android:textColor="@color/coffee_muted"
                     android:textSize="@dimen/text_body" />
 
@@ -286,7 +286,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Tổng cộng"
+                    android:text="@string/order_payable_label"
                     android:textColor="@color/coffee_text"
                     android:textSize="@dimen/text_card_title"
                     android:textStyle="bold" />
@@ -300,6 +300,15 @@
                     android:textStyle="bold"
                     tools:text="93.000đ" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/detailLocalTotalsNote"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/order_local_totals_note"
+                android:textColor="@color/coffee_muted"
+                android:textSize="@dimen/text_caption" />
 
             <!-- Loyalty Points Banner -->
             <TextView

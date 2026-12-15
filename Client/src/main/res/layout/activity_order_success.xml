@@ -92,6 +92,39 @@
                 android:background="@color/coffee_border" />
 
             <LinearLayout
+                android:id="@+id/orderSuccessLocalTotals"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/orderSuccessItemsTotal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/coffee_muted"
+                    android:textSize="14sp"
+                    tools:text="Tiền món: 29.000đ" />
+
+                <TextView
+                    android:id="@+id/orderSuccessShipping"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/coffee_muted"
+                    android:textSize="14sp"
+                    tools:text="Phí giao hàng: 15.000đ" />
+
+                <TextView
+                    android:id="@+id/orderSuccessDiscount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/coffee_muted"
+                    android:textSize="14sp"
+                    tools:text="Giảm giá: 0đ" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
@@ -100,7 +133,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Tổng tiền thanh toán"
+                    android:text="@string/order_payable_label"
                     android:textColor="@color/coffee_muted"
                     android:textSize="14sp" />
 
@@ -113,6 +146,14 @@
                     android:textStyle="bold"
                     tools:text="60.000đ" />
             </LinearLayout>
+            <TextView
+                android:id="@+id/orderSuccessTotalsNote"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/order_local_totals_note"
+                android:textColor="@color/coffee_muted"
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
         <!-- Action Buttons -->
