@@ -90,7 +90,7 @@ Release có signing: `.\Client\scripts\build-release.ps1`. Cài APK và chạy c
 
 ## Tải APK
 
-**Cập nhật sau khi tạo GitHub Release:** [Client v1.0.0](https://github.com/).
+[Tải Client v1.0.0](https://github.com/mykle01iu/CoffeeShopApp/releases/tag/client-v1.0.0). Bản release này được cấu hình BASE_URL mặc định cho emulator (`http://10.0.2.2:8080/api/`).
 
 ## Kiểm thử
 
@@ -133,4 +133,5 @@ Tắt **Don't keep activities** trước Espresso connected test. Kết quả đ
 - Multiple emulators/devices: chạy `adb devices`, chỉ kết nối một máy hoặc chỉ rõ `-Serial`.
 - Espresso fail do lifecycle: tắt **Don't keep activities** và chạy lại.
 - APK unsigned không cài được: thiết lập đủ biến `MOCMIEN_*` theo [RELEASE.md](docs/RELEASE.md), build lại APK có ký.
+
 
