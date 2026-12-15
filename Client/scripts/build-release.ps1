@@ -19,10 +19,10 @@ $versionLine = Select-String -Path (Join-Path $clientDir 'build.gradle') -Patter
 if ($versionLine -notmatch "versionName\s+'([^']+)'") { throw 'Could not read versionName from Client/build.gradle' }
 $version = $matches[1]
 $tasks = @(); if (-not $SkipTests) { $tasks += ':client:testDebugUnitTest' }; $tasks += ':client:assembleDebug'; $tasks += ':client:assembleRelease'
-$args = @($tasks) + @("-PclientBaseUrl=$BaseUrl")
+$gradleArgs = @($tasks) + @("-PclientBaseUrl=$BaseUrl")
 Push-Location $repoRoot
 try {
-    & $gradle @args
+    & $gradle @gradleArgs
     if ($LASTEXITCODE -ne 0) { throw "Gradle failed with exit code $LASTEXITCODE" }
 } finally { Pop-Location }
 $sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk'

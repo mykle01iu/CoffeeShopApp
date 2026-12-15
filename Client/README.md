@@ -86,7 +86,7 @@ $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio4\jbr'
 .\gradlew :client:assembleDebug
 ```
 
-Release có signing: `.Clientscriptsuild-release.ps1`. Cài APK và chạy checklist/chụp ảnh: `.Clientscriptsinstall-smoke.ps1`. Có thể cài thủ công bằng `adb install -r <apk>`. Xem [hướng dẫn phát hành](docs/RELEASE.md).
+Release có signing: `.\Client\scripts\build-release.ps1`. Cài APK và chạy checklist/chụp ảnh: `.\Client\scripts\install-smoke.ps1`. Có thể cài thủ công bằng `adb install -r <apk>`. Xem [hướng dẫn phát hành](docs/RELEASE.md).
 
 ## Tải APK
 
@@ -126,5 +126,3 @@ Tắt **Don't keep activities** trước Espresso connected test. Kết quả đ
 - Multiple emulators/devices: chạy `adb devices`, chỉ kết nối một máy hoặc chỉ rõ `-Serial`.
 - Espresso fail do lifecycle: tắt **Don't keep activities** và chạy lại.
 - APK unsigned không cài được: thiết lập đủ biến `MOCMIEN_*` theo [RELEASE.md](docs/RELEASE.md), build lại APK có ký.
-
-Chi tiết Client: `Client/README.md`.
