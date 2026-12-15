@@ -67,7 +67,6 @@ public class MenuActivity extends Activity {
         productRows = findViewById(R.id.menuProductRows);
         int columns = getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
         productRows.setLayoutManager(new GridLayoutManager(this, columns));
-        productRows.setHasFixedSize(true);
         productRows.setNestedScrollingEnabled(false);
         productAdapter = new MenuProductAdapter(new MenuProductAdapter.Actions() {
             @Override public boolean isFavorite(DrinkProduct product) { return Boolean.TRUE.equals(favorites.get(product.id)); }

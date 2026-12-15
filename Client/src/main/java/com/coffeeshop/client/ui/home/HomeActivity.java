@@ -90,7 +90,6 @@ public class HomeActivity extends Activity {
 
         RecyclerView categoryRecyclerView = findViewById(R.id.categoryRecyclerView);
         categoryRecyclerView.setLayoutManager(new LinearLayoutManager(this, RecyclerView.HORIZONTAL, false));
-        categoryRecyclerView.setHasFixedSize(true);
         categoryAdapter = new CategoryAdapter(this, MockData.getCategories(), this::selectCategory);
         categoryRecyclerView.setAdapter(categoryAdapter);
 
@@ -115,7 +114,6 @@ public class HomeActivity extends Activity {
             }
         });
         productsRecyclerView.setLayoutManager(new LinearLayoutManager(this, RecyclerView.HORIZONTAL, false));
-        productsRecyclerView.setHasFixedSize(true);
         productsRecyclerView.setAdapter(productAdapter);
         setupSearch();
         ensureCatalogLoaded();
