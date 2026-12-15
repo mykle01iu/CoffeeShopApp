@@ -28,22 +28,46 @@ android {
         minSdk 23
         targetSdk 35
         versionCode 1
-        versionName '1.0'
+        versionName '1.0.0'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        // Địa chỉ backend. Emulator thường: http://10.0.2.2:8080/api/
-        // Emulator dùng "adb reverse tcp:8080 tcp:8080": http://127.0.0.1:8080/api/
-        // Điện thoại thật: http://<IP-LAN-máy-chạy-backend>:8080/api/
-        buildConfigField 'String', 'BASE_URL', '"http://10.0.2.2:8080/api/"'
+        // Emulator uses 10.0.2.2; with adb reverse use 127.0.0.1; a phone uses the backend PC LAN IP.
+        // Example: .\gradlew :client:assembleRelease -PclientBaseUrl=http://192.168.1.10:8080/api/
+        // For Android Studio Run, set clientBaseUrl=... in %USERPROFILE%\.gradle\gradle.properties.
+        def clientBaseUrl = project.findProperty('clientBaseUrl') ?: 'http://10.0.2.2:8080/api/'
+        if (!(clientBaseUrl ==~ /^https?:\/\/.+\/$/)) {
+            throw new GradleException("Invalid clientBaseUrl '${clientBaseUrl}'. Use an http:// or https:// URL ending with '/'; e.g. http://192.168.1.10:8080/api/")
+        }
+        buildConfigField 'String', 'BASE_URL', '"' + clientBaseUrl + '"'
     }
 
     buildFeatures {
         buildConfig true
     }
 
+    def releaseSigningVars = ['MOCMIEN_KEYSTORE', 'MOCMIEN_KEYSTORE_PASSWORD', 'MOCMIEN_KEY_ALIAS', 'MOCMIEN_KEY_PASSWORD']
+    def releaseSigningMissing = releaseSigningVars.findAll { !System.getenv(it) }
+    def releaseKeystorePath = System.getenv('MOCMIEN_KEYSTORE')
+    def releaseSigningReady = !releaseSigningMissing && releaseKeystorePath && file(releaseKeystorePath).isFile()
+
+    signingConfigs {
+        release {
+            if (releaseSigningReady) {
+                storeFile file(releaseKeystorePath)
+                storePassword System.getenv('MOCMIEN_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('MOCMIEN_KEY_ALIAS')
+                keyPassword System.getenv('MOCMIEN_KEY_PASSWORD')
+            } else {
+                logger.warn("Release APK will be unsigned; missing signing configuration: ${releaseSigningMissing ? releaseSigningMissing.join(', ') : 'MOCMIEN_KEYSTORE file not found'}")
+            }
+        }
+    }
     buildTypes {
-        debug {
-            applicationIdSuffix '.debug'
+        debug { applicationIdSuffix '.debug' }
+        release {
+            minifyEnabled false // Retrofit/Gson map DTOs by reflection; avoid late-demo R8 runtime regressions.
+            shrinkResources false
+            if (releaseSigningReady) { signingConfig signingConfigs.release }
         }
     }
 }
@@ -65,3 +89,4 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
     androidTestImplementation 'androidx.test.espresso:espresso-contrib:3.7.0'
 }
+
