@@ -16,3 +16,9 @@
 - **Nguyên nhân gốc:** Thiếu cờ boolean chống gọi lại tại các handler.
 - **Trạng thái:** Đã sửa ở Ngày 12; xác minh qua rà soát code và test Espresso nếu có.
 - **Ghi chú:** Chưa tái hiện bằng thao tác tay nhiều lần trên emulator.
+
+## Tạo GitHub issue (người phụ trách tự chạy)
+
+```powershell
+gh issue create --title "[Client] Nhiều thao tác ghi thiếu cờ chống gửi lặp" --label bug --body-file Client/docs/bugs/bug-06.md
+```
