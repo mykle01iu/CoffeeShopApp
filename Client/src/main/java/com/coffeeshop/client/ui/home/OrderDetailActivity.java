@@ -136,8 +136,12 @@ public class OrderDetailActivity extends Activity {
         } else if (order.paymentMethod == PaymentMethod.CARD) {
             methodStr = getString(R.string.order_payment_card);
         }
-        if (order.receiverName == null || order.receiverName.isEmpty()) paymentText.setText(R.string.orders_missing_device_info);
-        else paymentText.setText(getString(R.string.order_payment_format, methodStr));
+        if (order.receiverName == null || order.receiverName.isEmpty()) {
+            paymentText.setVisibility(View.GONE);
+        } else {
+            paymentText.setVisibility(View.VISIBLE);
+            paymentText.setText(getString(R.string.order_payment_format, methodStr));
+        }
 
         statusChip.setText(getString(OrderStatusUi.labelRes(order.status)));
         statusChip.setBackgroundColor(OrderStatusUi.background(this, order.status));
