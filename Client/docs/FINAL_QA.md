@@ -98,7 +98,7 @@ P0 là toàn bộ luồng demo bên dưới và bắt buộc PASS trên APK rele
 | TC-CART-05 | P1 | 1 | Giỏ có ≥2 dòng | Bỏ tích một dòng, xem tiền; bấm “Tất cả” | Dòng bỏ tích vẫn hiện rõ nhưng không được đặt/tính vào tổng; “Tất cả” chọn lại toàn bộ | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Bỏ tích/Tất cả và tổng chọn lọc chưa kiểm. |
 | TC-CART-06 | P1 | 1 | Ghi giá món và tuỳ chọn từ app | Thêm 2 ly, tự tính giá rồi so tổng giỏ | Tổng ví dụ là 96.000 VND, khớp chi tiết và tổng giỏ | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Tính tay phụ thu và tổng tiền chưa kiểm. |
 | TC-CART-07 | P1 | 1 | Giỏ có sản phẩm đã chọn | Đóng app hoàn toàn, mở lại và vào giỏ | Giỏ, số lượng, options và trạng thái tích được lưu đúng | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Đóng/mở app để xác nhận giỏ lưu bền chưa kiểm. |
-| TC-CART-08 | P1 | 1 | Có thể thêm nhiều dòng và tăng số lượng | Tăng cùng món đến 100 ly rồi thử ly thứ 101; tạo 50 dòng rồi thử dòng thứ 51 nếu có đủ biến thể | Chặn vượt từng giới hạn, thông báo phù hợp; không làm sai tổng hoặc dữ liệu giỏ | PASS | (auto-api API-10) Backend từ chối quantity 101 (PASS); giới hạn 50 dòng và chặn tại UI: Chưa chạy – kiểm ở Ngày 14 (Final QA). |
+| TC-CART-08 | P1 | 1 | Có thể thêm nhiều dòng và tăng số lượng | Tăng cùng món đến 100 ly rồi thử ly thứ 101; tạo 50 dòng rồi thử dòng thứ 51 nếu có đủ biến thể | Chặn vượt từng giới hạn, thông báo phù hợp; không làm sai tổng hoặc dữ liệu giỏ | CHƯA CHẠY | UI: không chạy – thao tác 100 lần/50 biến thể quá dài; backend chặn 101 đã PASS (API-10). |
 | TC-CHECKOUT-01 | P1 | 1 | Có món đã tích trong giỏ, chưa đăng nhập | Vào Checkout; đăng nhập khi được yêu cầu | Mở Login rồi quay lại đúng Checkout, giữ giỏ/đơn dự kiến | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Đi Checkout khi chưa đăng nhập và quay lại sau Login chưa kiểm. |
 | TC-CHECKOUT-02 | P1 | 3 | Đăng nhập; giỏ có món tích và món bỏ tích | Đặt hàng; đối chiếu `orders` và `order_details` bằng SQL | Tạo đúng một đơn PENDING; DB chỉ có món đã tích; tổng backend theo giá gốc món như ghi chú Client | PASS | (auto-espresso E2E-06; auto-api API-08) Checkout tạo đơn thành công; API tạo đơn trả PENDING. Query đối chiếu order_details: Chưa chạy – kiểm ở Ngày 14 (Final QA). |
 | TC-CHECKOUT-03 | P1 | 1 | Checkout đang mở | Nhập ghi chú đủ 200 ký tự và gửi | Nhận đủ nội dung hợp lệ hoặc chặn đúng giới hạn đã thiết kế; không crash/mất dữ liệu im lặng | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Ghi chú đủ 200 ký tự chưa kiểm. |
@@ -147,7 +147,7 @@ Mỗi case trong các bảng dưới đây: ghi **y** nếu thấy đúng kỳ v
 
 ### LƯỢT 1 — UI thường, APK release 1.0.1
 
-**Chuẩn bị:** MySQL/backend đang chạy thông thường, không đặt JWT_EXPIRATION; cài APK release 1.0.1 cùng keystore; emulator Pixel_6a API 37; Always finish activities/Don't keep activities tắt, máy bay tắt. Có một tài khoản dự phòng `demo.backup@example.com` với đơn; ghi trạngุ trình ban đầu. Với demo từ đầu, `adb shell pm clear com.coffeeshop.client`, sau đó đăng ký `demo14.<mã>@example.com`. Cần hai tài khoản giả cho AUTH-06/ORDERS-05.
+**Chuẩn bị:** MySQL/backend đang chạy thông thường, không đặt JWT_EXPIRATION; cài APK release 1.0.1 cùng keystore; emulator Pixel_6a API 37; Always finish activities/Don't keep activities tắt, máy bay tắt. Có một tài khoản dự phòng `demo.backup@example.com` với đơn; ghi trạng thái ban đầu. Với demo từ đầu, `adb shell pm clear com.coffeeshop.client`, sau đó đăng ký `demo14.<mã>@example.com`. Cần hai tài khoản giả cho AUTH-06/ORDERS-05.
 
 | # | Case / thao tác | Đạt khi thấy | Kết quả y/n + ghi chú |
 |---:|---|---|---|
@@ -155,14 +155,14 @@ Mỗi case trong các bảng dưới đây: ghi **y** nếu thấy đúng kỳ v
 | 2 | Home tải món/ảnh; mở Thực đơn; lọc 2 danh mục, tìm `tra dao` rồi `Trà đào` | Danh sách lọc đúng; tìm không phân biệt dấu | |
 | 3 | Mở Chi tiết món; chọn size/đường/đá/topping; thêm giỏ | Tùy chọn/phụ thu thể hiện đúng | |
 | 4 | Trong Giỏ: thêm cùng món/cùng tùy chọn (gộp), khác size (dòng riêng); +/−; bấm ×; kiểm Có → Hoàn tác và Không | Mỗi thao tác cập nhật đúng, Hoàn tác trả dòng | |
-| 5 | CART-05 bỏ tích một dòng rồi chọn Tất cả; CART-06 tính tổng; CART-07 force-stop/mở lại; CART-08 thử 100/101 ly và 50/51 dòng nếu có đủ biến thể | Tổng chỉ tính dòng được chọn; giỏ giữ; giới hạn chặn; nếu thiếu biến thể ghi lý do | |
+| 5 | CART-05 bỏ tích một dòng rồi chọn Tất cả; CART-06 tính tổng; CART-07 force-stop/mở lại; CART-08: UI không chạy – thao tác 100 lần/50 biến thể quá dài; backend chặn 101 đã PASS (API-10) | Tổng chỉ tính dòng được chọn; giỏ giữ; giới hạn chặn; nếu thiếu biến thể ghi lý do | |
 | 6 | CART-06 phép tính mẫu theo code: giá base 35.000 + size M 6.000 + topping pearls 7.000 = 48.000/ly; 2 ly = 96.000đ | Giá phụ thu và tổng đúng theo từng dòng; topping lấy từ OptionsConfig | |
-| 7 | Checkout khi chưa đăng nhập (AUTH flow), đăng nhập để quay lại; nhập ghi chú 200 ký tự; xác nhận Tiền món/Phí giao hàng/Giảm giá/Cần thanh toán | Quay về Checkout còn dữ liệu; ghi chú hợp lệ; tổng đúng theo Client | |
+| 7 | Đăng xuất trước; thêm 1 món vào giỏ khi chưa đăng nhập, rồi mới vào Checkout. Đăng nhập để quay lại; nhập ghi chú 200 ký tự; xác nhận Tiền món/Phí giao hàng/Giảm giá/Cần thanh toán | Quay về Checkout còn dữ liệu; ghi chú hợp lệ; tổng đúng theo Client | |
 | 8 | CHECKOUT-05 bật máy bay ngay lúc gửi, kiểm báo lỗi, tắt máy bay; thử lại đơn hợp lệ. CHECKOUT-08 xoay khi đang gửi | Không báo thành công giả/không tạo trùng; tiến trình hoàn tất ổn định | |
-| 9 | Đặt một đơn demo; ghi mã đơn. Mở Đơn hàng; Thành viên 2 dùng Admin đổi đơn PENDING→PREPARING rồi Client kéo làm mới; mở chi tiết và xem timeline; đặt lại đơn nếu phù hợp | Mã đơn đúng; lịch sử và chi tiết tải; đặt lại trả món vào giỏ | |
+| 9 | Đặt một đơn demo; ghi mã đơn. Mở Đơn hàng, kéo làm mới; mở chi tiết và xem timeline; đặt lại đơn nếu phù hợp | Mã đơn đúng; lịch sử và chi tiết tải; đặt lại trả món vào giỏ. Admin làm ở Lượt 3 (ORDERS-03/04, P0 bước Admin). | |
 | 10 | Profile: đổi tên; thử tên rỗng, 101 ký tự; thử SĐT sai và mở Đổi mật khẩu; đăng xuất, bấm Back | Validation rõ; mật khẩu báo đang phát triển; Back không vào lại session cũ | |
 | 11 | AUTH-03 thử mật khẩu yếu `12345678`, `abcdefgh`; AUTH-04 bỏ tick điều khoản; AUTH-05 đóng/mở; AUTH-06 email chưa tồn tại; AUTH-07 Back sau logout | Validation/session/navigation đúng theo bảng case | |
-| 12 | V12-02-LOGIN/REGISTER/CHECKOUT recreation; CHUNG-03 airplane trong lúc tải rồi bật lại/Thử lại | Form giữ trạng thái; offline có thông báo, retry hoạt động | |
+| 12 | V12-02-LOGIN/REGISTER/CHECKOUT: nhập dữ liệu rồi xoay màn (dọc→ngang→dọc), kiểm dữ liệu còn. CHUNG-03 airplane trong lúc tải rồi bật lại/Thử lại | Form giữ trạng thái; offline có thông báo, retry hoạt động | |
 | 13 | Chụp xoay Giỏ/Checkout; mở Orders và kéo làm mới; trong profile dùng dữ liệu fake | Không mất dữ liệu; không crash | |
 
 **Phục hồi:** Tắt máy bay, bật lại mạng; đóng app và giữ tài khoản/đơn giả để đối chiếu. Không xóa đơn test khỏi DB nếu chưa có câu SQL khôi phục phù hợp.
@@ -260,4 +260,3 @@ finally { if($ptr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFre
 - P1: chưa kiểm các lượt nêu trên; các PASS cũ vẫn được ghi tại E2E_TEST_PLAN, không tính là kết quả Final QA mới.
 - P2: emulator 360×640 và font/dark mode có kết quả cũ; máy thật CHƯA CHẠY.
 - Blocker/Critical mới: chưa ghi nhận; kết luận cuối sau đủ lượt.
-
