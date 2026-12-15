@@ -50,19 +50,23 @@ import com.coffeeshop.client.ui.home.OrdersActivity;
 import org.hamcrest.Matcher;
 import org.hamcrest.Matchers;
 import org.junit.FixMethodOrder;
-import org.junit.Ignore;
 import org.junit.Test;
+import org.junit.Before;
 import org.junit.runner.RunWith;
 import org.junit.runners.MethodSorters;
-import org.junit.Assume;
 
 import java.io.FileInputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.InputStreamReader;
+import java.io.BufferedReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 @RunWith(AndroidJUnit4.class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -72,10 +76,14 @@ public final class MainFlowE2ETest {
     private static final long VIEW_TIMEOUT_MS = 15_000;
     private static final String SCREEN_DIR = "/sdcard/Pictures/coffee-e2e";
 
+    @Before public void wakeEmulator() throws Exception {
+        UiAutomation automation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        automation.executeShellCommand("input keyevent KEYCODE_WAKEUP").close();
+        automation.executeShellCommand("wm dismiss-keyguard").close();
+    }
+
     @Test
-    @Ignore("Espresso loses window focus after registration and cannot inspect Home; verify manually.")
     public void testE2E01_registerNewAccount() {
-        Assume.assumeTrue("@Ignore: Espresso cannot inspect Home after registration; verify manually.", false);
         try (ActivityScenario<LoginActivity> ignored = ActivityScenario.launch(LoginActivity.class)) {
             try {
                 onView(withId(R.id.registerAction)).perform(click());
@@ -100,10 +108,19 @@ public final class MainFlowE2ETest {
         try (ActivityScenario<HomeActivity> ignored = ActivityScenario.launch(HomeActivity.class)) {
             try {
                 onView(withId(R.id.navProfileItem)).perform(click());
-                onView(withId(R.id.profileLoginActionButton)).perform(scrollTo(), click());
+                if (viewExists(withId(R.id.profileLogoutButton))) {
+                    onView(withId(R.id.profileLogoutButton)).perform(scrollTo(), click());
+                    onView(withText(targetContext().getString(R.string.profile_logout_confirm))).perform(click());
+                    waitForView(R.id.openLoginButton);
+                    onView(withId(R.id.openLoginButton)).perform(click());
+                } else {
+                    onView(withId(R.id.profileLoginActionButton)).perform(scrollTo(), click());
+                }
                 waitForView(R.id.loginButton);
                 login(EMAIL, PASSWORD);
-                waitForView(R.id.profileLogoutButton);
+                if (viewExists(withId(R.id.homeBrandName))) {
+                    onView(withId(R.id.navProfileItem)).perform(click());
+                }
                 onView(withId(R.id.profileLogoutButton)).perform(scrollTo(), click());
                 onView(withText(targetContext().getString(R.string.profile_logout_confirm))).perform(click());
                 waitForView(R.id.openLoginButton);
@@ -237,6 +254,43 @@ public final class MainFlowE2ETest {
         }
     }
 
+    @Test
+    public void testE2E09_homeHidesRatingWhenNoReviews() {
+        try (ActivityScenario<HomeActivity> ignored = ActivityScenario.launch(HomeActivity.class)) {
+            try {
+                waitForView(R.id.productsRecyclerView);
+                waitForViewGroupChild(R.id.productsRecyclerView);
+                onView(withId(R.id.productsRecyclerView)).perform(
+                        androidx.test.espresso.contrib.RecyclerViewActions.actionOnItemAtPosition(0,
+                                assertChildVisibility(R.id.drinkRating, View.GONE)));
+            } finally {
+                capture("E2E-09");
+            }
+        }
+    }
+
+    @Test
+    public void testE2E10_doublePlaceOrderTapCreatesOneOrder() throws Exception {
+        Context context = targetContext();
+        seedSingleSelectedCartLine(context);
+        signInTestAccount();
+        int before = getTestAccountOrderCount();
+        try (ActivityScenario<CartActivity> ignored = ActivityScenario.launch(CartActivity.class)) {
+            try {
+                waitForView(R.id.btnCheckout);
+                onView(withId(R.id.btnCheckout)).perform(click());
+                onView(withId(R.id.btnPlaceOrder)).check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+                provideAddressIfRequired();
+                onView(withId(R.id.btnPlaceOrder)).perform(scrollTo(), clickTwice());
+                waitForView(R.id.orderSuccessTitle);
+                assertEquals("Two rapid place-order clicks should create one order", before + 1,
+                        getTestAccountOrderCount());
+            } finally {
+                capture("E2E-10");
+            }
+        }
+    }
+
     private static void login(String email, String password) {
         type(R.id.emailInput, email);
         type(R.id.passwordInput, password);
@@ -259,7 +313,57 @@ public final class MainFlowE2ETest {
         int responseCode = connection.getResponseCode();
         connection.disconnect();
         assertTrue("API test-account setup failed with HTTP " + responseCode,
-                responseCode >= 200 && responseCode < 300);
+                (responseCode >= 200 && responseCode < 300) || responseCode == 400);
+    }
+
+    private static int getTestAccountOrderCount() throws Exception {
+        HttpURLConnection loginConnection = (HttpURLConnection) new URL(
+                com.coffeeshop.client.BuildConfig.BASE_URL + "auth/login").openConnection();
+        loginConnection.setRequestMethod("POST");
+        loginConnection.setConnectTimeout((int) VIEW_TIMEOUT_MS);
+        loginConnection.setReadTimeout((int) VIEW_TIMEOUT_MS);
+        loginConnection.setDoOutput(true);
+        loginConnection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        try (OutputStream output = loginConnection.getOutputStream()) {
+            output.write(("{\"email\":\"" + EMAIL + "\",\"password\":\"" + PASSWORD + "\"}")
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        JSONObject login = new JSONObject(readResponse(loginConnection));
+        loginConnection.disconnect();
+        String token = login.getString("token");
+        HttpURLConnection ordersConnection = (HttpURLConnection) new URL(
+                com.coffeeshop.client.BuildConfig.BASE_URL + "orders/my").openConnection();
+        ordersConnection.setRequestMethod("GET");
+        ordersConnection.setConnectTimeout((int) VIEW_TIMEOUT_MS);
+        ordersConnection.setReadTimeout((int) VIEW_TIMEOUT_MS);
+        ordersConnection.setRequestProperty("Authorization", "Bearer " + token);
+        JSONArray orders = new JSONArray(readResponse(ordersConnection));
+        ordersConnection.disconnect();
+        return orders.length();
+    }
+
+    private static String readResponse(HttpURLConnection connection) throws Exception {
+        InputStream stream = connection.getResponseCode() < 400
+                ? connection.getInputStream() : connection.getErrorStream();
+        StringBuilder body = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream,
+                java.nio.charset.StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) body.append(line);
+        }
+        return body.toString();
+    }
+
+    private static ViewAction clickTwice() {
+        return new ViewAction() {
+            @Override public Matcher<View> getConstraints() { return isDisplayed(); }
+            @Override public String getDescription() { return "click the same button twice rapidly"; }
+            @Override public void perform(UiController uiController, View view) {
+                view.performClick();
+                view.performClick();
+                uiController.loopMainThreadUntilIdle();
+            }
+        };
     }
 
     private static ViewAction clickChildViewWithId(int childId) {
@@ -273,6 +377,21 @@ public final class MainFlowE2ETest {
                 assertTrue("Child view " + childId + " was not found", child != null);
                 child.performClick();
                 uiController.loopMainThreadUntilIdle();
+            }
+        };
+    }
+
+    private static ViewAction assertChildVisibility(int childId, int visibility) {
+        return new ViewAction() {
+            @Override public Matcher<View> getConstraints() {
+                return Matchers.allOf(isDisplayed(),
+                        androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom(ViewGroup.class));
+            }
+            @Override public String getDescription() { return "assert child visibility"; }
+            @Override public void perform(UiController uiController, View view) {
+                View child = view.findViewById(childId);
+                assertTrue("Expected child view", child != null);
+                assertEquals("Unexpected child visibility", visibility, child.getVisibility());
             }
         };
     }

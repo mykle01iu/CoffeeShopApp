@@ -23,12 +23,20 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.AuthRepository;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.coffeeshop.client.ui.common.AuthExpiredHelper;
+import com.coffeeshop.client.ui.common.UiGuard;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.home.HomeActivity;
 
 public class LoginActivity extends Activity {
     public static final String EXTRA_RETURN_AFTER_LOGIN = "RETURN_AFTER_LOGIN";
     private static final int REQUEST_REGISTER = 702;
+    private boolean loginInFlight;
+
+    @Override protected void onDestroy() {
+        if (isFinishing()) AuthExpiredHelper.onLoginFinished();
+        super.onDestroy();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,6 +86,7 @@ public class LoginActivity extends Activity {
         });
 
         loginButton.setOnClickListener(view -> {
+            if (loginInFlight) return;
             String identifier = identifierInput.getText().toString().trim();
             String password = passwordInput.getText().toString();
 
@@ -107,10 +116,12 @@ public class LoginActivity extends Activity {
             loginButton.setText(R.string.login_processing);
             loginArrow.setVisibility(View.GONE);
             loginProgress.setVisibility(View.VISIBLE);
+            loginInFlight = true;
             AuthRepository.login(this, identifier, password, new AuthRepository.Callback() {
                 @Override
                 public void onSuccess() {
-                    if (isFinishing() || isDestroyed()) return;
+                    if (!UiGuard.isAlive(LoginActivity.this)) return;
+                    loginInFlight = false;
                     if (getIntent().getBooleanExtra(EXTRA_RETURN_AFTER_LOGIN, false)) {
                         setResult(RESULT_OK);
                         finish();
@@ -124,7 +135,8 @@ public class LoginActivity extends Activity {
 
                 @Override
                 public void onError(String errorMessage) {
-                    if (isFinishing() || isDestroyed()) return;
+                    if (!UiGuard.isAlive(LoginActivity.this)) return;
+                    loginInFlight = false;
                     passwordError.setText(errorMessage);
                     passwordError.setVisibility(View.VISIBLE);
                     loginButton.setEnabled(true);

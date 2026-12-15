@@ -47,6 +47,7 @@ public class OrderDetailActivity extends Activity {
     private LinearLayout itemsContainer;
     private Button btnCancelOrder, btnReorder;
     private boolean fetchingOrder;
+    private boolean reordering;
     private StateView orderState;
     private static final int REQUEST_LOGIN = 803;
 
@@ -91,6 +92,11 @@ public class OrderDetailActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        reordering = false;
+        if (btnReorder != null) {
+            btnReorder.setEnabled(true);
+            btnReorder.setText(R.string.order_detail_reorder_button);
+        }
         loadOrderDetail();
     }
 
@@ -180,15 +186,16 @@ public class OrderDetailActivity extends Activity {
     }
 
     private void beginReorder(Order order) {
+        if (reordering) return;
+        reordering = true;
+        btnReorder.setEnabled(false);
         if (!CatalogStore.isLoaded()) {
-            btnReorder.setEnabled(false);
             btnReorder.setText(R.string.orders_loading_menu);
             CatalogStore.load(this, new CatalogStore.LoadCallback() {
-            @Override public void onLoaded() { if (UiGuard.isAlive(OrderDetailActivity.this)) { btnReorder.setEnabled(true); btnReorder.setText(R.string.order_detail_reorder_button); performReorder(order); } }
-            @Override public void onError(String message) { if (UiGuard.isAlive(OrderDetailActivity.this)) { btnReorder.setEnabled(true); btnReorder.setText(R.string.order_detail_reorder_button); Toast.makeText(OrderDetailActivity.this, message, Toast.LENGTH_LONG).show(); } }
+            @Override public void onLoaded() { if (UiGuard.isAlive(OrderDetailActivity.this)) performReorder(order); }
+            @Override public void onError(String message) { if (UiGuard.isAlive(OrderDetailActivity.this)) { reordering=false; btnReorder.setEnabled(true); btnReorder.setText(R.string.order_detail_reorder_button); Toast.makeText(OrderDetailActivity.this, message, Toast.LENGTH_LONG).show(); } }
             });
         } else performReorder(order);
-        if (!CatalogStore.isLoaded()) btnReorder.setText(R.string.orders_loading_menu);
     }
 
     private void performReorder(Order order) {
@@ -196,11 +203,14 @@ public class OrderDetailActivity extends Activity {
         OrderExtras extras = backendId > 0 ? OrderExtrasStore.get(this, SessionManager.getEmail(this), backendId) : null;
         OrderRepository.ReorderResult result = OrderRepository.reorderFromHistory(this, order, extras);
         if (result.limit != null) {
+            reordering = false;
+            btnReorder.setEnabled(true);
+            btnReorder.setText(R.string.order_detail_reorder_button);
             Toast.makeText(this, result.limit == com.coffeeshop.client.data.CartRepository.ChangeResult.LIMIT_PRODUCTS ? R.string.cart_limit_products : R.string.cart_limit_quantity, Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, CartActivity.class));
             return;
         }
-        if (result.added == 0) { Toast.makeText(this, R.string.order_reorder_none_available, Toast.LENGTH_LONG).show(); return; }
+        if (result.added == 0) { reordering = false; btnReorder.setEnabled(true); btnReorder.setText(R.string.order_detail_reorder_button); Toast.makeText(this, R.string.order_reorder_none_available, Toast.LENGTH_LONG).show(); return; }
         Toast.makeText(this, getString(R.string.order_reorder_added, result.added) + (result.skipped > 0 ? getString(R.string.order_reorder_skipped, result.skipped) : ""), Toast.LENGTH_LONG).show();
         startActivity(new Intent(this, CartActivity.class));
     }

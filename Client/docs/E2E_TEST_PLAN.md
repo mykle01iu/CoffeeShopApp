@@ -10,7 +10,7 @@ Chạy trên backend local/staging với dữ liệu test. Điền ba cột cu�
 | TC-AUTH-04 | AUTH | Email/mật khẩu đăng ký hợp lệ | Bỏ tick điều khoản rồi gửi form | `test1@moc.vn` | Không cho đăng ký và chỉ rõ cần đồng ý điều khoản | Chưa chạy – kiểm ở Ngày 14 (Final QA): Kiểm validation khi bỏ tick điều khoản chưa chạy. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-AUTH-05 | AUTH | Tài khoản USER đã tạo | Đăng nhập đúng, đóng/mở lại app | `test1@moc.vn`, mật khẩu test | Đăng nhập được; session vẫn còn sau khi mở lại app | (auto-api API-04; auto-espresso E2E-02) Đăng nhập hợp lệ hoạt động; E2E-02 đăng xuất/đăng nhập lại thành công. Đóng/mở app để xác minh session còn chưa chạy – Ngày 14. | Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-AUTH-06 | AUTH | Có tài khoản test1 | Thử đăng nhập sai mật khẩu và email chưa đăng ký | Email đúng + mật khẩu sai; `absent@moc.vn` | Báo sai thông tin đăng nhập; không hiện thông báo hết phiên; không vào app | (auto-api API-05; auto-espresso E2E-03) Sai mật khẩu trả lỗi xác thực và vẫn ở Login. Email không tồn tại: Chưa chạy – kiểm ở Ngày 14 (Final QA). | PASS (auto-api API-05; auto-espresso E2E-03) |  |
-| TC-AUTH-07 | AUTH | Đang đăng nhập USER | Đăng xuất ở Profile rồi bấm Back | `test1@moc.vn` | Trở về màn đăng nhập/khách; Back không đưa lại màn đã đăng nhập | (auto-espresso E2E-02) Logout về Login rồi đăng nhập lại PASS; Back sau logout chưa được thử. Chưa chạy – kiểm ở Ngày 14 (Final QA). | Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
+| TC-AUTH-07 | AUTH | Đang đăng nhập USER | Đăng xuất ở Profile rồi bấm Back | `test1@moc.vn` | Trở về màn đăng nhập/khách; Back không đưa lại màn đã đăng nhập | (auto-espresso E2E-02) Đăng xuất, mở lại Login, đăng nhập và vào Home: PASS. Back sau đăng xuất chưa chạy. | Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-AUTH-08 | AUTH | Tạo user qua API với mật khẩu 6 ký tự | Đăng nhập tài khoản đó trên app | Tài khoản riêng chỉ dùng test API | Client đăng nhập được vì login chỉ yêu cầu trường không rỗng | Chưa chạy – kiểm ở Ngày 14 (Final QA): Chưa tạo tài khoản mật khẩu 6 ký tự qua API rồi đăng nhập Client. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-MENU-01 | MENU | Backend/seed chạy; ghi nhận DB trước test | Mở menu và đối chiếu danh sách với SQL | `SELECT id,name,price,category,available FROM products WHERE available=1 ORDER BY id;` | Tên, giá, danh mục và số món khớp sản phẩm available từ DB | (auto-api API-07; auto-espresso E2E-04) API trả sản phẩm available và Menu hiển thị ít nhất một món PASS; đối chiếu đầy đủ từng dòng với SQL: Chưa chạy – kiểm ở Ngày 14 (Final QA). | PASS (auto-api API-07; auto-espresso E2E-04) |  |
 | TC-MENU-02 | MENU | Có ≥2 danh mục available | Chọn lần lượt danh mục khác nhau | COFFEE, TEA, JUICE | Danh sách chỉ còn món thuộc danh mục đã chọn; chọn tất cả khôi phục danh sách | Chưa chạy – kiểm ở Ngày 14 (Final QA): Lọc danh mục chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
@@ -30,7 +30,7 @@ Chạy trên backend local/staging với dữ liệu test. Điền ba cột cu�
 | TC-CHECKOUT-01 | CHECKOUT | Có món đã tích trong giỏ, chưa đăng nhập | Vào Checkout; đăng nhập khi được yêu cầu | Tài khoản test1 | Mở Login rồi quay lại đúng Checkout, giữ giỏ/đơn dự kiến | Chưa chạy – kiểm ở Ngày 14 (Final QA): Đi Checkout khi chưa đăng nhập và quay lại sau Login chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-CHECKOUT-02 | CHECKOUT | Đăng nhập; giỏ có món tích và món bỏ tích | Đặt hàng; đối chiếu `orders` và `order_details` bằng SQL | `SELECT o.id,u.email,o.total_amount,o.status FROM orders o JOIN users u ON u.id=o.user_id WHERE u.email='test1@moc.vn' ORDER BY o.id DESC;` và SELECT details theo order_id | Tạo đúng một đơn PENDING; DB chỉ có món đã tích; tổng backend theo giá gốc món như ghi chú Client | (auto-espresso E2E-06; auto-api API-08) Checkout tạo đơn thành công; API tạo đơn trả PENDING. Query đối chiếu order_details: Chưa chạy – kiểm ở Ngày 14 (Final QA). | PASS (auto-espresso E2E-06; auto-api API-08) |  |
 | TC-CHECKOUT-03 | CHECKOUT | Checkout đang mở | Nhập ghi chú đủ 200 ký tự và gửi | Ghi chú 200 ký tự | Nhận đủ nội dung hợp lệ hoặc chặn đúng giới hạn đã thiết kế; không crash/mất dữ liệu im lặng | Chưa chạy – kiểm ở Ngày 14 (Final QA): Ghi chú đủ 200 ký tự chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
-| TC-CHECKOUT-04 | CHECKOUT | Có đơn sẵn sàng gửi | Bấm Đặt hàng liên tục/nhanh nhiều lần | Một payload đơn | Chỉ tạo một đơn; nút/tiến trình chặn gửi lặp | Chưa chạy – kiểm ở Ngày 14 (Final QA): Chặn bấm Đặt hàng liên tục chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
+| TC-CHECKOUT-04 | CHECKOUT | Có đơn sẵn sàng gửi | Bấm Đặt hàng liên tục/nhanh nhiều lần | Một payload đơn | Chỉ tạo một đơn; nút/tiến trình chặn gửi lặp | (auto-espresso E2E-10) Bấm nút hai lần đồng bộ; GET /orders/my xác nhận số đơn tăng đúng một. PASS. Ảnh: `Client/docs/e2e/screens/E2E-10.png`. Đã sửa ở commit `97e95be` và `7db5624`. | PASS (auto-espresso E2E-10) | bug-04 |
 | TC-CHECKOUT-05 | CHECKOUT | Checkout có món đã tích | Bật chế độ máy bay đúng lúc gửi đơn, sau đó bật lại | Một payload đơn | Báo lỗi mạng rõ ràng, không báo thành công giả; có thể thử lại an toàn | Chưa chạy – kiểm ở Ngày 14 (Final QA): Mất mạng đúng lúc gửi đơn chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-CHECKOUT-06 | CHECKOUT | Checkout có món đã tích | Dừng backend rồi bấm Đặt hàng | Backend tắt | Báo lỗi kết nối, không crash và không tạo đơn giả | Chưa chạy – kiểm ở Ngày 14 (Final QA): Backend tắt khi gửi đơn chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-CHECKOUT-07 | CHECKOUT | Checkout có món; biết productId | Đặt `available=0` trong DB ngay trước khi gửi | Product đang có trong giỏ | Backend từ chối; Client báo “Sản phẩm đang ngừng bán”; không tạo đơn | Chưa chạy – kiểm ở Ngày 14 (Final QA): Tắt available của món ngay trước lúc đặt chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
@@ -50,9 +50,10 @@ Chạy trên backend local/staging với dữ liệu test. Điền ba cột cu�
 | TC-SESSION-02 | SESSION | Đăng nhập; App Inspection truy cập SharedPreferences | Sửa token trong `moc_mien_api_session` thành giá trị sai, mở Đơn hàng | Token giả không phải token thật | Xử lý như 401/hết phiên, xoá session sai và yêu cầu đăng nhập lại; không crash | (auto-api API-16) Token sai nhận 401; sửa SharedPreferences và luồng xoá session/chuyển Login trong Client: Chưa chạy – kiểm ở Ngày 14 (Final QA). | Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-CHUNG-01 | CHUNG | Đăng nhập và backend sẵn sàng | Xoay màn lần lượt ở Home, Menu, Giỏ | Emulator | Mỗi màn giữ trạng thái hợp lý, không crash hoặc gửi lặp đơn | (auto-adb) Landscape tại Home/Menu/Giỏ; PID còn, logcat crash không có dòng mới. XEM ẢNH: Client/docs/e2e/screens/TC-CHUNG-01_home_landscape.png, TC-CHUNG-01_menu_landscape.png, TC-CHUNG-01_cart_landscape.png. | PASS (auto-adb; đã kiểm tra crash/điều hướng) |  |
 | TC-CHUNG-02 | CHUNG | Đang ở các màn chính và màn con | Bấm Back tuần tự từ từng màn | Luồng Home → màn con | Back về đúng màn trước; không kẹt, không quay lại màn đã logout | (auto-adb) Back 3 lần từ Giỏ; không về Login, PID còn, logcat crash không có dòng mới. XEM ẢNH: Client/docs/e2e/screens/TC-CHUNG-02_back_1.png, TC-CHUNG-02_back_2.png, TC-CHUNG-02_back_3.png. | PASS (auto-adb) |  |
-| TC-CHUNG-03 | CHUNG | App đang tải menu/đơn | Bật chế độ máy bay, thử thao tác, bật lại và retry | Network offline/online | Có trạng thái lỗi mạng rõ ràng; retry sau khi có mạng hoạt động, không crash | (auto-adb) Orders offline báo lỗi; bật mạng và Retry tải được trạng thái rỗng. Menu vẫn giữ 17 món cache, không báo offline. Không crash. Ảnh: TC-CHUNG-03_orders_offline_retry.png, TC-CHUNG-03_orders_retry_online.png, TC-CHUNG-03_menu_offline.png, TC-CHUNG-03_menu_retry_online.png. | FAIL (auto-adb) | bug-02 |
+| TC-CHUNG-03 | CHUNG | App đang tải menu/đơn | Bật chế độ máy bay, thử thao tác, bật lại và retry | Network offline/online | Có trạng thái lỗi mạng rõ ràng; retry sau khi có mạng hoạt động, không crash | Lần kiểm trước sửa: Menu giữ cache 17 món nhưng thiếu thông báo. Đã sửa ở commit `5b7f02a`; chưa chạy lại airplane-mode trên emulator sau sửa. | Chưa chạy – kiểm ở Ngày 14 (Final QA) | bug-02 |
 | TC-CHUNG-04 | CHUNG | Thiết bị có cỡ chữ lớn nhất và Dark theme hệ thống | Mở các màn chính | Font scale 1.3; Dark theme bật | Nội dung/nút vẫn đọc và thao tác được; màu chữ/nền còn tương phản | (auto-adb + xem ảnh) PASS – nền vẫn sáng, chữ không bị cắt; chip danh mục bị cắt nhưng cuộn ngang được. TC-CHUNG-04_menu2_large_dark.png là ảnh Menu, đã đổi tên thành TC-CHUNG-04_menu2_large_dark.png; màn Giỏ chưa chụp. Ảnh Home/Menu/Menu2/Profile trong Client/docs/e2e/screens/. | PASS (auto-adb + xem ảnh) |  |
 | TC-CHUNG-05 | CHUNG | Emulator cấu hình màn nhỏ | Chạy luồng chính trên 360×640 | 720×1280 px, density 320 (~360×640dp) | Không mất nút quan trọng; màn cuộn được và không che thao tác chính | (auto-adb + xem ảnh) PASS – Home/Menu/Giỏ/Checkout hiển thị đủ; nút Thanh toán không bị che. | PASS (auto-adb + xem ảnh) |  |
+| TC-CHUNG-06 | CHUNG | Home hiển thị ít nhất một món không có rating | Mở Home, kiểm tra rating trên thẻ món | Rating `<= 0` | Ẩn view rating khi chưa có lượt đánh giá | (auto-espresso E2E-09) Thẻ đầu tiên trong danh sách Home có `drinkRating=GONE`. PASS. Ảnh: `Client/docs/e2e/screens/E2E-09.png`. Đã sửa ở commit `2c79833`. | PASS (auto-espresso E2E-09) | bug-03 |
 
 ## Tổng kết
 
@@ -63,9 +64,27 @@ Các case đã qua kiểm thử tự động hoặc xem ảnh được ghi ngu�
 | AUTH | 8 | 3 | 0 | 5 |
 | MENU | 7 | 2 | 0 | 5 |
 | CART | 8 | 3 | 0 | 5 |
-| CHECKOUT | 8 | 1 | 0 | 7 |
+| CHECKOUT | 8 | 2 | 0 | 6 |
 | ORDERS | 7 | 2 | 0 | 5 |
 | PROFILE | 4 | 2 | 0 | 2 |
 | SESSION | 2 | 0 | 0 | 2 |
-| CHUNG | 5 | 4 | 1 | 0 |
-| **Tổng** | **49** | 17 | 1 | 31 |
+| CHUNG | 6 | 5 | 0 | 1 |
+| **Tổng** | **50** | 19 | 0 | 31 |
+
+## Day 12 – kết quả và Final QA Ngày 14
+
+| Case | Kết quả | Ghi chú |
+|---|---|---|
+| V12-01 | PASS | Đơn #000030; số đơn tăng 0 → 1. |
+| V12-02-ORDERS | PASS | Chip “Đang xử lý” được giữ. |
+| V12-02-LOGIN / REGISTER / CHECKOUT | CHƯA KIỂM | Chuyển Final QA Ngày 14. |
+| V12-03 token hết hạn | CHƯA KIỂM | Chuyển Final QA Ngày 14; bug-05 đã sửa code nhưng chưa xác nhận trên máy. Dòng V12-03-OLD trong `day12/result.txt` được giữ nguyên và không dùng làm kết luận kiểm thử hợp lệ. |
+
+### Kiểm tra tự động
+
+- Unit test: **38/38 PASS**
+- `assembleDebug`: **PASS**
+- API smoke: **18/18 PASS**
+- Espresso: **10/10 PASS**
+
+Không còn bug Blocker/Critical đã biết. Hoàn tất các case CHƯA KIỂM trong Final QA Ngày 14.

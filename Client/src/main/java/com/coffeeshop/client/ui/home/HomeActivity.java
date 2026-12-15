@@ -36,6 +36,9 @@ import com.coffeeshop.client.model.Product;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.common.StateView;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import com.coffeeshop.client.ui.common.Snack;
+import com.coffeeshop.client.ui.common.UiGuard;
 import com.coffeeshop.client.adapter.CategoryAdapter;
 import com.coffeeshop.client.ui.home.adapter.ProductAdapter;
 
@@ -47,6 +50,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public class HomeActivity extends Activity {
+    private boolean offlineNoticeShown;
     private final List<DrinkProduct> products = MenuCatalog.getProducts();
     private final List<Product> homeProducts = new ArrayList<>();
     private final Map<String, Integer> selectedDrinks = new LinkedHashMap<>();
@@ -164,6 +168,17 @@ public class HomeActivity extends Activity {
         updateCartBadge();
         if (CatalogStore.isLoaded()) { catalogState.showContent(); updateProducts(currentQuery()); }
         else ensureCatalogLoaded();
+        if (CatalogStore.isLoaded() && !NetworkUtils.isOnline(this) && !offlineNoticeShown) {
+            offlineNoticeShown = true;
+            Snack.show(findViewById(android.R.id.content), R.string.offline_catalog_stale,
+                    Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        offlineNoticeShown = false;
+        super.onPause();
     }
 
     /**
@@ -183,7 +198,7 @@ public class HomeActivity extends Activity {
         CatalogStore.load(this, new CatalogStore.LoadCallback() {
             @Override
             public void onLoaded() {
-                if (!isFinishing() && !isDestroyed()) {
+                if (UiGuard.isAlive(HomeActivity.this)) {
                     syncHomeProductsFromCatalog();
                     catalogState.showContent();
                     recreate();
@@ -192,7 +207,7 @@ public class HomeActivity extends Activity {
 
             @Override
             public void onError(String message) {
-                if (isFinishing() || isDestroyed()) return;
+                if (!UiGuard.isAlive(HomeActivity.this)) return;
                 catalogState.showError(message, view -> ensureCatalogLoaded());
             }
         });

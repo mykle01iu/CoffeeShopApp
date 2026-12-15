@@ -26,6 +26,9 @@ import com.coffeeshop.client.ui.common.MoneyFormat;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.common.StateView;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import com.coffeeshop.client.ui.common.Snack;
+import com.coffeeshop.client.ui.common.UiGuard;
 import com.coffeeshop.client.catalog.data.CatalogStore;
 
 import java.text.Normalizer;
@@ -36,6 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MenuActivity extends Activity {
+    private boolean offlineNoticeShown;
     private List<DrinkProduct> products = MenuCatalog.getProducts();
     private final Map<String, Boolean> favorites = new LinkedHashMap<>();
     private android.content.SharedPreferences preferences;
@@ -92,14 +96,25 @@ public class MenuActivity extends Activity {
         super.onResume();
         updateCartButton();
         if (!CatalogStore.isLoaded()) ensureCatalogLoaded();
+        if (CatalogStore.isLoaded() && !NetworkUtils.isOnline(this) && !offlineNoticeShown) {
+            offlineNoticeShown = true;
+            Snack.show(findViewById(android.R.id.content), R.string.offline_catalog_stale,
+                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        offlineNoticeShown = false;
+        super.onPause();
     }
 
     private void ensureCatalogLoaded() {
         if (CatalogStore.isLoaded()) { products=MenuCatalog.getProducts(); catalogState.showContent(); createCategories(); renderProducts(currentQuery()); return; }
         catalogState.showLoading(); productRows.setVisibility(View.GONE);
         CatalogStore.load(this, new CatalogStore.LoadCallback() {
-            @Override public void onLoaded() { if (!isFinishing() && !isDestroyed()) { products=MenuCatalog.getProducts(); catalogState.showContent(); createCategories(); renderProducts(currentQuery()); } }
-            @Override public void onError(String message) { if (!isFinishing() && !isDestroyed()) catalogState.showError(message, view -> ensureCatalogLoaded()); }
+            @Override public void onLoaded() { if (UiGuard.isAlive(MenuActivity.this)) { products=MenuCatalog.getProducts(); catalogState.showContent(); createCategories(); renderProducts(currentQuery()); } }
+            @Override public void onError(String message) { if (UiGuard.isAlive(MenuActivity.this)) catalogState.showError(message, view -> ensureCatalogLoaded()); }
         });
     }
 
@@ -210,7 +225,9 @@ public class MenuActivity extends Activity {
         row.addView(card, params);
         ((ImageView) card.findViewById(R.id.drinkImage)).setImageResource(product.imageRes);
         ((ImageView) card.findViewById(R.id.drinkImage)).setContentDescription(product.name);
-        ((TextView) card.findViewById(R.id.drinkRating)).setText(getString(R.string.home_rating_format, product.rating));
+        TextView rating = card.findViewById(R.id.drinkRating);
+        rating.setVisibility(product.rating > 0f ? View.VISIBLE : View.GONE);
+        if (product.rating > 0f) rating.setText(getString(R.string.home_rating_format, product.rating));
         TextView name = card.findViewById(R.id.drinkName);
         name.setText(product.name);
         name.setTypeface(FontUtils.inter(this, 600));

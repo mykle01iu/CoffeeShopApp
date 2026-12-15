@@ -13,9 +13,11 @@
 
 - **Dữ liệu:** Sản phẩm chưa có rating.
 - **Mong đợi:** Ẩn khối sao khi `rating <= 0`, như Menu đã xử lý theo yêu cầu Ngày 10.
-- **Thực tế:** Thẻ Home hiện `★ 0.0`.
+- **Thực tế:** Trước sửa, thẻ Home hiện `★ 0.0`.
 - **Ảnh/log:** `Client/docs/e2e/screens/TC-CHUNG-05_home_360x640.png`; `Client/docs/e2e/screens/TC-CHUNG-04_home_large_dark.png`.
-- **Ghi chú:** Chỉ ghi nhận bug; chưa sửa.
+- **Nguyên nhân gốc:** Adapter luôn gán chuỗi rating kể cả khi rating bằng 0; một số adapter/detail khác cũng không ẩn view.
+- **Trạng thái:** Đã sửa ở commit `2c79833` trong Home, catalog/Favorites và Product Detail.
+- **Kiểm lại:** Espresso E2E-09 PASS; view rating của món Home không có rating ở trạng thái `GONE`.
 
 ## Tạo GitHub issue (người phụ trách tự chạy)
 

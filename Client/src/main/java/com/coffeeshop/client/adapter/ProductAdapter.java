@@ -60,7 +60,10 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
 
         com.coffeeshop.client.ui.common.ImageLoader.load(holder.drinkImage, product);
         holder.drinkImage.setContentDescription(product.getName());
-        holder.drinkRating.setText(context.getString(R.string.home_rating_format, product.getRating()));
+        holder.drinkRating.setVisibility(product.getRating() > 0f ? View.VISIBLE : View.GONE);
+        if (product.getRating() > 0f) {
+            holder.drinkRating.setText(context.getString(R.string.home_rating_format, product.getRating()));
+        }
 
         holder.drinkName.setText(product.getName());
         holder.drinkName.setTypeface(FontUtils.inter(context, 600));

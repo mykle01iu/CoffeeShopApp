@@ -302,6 +302,7 @@
     <string name="checkout_backend_total_note">Tổng cuối cùng do hệ thống tính khi đặt hàng</string>
     <string name="checkout_login_returned">Đã đăng nhập, bấm Đặt hàng để tiếp tục</string>
     <string name="checkout_placing_order">Đang đặt hàng...</string>
+    <string name="checkout_order_in_progress">Đơn hàng đang được gửi, vui lòng chờ.</string>
     <string name="menu_cart_button">Giỏ hàng</string>
     <string name="menu_cart_button_count">Giỏ hàng (%1$d)</string>
     <string name="cart_select_all">Tất cả</string>
@@ -342,6 +343,7 @@
     <string name="profile_save">Lưu thay đổi</string>
     <string name="profile_saved">Đã lưu thay đổi</string>
     <string name="offline_message">Không có kết nối mạng. Vui lòng kiểm tra Wi-Fi hoặc dữ liệu di động.</string>
+    <string name="offline_catalog_stale">Bạn đang offline – thực đơn có thể chưa cập nhật</string>
     <string name="session_expired_message">Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.</string>
     <string name="register_terms_notice">Điều khoản sử dụng và Chính sách bảo mật của Mộc Miên Coffee</string>
     <string name="checkout_no_selected_items">Chưa chọn món nào để đặt</string>

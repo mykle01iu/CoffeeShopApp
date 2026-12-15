@@ -14,9 +14,11 @@
 
 - **Dữ liệu:** Danh sách menu đã tải trước đó.
 - **Mong đợi:** Menu hiển thị thông báo mất mạng hoặc khối lỗi theo test case.
-- **Thực tế:** Orders hiện “Không tải được đơn hàng”; khi bật mạng và bấm “THỬ LẠI”, đơn hàng tải lại thành công. Menu giữ danh sách 17 món nhưng không có thông báo mất mạng. App không crash.
+- **Thực tế:** Trước sửa, Orders hiện lỗi offline; Menu giữ danh sách 17 món nhưng không có thông báo mất mạng. App không crash.
 - **Ảnh/log:** `Client/docs/e2e/screens/TC-CHUNG-03_orders_offline_retry.png`, `TC-CHUNG-03_orders_retry_online.png`, `TC-CHUNG-03_menu_offline.png`; không có dòng crash mới trong logcat.
-- **Ghi chú:** Dữ liệu cache vẫn hiển thị; cần xác nhận UX mong muốn cho trường hợp offline khi menu đã tải thành công trước đó.
+- **Nguyên nhân gốc:** `MenuActivity` hiển thị catalog cache trong `onResume()` mà không kiểm tra trạng thái mạng.
+- **Trạng thái:** Đã sửa ở commit `5b7f02a` trong `HomeActivity.java`, `MenuActivity.java` và `strings.xml`.
+- **Kiểm lại:** Chưa chạy lại airplane-mode trên emulator sau sửa; dữ liệu cache không bị xóa.
 
 ## Tạo GitHub issue (người phụ trách tự chạy)
 

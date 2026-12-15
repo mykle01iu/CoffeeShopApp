@@ -1,0 +1,12 @@
+﻿Mã | Kết quả | Ghi chú
+V12-00 | PASS | ConnectedAndroidTest 10/10 PASS, failures=0, skipped=0 (reported by tester for current commit).
+V12-01 | CẦN XEM | Orders before=0. Screenshot review is required to confirm no Checkout/Đặt hàng button remains.
+V12-01 | CẦN XEM | Order count PASS: before=0 after=1 delta=1; inspect C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-01.png for OrderSuccess/Orders and absence of Checkout/Đặt hàng.
+V12-02-LOGIN | CẦN XEM | Review C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-02-LOGIN.png: verify entered email, agreement selection, selected Orders chip, or chosen Checkout address/payment is retained after return.
+V12-02-REGISTER | CẦN XEM | Review C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-02-REGISTER.png: verify entered email, agreement selection, selected Orders chip, or chosen Checkout address/payment is retained after return.
+V12-02-ORDERS | CẦN XEM | Review C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-02-ORDERS.png: verify entered email, agreement selection, selected Orders chip, or chosen Checkout address/payment is retained after return.
+V12-02-CHECKOUT | CẦN XEM | Review C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-02-CHECKOUT.png: verify entered email, agreement selection, selected Orders chip, or chosen Checkout address/payment is retained after return.
+V12-03-LOGIN | FAIL | No LoginActivity entry found in dumpsys; screenshot=C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-03-expired.png
+V12-03-RETURN | CẦN XEM | Review C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-03-return.png: confirm app returned to Orders and the existing cart still contains its item.
+V12-03-DETAIL | FAIL | No LoginActivity entry after OrderDetail 401 responses; screenshot=C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-03-detail-401.png
+V12-03-LOGIN | FAIL không hợp lệ | Ảnh V12-03-expired.png đang ở Trang chủ vì chưa kịp mở tab Đơn hàng; kết quả cũ không xác nhận lỗi hết hạn token.
