@@ -10,3 +10,4 @@
 - `usesCleartextTraffic="true"` phục vụ demo backend HTTP nội bộ. Bản phát hành thật phải dùng HTTPS và tắt cleartext traffic.
 - Một số kiểm thử cần tương tác UI, DB hoặc quyền Admin còn chờ; xem trạng thái từng case tại `E2E_TEST_PLAN.md`.
 - TC-CHUNG-03 chưa chạy lại airplane-mode sau khi sửa bug-02; TC-CHECKOUT-08 chưa xác nhận recreation khi request đặt hàng đang chạy.
+- final-01 (Major): backend chưa cộng phí giao hàng vào tổng đơn; UI Checkout và màn sau đặt hàng hiện tổng tiền không nhất quán. Đề xuất xử lý Ngày 14.

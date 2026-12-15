@@ -1,4 +1,4 @@
-﻿# Mộc Miên Coffee – Client
+# Mộc Miên Coffee – Client
 
 Ứng dụng Android dành cho khách hàng quán Mộc Miên Coffee. Thành viên 1 phụ trách Client.
 
@@ -105,8 +105,15 @@ Tắt **Don't keep activities** trước Espresso connected test. Kết quả đ
 
 ## Ảnh demo
 
-Ảnh sẽ được bổ sung sau khi chạy `install-smoke.ps1` và kiểm tra nội dung.
+Đã kiểm trên emulator Pixel_6a API 37 (bản release 1.0.0 đã ký); chưa kiểm máy thật.
 
+| Xác thực | Khám phá món | Giỏ và đặt hàng |
+|---|---|---|
+| ![Chọn đăng nhập hoặc đăng ký](docs/screenshots/emulator-02_auth_choice.png)<br>Chọn luồng xác thực | ![Trang chủ](docs/screenshots/emulator-05_home.png)<br>Trang chủ | ![Giỏ hàng](docs/screenshots/emulator-08_cart.png)<br>Giỏ hàng |
+| ![Đăng ký](docs/screenshots/emulator-03_register.png)<br>Đăng ký | ![Menu](docs/screenshots/emulator-06_menu.png)<br>Menu | ![Checkout](docs/screenshots/emulator-09_checkout.png)<br>Checkout |
+| ![Đăng nhập](docs/screenshots/emulator-04_login.png)<br>Đăng nhập | ![Chi tiết món](docs/screenshots/emulator-07_product_detail.png)<br>Chi tiết món và tuỳ chọn | ![Đặt hàng thành công](docs/screenshots/emulator-10_order_success.png)<br>Đặt hàng thành công |
+| ![Profile](docs/screenshots/emulator-13_profile.png)<br>Hồ sơ | ![Lịch sử đơn](docs/screenshots/emulator-11_orders.png)<br>Lịch sử đơn | ![Chi tiết đơn](docs/screenshots/emulator-12_order_detail.png)<br>Chi tiết đơn; xem bug [final-01](docs/bugs/final-01.md) về tổng tiền |
+| ![Lỗi mạng](docs/screenshots/emulator-14_offline_error.png)<br>Thông báo offline |  |  |
 ## Hạn chế
 
 - Địa chỉ, ghi chú và tuỳ chọn món lưu cục bộ; không đồng bộ giữa thiết bị.
@@ -126,3 +133,4 @@ Tắt **Don't keep activities** trước Espresso connected test. Kết quả đ
 - Multiple emulators/devices: chạy `adb devices`, chỉ kết nối một máy hoặc chỉ rõ `-Serial`.
 - Espresso fail do lifecycle: tắt **Don't keep activities** và chạy lại.
 - APK unsigned không cài được: thiết lập đủ biến `MOCMIEN_*` theo [RELEASE.md](docs/RELEASE.md), build lại APK có ký.
+
