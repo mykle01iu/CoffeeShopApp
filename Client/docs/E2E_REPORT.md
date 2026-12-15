@@ -79,3 +79,5 @@ Invoke-RestMethod -Method Put -Uri "http://localhost:8080/api/orders/<ORDER_ID>/
 ```
 
 Tài khoản và token thử nghiệm không được ghi vào tài liệu hoặc output lưu trữ.
+
+Đề xuất README nhóm thêm liên kết: `Chi tiết Client: Client/README.md`.
