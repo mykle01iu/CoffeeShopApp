@@ -1,7 +1,7 @@
 # final-02 — Phụ thu tuỳ chọn bị mất khỏi tổng đơn
 
 - **Mức độ:** Critical.
-- **Trạng thái:** Đã sửa phía Client; cần người dùng kiểm tra lại trên emulator trước khi phát hành.
+- **Trạng thái:** Đã sửa và xác nhận trên emulator release 1.0.1 build sau final-02; P0 pass.
 - **Phạm vi:** Checkout, OrderSuccess, danh sách đơn và OrderDetail.
 - **Kết quả Lượt 1:** Release 1.0.1 trên emulator hiển thị Cần thanh toán 107.000đ tại Checkout, nhưng OrderSuccess và các màn sau hiển thị 85.000đ (lệch 22.000đ). Các luồng Lượt 1 còn lại PASS ngoại trừ CART-08 UI không chạy; backend chặn quantity 101 đã PASS (API-10). Không crash. Phần mất mạng/thử đặt lại của CHECKOUT-05 PASS.
 - **Nguyên nhân:** Backend `orders.total_amount` chỉ tính giá gốc món. `OrderExtras` lưu phí giao và giảm giá nhưng không lưu Tiền món đã gồm phụ thu size/topping; các màn lịch sử tính lại từ tổng backend nên phụ thu bị bỏ.
@@ -13,4 +13,4 @@
 
 ## Kiểm tra lại trên emulator
 
-- Chờ xác nhận của người dùng. Với giỏ có phụ thu size/topping, đối chiếu Tiền món và Cần thanh toán xuyên suốt Checkout, OrderSuccess, danh sách đơn và OrderDetail.
+- **Kết quả:** PASS trên emulator với release 1.0.1 build sau final-02. Đặt đơn có size M và topping; “Cần thanh toán” khớp nhau ở Checkout, OrderSuccess, danh sách đơn và OrderDetail.

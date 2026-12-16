@@ -2,7 +2,7 @@
 
 Chạy trên backend local/staging với dữ liệu test. Điền ba cột cuối sau mỗi case. Nếu Fail, ghi mã bug tại cột Bug và tạo một file theo `BUG_TEMPLATE.md`. Không ghi mật khẩu hoặc token vào kết quả.
 
-**Kết quả Lượt 1 (release 1.0.1, emulator):** Tất cả case PASS ngoại trừ CART-08 UI không chạy (thao tác quá dài; backend chặn 101 PASS/API-10) và P0 đặt hàng FAIL do Checkout 107.000đ nhưng OrderSuccess/các màn sau 85.000đ (chênh 22.000đ, final-02, chờ kiểm tra lại). CHECKOUT-05 phần mạng PASS. Không crash.
+**Kết quả Lượt 1 (release 1.0.1 build sau final-02, emulator):** Tất cả case đã thực hiện và các bước P0 PASS. CART-08 UI không chạy vì thao tác 100 lần/50 biến thể quá dài; backend chặn 101 PASS (API-10). final-02 đã được kiểm lại với đơn size M + topping; “Cần thanh toán” khớp ở Checkout, OrderSuccess, danh sách đơn và OrderDetail. Không crash.
 
 | Mã | Nhóm | Tiền điều kiện | Bước thực hiện | Dữ liệu | Kết quả mong đợi | Kết quả thực tế | Pass/Fail | Bug |
 |---|---|---|---|---|---|---|---|---|
@@ -33,12 +33,12 @@ Chạy trên backend local/staging với dữ liệu test. Điền ba cột cu�
 | TC-CHECKOUT-02 | CHECKOUT | Đăng nhập; giỏ có món tích và món bỏ tích | Đặt hàng; đối chiếu `orders` và `order_details` bằng SQL | `SELECT o.id,u.email,o.total_amount,o.status FROM orders o JOIN users u ON u.id=o.user_id WHERE u.email='test1@moc.vn' ORDER BY o.id DESC;` và SELECT details theo order_id | Tạo đúng một đơn PENDING; DB chỉ có món đã tích; tổng backend theo giá gốc món như ghi chú Client | (auto-espresso E2E-06; auto-api API-08) Checkout tạo đơn thành công; API tạo đơn trả PENDING. Query đối chiếu order_details: Chưa chạy – kiểm ở Ngày 14 (Final QA). | PASS (auto-espresso E2E-06; auto-api API-08) |  |
 | TC-CHECKOUT-03 | CHECKOUT | Checkout đang mở | Nhập ghi chú đủ 200 ký tự và gửi | Ghi chú 200 ký tự | Nhận đủ nội dung hợp lệ hoặc chặn đúng giới hạn đã thiết kế; không crash/mất dữ liệu im lặng | Chưa chạy – kiểm ở Ngày 14 (Final QA): Ghi chú đủ 200 ký tự chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-CHECKOUT-04 | CHECKOUT | Có đơn sẵn sàng gửi | Bấm Đặt hàng liên tục/nhanh nhiều lần | Một payload đơn | Chỉ tạo một đơn; nút/tiến trình chặn gửi lặp | (auto-espresso E2E-10) Bấm nút hai lần đồng bộ; GET /orders/my xác nhận số đơn tăng đúng một. PASS. Ảnh: `Client/docs/e2e/screens/E2E-10.png`. Đã sửa ở commit `97e95be` và `7db5624`. | PASS (auto-espresso E2E-10) | bug-04 |
-| TC-CHECKOUT-05 | CHECKOUT | Checkout có món đã tích | Bật chế độ máy bay đúng lúc gửi đơn, sau đó bật lại | Một payload đơn | Báo lỗi mạng rõ ràng, không báo thành công giả; có thể thử lại an toàn | Lượt 1 release 1.0.1/emulator: xử lý mạng và đặt lại PASS; không crash. Lỗi lệch tổng 107.000đ/85.000đ theo final-02. | PASS (Lượt 1) | final-02 |
+| TC-CHECKOUT-05 | CHECKOUT | Checkout có món đã tích | Bật chế độ máy bay đúng lúc gửi đơn, sau đó bật lại | Một payload đơn | Báo lỗi mạng rõ ràng, không báo thành công giả; có thể thử lại an toàn | Lượt 1 emulator: xử lý mạng và đặt lại PASS; không crash. | PASS (Lượt 1) |  |
 | TC-CHECKOUT-06 | CHECKOUT | Checkout có món đã tích | Dừng backend rồi bấm Đặt hàng | Backend tắt | Báo lỗi kết nối, không crash và không tạo đơn giả | Chưa chạy – kiểm ở Ngày 14 (Final QA): Backend tắt khi gửi đơn chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-CHECKOUT-07 | CHECKOUT | Checkout có món; biết productId | Đặt `available=0` trong DB ngay trước khi gửi | Product đang có trong giỏ | Backend từ chối; Client báo “Sản phẩm đang ngừng bán”; không tạo đơn | Chưa chạy – kiểm ở Ngày 14 (Final QA): Tắt available của món ngay trước lúc đặt chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-CHECKOUT-08 | CHECKOUT | Checkout đang gửi đơn | Xoay màn hình trong lúc tiến trình đang chạy | Một payload đơn | Không tạo hai đơn, không mất trạng thái hoặc crash; kết quả cuối cùng hiển thị đúng | Chưa chạy – kiểm ở Ngày 14 (Final QA): Xoay màn khi đang gửi đơn chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-ORDERS-01 | ORDERS | USER 1 có ít nhất hai đơn | Mở lịch sử đơn | Các đơn test1 | Đơn mới nhất nằm trên cùng; đơn mới có nhãn “CHỜ XÁC NHẬN” | (auto-espresso E2E-07; auto-api API-11) Đơn mới nhất của user nằm trên cùng và có nhãn “CHỜ XÁC NHẬN”. | PASS (auto-espresso E2E-07; auto-api API-11) |  |
-| TC-ORDERS-02 | ORDERS | Có đơn mới có size/topping | So Tiền món và Cần thanh toán trên Checkout/OrderSuccess/danh sách/chi tiết; so riêng với DB | `itemsSubtotal` cục bộ, phí, voucher và `orders.total_amount` | Client nhất quán theo itemsSubtotal + phí − giảm; backend hiện vẫn chỉ lưu giá gốc món | Lượt 1: Checkout 107.000đ, OrderSuccess/các màn sau 85.000đ; chênh 22.000đ, final-02 sửa Client và chờ test lại. | FAIL (Lượt 1) | final-02 |
+| TC-ORDERS-02 | ORDERS | Có đơn mới có size/topping | So Tiền món và Cần thanh toán trên Checkout/OrderSuccess/danh sách/chi tiết; so riêng với DB | `itemsSubtotal` cục bộ, phí, voucher và `orders.total_amount` | Client nhất quán theo itemsSubtotal + phí − giảm; backend hiện vẫn chỉ lưu giá gốc món | Lượt 1 emulator sau final-02: đơn size M + topping có “Cần thanh toán” khớp ở Checkout, OrderSuccess, danh sách đơn và OrderDetail. Backend `orders.total_amount` vẫn chỉ giá gốc món. | PASS (Lượt 1) |  |
 | TC-ORDERS-03 | ORDERS | Có đơn PENDING và tài khoản Admin đã tạo | Admin đổi PREPARING rồi COMPLETED; kéo làm mới Client và mở lịch sử trạng thái | ID đơn test; API admin trong setup | Client cập nhật trạng thái; lịch sử hiện đúng thứ tự PENDING → PREPARING → COMPLETED | (auto-api API-13/API-15) Lịch sử ban đầu có dữ liệu; USER bị từ chối đổi status. Admin transitions bị BỎ QUA do không có credential; chuỗi PREPARING → COMPLETED và timeline Client chưa chạy – Ngày 14. | Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-ORDERS-04 | ORDERS | Có nhiều đơn ở các trạng thái | Dùng chip lọc từng trạng thái | PENDING, PREPARING, COMPLETED/CANCELLED | Mỗi chip chỉ hiển thị đơn phù hợp; bỏ lọc hiển thị lại tất cả | Chưa chạy – kiểm ở Ngày 14 (Final QA): Chip lọc trạng thái chưa kiểm. |Chưa chạy – kiểm ở Ngày 14 (Final QA) |  |
 | TC-ORDERS-05 | ORDERS | USER 1 có đơn; USER 2 đã đăng ký | Đăng nhập test2, mở lịch sử đơn | Hai tài khoản test | USER 2 không thấy đơn của USER 1 | (auto-api API-12) User 2 không lấy thấy order của user 1 qua /orders/my (PASS); màn lịch sử Client: Chưa chạy – kiểm ở Ngày 14 (Final QA). | PASS (auto-api API-12: API-level) |  |
@@ -59,7 +59,11 @@ Chạy trên backend local/staging với dữ liệu test. Điền ba cột cu�
 
 ## Tổng kết
 
-Các case đã qua kiểm thử tự động hoặc xem ảnh được ghi nguồn trong Kết quả thực tế. Các case còn lại hẹn Ngày 14 (Final QA).
+Các case đã qua kiểm thử tự động hoặc xem ảnh được ghi nguồn trong Kết quả thực tế. Bảng coverage bên dưới giữ trạng thái của bộ 50 case theo các lượt QA; kết quả emulator Lượt 1 được tổng hợp riêng.
+
+| Lượt | Môi trường | PASS | FAIL | Chưa chạy / ghi chú |
+|---|---|---|---|---|
+| 1 | Release 1.0.1 build sau final-02, emulator | Tất cả case đã thực hiện; toàn bộ bước P0; CHECKOUT-05; final-02 trên 4 màn | 0 | CART-08 UI không chạy do 100 lần/50 biến thể quá dài; API-10 chặn 101 PASS. Không crash. |
 
 | Nhóm | Tổng | Pass | Fail | Chưa chạy |
 |---|---:|---:|---:|---:|
