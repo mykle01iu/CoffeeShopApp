@@ -10,7 +10,7 @@ Nhánh `client/bugfix`; không sửa `backend/` hoặc `admin/`, không push. C�
 | bug-02 | Minor | Menu hiển thị cache khi offline mà không báo trạng thái mạng | `HomeActivity.java`, `MenuActivity.java`, `strings.xml` | Unit test/build PASS; airplane-mode sau sửa chưa chạy lại | `5b7f02a` | Đã sửa; cần kiểm lại offline trên máy |
 | bug-03 | Minor | Adapter luôn gán rating `0.0`; một số view rating không được ẩn | Các adapter Home/catalog, `ProductDetailActivity.java`, `MenuActivity.java`, `MainFlowE2ETest.java` | Espresso E2E-09 PASS; kiểm các rating view ở trạng thái `GONE` | `2c79833` | Đã sửa |
 | bug-04 | Critical | Cờ `placing` thuộc Activity; request và kết quả không được giữ qua recreation | `OrderRepository.java`, `CheckoutActivity.java`, `strings.xml` | Espresso E2E-10 PASS: hai lần bấm đồng bộ làm số đơn API tăng một; xoay/Don't keep activities khi request đang chạy chưa kiểm trực tiếp | `97e95be`, `7db5624`, `330d5e7` | Đã sửa; recreation cần xác nhận tay |
-| bug-05 | Major | Auth expiry handler không chống nhiều phản hồi 401 mở nhiều Login | `AuthExpiredHelper.java`, `LoginActivity.java` | Unit test/build PASS; token expiry và nhiều 401 đồng thời chưa kiểm trực tiếp | `526176e` | Đã sửa; cần Final QA với JWT ngắn |
+| bug-05 | Major | Auth expiry handler không chống nhiều phản hồi 401 mở nhiều Login | `AuthExpiredHelper.java`, `LoginActivity.java` | Unit test/build PASS; SESSION-01/V12-03 PASS ở Lượt 2 trên emulator; nhiều 401 đồng thời chưa stress test riêng | `526176e` | Đã sửa và xác nhận token expiry; stress test nhiều 401 chưa chạy |
 | bug-06 | Major | Một số hành động ghi chỉ disable nút mà thiếu cờ boolean; callback dùng lifecycle check không thống nhất | `LoginActivity.java`, `RegisterActivity.java`, `EditProfileActivity.java`, `OrderDetailActivity.java`, `HomeActivity.java`, `MenuActivity.java`, `ProductDetailActivity.java`, `SplashActivity.java`; `Client/docs/bugs/bug-06.md` | Unit test/build và Espresso PASS; bấm nhanh tay trên từng màn chưa kiểm | `79d63ef` | Đã sửa; thao tác tay cần Final QA |
 
 ## Xoay màn / Back / request trùng / token
@@ -30,12 +30,13 @@ Nhánh `client/bugfix`; không sửa `backend/` hoặc `admin/`, không push. C�
 
 | Lệnh | Kết quả |
 |---|---|
-| `:client:testDebugUnitTest` | PASS; 38 JVM tests (không thêm test JVM trong lượt này). |
+| `:client:testDebugUnitTest` | PASS; 46 JVM tests. |
 | `:client:assembleDebug` | PASS. |
-| `:client:connectedDebugAndroidTest` | Full suite PASS trước commit cuối: 10 tests, 0 failure, 0 ignored. Sau `330d5e7`, lần chạy cuối không tới được test do emulator báo `Unknown API Level` rồi chuyển offline; E2E-10 đã PASS trước thay đổi khóa nút nhỏ này. |
+| `:client:connectedDebugAndroidTest` | Lần chạy gần nhất 8/10; E06 timeout vì btnPlaceOrder ngoài viewport, E07 không có đơn do E06 không tạo đơn. Test đã sửa helper cuộn chung; cần chạy lại connected suite. |
+| `:client:assembleDebugAndroidTest` | Chưa build được trong môi trường hiện tại: Gradle không tải được artifact AndroidX Test/Android Gradle plugin từ Google Maven (socket permission denied), kể cả khi chạy với quyền ngoài sandbox. |
 | `Client/docs/e2e/api-smoke.ps1` | 18 PASS, 0 FAIL; Admin status tests được bỏ qua do không có credential. |
 
-Ngày 11 kết thúc với **49 case: 17 pass, 1 fail, 31 chưa chạy**; hiện tại có **50 case: 19 pass, 0 fail, 31 chưa chạy**. Các case cần DB/Admin/session được giữ chưa chạy trong `E2E_TEST_PLAN.md`.
+Ngày 11 kết thúc với **49 case: 17 pass, 1 fail, 31 chưa chạy**; tổng hợp Final QA hiện có **50 case: 22 pass, 0 fail, 28 chưa chạy**. Lượt 3 DB/Admin không chạy; các phần SQL/UI tương ứng giữ CHƯA CHẠY dù API-level liên quan đã PASS. Xem trạng thái từng case trong `E2E_TEST_PLAN.md`.
 
 ## Lệnh cần người phụ trách chạy
 
@@ -79,8 +80,8 @@ Invoke-RestMethod -Method Put -Uri "http://localhost:8080/api/orders/<ORDER_ID>/
 
 - V12-01: **PASS** — đơn #000030 được tạo; số đơn tăng từ 0 lên 1.
 - V12-02-ORDERS: **PASS** — chip “Đang xử lý” được giữ sau khi quay lại app.
-- V12-02-LOGIN, V12-02-REGISTER, V12-02-CHECKOUT: **CHƯA KIỂM**, chuyển Final QA Ngày 14.
-- V12-03 (token hết hạn): **CHƯA KIỂM**, chuyển Final QA Ngày 14. Kết quả cũ trong `day12/result.txt` không hợp lệ để kết luận vì ảnh được chụp tại Trang chủ trước khi mở Đơn hàng.
-- Unit test: **38/38 PASS**; `assembleDebug`: **PASS**; API smoke: **18/18 PASS**; Espresso: **10/10 PASS**.
+- V12-02-LOGIN, V12-02-REGISTER, V12-02-CHECKOUT: **PASS** Lượt 1; nhập dữ liệu rồi xoay dọc→ngang→dọc, dữ liệu còn.
+- V12-03 (token hết hạn): **PASS** Lượt 2 trên bản debug: 03a Login; 03b về Lịch sử đơn hàng; 03c giỏ còn Nâu đá; 03d Login + toast hết phiên. Script đếm package release nên báo LoginActivity=0; top chỉ một Login, không có bằng chứng mở hai Login.
+- Unit test: **46/46 PASS**; `assembleDebug`: **PASS**; API smoke: **18/18 PASS**; Espresso: **8/10** lần chạy gần nhất, test fix cần chạy lại.
 
-Không còn bug Blocker/Critical đã biết. bug-05 (token hết hạn) đã sửa code nhưng chưa xác nhận trên máy; cần chạy Final QA Ngày 14.
+Không còn bug Blocker/Critical đã biết. bug-05 đã sửa và token expiry được xác nhận trên emulator ở Lượt 2; stress test nhiều phản hồi 401 đồng thời chưa chạy.

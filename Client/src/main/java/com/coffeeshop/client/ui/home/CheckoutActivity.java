@@ -24,6 +24,7 @@ import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.data.VoucherRepository;
 import com.coffeeshop.client.model.Order;
+import com.coffeeshop.client.model.OrderTotals;
 import com.coffeeshop.client.model.Address;
 import com.coffeeshop.client.data.AddressRepository;
 import com.coffeeshop.client.model.PaymentMethod;
@@ -239,7 +240,7 @@ public class CheckoutActivity extends AppCompatActivity {
         if (selectedVoucher != null && selectedVoucher.type == VoucherType.FREESHIP) {
             shipping = 0;
         }
-        int total = Math.max(0, subtotal + shipping - discount);
+        int total = OrderTotals.payable(subtotal, shipping, discount).amount;
 
 
         if (selectedVoucher != null) {

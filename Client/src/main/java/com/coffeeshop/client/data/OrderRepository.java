@@ -171,6 +171,7 @@ public final class OrderRepository {
                 String address = delivery == null ? "" : delivery.getFullAddress();
                 OrderExtras extras = OrderExtrasStore.fromCart(cartItems, receiver, phone, address,
                         (method == null ? PaymentMethod.CASH : method).name(), note == null ? "" : note);
+                for (CartItem item : cartItems) extras.itemsSubtotal += item.getLineTotal();
                 extras.shippingFee = shippingFee;
                 extras.discount = discount;
                 extras.voucherCode = voucherCode;

@@ -19,6 +19,7 @@ import com.coffeeshop.client.data.OrderExtrasStore;
 import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.OrderExtras;
+import com.coffeeshop.client.model.OrderTotals;
 import com.coffeeshop.client.model.OrderItemView;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.model.Order;
@@ -135,8 +136,12 @@ public class OrderDetailActivity extends Activity {
         } else if (order.paymentMethod == PaymentMethod.CARD) {
             methodStr = getString(R.string.order_payment_card);
         }
-        if (order.receiverName == null || order.receiverName.isEmpty()) paymentText.setText(R.string.orders_missing_device_info);
-        else paymentText.setText(getString(R.string.order_payment_format, methodStr));
+        if (order.receiverName == null || order.receiverName.isEmpty()) {
+            paymentText.setVisibility(View.GONE);
+        } else {
+            paymentText.setVisibility(View.VISIBLE);
+            paymentText.setText(getString(R.string.order_payment_format, methodStr));
+        }
 
         statusChip.setText(getString(OrderStatusUi.labelRes(order.status)));
         statusChip.setBackgroundColor(OrderStatusUi.background(this, order.status));
@@ -166,17 +171,22 @@ public class OrderDetailActivity extends Activity {
         }
 
         pointsEarnedText.setVisibility(View.GONE);
-        subtotalText.setText(MoneyFormat.format(this, order.subtotal));
+        View shippingRow = (View) shippingText.getParent();
+        View discountRow = (View) discountText.getParent();
+        TextView localTotalsNote = findViewById(R.id.detailLocalTotalsNote);
+        OrderTotals.Result totals = order.hasLocalTotals
+                ? OrderTotals.payable(order.total, order.extrasItemsSubtotal, order.shippingFee, order.discount)
+                : OrderTotals.payable(order.total, (Integer) null, null);
+        subtotalText.setText(MoneyFormat.format(this, totals.itemsSubtotal));
+        shippingRow.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
+        discountRow.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
+        localTotalsNote.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
         shippingText.setText(MoneyFormat.format(this, order.shippingFee));
 
-        if (order.voucherCode != null && !order.voucherCode.isEmpty()) {
-            discountLabel.setText(getString(R.string.order_discount_with_code, order.voucherCode));
-        } else {
-            discountLabel.setText(R.string.order_discount);
-        }
+        discountLabel.setText(R.string.order_discount);
         discountText.setText("-" + MoneyFormat.format(this, order.discount));
 
-        totalText.setText(MoneyFormat.format(this, order.total));
+        totalText.setText(MoneyFormat.format(this, totals.amount));
 
         pointsEarnedText.setVisibility(View.GONE);
         long backendId = getIntent().getLongExtra("orderBackendId", OrderRepository.getBackendId(order.id));

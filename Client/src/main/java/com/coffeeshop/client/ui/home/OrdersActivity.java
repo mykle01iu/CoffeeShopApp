@@ -29,6 +29,7 @@ import com.coffeeshop.client.catalog.ui.ProductListActivity;
 import com.coffeeshop.client.data.OrderRepository;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.model.Order;
+import com.coffeeshop.client.model.OrderTotals;
 import com.coffeeshop.client.model.OrderStatus;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
@@ -236,7 +237,12 @@ public class OrdersActivity extends Activity {
             Order order = items.get(position);
             h.code.setText(order.id);
             h.date.setText(order.createdAt);
-            h.total.setText(MoneyFormat.format(h.itemView.getContext(), order.total));
+            OrderTotals.Result totals = order.hasLocalTotals
+                    ? OrderTotals.payable(order.total, order.extrasItemsSubtotal, order.shippingFee, order.discount)
+                    : OrderTotals.payable(order.total, (Integer) null, null);
+            h.total.setText(h.itemView.getContext().getString(R.string.order_payable_label) + ": "
+                    + MoneyFormat.format(h.itemView.getContext(), totals.amount));
+            h.localTotalsNote.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
 
             StringBuilder summary = new StringBuilder();
             int totalCount = 0;
@@ -265,7 +271,7 @@ public class OrdersActivity extends Activity {
 
         static class Holder extends RecyclerView.ViewHolder {
             final View cardRoot;
-            final TextView code, date, statusChip, summary, itemCount, total;
+            final TextView code, date, statusChip, summary, itemCount, total, localTotalsNote;
 
             Holder(View v) {
                 super(v);
@@ -276,6 +282,7 @@ public class OrdersActivity extends Activity {
                 summary = v.findViewById(R.id.orderCardItemsSummary);
                 itemCount = v.findViewById(R.id.orderCardItemCount);
                 total = v.findViewById(R.id.orderCardTotal);
+                localTotalsNote = v.findViewById(R.id.orderCardLocalTotalsNote);
             }
         }
     }

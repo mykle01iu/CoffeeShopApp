@@ -202,7 +202,10 @@
     <string name="checkout_summary_title">Tóm tắt đơn hàng</string>
     <string name="checkout_shipping_label">Phí giao hàng</string>
     <string name="checkout_discount_label">Giảm giá</string>
-    <string name="checkout_total_label">Tổng cộng</string>
+    <string name="checkout_total_label">Cần thanh toán</string>
+    <string name="order_items_amount_label">Tiền món</string>
+    <string name="order_payable_label">Cần thanh toán</string>
+    <string name="order_local_totals_note">Phụ thu tuỳ chọn, phí giao và giảm giá tính trên ứng dụng</string>
     <string name="checkout_place_order_button">Đặt hàng</string>
 
     <string name="order_success_title">Đặt hàng thành công!</string>
@@ -299,7 +302,7 @@
     <string name="cart_undo">Hoàn tác</string>
     <string name="cart_unavailable_removed">Một số món đã ngừng bán và được bỏ khỏi giỏ</string>
     <string name="cart_estimated_price_note">Giá size/topping là giá tạm tính tại app</string>
-    <string name="checkout_backend_total_note">Tổng cuối cùng do hệ thống tính khi đặt hàng</string>
+    <string name="checkout_backend_total_note">Phụ thu tuỳ chọn, phí giao và giảm giá tính trên ứng dụng</string>
     <string name="checkout_login_returned">Đã đăng nhập, bấm Đặt hàng để tiếp tục</string>
     <string name="checkout_placing_order">Đang đặt hàng...</string>
     <string name="checkout_order_in_progress">Đơn hàng đang được gửi, vui lòng chờ.</string>

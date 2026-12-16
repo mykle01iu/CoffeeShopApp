@@ -204,9 +204,9 @@ public final class MainFlowE2ETest {
             try {
                 waitForView(R.id.btnCheckout);
                 onView(withId(R.id.btnCheckout)).perform(click());
-                waitForView(R.id.btnPlaceOrder);
                 provideAddressIfRequired();
-                onView(withId(R.id.btnPlaceOrder)).perform(scrollTo(), click());
+                scrollToPlaceOrderButton();
+                onView(withId(R.id.btnPlaceOrder)).perform(click());
                 waitForView(R.id.orderSuccessTitle);
                 onView(withId(R.id.orderSuccessTitle)).check(matches(withText(R.string.order_success_title)));
             } finally {
@@ -279,9 +279,9 @@ public final class MainFlowE2ETest {
             try {
                 waitForView(R.id.btnCheckout);
                 onView(withId(R.id.btnCheckout)).perform(click());
-                onView(withId(R.id.btnPlaceOrder)).check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
                 provideAddressIfRequired();
-                onView(withId(R.id.btnPlaceOrder)).perform(scrollTo(), clickTwice());
+                scrollToPlaceOrderButton();
+                onView(withId(R.id.btnPlaceOrder)).perform(clickTwice());
                 waitForView(R.id.orderSuccessTitle);
                 assertEquals("Two rapid place-order clicks should create one order", before + 1,
                         getTestAccountOrderCount());
@@ -429,6 +429,12 @@ public final class MainFlowE2ETest {
         }
         onView(withText(context.getString(R.string.address_confirm))).perform(click());
         onView(withId(R.id.btnPlaceOrder)).check(matches(isEnabled()));
+    }
+
+    private static void scrollToPlaceOrderButton() {
+        onView(withId(R.id.btnPlaceOrder)).perform(scrollTo());
+        waitForView(R.id.btnPlaceOrder);
+        onView(withId(R.id.btnPlaceOrder)).check(matches(isDisplayed()));
     }
 
     private static void typeHint(int stringRes, String value) {

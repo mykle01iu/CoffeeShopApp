@@ -1,9 +1,10 @@
-﻿# Day 12 - V12-03 token expiry check (Windows PowerShell 5.1). Run from repo root.
+﻿param([string]$Package = 'com.coffeeshop.client.debug')
+# Day 12 - V12-03 token expiry check (Windows PowerShell 5.1). Run from repo root.
+# For release APK: .\Client\docs\e2e\day12-token.ps1 -Package com.coffeeshop.client
 # Script tu bam tren emulator; ban chi khoi dong lai backend va dang nhap app.
 $ErrorActionPreference = 'Stop'
 $repoRoot   = (Get-Location).Path
 $adb        = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-$pkg        = 'com.coffeeshop.client.debug'
 $outDir     = Join-Path $repoRoot 'Client\docs\e2e\day12'
 $resultFile = Join-Path $outDir 'result.txt'
 $uiLocal    = Join-Path $env:TEMP 'coffeeshop_ui.xml'
@@ -19,8 +20,15 @@ function Add-Result([string]$Code, [string]$Status, [string]$Note) {
 }
 
 function Adb([string[]]$Args2) {
+    $oldPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
-    $out = & $adb @Args2 2>&1
+    try {
+        $out = & $adb @Args2 2>&1
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $oldPreference
+    }
+    if ($exitCode -ne 0) { throw "adb failed ($exitCode): $($Args2 -join ' ')" }
     return ($out -join "`n")
 }
 
@@ -101,7 +109,7 @@ function Get-TopActivity {
 function Count-Login {
     $d = Get-ActivityDump
     $ids = @{}
-    foreach ($m in [regex]::Matches($d, 'ActivityRecord\{([0-9a-f]+) [^}]*' + [regex]::Escape($pkg) + '/[^\s}]*LoginActivity')) { $ids[$m.Groups[1].Value] = 1 }
+    foreach ($m in [regex]::Matches($d, 'ActivityRecord\{([0-9a-f]+) [^}]*' + [regex]::Escape($Package) + '/[^\s}]*LoginActivity')) { $ids[$m.Groups[1].Value] = 1 }
     return $ids.Count
 }
 
@@ -120,7 +128,7 @@ function Go-Orders {
 }
 
 try {
-    $dev = (& $adb devices) -join "`n"
+    $dev = Adb @('devices')
     if (-not ($dev -match '(?m)^emulator-\d+\s+device\s*$')) { throw 'Khong thay emulator trong adb devices.' }
     Adb @('shell','settings','put','global','always_finish_activities','0') | Out-Null
     Adb @('shell','svc','power','stayon','true') | Out-Null
