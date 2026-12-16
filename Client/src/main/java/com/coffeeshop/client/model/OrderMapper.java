@@ -102,9 +102,12 @@ public final class OrderMapper {
         String phone = extras == null ? "" : extras.phone;
         String address = extras == null ? "" : extras.address;
         String note = extras == null ? "" : extras.note;
-        return new Order(base.id, mappedItems, views, base.subtotal, extras == null ? 0 : extras.shippingFee,
+        int extrasItemsSubtotal = extras == null ? 0 : extras.itemsSubtotal;
+        int itemsSubtotal = extrasItemsSubtotal > 0 ? extrasItemsSubtotal : base.subtotal;
+        return new Order(base.id, mappedItems, views, itemsSubtotal, extras == null ? 0 : extras.shippingFee,
                 extras == null ? 0 : extras.discount, base.total, extras == null ? null : extras.voucherCode,
-                method, receiver, phone, address, note, base.createdAt, base.status, 0, extras != null);
+                method, receiver, phone, address, note, base.createdAt, base.status, 0, extras != null,
+                extrasItemsSubtotal);
     }
 
     public static SelectedOptions optionsFrom(OrderExtras.Line line) {

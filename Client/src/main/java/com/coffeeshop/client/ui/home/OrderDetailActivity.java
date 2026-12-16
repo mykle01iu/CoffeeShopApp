@@ -171,13 +171,13 @@ public class OrderDetailActivity extends Activity {
         }
 
         pointsEarnedText.setVisibility(View.GONE);
-        subtotalText.setText(MoneyFormat.format(this, order.subtotal));
         View shippingRow = (View) shippingText.getParent();
         View discountRow = (View) discountText.getParent();
         TextView localTotalsNote = findViewById(R.id.detailLocalTotalsNote);
         OrderTotals.Result totals = order.hasLocalTotals
-                ? OrderTotals.payable(order.total, order.shippingFee, order.discount)
+                ? OrderTotals.payable(order.total, order.extrasItemsSubtotal, order.shippingFee, order.discount)
                 : OrderTotals.payable(order.total, (Integer) null, null);
+        subtotalText.setText(MoneyFormat.format(this, totals.itemsSubtotal));
         shippingRow.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
         discountRow.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
         localTotalsNote.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);

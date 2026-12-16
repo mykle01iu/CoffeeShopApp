@@ -26,4 +26,27 @@ public class OrderTotalsTest {
         assertEquals(29000, OrderTotals.payable(29000, 0, 0).amount);
         assertTrue(OrderTotals.payable(29000, 0, 0).hasLocalAdjustments);
     }
+
+    @Test public void optionSurchargesAreIncludedInItemsAndPayableTotals() {
+        OrderTotals.Result result = OrderTotals.payable(70000, 92000, 15000, 0);
+        assertEquals(92000, result.itemsSubtotal);
+        assertEquals(107000, result.amount);
+        assertTrue(result.hasLocalAdjustments);
+    }
+
+    @Test public void oldExtrasWithoutItemsSubtotalUseBackendAmount() {
+        OrderTotals.Result result = OrderTotals.payable(70000, 0, 15000, 5000);
+        assertEquals(70000, result.itemsSubtotal);
+        assertEquals(80000, result.amount);
+    }
+
+    @Test public void noExtrasUsesBackendAmount() {
+        OrderTotals.Result result = OrderTotals.payable(70000, (Integer) null, null);
+        assertEquals(70000, result.amount);
+        assertFalse(result.hasLocalAdjustments);
+    }
+
+    @Test public void discountAboveTotalIsClampedAtZeroWithItemsSubtotal() {
+        assertEquals(0, OrderTotals.payable(70000, 92000, 15000, 110000).amount);
+    }
 }

@@ -1,8 +1,8 @@
 ﻿# Hạn chế đã biết
 
-- Unit test 38/38, Espresso 10/10 trên emulator API 37, API smoke 18/18 đã đạt.
+- Unit test 46/46, `:client:assembleDebug` PASS; Espresso 10/10 trên emulator API 37, API smoke 18/18 đã đạt trước đó.
 - V12-02 LOGIN/REGISTER/CHECKOUT và V12-03 token expiry chưa xác nhận trên máy; chuyển Final QA Ngày 14. bug-05 đã sửa code nhưng vẫn cần kiểm thực tế.
-- Backend vẫn tính tổng đơn theo giá gốc món và chưa tính size, topping, phí giao hàng hoặc voucher. Client hiển thị “Cần thanh toán” bằng tổng backend cộng phí/giảm giá trong `OrderExtras` cục bộ; xem `bugs/final-01.md`.
+- Backend `orders.total_amount` vẫn chỉ tính giá gốc món, chưa gồm phụ thu size/topping, phí giao hàng hoặc voucher. Client lưu tiền món đã gồm size/topping, phí và giảm giá trong `OrderExtras` cục bộ để hiển thị nhất quán; Thành viên 3 cần cập nhật backend sau. Xem `bugs/final-02.md`.
 - Backend chưa hỗ trợ API đổi mật khẩu, khách tự huỷ đơn, hoặc điểm/hạng thành viên.
 - Backend chỉ lưu tên và email hồ sơ; số điện thoại, ngày sinh và avatar không đồng bộ. Đăng nhập hiện chỉ hỗ trợ email.
 - Địa chỉ, ghi chú và tuỳ chọn món trong `OrderExtras` lưu trên thiết bị, không đồng bộ khi đổi máy.

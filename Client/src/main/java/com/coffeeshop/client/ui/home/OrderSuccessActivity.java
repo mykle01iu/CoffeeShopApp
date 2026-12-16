@@ -39,13 +39,13 @@ public class OrderSuccessActivity extends Activity {
         if (order != null) {
             codeText.setText(order.id);
             OrderTotals.Result totals = order.hasLocalTotals
-                    ? OrderTotals.payable(order.total, order.shippingFee, order.discount)
+                    ? OrderTotals.payable(order.total, order.extrasItemsSubtotal, order.shippingFee, order.discount)
                     : OrderTotals.payable(order.total, (Integer) null, null);
             totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, totals.amount));
             localRows.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
             localNote.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
             if (totals.hasLocalAdjustments) {
-                itemsTotal.setText(getString(R.string.order_items_amount_label) + ": " + com.coffeeshop.client.ui.common.MoneyFormat.format(this, order.total));
+                itemsTotal.setText(getString(R.string.order_items_amount_label) + ": " + com.coffeeshop.client.ui.common.MoneyFormat.format(this, totals.itemsSubtotal));
                 shipping.setText(getString(R.string.checkout_shipping_label) + ": " + com.coffeeshop.client.ui.common.MoneyFormat.format(this, order.shippingFee));
                 discount.setText(getString(R.string.checkout_discount_label) + ": -" + com.coffeeshop.client.ui.common.MoneyFormat.format(this, order.discount));
             }

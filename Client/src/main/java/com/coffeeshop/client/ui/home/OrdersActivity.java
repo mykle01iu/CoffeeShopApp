@@ -238,7 +238,7 @@ public class OrdersActivity extends Activity {
             h.code.setText(order.id);
             h.date.setText(order.createdAt);
             OrderTotals.Result totals = order.hasLocalTotals
-                    ? OrderTotals.payable(order.total, order.shippingFee, order.discount)
+                    ? OrderTotals.payable(order.total, order.extrasItemsSubtotal, order.shippingFee, order.discount)
                     : OrderTotals.payable(order.total, (Integer) null, null);
             h.total.setText(h.itemView.getContext().getString(R.string.order_payable_label) + ": "
                     + MoneyFormat.format(h.itemView.getContext(), totals.amount));

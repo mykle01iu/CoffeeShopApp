@@ -5,7 +5,7 @@ import java.util.List;
 
 public final class OrderExtras {
     public String receiverName, phone, address, paymentMethod, note, voucherCode;
-    public int shippingFee, discount;
+    public int itemsSubtotal, shippingFee, discount;
     public List<Line> lines = new ArrayList<>();
     public static final class Line {
         public int productId, quantity;

@@ -8,6 +8,7 @@ public final class Order {
     public final List<CartItem> items;
     public final List<OrderItemView> itemViews;
     public final int subtotal;
+    public final int extrasItemsSubtotal;
     public final int shippingFee;
     public final int discount;
     public final int total;
@@ -29,6 +30,7 @@ public final class Order {
         this.items = items != null ? Collections.unmodifiableList(items) : Collections.emptyList();
         this.itemViews = defaultViews(this.items);
         this.subtotal = subtotal;
+        this.extrasItemsSubtotal = 0;
         this.shippingFee = shippingFee;
         this.discount = discount;
         this.total = total;
@@ -61,9 +63,18 @@ public final class Order {
                  int discount, int total, String voucherCode, PaymentMethod paymentMethod, String receiverName,
                  String phone, String address, String note, String createdAt, OrderStatus status, int pointsEarned,
                  boolean hasLocalTotals) {
+        this(id, items, itemViews, subtotal, shippingFee, discount, total, voucherCode, paymentMethod,
+                receiverName, phone, address, note, createdAt, status, pointsEarned, hasLocalTotals, 0);
+    }
+
+    public Order(String id, List<CartItem> items, List<OrderItemView> itemViews, int subtotal, int shippingFee,
+                 int discount, int total, String voucherCode, PaymentMethod paymentMethod, String receiverName,
+                 String phone, String address, String note, String createdAt, OrderStatus status, int pointsEarned,
+                 boolean hasLocalTotals, int extrasItemsSubtotal) {
         this.id=id; this.items=items != null ? Collections.unmodifiableList(items) : Collections.emptyList();
         this.itemViews = itemViews != null ? Collections.unmodifiableList(itemViews) : defaultViews(this.items);
         this.subtotal=subtotal; this.shippingFee=shippingFee; this.discount=discount; this.total=total;
+        this.extrasItemsSubtotal=extrasItemsSubtotal;
         this.hasLocalTotals=hasLocalTotals;
         this.voucherCode=voucherCode; this.paymentMethod=paymentMethod; this.receiverName=receiverName;
         this.phone=phone; this.address=address; this.note=note; this.createdAt=createdAt; this.status=status; this.pointsEarned=pointsEarned;

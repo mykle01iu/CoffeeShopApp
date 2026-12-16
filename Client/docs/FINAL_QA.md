@@ -70,7 +70,7 @@ P0 là toàn bộ luồng demo bên dưới và bắt buộc PASS trên APK rele
 
 | Mã | Mức | Lượt | Điều kiện | Bước | Kỳ vọng | Kết quả | Ảnh/Ghi chú |
 |---|---|---|---|---|---|---|---|
-| P0-DEMO-01..18 | P0 | 1 | Release 1.0.1, backend online, fake account | Thực hiện lần lượt luồng demo ở checklist Lượt 1 | Các màn đến được, một đơn tạo thành công, không lỗi ngoài ý muốn | CHƯA CHẠY | Bắt buộc xác nhận release mới |
+| P0-DEMO-01..18 | P0 | 1 | Release 1.0.1, backend online, fake account | Thực hiện lần lượt luồng demo ở checklist Lượt 1 | Các màn đến được, một đơn tạo thành công, không lỗi ngoài ý muốn | FAIL | Lượt 1 emulator: các case P0 khác PASS, riêng số tiền sai 22.000đ (Checkout 107.000đ, OrderSuccess 85.000đ); final-02, chờ test lại. Không crash. |
 
 ### Các case theo E2E_TEST_PLAN.md
 
@@ -103,12 +103,12 @@ P0 là toàn bộ luồng demo bên dưới và bắt buộc PASS trên APK rele
 | TC-CHECKOUT-02 | P1 | 3 | Đăng nhập; giỏ có món tích và món bỏ tích | Đặt hàng; đối chiếu `orders` và `order_details` bằng SQL | Tạo đúng một đơn PENDING; DB chỉ có món đã tích; tổng backend theo giá gốc món như ghi chú Client | PASS | (auto-espresso E2E-06; auto-api API-08) Checkout tạo đơn thành công; API tạo đơn trả PENDING. Query đối chiếu order_details: Chưa chạy – kiểm ở Ngày 14 (Final QA). |
 | TC-CHECKOUT-03 | P1 | 1 | Checkout đang mở | Nhập ghi chú đủ 200 ký tự và gửi | Nhận đủ nội dung hợp lệ hoặc chặn đúng giới hạn đã thiết kế; không crash/mất dữ liệu im lặng | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Ghi chú đủ 200 ký tự chưa kiểm. |
 | TC-CHECKOUT-04 | P1 | 1 | Có đơn sẵn sàng gửi | Bấm Đặt hàng liên tục/nhanh nhiều lần | Chỉ tạo một đơn; nút/tiến trình chặn gửi lặp | PASS | (auto-espresso E2E-10) Bấm nút hai lần đồng bộ; GET /orders/my xác nhận số đơn tăng đúng một. PASS. Ảnh: `Client/docs/e2e/screens/E2E-10.png`. Đã sửa ở commit `97e95be` và `7db5624`. |
-| TC-CHECKOUT-05 | P1 | 1 | Checkout có món đã tích | Bật chế độ máy bay đúng lúc gửi đơn, sau đó bật lại | Báo lỗi mạng rõ ràng, không báo thành công giả; có thể thử lại an toàn | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Mất mạng đúng lúc gửi đơn chưa kiểm. |
+| TC-CHECKOUT-05 | P1 | 1 | Checkout có món đã tích | Bật chế độ máy bay đúng lúc gửi, sau đó bật lại | Báo lỗi mạng rõ ràng, không báo thành công giả; có thể thử lại an toàn | PASS | Lượt 1 release 1.0.1/emulator: xử lý mạng và đặt lại PASS; không crash. Sai tổng tiền Checkout 107.000đ so với OrderSuccess 85.000đ được ghi nhận riêng ở final-02. |
 | TC-CHECKOUT-06 | P1 | 2 | Checkout có món đã tích | Dừng backend rồi bấm Đặt hàng | Báo lỗi kết nối, không crash và không tạo đơn giả | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Backend tắt khi gửi đơn chưa kiểm. |
 | TC-CHECKOUT-07 | P1 | 3 | Checkout có món; biết productId | Đặt `available=0` trong DB ngay trước khi gửi | Backend từ chối; Client báo “Sản phẩm đang ngừng bán”; không tạo đơn | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Tắt available của món ngay trước lúc đặt chưa kiểm. |
 | TC-CHECKOUT-08 | P1 | 1 | Checkout đang gửi đơn | Xoay màn hình trong lúc tiến trình đang chạy | Không tạo hai đơn, không mất trạng thái hoặc crash; kết quả cuối cùng hiển thị đúng | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Xoay màn khi đang gửi đơn chưa kiểm. |
 | TC-ORDERS-01 | P1 | 1 | USER 1 có ít nhất hai đơn | Mở lịch sử đơn | Đơn mới nhất nằm trên cùng; đơn mới có nhãn “CHỜ XÁC NHẬN” | PASS | (auto-espresso E2E-07; auto-api API-11) Đơn mới nhất của user nằm trên cùng và có nhãn “CHỜ XÁC NHẬN”. |
-| TC-ORDERS-02 | P1 | 3 | Có đơn mới | So tổng hiển thị Client với DB | Tiền món khớp orders.total_amount; Cần thanh toán = total_amount + shippingFee - discount từ OrderExtras; nếu thiếu extras thì bằng total_amount. | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Đối chiếu tổng UI với orders.total_amount chưa kiểm. |
+| TC-ORDERS-02 | P1 | 3 | Có đơn mới | So tổng hiển thị Client với DB | Client dùng itemsSubtotal cục bộ gồm phụ thu; backend `orders.total_amount` hiện vẫn chỉ giá gốc món. | FAIL | Lượt 1 emulator: Checkout 107.000đ, OrderSuccess/các màn sau 85.000đ; chênh 22.000đ. final-02 sửa Client, chờ test lại. |
 | TC-ORDERS-03 | P1 | 3 | Có đơn PENDING và tài khoản Admin đã tạo | Admin đổi PREPARING rồi COMPLETED; kéo làm mới Client và mở lịch sử trạng thái | Client cập nhật trạng thái; lịch sử hiện đúng thứ tự PENDING → PREPARING → COMPLETED | CHƯA CHẠY | (auto-api API-13/API-15) Lịch sử ban đầu có dữ liệu; USER bị từ chối đổi status. Admin transitions bị BỎ QUA do không có credential; chuỗi PREPARING → COMPLETED và timeline Client chưa chạy – Ngày 14. |
 | TC-ORDERS-04 | P1 | 3 | Có nhiều đơn ở các trạng thái | Dùng chip lọc từng trạng thái | Mỗi chip chỉ hiển thị đơn phù hợp; bỏ lọc hiển thị lại tất cả | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Chip lọc trạng thái chưa kiểm. |
 | TC-ORDERS-05 | P1 | 3 | USER 1 có đơn; USER 2 đã đăng ký | Đăng nhập test2, mở lịch sử đơn | USER 2 không thấy đơn của USER 1 | PASS | (auto-api API-12) User 2 không lấy thấy order của user 1 qua /orders/my (PASS); màn lịch sử Client: Chưa chạy – kiểm ở Ngày 14 (Final QA). |
@@ -147,7 +147,7 @@ Mỗi case trong các bảng dưới đây: ghi **y** nếu thấy đúng kỳ v
 
 ### LƯỢT 1 — UI thường, APK release 1.0.1
 
-**Chuẩn bị:** MySQL/backend đang chạy thông thường, không đặt JWT_EXPIRATION; cài APK release 1.0.1 cùng keystore; emulator Pixel_6a API 37; Always finish activities/Don't keep activities tắt, máy bay tắt. Có một tài khoản dự phòng `demo.backup@example.com` với đơn; ghi trạng thái ban đầu. Với demo từ đầu, `adb shell pm clear com.coffeeshop.client`, sau đó đăng ký `demo14.<mã>@example.com`. Cần hai tài khoản giả cho AUTH-06/ORDERS-05.
+**Chuẩn bị:** MySQL/backend đang chạy thông thường, không đặt JWT_EXPIRATION; cài APK release 1.0.1 cùng keystore; emulator Pixel_6a API 37; Always finish activities/Don't keep activities tắt, máy bay tắt. Có một tài khoản dự phòng `demo.backup@example.com` với đơn; ghi trạng thái ban đầu. Với demo từ đầu, `adb shell pm clear com.coffeeshop.client`, sau đó đăng ký `demo14.<mã>@example.com`. Cần hai tài khoản giả cho AUTH-06/ORDERS-05. **QA_PREP hỏi Thành viên 3:** Backend sẽ bổ sung tổng món gồm size/topping, phí giao hàng và voucher vào `orders.total_amount` khi nào?
 
 | # | Case / thao tác | Đạt khi thấy | Kết quả y/n + ghi chú |
 |---:|---|---|---|
@@ -158,7 +158,7 @@ Mỗi case trong các bảng dưới đây: ghi **y** nếu thấy đúng kỳ v
 | 5 | CART-05 bỏ tích một dòng rồi chọn Tất cả; CART-06 tính tổng; CART-07 force-stop/mở lại; CART-08: UI không chạy – thao tác 100 lần/50 biến thể quá dài; backend chặn 101 đã PASS (API-10) | Tổng chỉ tính dòng được chọn; giỏ giữ; giới hạn chặn; nếu thiếu biến thể ghi lý do | |
 | 6 | CART-06 phép tính mẫu theo code: giá base 35.000 + size M 6.000 + topping pearls 7.000 = 48.000/ly; 2 ly = 96.000đ | Giá phụ thu và tổng đúng theo từng dòng; topping lấy từ OptionsConfig | |
 | 7 | Đăng xuất trước; thêm 1 món vào giỏ khi chưa đăng nhập, rồi mới vào Checkout. Đăng nhập để quay lại; nhập ghi chú 200 ký tự; xác nhận Tiền món/Phí giao hàng/Giảm giá/Cần thanh toán | Quay về Checkout còn dữ liệu; ghi chú hợp lệ; tổng đúng theo Client | |
-| 8 | CHECKOUT-05 bật máy bay ngay lúc gửi, kiểm báo lỗi, tắt máy bay; thử lại đơn hợp lệ. CHECKOUT-08 xoay khi đang gửi | Không báo thành công giả/không tạo trùng; tiến trình hoàn tất ổn định | |
+| 8 | CHECKOUT-05 bật máy bay ngay lúc gửi, kiểm báo lỗi, tắt máy bay; thử lại đơn hợp lệ. CHECKOUT-08 xoay khi đang gửi | Mạng lỗi được báo rõ; đặt lại được; tiến trình hoàn tất ổn định | CHECKOUT-05 PASS; CHECKOUT-08 PASS; không crash. |
 | 9 | Đặt một đơn demo; ghi mã đơn. Mở Đơn hàng, kéo làm mới; mở chi tiết và xem timeline; đặt lại đơn nếu phù hợp | Mã đơn đúng; lịch sử và chi tiết tải; đặt lại trả món vào giỏ. Admin làm ở Lượt 3 (ORDERS-03/04, P0 bước Admin). | |
 | 10 | Profile: đổi tên; thử tên rỗng, 101 ký tự; thử SĐT sai và mở Đổi mật khẩu; đăng xuất, bấm Back | Validation rõ; mật khẩu báo đang phát triển; Back không vào lại session cũ | |
 | 11 | AUTH-03 thử mật khẩu yếu `12345678`, `abcdefgh`; AUTH-04 bỏ tick điều khoản; AUTH-05 đóng/mở; AUTH-06 email chưa tồn tại; AUTH-07 Back sau logout | Validation/session/navigation đúng theo bảng case | |
@@ -167,7 +167,7 @@ Mỗi case trong các bảng dưới đây: ghi **y** nếu thấy đúng kỳ v
 
 **Phục hồi:** Tắt máy bay, bật lại mạng; đóng app và giữ tài khoản/đơn giả để đối chiếu. Không xóa đơn test khỏi DB nếu chưa có câu SQL khôi phục phù hợp.
 
-**Ghi kết quả từng case:** AUTH-03 [ ] AUTH-04 [ ] AUTH-05 [ ] AUTH-06 [ ] AUTH-07 [ ] MENU-02 [ ] MENU-03 [ ] CART-02 [ ] CART-03 [ ] CART-04 [ ] CART-05 [ ] CART-06 [ ] CART-07 [ ] CART-08 [ ] CHECKOUT-01 [ ] CHECKOUT-03 [ ] CHECKOUT-05 [ ] CHECKOUT-08 [ ] ORDERS-06 [ ] ORDERS-07 [ ] PROFILE-01 UI [ ] PROFILE-02 UI [ ] PROFILE-03 [ ] PROFILE-04 [ ] CHUNG-03 [ ] V12-02-LOGIN [ ] V12-02-REGISTER [ ] V12-02-CHECKOUT [ ] xoay Giỏ/Checkout [ ] kéo làm mới Orders [ ] P0 demo [ ].
+**Ghi kết quả từng case:** Lượt 1 release 1.0.1/emulator: tất cả case PASS, ngoại trừ CART-08 UI không chạy (backend chặn 101 PASS/API-10) và P0 đặt hàng FAIL do lệch tổng 22.000đ (final-02, chờ test lại); không crash. CHECKOUT-05 phần mạng PASS. AUTH-03 [ ] AUTH-04 [ ] AUTH-05 [ ] AUTH-06 [ ] AUTH-07 [ ] MENU-02 [ ] MENU-03 [ ] CART-02 [ ] CART-03 [ ] CART-04 [ ] CART-05 [ ] CART-06 [ ] CART-07 [ ] CART-08 [ ] CHECKOUT-01 [ ] CHECKOUT-03 [ ] CHECKOUT-05 [ ] CHECKOUT-08 [ ] ORDERS-06 [ ] ORDERS-07 [ ] PROFILE-01 UI [ ] PROFILE-02 UI [ ] PROFILE-03 [ ] PROFILE-04 [ ] CHUNG-03 [ ] V12-02-LOGIN [ ] V12-02-REGISTER [ ] V12-02-CHECKOUT [ ] xoay Giỏ/Checkout [ ] kéo làm mới Orders [ ] P0 demo [ ].
 
 ### LƯỢT 2 — Backend tắt / JWT ngắn
 
@@ -236,7 +236,7 @@ UPDATE products SET available = @checkout07_available_before WHERE id = @target_
 SELECT id, available FROM products WHERE id = @target_product_id;
 ```
 
-6. ORDERS-02: so `orders.total_amount` (Tiền món) và Client Cần thanh toán = backend total + extras shippingFee − discount; đơn thiếu extras phải ẩn phí và dùng backend total.
+6. ORDERS-02: Client lấy Tiền món từ `OrderExtras.itemsSubtotal` nếu >0; Cần thanh toán = itemsSubtotal + shippingFee − discount. Với đơn cũ có extras nhưng `itemsSubtotal=0`, dùng backend total + phí − giảm; không có extras thì dùng backend total. So sánh `orders.total_amount` vẫn chỉ thấy giá gốc món cho tới khi Thành viên 3 cập nhật backend.
 7. ORDERS-03: nếu cần ADMIN mới, dùng hướng dẫn ADMIN ở trên; Admin app đổi PENDING→PREPARING→COMPLETED, Client kéo làm mới và kiểm timeline. ORDERS-04 cần ít nhất đơn PENDING/PREPARING/COMPLETED/CANCELLED; không tạo trạng thái giả trong DB.
 8. ORDERS-05 UI: đăng nhập tài khoản thứ hai `demo2.<mã>@example.com`, xác nhận không thấy đơn đầu tiên.
 9. AUTH-08: đăng ký user demo có mật khẩu 6 ký tự qua API; nhập mật khẩu bằng prompt riêng, không đưa giá trị bí mật vào history/file:
@@ -254,9 +254,9 @@ finally { if($ptr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFre
 
 ### Kết quả tự động hiện có và kết luận tạm
 
-- Unit test: **42/42 PASS**; `assembleDebug`: PASS trên mã hiện tại.
+- Unit test: **46/46 PASS**; `:client:assembleDebug`: PASS trên mã hiện tại.
 - API smoke **18/18 PASS**; Espresso **10/10** trước final-01, cần chạy lại bằng lệnh trên.
-- P0: CHƯA CHẠY trên APK release 1.0.1.
+- P0: Lượt 1 release 1.0.1/emulator FAIL do Checkout 107.000đ nhưng OrderSuccess/các màn sau 85.000đ; đã ghi final-02 và chờ người dùng test lại. Các case P0 khác PASS.
 - P1: chưa kiểm các lượt nêu trên; các PASS cũ vẫn được ghi tại E2E_TEST_PLAN, không tính là kết quả Final QA mới.
 - P2: emulator 360×640 và font/dark mode có kết quả cũ; máy thật CHƯA CHẠY.
 - Blocker/Critical mới: chưa ghi nhận; kết luận cuối sau đủ lượt.
