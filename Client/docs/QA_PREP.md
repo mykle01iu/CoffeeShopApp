@@ -78,7 +78,7 @@ Dẫn chứng: Client/build.gradle, Client/docs/RELEASE.md, Client/.gitignore.
 
 ### 13. Đã kiểm gì và con số hiện tại?
 
-Unit test 46/46 PASS; API smoke 18/18 PASS. Espresso gần nhất 8/10: E06 timeout ở nút Đặt hàng ngoài viewport và E07 không có đơn do E06 không tạo đơn; test đã sửa dùng helper cuộn và cần chạy lại :client:connectedDebugAndroidTest. Đã thử :client:assembleDebugAndroidTest nhưng build dừng vì không tải được AndroidX Test/Android Gradle plugin từ Google Maven.
+Unit test 46/46 PASS; API smoke 18/18 PASS; `:client:connectedDebugAndroidTest` 10/10 PASS trên Pixel_6a API 37 sau final-01/02. Lần 8/10 trước đó do backend/emulator mất kết nối tới `10.0.2.2:8080`, khiến E06 không tạo đơn và E07 thất bại dây chuyền; lần chạy lại cả hai PASS. Lệnh `:client:assembleDebugAndroidTest` trong môi trường phát triển không tải được AndroidX Test/Android Gradle Plugin từ Google Maven, nhưng connected test đã được chạy thành công.
 
 Dẫn chứng: BUGFIX_REPORT.md, E2E_TEST_PLAN.md, MainFlowE2ETest.java.
 

@@ -1,5 +1,11 @@
 # Ngày 12 – Kết quả kiểm thử E2E Client
 
+## Chạy lại Espresso sau final-01/final-02
+
+Trên Pixel_6a API 37, `:client:connectedDebugAndroidTest` hoàn tất với **10/10 PASS**, 0 FAIL. E06 tạo đơn thành công và E07 xác nhận đơn mới nhất ở trạng thái chờ; helper cuộn tới nút Đặt hàng trước khi chờ/bấm được thêm ở commit `54c18e5`.
+
+Lần chạy 8/10 trước đó thất bại vì backend/emulator mất kết nối (`Failed to connect to 10.0.2.2:8080`): E06 không tạo đơn và E07 thất bại dây chuyền. Lần chạy lại thành công xác nhận đây không phải lỗi code.
+
 Nhánh `client/bugfix`. Test API dùng backend đang chạy tại `localhost:8080`; Espresso chạy trên emulator Pixel 6a API 37. Không khởi động hay dừng backend.
 
 ## Kết quả theo nhóm

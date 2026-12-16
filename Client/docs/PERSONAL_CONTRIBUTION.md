@@ -29,7 +29,7 @@ Kết quả hiện tại trên các đường dẫn Client: một tác giả, **
 - **23 Activity** trong Client/src/main/AndroidManifest.xml.
 - **9 endpoint** trong ApiService: login, register, categories, products, create order, my orders, order history, get profile, update profile.
 - **46/46 unit tests PASS**.
-- **Espresso: lần chạy gần nhất 8/10**. E06 timeout vì nút Đặt hàng nằm ngoài viewport; E07 thất bại dây chuyền vì E06 không tạo đơn. Đã sửa test dùng helper cuộn chung; cần xác nhận bằng lần chạy connectedDebugAndroidTest tiếp theo.
+- **Espresso: 10/10 PASS** trên Pixel_6a API 37 với `:client:connectedDebugAndroidTest`, sau final-01/02 và commit `54c18e5`. Lần 8/10 trước đó do backend/emulator mất kết nối tới `10.0.2.2:8080`, khiến E06 không tạo đơn và E07 thất bại dây chuyền; chạy lại cả hai đều PASS.
 - **API smoke: 18/18 PASS**.
 - **8 lỗi đã xử lý:** bug-01..bug-06, final-01, final-02. Hai final bug đã kiểm lại trên emulator.
 

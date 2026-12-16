@@ -255,8 +255,9 @@ finally { if($ptr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFre
 ### Kết quả tự động hiện có và kết luận tạm
 
 - Unit test: **46/46 PASS**; `:client:assembleDebug`: PASS trên mã hiện tại.
-- API smoke **18/18 PASS**; Espresso **8/10** ở lần chạy gần nhất. E06 timeout vì nút Đặt hàng ngoài viewport, E07 không có đơn do E06 không tạo đơn; đã sửa test cuộn bằng helper chung và cần chạy lại `connectedDebugAndroidTest`.
-- `:client:assembleDebugAndroidTest` đã thử nhưng chưa hoàn tất: Gradle không tải được AndroidX Test/Android Gradle plugin từ Google Maven trong môi trường này.
+- API smoke **18/18 PASS**; Espresso `:client:connectedDebugAndroidTest` **10/10 PASS** trên Pixel_6a API 37 sau commit `54c18e5`.
+- Lần Espresso 8/10 trước đó E06 không kết nối được backend emulator tại `10.0.2.2:8080`; E07 không có đơn do E06 không tạo đơn. Kết quả chạy lại xác nhận cả hai PASS; lần lỗi trước là mất kết nối backend/emulator, không phải lỗi code.
+- `:client:assembleDebugAndroidTest` trong môi trường phát triển chưa hoàn tất do Gradle không tải được AndroidX Test/Android Gradle Plugin từ Google Maven; connected test được người dùng chạy thành công trên Pixel_6a API 37.
 - P0: PASS 100% cho các bước Lượt 1 trên emulator với release 1.0.1 build sau final-02; tiền đơn size M + topping khớp ở Checkout, OrderSuccess, danh sách đơn và OrderDetail. Ngoại lệ duy nhất là bước Admin đổi trạng thái, xác nhận khi tập demo cùng Thành viên 2.
 - P1: Lượt 1 PASS, trừ CART-08 UI không chạy (API-10 PASS); MENU-06, CHECKOUT-06, SESSION-01/02 và V12-03 Lượt 2 PASS. Các case Lượt 3 cần DB/Admin chưa chạy.
 - Lượt 3 DB/Admin: KHÔNG CHẠY trong Ngày 14; các case nêu trên cần DB/Admin và không thuộc luồng demo. API-level PASS được giữ lại.
