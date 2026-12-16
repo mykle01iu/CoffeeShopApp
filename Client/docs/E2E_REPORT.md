@@ -2,9 +2,11 @@
 
 ## Chạy lại Espresso sau final-01/final-02
 
+Lượt 1 trên release 1.0.1/emulator ngày 16/12: tất cả case đã thực hiện PASS, gồm smoke xoay Giỏ/Checkout và kéo làm mới lịch sử. Riêng CART-08 UI không chạy vì thao tác 100 lần/50 biến thể quá dài; backend chặn 101 PASS (API-10).
+
 Trên Pixel_6a API 37, `:client:connectedDebugAndroidTest` hoàn tất với **10/10 PASS**, 0 FAIL. E06 tạo đơn thành công và E07 xác nhận đơn mới nhất ở trạng thái chờ; helper cuộn tới nút Đặt hàng trước khi chờ/bấm được thêm ở commit `54c18e5`.
 
-Lần chạy 8/10 trước đó thất bại vì backend/emulator mất kết nối (`Failed to connect to 10.0.2.2:8080`): E06 không tạo đơn và E07 thất bại dây chuyền. Lần chạy lại thành công xác nhận đây không phải lỗi code.
+Lần chạy 8/10 trước đó E06 không thấy `btnPlaceOrder` vì nút nằm ngoài màn hình; helper cuộn được thêm ở `54c18e5`. Một lượt chạy sau đó đạt 0/10 do backend/emulator mất kết nối (`Failed to connect to 10.0.2.2:8080`), làm E06 không tạo đơn và E07 lỗi dây chuyền. Chạy lại đạt 10/10 PASS.
 
 Nhánh `client/bugfix`. Test API dùng backend đang chạy tại `localhost:8080`; Espresso chạy trên emulator Pixel 6a API 37. Không khởi động hay dừng backend.
 
@@ -12,24 +14,24 @@ Nhánh `client/bugfix`. Test API dùng backend đang chạy tại `localhost:808
 
 | Nhóm | Tổng | Pass | Fail | Chưa chạy |
 |---|---:|---:|---:|---:|
-| AUTH | 8 | 3 | 0 | 5 |
-| MENU | 7 | 2 | 0 | 5 |
-| CART | 8 | 3 | 0 | 5 |
-| CHECKOUT | 8 | 2 | 0 | 6 |
-| ORDERS | 7 | 2 | 0 | 5 |
-| PROFILE | 4 | 2 | 0 | 2 |
-| SESSION | 2 | 0 | 0 | 2 |
-| CHUNG | 6 | 5 | 0 | 1 |
-| **Tổng** | **50** | **19** | **0** | **31** |
+| AUTH | 8 | 7 | 0 | 1 |
+| MENU | 7 | 4 | 0 | 3 |
+| CART | 8 | 7 | 0 | 1 |
+| CHECKOUT | 8 | 6 | 0 | 2 |
+| ORDERS | 7 | 3 | 0 | 4 |
+| PROFILE | 4 | 4 | 0 | 0 |
+| SESSION | 2 | 2 | 0 | 0 |
+| CHUNG | 6 | 6 | 0 | 0 |
+| **Tổng** | **50** | **39** | **0** | **11** |
 
-Kết quả kế hoạch được cập nhật trong [E2E_TEST_PLAN.md](E2E_TEST_PLAN.md). TC-CHUNG-03 giữ trạng thái chưa chạy lại sau bug-02; lần kiểm trước sửa vẫn được mô tả ở cột thực tế.
+Kết quả kế hoạch được cập nhật trong [E2E_TEST_PLAN.md](E2E_TEST_PLAN.md). Coverage hiện tại gồm các case Lượt 1 đã xác nhận, Lượt 2 PASS và 11 mục còn CHƯA CHẠY (10 DB/Admin và CART-08 UI; API-10 PASS).
 
-So với Ngày 11: từ **49 case (17 pass, 1 fail, 31 chưa chạy)** thành **50 case (19 pass, 0 fail, 31 chưa chạy)**.
+Snapshot sau Ngày 12 là **50 case (19 pass, 0 fail, 31 chưa chạy)**. Sau đồng bộ kết quả Lượt 1 và Lượt 2: **50 case (39 pass, 0 fail, 11 chưa chạy)**.
 
 ## Kết quả tự động
 
 - API smoke: **18 PASS, 0 FAIL**; kiểm thử Admin được bỏ qua vì không có credential được cấu hình.
-- Espresso đầy đủ: **10 PASS, 0 FAIL, 0 Ignore** (`E2E-01..03`, `E2E-04..10`) ở lượt chạy thành công gần nhất; lần chạy sau commit Checkout cuối không tới test do emulator báo `Unknown API Level` rồi offline.
+- Espresso đầy đủ: **10 PASS, 0 FAIL, 0 Ignore** (`E2E-01..03`, `E2E-04..10`) trên Pixel_6a API 37. Lần chạy 8/10 do `btnPlaceOrder` ngoài màn hình, đã sửa bằng helper cuộn ở `54c18e5`; lần 0/10 sau đó do backend/emulator mất kết nối `10.0.2.2:8080`; chạy lại đạt 10/10 PASS.
 - `E2E-01` từng được đánh dấu `@Ignore`; đã bỏ Ignore, thêm wake/keyguard trong `@Before` và test đăng ký chạy PASS.
 - `E2E-09` xác nhận view rating của món không đánh giá trên Home có `GONE`.
 - `E2E-10` bấm nút đặt hàng hai lần đồng bộ; `GET /orders/my` xác nhận chỉ tăng một đơn.
