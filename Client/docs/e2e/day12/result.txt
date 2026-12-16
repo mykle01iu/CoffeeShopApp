@@ -1,5 +1,5 @@
 ﻿Mã | Kết quả | Ghi chú
-V12-00 | PASS | ConnectedAndroidTest 10/10 PASS, failures=0, skipped=0 (reported by tester for current commit).
+V12-00 | LỊCH SỬ CŨ | Một lần chạy trước ghi 10/10; lần connectedDebugAndroidTest gần nhất được báo 8/10 (E06 timeout, E07 không có đơn dây chuyền). Xem BUGFIX_REPORT.md về lần gần nhất.
 V12-01 | CẦN XEM | Orders before=0. Screenshot review is required to confirm no Checkout/Đặt hàng button remains.
 V12-01 | CẦN XEM | Order count PASS: before=0 after=1 delta=1; inspect C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-01.png for OrderSuccess/Orders and absence of Checkout/Đặt hàng.
 V12-02-LOGIN | CẦN XEM | Review C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-02-LOGIN.png: verify entered email, agreement selection, selected Orders chip, or chosen Checkout address/payment is retained after return.
@@ -10,3 +10,15 @@ V12-03-LOGIN | FAIL | No LoginActivity entry found in dumpsys; screenshot=C:\Use
 V12-03-RETURN | CẦN XEM | Review C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-03-return.png: confirm app returned to Orders and the existing cart still contains its item.
 V12-03-DETAIL | FAIL | No LoginActivity entry after OrderDetail 401 responses; screenshot=C:\Users\PC\AndroidStudioProjects\CoffeeShopApp\Client\docs\e2e\day12\V12-03-detail-401.png
 V12-03-LOGIN | FAIL không hợp lệ | Ảnh V12-03-expired.png đang ở Trang chủ vì chưa kịp mở tab Đơn hàng; kết quả cũ không xác nhận lỗi hết hạn token.
+V12-03-OLD | KHONG HOP LE | Lan chay truoc chup o Trang chu vi chua mo tab Don hang kip; chay lai bang day12-token.ps1.
+V12-03a | SCRIPT FAIL (false negative) | App đang chạy bản debug com.coffeeshop.client.debug nhưng script đếm package release com.coffeeshop.client, nên LoginActivity=0. Ảnh: Client/docs/e2e/day12/V12-03a-orders-expired.png
+V12-03b | PASS | Đăng nhập lại quay về màn “Lịch sử đơn hàng” (OrdersActivity). Ảnh: Client/docs/e2e/day12/V12-03b-return.png
+V12-03c | PASS (đã xem ảnh) | Giỏ còn “Nâu đá” (x1). Ảnh: Client/docs/e2e/day12/V12-03c-cart.png
+V12-03d | SCRIPT FAIL (false negative) | App đang chạy bản debug com.coffeeshop.client.debug nhưng script đếm package release com.coffeeshop.client, nên LoginActivity=0. Ảnh cho thấy Login và toast “Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.” Ảnh: Client/docs/e2e/day12/V12-03d-detail-expired.png
+V12-03 VISUAL REVIEW (latest run; app build: debug)
+V12-03a | PASS (hành vi) | Ảnh cho thấy app về LoginActivity. Dòng script FAIL là false negative: app id là com.coffeeshop.client.debug nhưng tham số đếm dùng package release com.coffeeshop.client, nên LoginActivity=0.
+V12-03b | PASS | Đăng nhập lại đưa về màn “Lịch sử đơn hàng” (OrdersActivity).
+V12-03c | PASS | Giỏ còn món “Nâu đá” (x1).
+V12-03d | PASS (hành vi) | LoginActivity hiện toast “Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.” Script cũng đếm nhầm package như 03a.
+Kết luận về số Login: top activity là một LoginActivity; không có bằng chứng app mở hai Login. Đây là kết luận trên bản debug, không phải xác nhận release.
+Ảnh: Client/docs/e2e/day12/V12-03a-orders-expired.png, V12-03b-return.png, V12-03c-cart.png, V12-03d-detail-expired.png.

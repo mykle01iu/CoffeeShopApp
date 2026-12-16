@@ -4,7 +4,7 @@ Chạy trên backend local/staging với dữ liệu test. Điền ba cột cu�
 
 **Kết quả Lượt 1 (release 1.0.1 build sau final-02, emulator):** Tất cả case đã thực hiện và các bước P0 PASS. CART-08 UI không chạy vì thao tác 100 lần/50 biến thể quá dài; backend chặn 101 PASS (API-10). final-02 đã được kiểm lại với đơn size M + topping; “Cần thanh toán” khớp ở Checkout, OrderSuccess, danh sách đơn và OrderDetail. Không crash.
 
-**Kết quả Lượt 2 (release 1.0.1; debug cho SESSION-02, emulator):** MENU-06, CHECKOUT-06, SESSION-01, SESSION-02 và V12-03 PASS theo người kiểm thử. Backend đã được khôi phục bình thường sau khi bỏ `JWT_EXPIRATION`. Ảnh V12-03a/d cho thấy Login và thông báo hết hạn; V12-03b trở lại Orders; V12-03c giỏ còn một món. `result.txt` ghi bộ đếm Login bằng 0 dù `top` là LoginActivity; activity dump ghi package `.debug` dù script được gọi với package release.
+**Kết quả Lượt 2 (emulator):** MENU-06, CHECKOUT-06, SESSION-01, SESSION-02 và V12-03 PASS theo người kiểm thử. Backend đã được khôi phục bình thường sau khi bỏ `JWT_EXPIRATION`. V12-03 được kiểm trên bản debug: 03a về Login; 03b đăng nhập lại về “Lịch sử đơn hàng”; 03c giỏ còn “Nâu đá”; 03d Login hiện toast “Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại”. Script báo FAIL vì app chạy package `.debug` nhưng đếm package release nên LoginActivity=0; top chỉ có một Login, không có bằng chứng mở hai Login.
 
 **Kết quả Lượt 3:** Không chạy trong Ngày 14. MENU-01 (SQL), MENU-04, MENU-05, CHECKOUT-02 (SQL), CHECKOUT-07, ORDERS-02 (DB), ORDERS-03, ORDERS-04, ORDERS-05 (UI), AUTH-08: **CHƯA CHẠY – cần DB/Admin, không thuộc luồng demo**. ORDERS-03 xác nhận khi tập demo cùng Thành viên 2. Các kết quả API-level đã PASS vẫn được giữ.
 
@@ -68,7 +68,7 @@ Các case đã qua kiểm thử tự động hoặc xem ảnh được ghi ngu�
 | Lượt | Môi trường | PASS | FAIL | Chưa chạy / ghi chú |
 |---|---|---|---|---|
 | 1 | Release 1.0.1 build sau final-02, emulator | Tất cả case đã thực hiện; toàn bộ bước P0; CHECKOUT-05; final-02 trên 4 màn | 0 | CART-08 UI không chạy do 100 lần/50 biến thể quá dài; API-10 chặn 101 PASS. Không crash. |
-| 2 | Release 1.0.1; debug cho SESSION-02, emulator | MENU-06, CHECKOUT-06, SESSION-01, SESSION-02, V12-03 | 0 | Backend trở lại bình thường sau khi bỏ `JWT_EXPIRATION`. V12-03a/d ảnh Login; b trở lại Orders; c giỏ còn món. Runner báo `Count-Login=0` và package `.debug` dù được gọi với package release. |
+| 2 | Emulator; V12-03 kiểm trên bản debug | MENU-06, CHECKOUT-06, SESSION-01, SESSION-02, V12-03 | 0 | Backend trở lại bình thường sau khi bỏ `JWT_EXPIRATION`. Ảnh 03a–d xác nhận Login, quay lại Lịch sử đơn hàng, giỏ còn Nâu đá và toast hết phiên. Runner đếm package release cho app debug nên LoginActivity=0; top chỉ có một Login. |
 | 3 | Không chạy trong Ngày 14 | — | — | Các case DB/Admin ghi CHƯA CHẠY; API-level PASS vẫn được giữ. ORDERS-03 xác nhận khi tập demo cùng Thành viên 2. |
 
 | Nhóm | Tổng | Pass | Fail | Chưa chạy |
@@ -90,13 +90,13 @@ Các case đã qua kiểm thử tự động hoặc xem ảnh được ghi ngu�
 | V12-01 | PASS | Đơn #000030; số đơn tăng 0 → 1. |
 | V12-02-ORDERS | PASS | Chip “Đang xử lý” được giữ. |
 | V12-02-LOGIN / REGISTER / CHECKOUT | PASS (Lượt 1) | Nhập dữ liệu rồi xoay dọc→ngang→dọc; dữ liệu còn. |
-| V12-03 token hết hạn | PASS (Lượt 2) | V12-03a/d ảnh Login kèm thông báo hết hạn; b trở lại Orders; c giỏ còn một món. Bộ đếm runner ghi 0 dù top là LoginActivity; activity dump ghi package `.debug`, cần đối chiếu với package release yêu cầu. |
+| V12-03 token hết hạn | PASS (Lượt 2, bản debug) | 03a Login; 03b đăng nhập lại về “Lịch sử đơn hàng”; 03c giỏ còn Nâu đá; 03d Login + toast hết phiên. Runner so package release với app `.debug` nên LoginActivity=0; top chỉ một Login, không có bằng chứng mở hai Login. |
 
 ### Kiểm tra tự động
 
 - Unit test: **46/46 PASS**
 - `assembleDebug`: **PASS**
 - API smoke: **18/18 PASS**
-- Espresso: **10/10 PASS**
+- Espresso: **8/10 ở lần chạy gần nhất**; E06 timeout ở nút Đặt hàng ngoài viewport, E07 thất bại dây chuyền vì E06 không tạo đơn. Test đã sửa helper cuộn; cần chạy lại `connectedDebugAndroidTest`.
 
 Không còn bug Blocker/Critical đã biết. B5: P0 PASS 100% cho các bước Lượt 1, trừ bước Admin đổi trạng thái sẽ xác nhận khi tập demo cùng Thành viên 2. Lượt 3 DB/Admin không chạy trong Ngày 14; API-level PASS vẫn được giữ.

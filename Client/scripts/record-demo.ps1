@@ -1,7 +1,7 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$DemoScript = (Join-Path $PSScriptRoot '..\docs\DEMO_SCRIPT.md'),
-    [string]$OutputDir = (Join-Path $PSScriptRoot '..\artifacts\demo-recordings'),
+    [string]$OutputDir = (Join-Path $PSScriptRoot '..\dist\demo'),
     [int]$DurationSec = 120,
     [switch]$ListSteps,
     [string]$Serial
@@ -17,11 +17,14 @@ function ParseFile([string]$Path) {
 
     $steps = @()
     foreach ($line in Get-Content -LiteralPath $Path -Encoding utf8) {
-        if ($line -match '^\|\s*(\d+)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*$') {
+        if ($line.StartsWith('|')) {
+            $cells = @($line.Trim('|').Split('|') | ForEach-Object { $_.Trim() })
+            if ($cells.Count -ne 4 -or $cells[0] -notmatch '^\d{1,2}:\d{2}') { continue }
             $steps += [pscustomobject]@{
-                Number = [int]$Matches[1]
-                Action = $Matches[2]
-                Expected = $Matches[3]
+                Time = $cells[0]
+                Action = $cells[1]
+                Narration = $cells[2]
+                Audience = $cells[3]
             }
         }
     }
@@ -35,7 +38,7 @@ if ($steps.Count -eq 0) {
 
 if ($ListSteps) {
     foreach ($step in $steps) {
-        Write-Host ("{0}. {1}`n   Đạt khi: {2}" -f $step.Number, $step.Action, $step.Expected)
+        Write-Host ("{0} | {1}`n   Lời nói: {2}`n   Người xem: {3}" -f $step.Time, $step.Action, $step.Narration, $step.Audience)
     }
     exit 0
 }

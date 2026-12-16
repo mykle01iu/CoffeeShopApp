@@ -36,7 +36,7 @@ So với Ngày 11: từ **49 case (17 pass, 1 fail, 31 chưa chạy)** thành **
 |---|---|---|---|
 | Blocker | bug-01 — Menu crash do XML dùng LinearLayout trong khi Java ép RecyclerView | Kiểu view trong layout không khớp Java | Đã sửa Ngày 11; không sửa lại Ngày 12. |
 | Critical | bug-04 — Có thể đặt trùng khi Checkout Activity bị tạo lại | Cờ chỉ nằm trong Activity; callback cũ không phục hồi màn mới | Đã sửa `97e95be`, `7db5624`, `330d5e7`; E2E-10 PASS. Xoay khi request chạy/Don't keep activities chưa kiểm trực tiếp. |
-| Major | bug-05 — Nhiều 401 có thể mở chồng Login | `AuthExpiredHelper` không có khóa launch toàn cục | Đã sửa `526176e`; session hết hạn thực tế chưa kiểm vì không đổi cấu hình backend. |
+| Major | bug-05 — Nhiều 401 có thể mở chồng Login | `AuthExpiredHelper` không có khóa launch toàn cục | Đã sửa `526176e`; V12-03 xác nhận luồng hết hạn trên bản debug qua ảnh. Bộ đếm script dùng nhầm package release nên không đếm LoginActivity; không có bằng chứng mở chồng hai Login. Stress test nhiều 401 đồng thời chưa chạy. |
 | Major | bug-06 — Thiếu cờ chống thao tác ghi lặp và một số callback dùng guard vòng đời thủ công | Handler phụ thuộc mỗi `setEnabled` hoặc kiểm tra Activity rải rác | Đã sửa `79d63ef`; rà soát code/build pass, thao tác tay lặp chưa kiểm trên mọi màn. |
 | Minor | bug-02 — Menu không báo offline khi đang có cache | `onResume` chỉ hiển thị cache, không thông báo trạng thái mạng | Đã sửa `5b7f02a`; giữ nguyên danh sách cache, thông báo một lần mỗi lượt vào màn. Kiểm airplane-mode sau sửa còn hẹn Final QA. |
 | Minor | bug-03 — Home hiện sao 0.0 cho món chưa có đánh giá | Adapter luôn gán chuỗi rating | Đã sửa `2c79833`; adapter Home/catalog/detail/Favorites ẩn rating khi <= 0; E2E-09 PASS. |

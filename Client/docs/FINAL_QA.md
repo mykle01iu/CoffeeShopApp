@@ -118,7 +118,7 @@ P0 là toàn bộ luồng demo bên dưới và bắt buộc PASS trên APK rele
 | TC-PROFILE-02 | P1 | 1 | Đăng nhập; tên hiện tại đã ghi lại | Sửa tên, lưu rồi kiểm tra `GET /api/users/me` hoặc DB | Tên mới hiển thị và được lưu vào `users.name` | PASS | (auto-api API-18) PUT /users/me cập nhật tên và GET xác nhận tên mới được lưu (PASS); thao tác từ màn Edit Profile: Chưa chạy – kiểm ở Ngày 14 (Final QA). |
 | TC-PROFILE-03 | P1 | 1 | Màn sửa profile mở | Thử tên rỗng và tên 101 ký tự | Cả hai bị chặn/hiện lỗi; dữ liệu cũ không bị ghi đè sai | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): Tên rỗng và tên 101 ký tự chưa kiểm trên form. |
 | TC-PROFILE-04 | P1 | 1 | Màn sửa profile mở; mật khẩu tài khoản đang có | Nhập số điện thoại sai định dạng; vào Đổi mật khẩu | SĐT sai được báo lỗi; Đổi mật khẩu báo “đang phát triển”, không giả vờ đổi thành công | CHƯA CHẠY | Chưa chạy – kiểm ở Ngày 14 (Final QA): SĐT sai định dạng và màn Đổi mật khẩu chưa kiểm. |
-| TC-SESSION-01 | P1 | 2 | Backend chạy với `JWT_EXPIRATION=120000`; đăng nhập và giữ giỏ | Chờ token hết hạn, mở Đơn hàng | Bị đưa về Login với thông báo hết phiên; đăng nhập lại quay về đúng màn; giỏ còn nguyên | PASS | Lượt 2 emulator: hết phiên đưa về Login, đăng nhập lại trở về Orders và giỏ còn món. V12-03 có ảnh V12-03a đến V12-03d; lưu ý dòng activity trong log ghi package `.debug` dù lệnh gọi script dùng package release. |
+| TC-SESSION-01 | P1 | 2 | Backend chạy với `JWT_EXPIRATION=120000`; đăng nhập và giữ giỏ | Chờ token hết hạn, mở Đơn hàng | Bị đưa về Login với thông báo hết phiên; đăng nhập lại quay về đúng màn; giỏ còn nguyên | PASS | V12-03 kiểm trên bản debug: a về Login; b đăng nhập lại về “Lịch sử đơn hàng”; c giỏ còn Nâu đá; d Login kèm toast hết phiên. Script ghi FAIL vì đếm theo package release trong khi app chạy debug (`.debug`), nên LoginActivity=0; top chỉ cho thấy một Login, không có bằng chứng mở hai Login. |
 | TC-SESSION-02 | P1 | 2 | Đăng nhập; App Inspection truy cập SharedPreferences | Sửa token trong `moc_mien_api_session` thành giá trị sai, mở Đơn hàng | Xử lý như 401/hết phiên, xoá session sai và yêu cầu đăng nhập lại; không crash | PASS | Lượt 2 debug emulator: token sai được xử lý về Login một lần, không crash; API-16 đã PASS ở mức API trước đó. |
 | TC-CHUNG-01 | P1 | 1 | Đăng nhập và backend sẵn sàng | Xoay màn lần lượt ở Home, Menu, Giỏ | Mỗi màn giữ trạng thái hợp lý, không crash hoặc gửi lặp đơn | PASS | (auto-adb) Landscape tại Home/Menu/Giỏ; PID còn, logcat crash không có dòng mới. XEM ẢNH: Client/docs/e2e/screens/TC-CHUNG-01_home_landscape.png, TC-CHUNG-01_menu_landscape.png, TC-CHUNG-01_cart_landscape.png. |
 | TC-CHUNG-02 | P1 | 1 | Đang ở các màn chính và màn con | Bấm Back tuần tự từ từng màn | Back về đúng màn trước; không kẹt, không quay lại màn đã logout | PASS | (auto-adb) Back 3 lần từ Giỏ; không về Login, PID còn, logcat crash không có dòng mới. XEM ẢNH: Client/docs/e2e/screens/TC-CHUNG-02_back_1.png, TC-CHUNG-02_back_2.png, TC-CHUNG-02_back_3.png. |
@@ -134,7 +134,7 @@ P0 là toàn bộ luồng demo bên dưới và bắt buộc PASS trên APK rele
 | V12-02-LOGIN | P1 | 1 | Form Login đã nhập dữ liệu test | Nhập dữ liệu rồi xoay màn dọc→ngang→dọc | Dữ liệu form còn sau khi xoay | PASS | Lượt 1: dữ liệu còn sau khi xoay dọc→ngang→dọc. |
 | V12-02-REGISTER | P1 | 1 | Form Register nhập dữ liệu giả, tick điều khoản | Nhập dữ liệu rồi xoay màn dọc→ngang→dọc | Dữ liệu form và tick được giữ | PASS | Lượt 1: dữ liệu và tick còn sau khi xoay dọc→ngang→dọc. |
 | V12-02-CHECKOUT | P1 | 1 | Checkout có món, địa chỉ và phương thức chọn | Nhập dữ liệu rồi xoay màn dọc→ngang→dọc | Dữ liệu checkout được giữ | PASS | Lượt 1: dữ liệu còn sau khi xoay dọc→ngang→dọc. |
-| V12-03 token expiry | P1 | 2 | Backend JWT_EXPIRATION=60000, app đăng nhập và có món trong giỏ | Chạy day12-token.ps1 với `-Package com.coffeeshop.client` | Hết hạn mở Login; đăng nhập lại quay đúng Orders; giỏ còn | PASS (theo ảnh) | `result.txt`: V12-03a/d có `top=LoginActivity` nhưng bộ đếm ghi 0; ảnh xác nhận màn Login và thông báo hết hạn. V12-03b trở lại Orders; V12-03c giỏ còn 1 món. Activity dump báo `com.coffeeshop.client.debug` dù lệnh chỉ định package release; xem xét đây là sai lệch của runner/package. |
+| V12-03 token expiry | P1 | 2 | Backend JWT_EXPIRATION=60000; app debug đăng nhập và có món trong giỏ | Chạy day12-token.ps1; đối chiếu package app đang cài với tham số đếm | Hết hạn mở Login; đăng nhập lại về Lịch sử đơn hàng; giỏ còn món | PASS (kiểm trên bản debug) | 03a về Login; 03b đăng nhập lại về “Lịch sử đơn hàng”; 03c giỏ còn “Nâu đá”; 03d Login + toast “Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại”. Script báo FAIL vì app `.debug` nhưng đếm package release nên LoginActivity=0; top chỉ có một Login, không có bằng chứng mở hai Login. Ảnh V12-03a-orders-expired.png đến V12-03d-detail-expired.png. |
 | Smoke xoay Giỏ/Checkout | P1 | 1 | Release 1.0.1, dữ liệu trong giỏ/checkout | Xoay dọc/ngang rồi quay lại | Dữ liệu còn; app không crash | CHƯA CHẠY | |
 | Smoke kéo làm mới lịch sử | P1 | 1 | Orders có ít nhất một đơn | Kéo danh sách xuống | Danh sách tải lại, không nhân đôi/biến mất đơn | CHƯA CHẠY | |
 | TC-CHUNG-05 360×640 | P2 | 1 | Emulator cấu hình 360×640dp | Chạy màn Home/Menu/Cart/Checkout | Nút chính dùng được | PASS cũ | Theo E2E_TEST_PLAN |
@@ -171,14 +171,14 @@ Mỗi case trong các bảng dưới đây: ghi **y** nếu thấy đúng kỳ v
 
 ### LƯỢT 2 — Backend tắt / JWT ngắn
 
-**Chuẩn bị:** Ghi trạng thái backend; mở PowerShell tại thư mục `backend`. Lượt này dùng package release đã cài cho SESSION-01/V12-03; SESSION-02 chạy package debug riêng và App Inspection.
+**Chuẩn bị:** Ghi trạng thái backend; mở PowerShell tại thư mục `backend`. V12-03 trong lượt đã kiểm trên bản debug; tham số script đếm package release nên LoginActivity=0 là sai lệch bộ đếm. SESSION-02 cũng dùng package debug và App Inspection.
 
 1. MENU-06: để Menu đã tải, Ctrl+C backend, force-stop/mở lại app rồi vào Thực đơn → xác nhận khối lỗi và nút Thử lại, không hiện dữ liệu giả.
 2. CHECKOUT-06: khởi động backend bình thường lại, có món trong giỏ, Ctrl+C backend ngay trước Đặt hàng → xác nhận báo lỗi, không OrderSuccess/đơn giả; bật backend lại.
-3. Mở PowerShell backend: `$env:JWT_EXPIRATION='60000'; .\mvnw.cmd spring-boot:run`. Đăng nhập trên release và đảm bảo giỏ có một món, khởi chạy script:
+3. Mở PowerShell backend: `$env:JWT_EXPIRATION='60000'; .\mvnw.cmd spring-boot:run`. Với V12-03 mở bản debug, đăng nhập và đảm bảo giỏ có một món; truyền package đúng khi khởi chạy script:
 
 ```powershell
-.\Client\docs\e2e\day12-token.ps1 -Package com.coffeeshop.client
+.\Client\docs\e2e\day12-token.ps1 -Package com.coffeeshop.client.debug
 ```
 
 4. Theo prompt script, chờ hết hạn rồi mở Đơn hàng. Ghi ảnh/activity/Login count; đăng nhập lại và xác nhận Orders/giỏ. Chờ lượt detail expiry, ghi kết quả. Đây là SESSION-01 + V12-03.
@@ -255,7 +255,8 @@ finally { if($ptr -ne [IntPtr]::Zero){[Runtime.InteropServices.Marshal]::ZeroFre
 ### Kết quả tự động hiện có và kết luận tạm
 
 - Unit test: **46/46 PASS**; `:client:assembleDebug`: PASS trên mã hiện tại.
-- API smoke **18/18 PASS**; Espresso **10/10** trước final-01, cần chạy lại bằng lệnh trên.
+- API smoke **18/18 PASS**; Espresso **8/10** ở lần chạy gần nhất. E06 timeout vì nút Đặt hàng ngoài viewport, E07 không có đơn do E06 không tạo đơn; đã sửa test cuộn bằng helper chung và cần chạy lại `connectedDebugAndroidTest`.
+- `:client:assembleDebugAndroidTest` đã thử nhưng chưa hoàn tất: Gradle không tải được AndroidX Test/Android Gradle plugin từ Google Maven trong môi trường này.
 - P0: PASS 100% cho các bước Lượt 1 trên emulator với release 1.0.1 build sau final-02; tiền đơn size M + topping khớp ở Checkout, OrderSuccess, danh sách đơn và OrderDetail. Ngoại lệ duy nhất là bước Admin đổi trạng thái, xác nhận khi tập demo cùng Thành viên 2.
 - P1: Lượt 1 PASS, trừ CART-08 UI không chạy (API-10 PASS); MENU-06, CHECKOUT-06, SESSION-01/02 và V12-03 Lượt 2 PASS. Các case Lượt 3 cần DB/Admin chưa chạy.
 - Lượt 3 DB/Admin: KHÔNG CHẠY trong Ngày 14; các case nêu trên cần DB/Admin và không thuộc luồng demo. API-level PASS được giữ lại.

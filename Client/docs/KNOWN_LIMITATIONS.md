@@ -1,7 +1,7 @@
 ﻿# Hạn chế đã biết
 
-- Unit test 46/46, `:client:assembleDebug` PASS; Espresso 10/10 trên emulator API 37, API smoke 18/18 đã đạt trước đó.
-- V12-02 LOGIN/REGISTER/CHECKOUT đã PASS ở Lượt 1 bằng thao tác nhập dữ liệu rồi xoay dọc→ngang→dọc; V12-03 và bug-05 đã PASS ở Lượt 2. Runner V12-03 có sai khác package `.debug`/bộ đếm Login như ghi trong E2E_TEST_PLAN.md.
+- Unit test 46/46, `:client:assembleDebug` PASS; API smoke 18/18 PASS. Espresso gần nhất 8/10; E06 timeout vì nút đặt đơn ngoài viewport và E07 thất bại dây chuyền. Đã sửa test cuộn, cần chạy lại.
+- V12-02 LOGIN/REGISTER/CHECKOUT PASS Lượt 1 sau nhập dữ liệu rồi xoay dọc→ngang→dọc. V12-03/bug-05 PASS Lượt 2 trên bản debug; script đếm theo package release nên LoginActivity=0, nhưng top chỉ có một Login. Chi tiết trong E2E_TEST_PLAN.md.
 - Backend `orders.total_amount` vẫn chỉ tính giá gốc món, chưa gồm phụ thu size/topping, phí giao hàng hoặc voucher. Client lưu tiền món đã gồm size/topping, phí và giảm giá trong `OrderExtras` cục bộ để hiển thị nhất quán; Thành viên 3 cần cập nhật backend sau. Xem `bugs/final-02.md`.
 - Backend chưa hỗ trợ API đổi mật khẩu, khách tự huỷ đơn, hoặc điểm/hạng thành viên.
 - Backend chỉ lưu tên và email hồ sơ; số điện thoại, ngày sinh và avatar không đồng bộ. Đăng nhập hiện chỉ hỗ trợ email.

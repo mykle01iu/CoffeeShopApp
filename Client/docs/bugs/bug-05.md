@@ -17,7 +17,7 @@
 - **Thực tế:** Trước sửa, `AuthExpiredHelper.handle()` luôn hiện Toast và gọi `startActivityForResult()`; không có khóa chống gọi lặp.
 - **Nguyên nhân gốc:** Không có trạng thái toàn cục `loginLaunchPending` hoặc cơ chế reset khi Login kết thúc.
 - **Trạng thái:** Đã sửa ở commit `526176e` bằng cờ `loginLaunchPending`, reset khi Login kết thúc.
-- **Kiểm lại:** Build PASS; chưa kiểm token hết hạn thực tế hoặc nhiều phản hồi 401 trên emulator do không chạy backend với JWT expiration ngắn.
+- **Kiểm lại:** V12-03 PASS theo ảnh trên bản debug: về Login, đăng nhập lại về Lịch sử đơn hàng, giỏ còn Nâu đá, rồi Login hiện toast hết hạn. Script đếm package release nên báo LoginActivity=0 cho app `.debug`; top chỉ cho thấy một Login, không có bằng chứng mở chồng hai Login. Nhiều phản hồi 401 đồng thời vẫn chưa stress test riêng.
 - **Ghi chú:** Không xoá giỏ; luồng interceptor 401 hiện vẫn giữ dữ liệu giỏ.
 
 ## Tạo GitHub issue (người phụ trách tự chạy)
