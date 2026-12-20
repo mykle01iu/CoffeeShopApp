@@ -49,11 +49,7 @@ public final class FontUtils {
     }
 
     public static Typeface italianno(Context context) {
-        try {
-            Typeface tf = ResourcesCompat.getFont(context, R.font.italianno_regular);
-            if (tf != null) return tf;
-        } catch (Exception ignored) { }
-        return Typeface.create(Typeface.SERIF, Typeface.ITALIC);
+        return Typeface.create("cursive", Typeface.NORMAL);
     }
 
     public static void applyInter(View view) {
