@@ -351,7 +351,7 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     private void openLoginForResult() {
-        Intent login = new Intent(this, LoginActivity.class);
+        Intent login = new Intent(this, com.coffeeshop.client.ui.auth.EmailLoginActivity.class);
         login.putExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, true);
         startActivityForResult(login, REQUEST_LOGIN);
     }

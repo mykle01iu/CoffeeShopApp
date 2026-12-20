@@ -1,6 +1,7 @@
 package com.coffeeshop.client.ui.auth;
 
 import android.app.Activity;
+import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -18,6 +19,9 @@ import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.RadioGroup;
+
+import java.util.Calendar;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.AuthRepository;
@@ -35,14 +39,19 @@ public class RegisterActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
-        SystemInsets.apply(this);
+        getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         FontUtils.applyInter(findViewById(android.R.id.content));
+        ((TextView) findViewById(R.id.registerBrandText)).setTypeface(FontUtils.italianno(this));
         ((TextView) findViewById(R.id.registerTitle)).setTypeface(FontUtils.lora(this, 600));
 
         EditText nameInput = findViewById(R.id.nameInput);
         EditText identifierInput = findViewById(R.id.registerEmailInput);
         EditText passwordInput = findViewById(R.id.registerPasswordInput);
         EditText confirmPasswordInput = findViewById(R.id.confirmPasswordInput);
+        EditText birthDateInput = findViewById(R.id.birthDateInput);
+        TextView birthDateError = findViewById(R.id.birthDateErrorText);
 
         TextView nameError = findViewById(R.id.nameErrorText);
         TextView emailError = findViewById(R.id.emailErrorText);
@@ -67,9 +76,18 @@ public class RegisterActivity extends Activity {
         addErrorClearingWatcher(passwordInput, passwordError);
         addErrorClearingWatcher(confirmPasswordInput, confirmPasswordError);
 
-        // Initial terms checkbox state lock
-        registerButton.setEnabled(false);
-        registerButton.setAlpha(0.5f);
+        String initialEmail = getIntent().getStringExtra(LocalAuthRepository.EXTRA_IDENTIFIER);
+        if (AuthValidation.isValidEmail(initialEmail)) identifierInput.setText(initialEmail.trim());
+        registerButton.setEnabled(true);
+        registerButton.setAlpha(1f);
+        birthDateInput.setOnClickListener(view -> {
+            Calendar limit = Calendar.getInstance(); limit.add(Calendar.YEAR, -13);
+            DatePickerDialog picker = new DatePickerDialog(this, (dialog, year, month, day) -> {
+                birthDateInput.setText(String.format(java.util.Locale.ROOT, "%02d/%02d/%04d", day, month + 1, year));
+                clearError(birthDateError);
+            }, limit.get(Calendar.YEAR), limit.get(Calendar.MONTH), limit.get(Calendar.DAY_OF_MONTH));
+            picker.getDatePicker().setMaxDate(limit.getTimeInMillis()); picker.show();
+        });
 
         termsCheckBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
             clearError(generalError);
@@ -101,12 +119,19 @@ public class RegisterActivity extends Activity {
             String identifier = identifierInput.getText().toString().trim();
             String password = passwordInput.getText().toString();
             String confirmPassword = confirmPasswordInput.getText().toString();
+            confirmPasswordInput.setText(password);
+            confirmPassword = password;
 
             clearError(nameError);
             clearError(emailError);
             clearError(passwordError);
             clearError(confirmPasswordError);
             clearError(generalError);
+            clearError(birthDateError);
+
+            if (birthDateInput.getText().toString().trim().isEmpty()) {
+                birthDateError.setText("Vui lòng chọn ngày sinh."); birthDateError.setVisibility(View.VISIBLE); birthDateInput.requestFocus(); return;
+            }
 
             AuthValidation.Error nameValidation = AuthValidation.validateName(name);
             if (nameValidation != null) {
@@ -155,6 +180,9 @@ public class RegisterActivity extends Activity {
                 public void onSuccess() {
                     if (!UiGuard.isAlive(RegisterActivity.this)) return;
                     registerInFlight = false;
+                    getSharedPreferences("moc_mien_local_profile", MODE_PRIVATE).edit()
+                            .putString("salutation", ((RadioGroup) findViewById(R.id.salutationGroup)).getCheckedRadioButtonId() == R.id.salutationChi ? "Chị" : "Anh")
+                            .putString("birth_date", birthDateInput.getText().toString()).apply();
                     if (getIntent().getBooleanExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, false)) {
                         setResult(RESULT_OK);
                         finish();
@@ -170,7 +198,15 @@ public class RegisterActivity extends Activity {
                 public void onError(String errorMessage) {
                     if (!UiGuard.isAlive(RegisterActivity.this)) return;
                     registerInFlight = false;
-                    if (getString(R.string.auth_email_exists).equals(errorMessage)) showErrorDirect(emailError, errorMessage);
+                    if (getString(R.string.auth_email_exists).equals(errorMessage)) {
+                        showErrorDirect(emailError, errorMessage);
+                        findViewById(R.id.existingEmailAction).setVisibility(View.VISIBLE);
+                        findViewById(R.id.existingEmailAction).setOnClickListener(v -> {
+                            Intent intent = new Intent(RegisterActivity.this, PasswordActivity.class).putExtra(LocalAuthRepository.EXTRA_IDENTIFIER, identifierInput.getText().toString().trim());
+                            if (getIntent().getBooleanExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, false)) intent.putExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, true);
+                            startActivity(intent);
+                        });
+                    }
                     else showErrorDirect(generalError, errorMessage);
                     registerButton.setEnabled(termsCheckBox.isChecked());
                     registerButton.setAlpha(termsCheckBox.isChecked() ? 1.0f : 0.5f);

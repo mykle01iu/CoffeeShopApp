@@ -20,7 +20,7 @@ import com.coffeeshop.client.data.AuthRepository;
 import com.coffeeshop.client.data.ProfileRepository;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.UserProfile;
-import com.coffeeshop.client.ui.auth.AuthChoiceActivity;
+import com.coffeeshop.client.ui.auth.EmailLoginActivity;
 import com.coffeeshop.client.ui.auth.LoginActivity;
 import com.coffeeshop.client.ui.auth.LocalAuthRepository;
 import com.coffeeshop.client.ui.common.FontUtils;
@@ -211,7 +211,7 @@ public class ProfileActivity extends AppCompatActivity {
                 .setMessage(R.string.profile_logout_message)
                 .setPositiveButton(R.string.profile_logout_confirm, (dialog, which) -> {
                     AuthRepository.logout(this);
-                    Intent intent = new Intent(this, AuthChoiceActivity.class);
+                    Intent intent = new Intent(this, EmailLoginActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
                     finish();
