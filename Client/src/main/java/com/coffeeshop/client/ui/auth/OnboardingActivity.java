@@ -146,7 +146,6 @@ public class OnboardingActivity extends Activity {
     private void finishOnboarding() {
         markOnboardingSeen();
         startActivity(new Intent(this, EmailLoginActivity.class));
-        finish();
     }
 
     private void openRegister() {
