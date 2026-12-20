@@ -20,7 +20,8 @@
 
     <ImageView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="310dp"
+        android:layout_gravity="bottom"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/deco_noel_overlay" />
