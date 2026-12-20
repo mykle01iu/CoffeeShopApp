@@ -174,4 +174,14 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">11sp</item>
     </style>
+
+    <style name="Theme.Mm.DatePickerSpinner" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/mm_tet_radio</item>
+        <item name="android:datePickerStyle">@style/Widget.Mm.DatePickerSpinner</item>
+    </style>
+
+    <style name="Widget.Mm.DatePickerSpinner" parent="android:Widget.Material.DatePicker">
+        <item name="android:datePickerMode">spinner</item>
+        <item name="android:calendarViewShown">false</item>
+    </style>
 </resources>

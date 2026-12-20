@@ -115,7 +115,7 @@ public class RegisterActivity extends Activity {
         birthDateInput.setOnClickListener(view -> {
             Calendar initial = Calendar.getInstance();
             initial.add(Calendar.YEAR, -18);
-            DatePickerDialog picker = new DatePickerDialog(this, (dialog, year, month, day) -> {
+            DatePickerDialog picker = new DatePickerDialog(this, R.style.Theme_Mm_DatePickerSpinner, (dialog, year, month, day) -> {
                 birthDateInput.setText(String.format(Locale.ROOT, "%02d/%02d/%04d", day, month + 1, year));
                 clearError(birthDateError);
                 refreshButton.run();
