@@ -8,10 +8,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="top"
-        android:layout_marginBottom="72dp"
+        android:layout_marginBottom="90dp"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:translationY="-52dp" />
+        android:translationY="-75dp" />
 
     <View
         android:layout_width="match_parent"
