@@ -17,7 +17,16 @@
         <item name="android:windowBackground">@color/coffee_cream</item>
     </style>
 
-    <style name="TextAppearance.Mm.Logo.Splash">
+    <style name="TextAppearance.Mm" parent="TextAppearance">
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+    </style>
+    <style name="TextAppearance.Mm.Logo" parent="TextAppearance.Mm">
+        <item name="android:fontFamily">@font/italianno_regular</item>
+        <item name="fontFamily">@font/italianno_regular</item>
+    </style>
+
+    <style name="TextAppearance.Mm.Logo.Splash" parent="TextAppearance.Mm.Logo">
         <item name="android:fontFamily">@font/italianno_regular</item>
         <item name="fontFamily">@font/italianno_regular</item>
         <item name="android:textSize">96sp</item>
@@ -25,19 +34,19 @@
         <item name="android:shadowColor">#40000000</item>
         <item name="android:shadowDx">0</item><item name="android:shadowDy">2</item><item name="android:shadowRadius">10</item>
     </style>
-    <style name="TextAppearance.Mm.Logo.Login">
+    <style name="TextAppearance.Mm.Logo.Login" parent="TextAppearance.Mm.Logo">
         <item name="android:fontFamily">@font/italianno_regular</item>
         <item name="fontFamily">@font/italianno_regular</item>
         <item name="android:textSize">60sp</item><item name="android:textColor">@color/mm_text</item>
     </style>
-    <style name="TextAppearance.Mm.Logo.Header">
+    <style name="TextAppearance.Mm.Logo.Header" parent="TextAppearance.Mm.Logo">
         <item name="android:fontFamily">@font/italianno_regular</item>
         <item name="fontFamily">@font/italianno_regular</item>
         <item name="android:textSize">56sp</item><item name="android:textColor">@color/mm_surface</item>
         <item name="android:shadowColor">#59000000</item>
         <item name="android:shadowDx">0</item><item name="android:shadowDy">2</item><item name="android:shadowRadius">10</item>
     </style>
-    <style name="TextAppearance.Mm.Logo.Home">
+    <style name="TextAppearance.Mm.Logo.Home" parent="TextAppearance.Mm.Logo">
         <item name="android:fontFamily">@font/italianno_regular</item>
         <item name="fontFamily">@font/italianno_regular</item>
         <item name="android:textSize">44sp</item><item name="android:textColor">@color/mm_accent_dark</item>
