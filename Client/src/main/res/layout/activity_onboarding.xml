@@ -1,5 +1,4 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_noel_gradient">
@@ -27,15 +26,6 @@
         android:scaleType="fitXY"
         android:src="@drawable/deco_noel_snowflakes" />
 
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="110dp"
-        android:layout_gravity="bottom"
-        android:layout_marginBottom="256dp"
-        android:contentDescription="@null"
-        android:scaleType="fitXY"
-        android:src="@drawable/deco_noel_garland" />
-
     <LinearLayout
         android:id="@+id/onboardingTopBar"
         android:layout_width="match_parent"
@@ -59,7 +49,7 @@
             android:paddingStart="4dp"
             android:paddingEnd="10dp"
             android:text="VI"
-            android:textColor="@color/mm_text"
+            android:textColor="@color/mm_noel_title"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -83,86 +73,95 @@
             android:textSize="14sp" />
     </LinearLayout>
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="18dp"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/onboardingGarland"
+            android:layout_width="match_parent"
+            android:layout_height="110dp"
+            android:layout_above="@id/onboardingBottomBlock"
+            android:layout_marginBottom="-18dp"
+            android:contentDescription="@null"
+            android:scaleType="fitXY"
+            android:src="@drawable/deco_noel_garland" />
 
         <LinearLayout
-            android:id="@+id/onboardingDots"
-            android:layout_width="wrap_content"
-            android:layout_height="5dp"
-            android:orientation="horizontal" />
-
-        <TextView
-            android:id="@+id/onboardingTag"
-            style="@style/TextAppearance.Mm.Tag"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="GIÁNG SINH · MỘC MIÊN"
-            android:textColor="@color/mm_noel_green" />
-
-        <TextView
-            android:id="@+id/onboardingTitle"
-            style="@style/TextAppearance.Mm.Title"
+            android:id="@+id/onboardingBottomBlock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="Đặt món nhanh chóng"
-            android:textColor="@color/mm_text" />
+            android:layout_alignParentBottom="true"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="24dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/onboardingDescription"
-            style="@style/TextAppearance.Mm.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:minHeight="46dp"
-            android:text="Đặt Mộc Miên mọi lúc, thưởng thức mọi nơi. Giao diện thân thiện, thao tác đơn giản, dễ dùng với mọi khách hàng."
-            android:textColor="@color/mm_text_2" />
-
-        <Button
-            android:id="@+id/onboardingLoginButton"
-            style="@style/Widget.Mm.Button.Primary"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_btn_noel"
-            android:text="ĐĂNG NHẬP"
-            android:textColor="@color/mm_surface" />
-
-        <LinearLayout
-            android:id="@+id/onboardingRegisterRow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingVertical="4dp">
+            <LinearLayout
+                android:id="@+id/onboardingDots"
+                android:layout_width="wrap_content"
+                android:layout_height="5dp"
+                android:orientation="horizontal" />
 
             <TextView
+                android:id="@+id/onboardingTag"
+                style="@style/TextAppearance.Mm.Tag"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Chưa có tài khoản? "
-                android:textColor="@color/mm_text_2"
-                android:textSize="13sp" />
+                android:layout_marginTop="14dp"
+                android:text="GIÁNG SINH · MỘC MIÊN"
+                android:textColor="@color/mm_noel_tag" />
 
             <TextView
-                android:id="@+id/onboardingRegister"
+                android:id="@+id/onboardingTitle"
+                style="@style/TextAppearance.Mm.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="Đặt món nhanh chóng"
+                android:textColor="@color/mm_noel_title"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/onboardingDescription"
+                style="@style/TextAppearance.Mm.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.4"
+                android:minHeight="44dp"
+                android:text="Đặt Mộc Miên mọi lúc, thưởng thức mọi nơi. Giao diện thân thiện, thao tác đơn giản, dễ dùng với mọi khách hàng."
+                android:textColor="@color/mm_noel_body" />
+
+            <Button
+                android:id="@+id/onboardingLoginButton"
+                style="@style/Widget.Mm.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_btn_noel"
+                android:letterSpacing="0.04"
+                android:text="ĐĂNG NHẬP"
+                android:textColor="@color/mm_surface" />
+
+            <TextView
+                android:id="@+id/tvRegisterLink"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Đăng ký"
-                android:textColor="@color/mm_noel_red"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="6dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingStart="12dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="12dp"
+                android:textSize="14sp" />
         </LinearLayout>
-    </LinearLayout>
+    </RelativeLayout>
 </FrameLayout>

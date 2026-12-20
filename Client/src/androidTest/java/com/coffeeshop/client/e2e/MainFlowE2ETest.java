@@ -42,6 +42,7 @@ import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.data.OptionsConfig;
 import com.coffeeshop.client.model.SelectedOptions;
 import com.coffeeshop.client.ui.auth.LoginActivity;
+import com.coffeeshop.client.ui.auth.OnboardingActivity;
 import com.coffeeshop.client.ui.home.CartActivity;
 import com.coffeeshop.client.ui.home.HomeActivity;
 import com.coffeeshop.client.ui.home.MenuActivity;
@@ -80,6 +81,15 @@ public final class MainFlowE2ETest {
         UiAutomation automation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
         automation.executeShellCommand("input keyevent KEYCODE_WAKEUP").close();
         automation.executeShellCommand("wm dismiss-keyguard").close();
+    }
+
+    @Test
+    public void testE2E00_onboardingRegisterLinkOpensEmptyRegister() {
+        try (ActivityScenario<OnboardingActivity> ignored = ActivityScenario.launch(OnboardingActivity.class)) {
+            onView(withId(R.id.tvRegisterLink)).perform(click());
+            waitForView(R.id.registerButton);
+            onView(withId(R.id.registerEmailInput)).check(matches(withText("")));
+        }
     }
 
     @Test

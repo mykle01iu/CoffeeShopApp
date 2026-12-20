@@ -1,1 +1,7 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#D23A2E" android:endColor="#A82720"/><corners android:radius="12dp"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:endColor="@color/mm_noel_btn_end"
+        android:startColor="@color/mm_noel_btn_start" />
+    <corners android:radius="12dp" />
+</shape>

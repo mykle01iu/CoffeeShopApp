@@ -1,1 +1,4 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="@color/mm_noel_red"/><corners android:radius="3dp"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/mm_noel_dot_active" />
+    <corners android:radius="3dp" />
+</shape>

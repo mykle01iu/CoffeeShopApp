@@ -17,6 +17,13 @@
     <color name="mm_noel_bg_bottom">#F7D9D3</color>
     <color name="mm_noel_red">#C8322A</color>
     <color name="mm_noel_green">#2E6B3E</color>
+    <color name="mm_noel_tag">#2E6B3E</color>
+    <color name="mm_noel_title">#2E211A</color>
+    <color name="mm_noel_body">#5C4B40</color>
+    <color name="mm_noel_btn_start">#D23A2E</color>
+    <color name="mm_noel_btn_end">#A82720</color>
+    <color name="mm_noel_link">#B8302A</color>
+    <color name="mm_noel_dot_active">#D23A2E</color>
     <color name="mm_beach_bg">#FBF7EF</color>
     <color name="mm_beach_sand_light">#FBF7EF</color>
     <color name="mm_beach_water">#3FB3C8</color>
