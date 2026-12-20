@@ -8,6 +8,8 @@
         android:layout_height="match_parent"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
+        android:scaleX="1.06"
+        android:scaleY="1.06"
         android:src="@drawable/bg_login" />
 
     <ImageView
