@@ -1,7 +1,6 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_mm_gradient">
     <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="centerCrop" android:src="@drawable/bg_splash" />
-    <View android:layout_width="match_parent" android:layout_height="260dp" android:layout_gravity="top" android:background="@drawable/bg_splash_overlay" />
-    <LinearLayout android:id="@+id/splashContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:layout_marginStart="28dp" android:layout_marginTop="70dp" android:orientation="vertical">
+    <LinearLayout android:id="@+id/splashContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:layout_marginStart="28dp" android:layout_marginTop="70dp" android:orientation="vertical" android:visibility="gone">
         <TextView android:id="@+id/splashBrandName" style="@style/TextAppearance.Mm.Logo.Splash" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="Mộc Miên" />
         <TextView android:id="@+id/splashTagline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="-4dp" android:fontWeight="500" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="4" android:text="Cà phê pha phin &amp; trà Việt" android:textColor="@color/mm_surface" android:textSize="14sp" />
     </LinearLayout>
