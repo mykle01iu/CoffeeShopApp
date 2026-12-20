@@ -22,6 +22,7 @@
         android:layout_width="match_parent"
         android:layout_height="310dp"
         android:layout_gravity="bottom"
+        android:layout_marginBottom="78dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/deco_noel_overlay" />
