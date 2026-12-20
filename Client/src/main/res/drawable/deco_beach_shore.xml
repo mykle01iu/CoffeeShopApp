@@ -5,7 +5,7 @@
     android:viewportWidth="390"
     android:viewportHeight="380">
 
-    <!-- Water band: mm_beach_water_start -> mm_beach_water_mid -> mm_beach_water_end -->
+    <!-- Water band: transparent -> turquoise -> aqua -->
     <path android:pathData="M0,0 H390 V135 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -21,14 +21,14 @@
         </aapt:attr>
     </path>
 
-    <!-- Sand: mm_beach_sand_1 -> mm_beach_sand_2 (30%) -> mm_beach_sand_3 (65%) -> mm_beach_sand_4 -->
-    <path android:pathData="M0,82 C70,74 130,90 195,82 C260,74 320,88 390,80 L390,380 L0,380 Z">
+    <!-- Sand from organic wave curve down to bottom -->
+    <path android:pathData="M0,76 C85,96 155,66 235,84 C300,98 345,74 390,68 L390,380 L0,380 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:endX="0"
                 android:endY="380"
                 android:startX="0"
-                android:startY="74"
+                android:startY="68"
                 android:type="linear">
                 <item android:color="#D6B98C" android:offset="0.0" />
                 <item android:color="#E6D2B0" android:offset="0.30" />
@@ -38,45 +38,47 @@
         </aapt:attr>
     </path>
 
-    <!-- Wide, misty, airbrushed sea foam without any hard lines -->
+    <!-- Soft feathered sea foam cloud along the wave -->
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-16,82 C70,74 130,90 195,82 C260,74 320,88 406,80"
-        android:strokeAlpha="0.10"
+        android:pathData="M-16,74 C85,96 155,66 235,84 C300,98 345,74 406,66"
+        android:strokeAlpha="0.12"
         android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="52" />
+        android:strokeWidth="48" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-16,82 C70,74 130,90 195,82 C260,74 320,88 406,80"
-        android:strokeAlpha="0.18"
+        android:pathData="M-16,74 C85,96 155,66 235,84 C300,98 345,74 406,66"
+        android:strokeAlpha="0.24"
         android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="36" />
+        android:strokeWidth="32" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-16,81 C70,73 130,89 195,81 C260,73 320,87 406,79"
-        android:strokeAlpha="0.32"
+        android:pathData="M-16,74 C85,96 155,66 235,84 C300,98 345,74 406,66"
+        android:strokeAlpha="0.45"
         android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="24" />
+        android:strokeWidth="20" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-16,81 C70,73 130,89 195,81 C260,73 320,87 406,79"
-        android:strokeAlpha="0.58"
+        android:pathData="M-16,74 C85,96 155,66 235,84 C300,98 345,74 406,66"
+        android:strokeAlpha="0.85"
         android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="14" />
+        android:strokeWidth="10" />
+
+    <!-- Organic uneven foam puffs along the crest -->
     <path
-        android:fillColor="@android:color/transparent"
-        android:pathData="M-16,80 C70,72 130,88 195,80 C260,72 320,86 406,78"
-        android:strokeAlpha="0.88"
-        android:strokeColor="#F5FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="7" />
+        android:fillColor="#F5FFFFFF"
+        android:fillAlpha="0.26"
+        android:pathData="M18,78 a28,9 0 1,0 56,0 a28,9 0 1,0 -56,0 M88,83 a34,10 0 1,0 68,0 a34,10 0 1,0 -68,0 M164,77 a30,9 0 1,0 60,0 a30,9 0 1,0 -60,0 M238,86 a32,10 0 1,0 64,0 a32,10 0 1,0 -64,0 M314,76 a34,9 0 1,0 68,0 a34,9 0 1,0 -68,0" />
+    <path
+        android:fillColor="#F5FFFFFF"
+        android:fillAlpha="0.45"
+        android:pathData="M42,80 a18,6 0 1,0 36,0 a18,6 0 1,0 -36,0 M122,80 a22,6 0 1,0 44,0 a22,6 0 1,0 -44,0 M196,79 a20,6 0 1,0 40,0 a20,6 0 1,0 -40,0 M274,84 a22,6 0 1,0 44,0 a22,6 0 1,0 -44,0 M342,72 a18,6 0 1,0 36,0 a18,6 0 1,0 -36,0" />
 </vector>
