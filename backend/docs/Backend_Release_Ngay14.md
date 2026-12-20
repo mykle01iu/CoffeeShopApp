@@ -9,8 +9,8 @@
 |---|---|---|
 | Maven clean verify | BUILD SUCCESS | Sau khi cấu hình MySQL local và JWT_SECRET; theo terminal người thực hiện |
 | GET /api/health | 200 PASS | Backend OK |
-| GET /api/products | 200 PASS | [] - chưa có sản phẩm |
-| GET /api/categories | 200 PASS | [] - chưa có danh mục |
+| GET /api/products | 200 PASS | [] tại thời điểm smoke ban đầu |
+| GET /api/categories | 200 PASS | [] tại thời điểm smoke ban đầu |
 | GET /api/orders/my không token | 401 PASS | Unauthorized |
 | GET /api/products/search?page=0&size=5 | 200 PASS | Phân trang hợp lệ |
 | GET /api/users/me không token | 401 PASS | Unauthorized |
@@ -19,13 +19,13 @@
 | GET /api/orders/my token sai | 401 PASS | Unauthorized |
 | POST /api/auth/login body rỗng | 400 PASS | Validation |
 | POST /api/orders không token | 401 PASS | Unauthorized |
-| MySQL Railway | PASS kết nối | MySQL 8.0.46; 6 bảng; users rỗng |
-| JWT USER/ADMIN thực | Chờ | Tài khoản demo chưa được tạo |
-| Dữ liệu menu + luồng đặt món | Chờ | Chưa có dữ liệu menu production |
-| Backup SQL production | Chưa xác nhận | Backup volume yêu cầu Pro; lần mysqldump cuối trả lỗi 1045, cần dump lại và tải về máy |
+| MySQL Railway | PASS kết nối | MySQL 8.0.46; 6 bảng; users rỗng trước QA |
+| JWT USER/ADMIN thực | PASS | Đăng ký, đăng nhập, profile và RBAC xác nhận USER/ADMIN; đã hạ quyền ADMIN demo |
+| Dữ liệu menu + luồng đặt món | PASS | Danh mục 5, sản phẩm 13, đơn 5; 70.000đ; COMPLETED |
+| Backup SQL production | PASS dump/checksum | Đã tải bản dump trước QA; restore cô lập chưa thực hiện |
 | Merge develop -> main + tag | Chờ | Sau QA và review nhóm |
 
-Smoke public/negative gồm 11/11 ca đạt, không thay thế kiểm thử nghiệp vụ. Backend production và mysql đều Online khi kiểm tra. Không khẳng định số lượng test Maven mới nếu chưa lưu log đầy đủ, chỉ xác nhận BUILD SUCCESS do người thực hiện báo cáo.
+Smoke public/negative 11/11; QA có xác thực 25/25 (gồm đăng ký); kiểm tra sau hạ quyền 2/2. Tổng cộng 38/38 ca API thực tế đạt. Backend production và mysql đều Online khi kiểm tra. Không khẳng định số lượng test Maven mới nếu chưa lưu log đầy đủ, chỉ xác nhận BUILD SUCCESS do người thực hiện báo cáo.
 
 ## 2. Kiến trúc triển khai
 
@@ -159,11 +159,14 @@ Nếu 1045: kiểm tra mật khẩu Railway đúng, không dùng mật khẩu lo
 - [x] Smoke public/negative (11/11).
 - [x] Kiểm tra kết nối và schema MySQL production.
 - [x] Chuẩn bị sơ đồ Entity/JPA, API, JWT, tài liệu bàn giao.
-- [ ] Backup đầy đủ có checksum, lưu ngoài repo; kiểm chứng restore.
-- [ ] Hai tài khoản demo USER/ADMIN có mật khẩu riêng; login 200, profile đúng role, USER admin API 403, ADMIN statistics 200.
-- [ ] Dữ liệu demo được nhóm đồng ý; test tạo order, lấy giá DB, lịch sử, chuyển trạng thái hợp lệ, từ chối thao tác trái quyền.
+- [x] Backup SQL trước QA có checksum, lưu ngoài repo.
+- [ ] Kiểm chứng restore trong MySQL cô lập.
+- [x] Hai tài khoản demo USER/ADMIN có mật khẩu riêng; login 200, profile đúng role, USER admin API 403, ADMIN statistics 200.
+- [x] Dữ liệu demo được nhóm đồng ý; test tạo order, lấy giá DB, lịch sử, chuyển trạng thái hợp lệ, từ chối thao tác trái quyền.
+- [x] Hạ quyền ADMIN demo; SQL xác nhận 2 USER; login lại role USER và API ADMIN trả 403.
 - [ ] Phối hợp xác nhận APK Client/Admin và API production đúng phiên bản.
-- [ ] PR backend/final-release -> develop, ít nhất một người review.
+- [x] Mở Draft PR #51 backend/final-release -> develop.
+- [ ] Ít nhất một người review và merge PR #51 sau khi các gate đạt.
 - [ ] Khi các gate đạt và nhóm duyệt: PR develop -> main; triển khai đúng commit, kiểm tra lại smoke, tạo annotated tag v1.0 và push tag, không ghi đè tag đã tồn tại.
 
 ## 8. Kịch bản vấn đáp 3-5 phút
@@ -173,3 +176,32 @@ Nếu 1045: kiểm tra mật khẩu Railway đúng, không dùng mật khẩu lo
 3. Demo đặt hàng, Admin đổi trạng thái, thống kê; giải thích giá từ DB và snapshot đơn.
 4. Trình bày ERD, 3 khóa ngoại, JPA; mở log BUILD SUCCESS và smoke report.
 5. Minh chứng backup, PR và tag khi hoàn thành thực tế.
+
+## 9. Minh chứng QA production ngày 20/12/2026
+
+Base URL: https://backend-production-25e0f37a.up.railway.app. Tất cả kết quả dưới đây từ request thật, không phải mock.
+
+| Ca | HTTP thực tế | Kết quả |
+|---|---|---|
+| Đăng ký USER và tài khoản ADMIN demo (ban đầu USER) | 200, 200 | PASS |
+| Login USER và ADMIN | 200, 200 | PASS |
+| Profile USER và ADMIN đúng role, không trả password | 200, 200 | PASS |
+| USER đọc đơn của mình | 200 | PASS |
+| USER truy cập statistics và danh sách user quản trị | 403, 403 | PASS |
+| ADMIN danh sách user, statistics, danh sách order | 200, 200, 200 | PASS |
+| USER tạo danh mục | 403 | PASS |
+| ADMIN tạo danh mục, sản phẩm | 201, 200 | PASS |
+| Public đọc sản phẩm mới | 200 | PASS |
+| Đơn số lượng 0 | 400 | PASS |
+| USER tạo đơn 2 x 35.000đ, tổng 70.000đ PENDING | 201 | PASS |
+| USER đọc đúng đơn vừa tạo | 200 | PASS |
+| USER đổi trạng thái đơn | 403 | PASS |
+| ADMIN chuyển PREPARING rồi COMPLETED | 200, 200 | PASS |
+| ADMIN chuyển COMPLETED về PENDING | 409 | PASS |
+| USER xem lịch sử đơn (ít nhất 3 dòng) | 200 | PASS |
+| ADMIN statistics sau khi tạo đơn | 200 | PASS |
+| Sau hạ quyền: login trả USER, statistics bị từ chối | 200, 403 | PASS |
+
+Dữ liệu demo được chủ dự án đồng ý tạo: category ID 5, product ID 13, order ID 5. Sau QA, UPDATE role chỉ tác động đúng 1 tài khoản demo; MySQL trả 2 USER và không có ADMIN. Mật khẩu và JWT không đưa vào Git. Dữ liệu demo và đơn COMPLETED vẫn tồn tại, cần loại khỏi thống kê thật nếu đưa vào kinh doanh.
+
+Backup trước khi thêm dữ liệu demo: coffee_shop_day14_20261220_102938.sql (7.423 byte), SHA-256: 374ab7682fa898ce9d08f000d2f17b72832449dd0b35304265bbb1e6e1ac0327. Đã tải ra ngoài container, đối chiếu checksum giống nhau, có 6 CREATE TABLE, 0 INSERT và marker hoàn tất dump; chưa kiểm thử restore. File không được commit. Không mua thêm gói Railway. PR #51 giữ Draft, chưa merge main, chưa tạo tag v1.0.
