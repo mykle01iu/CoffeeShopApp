@@ -5,6 +5,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -136,9 +137,12 @@ public class BirthdayWheelSheet extends BottomSheetDialogFragment {
         monthRecycler = view.findViewById(R.id.wheelMonthRecycler);
         yearRecycler = view.findViewById(R.id.wheelYearRecycler);
 
-        dayAdapter = new WheelAdapter(buildDayItems(selectedYear, selectedMonth));
-        WheelAdapter monthAdapter = new WheelAdapter(buildMonthItems());
-        WheelAdapter yearAdapter = new WheelAdapter(buildYearItems());
+        dayAdapter = new WheelAdapter(buildDayItems(selectedYear, selectedMonth), pos ->
+                dayRecycler.smoothScrollToPosition(pos));
+        WheelAdapter monthAdapter = new WheelAdapter(buildMonthItems(), pos ->
+                monthRecycler.smoothScrollToPosition(pos));
+        WheelAdapter yearAdapter = new WheelAdapter(buildYearItems(), pos ->
+                yearRecycler.smoothScrollToPosition(pos));
 
         dayLayout = setupWheel(dayRecycler, dayAdapter, idx -> {
             selectedDay = idx + 1;
@@ -180,6 +184,16 @@ public class BirthdayWheelSheet extends BottomSheetDialogFragment {
         rv.setAdapter(adapter);
         LinearSnapHelper snap = new LinearSnapHelper();
         snap.attachToRecyclerView(rv);
+
+        rv.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+            @Override
+            public boolean onInterceptTouchEvent(@NonNull RecyclerView recyclerView, @NonNull MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN || e.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                    recyclerView.getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                return false;
+            }
+        });
 
         rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
             private int lastCenter = -1;
@@ -336,9 +350,11 @@ public class BirthdayWheelSheet extends BottomSheetDialogFragment {
 
     private static final class WheelAdapter extends RecyclerView.Adapter<WheelAdapter.Holder> {
         private List<String> items;
+        private final IndexListener onClick;
 
-        WheelAdapter(List<String> items) {
+        WheelAdapter(List<String> items, IndexListener onClick) {
             this.items = items;
+            this.onClick = onClick;
         }
 
         void setItems(List<String> newItems) {
@@ -360,6 +376,12 @@ public class BirthdayWheelSheet extends BottomSheetDialogFragment {
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
             holder.text.setText(items.get(position));
+            holder.itemView.setOnClickListener(v -> {
+                int pos = holder.getBindingAdapterPosition();
+                if (pos >= 0 && onClick != null) {
+                    onClick.onSelected(pos);
+                }
+            });
         }
 
         @Override
