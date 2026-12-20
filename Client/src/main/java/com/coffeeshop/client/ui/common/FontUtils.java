@@ -43,7 +43,7 @@ public final class FontUtils {
         if (view instanceof TextView) {
             TextView textView = (TextView) view;
             int currentStyle = textView.getTypeface() == null ? Typeface.NORMAL : textView.getTypeface().getStyle();
-            int weight = (currentStyle & Typeface.BOLD) != 0 ? 600 : 400;
+            int weight = (currentStyle & Typeface.BOLD) != 0 ? 700 : 400;
             textView.setTypeface(inter(textView.getContext(), weight));
         }
         if (view instanceof ViewGroup) {
