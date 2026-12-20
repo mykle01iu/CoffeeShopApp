@@ -5,7 +5,8 @@
         <item name="colorOnPrimary">@color/coffee_cream</item>
         <item name="colorSecondary">@color/coffee_accent</item>
         <item name="colorOnSecondary">@color/coffee_cream</item>
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="colorAccent">@color/coffee_accent</item>
         <item name="android:colorAccent">@color/coffee_accent</item>
         <item name="android:statusBarColor">@color/coffee_cream</item>
@@ -15,6 +16,51 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">@color/coffee_cream</item>
     </style>
+
+    <style name="TextAppearance.Mm.Logo.Splash">
+        <item name="android:fontFamily">@font/italianno_regular</item>
+        <item name="fontFamily">@font/italianno_regular</item>
+        <item name="android:textSize">96sp</item>
+        <item name="android:textColor">@color/mm_surface</item>
+        <item name="android:shadowColor">#40000000</item>
+        <item name="android:shadowDx">0</item><item name="android:shadowDy">2</item><item name="android:shadowRadius">10</item>
+    </style>
+    <style name="TextAppearance.Mm.Logo.Login">
+        <item name="android:fontFamily">@font/italianno_regular</item>
+        <item name="fontFamily">@font/italianno_regular</item>
+        <item name="android:textSize">60sp</item><item name="android:textColor">@color/mm_text</item>
+    </style>
+    <style name="TextAppearance.Mm.Logo.Header">
+        <item name="android:fontFamily">@font/italianno_regular</item>
+        <item name="fontFamily">@font/italianno_regular</item>
+        <item name="android:textSize">56sp</item><item name="android:textColor">@color/mm_surface</item>
+        <item name="android:shadowColor">#59000000</item>
+        <item name="android:shadowDx">0</item><item name="android:shadowDy">2</item><item name="android:shadowRadius">10</item>
+    </style>
+    <style name="TextAppearance.Mm.Logo.Home">
+        <item name="android:fontFamily">@font/italianno_regular</item>
+        <item name="fontFamily">@font/italianno_regular</item>
+        <item name="android:textSize">44sp</item><item name="android:textColor">@color/mm_accent_dark</item>
+    </style>
+    <style name="TextAppearance.Mm.Tag">
+        <item name="android:fontFamily">@font/be_vietnam_pro</item><item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:textSize">11sp</item><item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item><item name="android:letterSpacing">0.1</item>
+    </style>
+    <style name="TextAppearance.Mm.Title">
+        <item name="android:fontFamily">@font/be_vietnam_pro</item><item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:textSize">22sp</item><item name="android:textColor">@color/mm_text</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Mm.Section" parent="TextAppearance.Mm.Title"><item name="android:textSize">18sp</item></style>
+    <style name="TextAppearance.Mm.Body">
+        <item name="android:fontFamily">@font/be_vietnam_pro</item><item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:textSize">14sp</item><item name="android:textColor">@color/mm_text_2</item><item name="android:lineSpacingMultiplier">1.55</item>
+    </style>
+    <style name="TextAppearance.Mm.Welcome" parent="TextAppearance.Mm.Body"><item name="android:textSize">15sp</item><item name="android:fontWeight">500</item></style>
+    <style name="TextAppearance.Mm.FieldLabel" parent="TextAppearance.Mm.Body"><item name="android:textSize">13sp</item><item name="android:fontWeight">600</item></style>
+    <style name="TextAppearance.Mm.Field" parent="TextAppearance.Mm.Body"><item name="android:textSize">15sp</item><item name="android:textColor">@color/mm_text</item></style>
+    <style name="TextAppearance.Mm.Button" parent="TextAppearance.Mm.Body"><item name="android:textSize">15sp</item><item name="android:textStyle">bold</item><item name="android:textAllCaps">true</item><item name="android:letterSpacing">0.05</item></style>
+    <style name="TextAppearance.Mm.Caption" parent="TextAppearance.Mm.Body"><item name="android:textSize">12sp</item></style>
 
     <style name="CategoryChip">
         <item name="android:layout_width">wrap_content</item>
@@ -76,6 +122,23 @@
         <item name="android:background">@drawable/bg_input</item>
         <item name="android:paddingStart">@dimen/space_4</item>
         <item name="android:paddingEnd">@dimen/space_4</item>
+    </style>
+    <style name="Widget.Mm.Input" parent="Widget.Coffee.Input">
+        <item name="android:layout_height">50dp</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textColor">@color/mm_text</item>
+        <item name="android:textColorHint">@color/mm_hint</item>
+    </style>
+    <style name="Widget.Mm.Button.Primary" parent="Widget.Coffee.Button.Primary">
+        <item name="android:layout_height">50dp</item>
+        <item name="android:background">@drawable/bg_primary_button</item>
+        <item name="android:elevation">4dp</item>
+        <item name="android:textColor">@color/mm_surface</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.05</item>
     </style>
     <style name="Widget.Coffee.Card">
         <item name="android:background">@drawable/bg_product_card</item>

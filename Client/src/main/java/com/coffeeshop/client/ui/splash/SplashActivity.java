@@ -3,8 +3,6 @@ package com.coffeeshop.client.ui.splash;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Typeface;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -49,10 +47,7 @@ public class SplashActivity extends Activity {
         FontUtils.applyInter(findViewById(android.R.id.content));
 
         TextView brandName = findViewById(R.id.splashBrandName);
-        Typeface serif = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-                ? Typeface.create(Typeface.create("serif", Typeface.NORMAL), 600, false)
-                : Typeface.create("serif", Typeface.BOLD);
-        brandName.setTypeface(serif);
+        brandName.setTypeface(FontUtils.italianno(this));
 
         // Tải danh mục + sản phẩm từ backend trong lúc hiển thị splash.
         CatalogStore.LoadCallback catalogCallback = new CatalogStore.LoadCallback() {
