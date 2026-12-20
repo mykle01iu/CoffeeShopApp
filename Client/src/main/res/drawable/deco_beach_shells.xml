@@ -1,4 +1,67 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="390dp" android:height="100dp" android:viewportWidth="390" android:viewportHeight="100">
-    <path android:fillColor="#CFE3F2" android:strokeColor="#7FA6CB" android:strokeWidth="2" android:pathData="M336,14 L342,28 L357,24 L350,38 L362,48 L346,49 L341,65 L334,51 L319,55 L326,41 L314,30 L330,30z" />
-    <path android:fillColor="#EBD9BD" android:strokeColor="#C9B18C" android:strokeWidth="1.5" android:pathData="M356,75 C360,60 380,60 386,75 C376,88 365,88 356,75z" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="390dp"
+    android:height="150dp"
+    android:viewportWidth="390"
+    android:viewportHeight="150">
+
+    <!-- Left side: small snail shell + smooth pebbles (x~30-55, y~64-82) -->
+    <path
+        android:fillColor="#D4C4AE"
+        android:pathData="M24,78 C24,73 32,71 36,75 C39,79 34,84 28,83 C24,82 24,80 24,78 Z" />
+    <path
+        android:fillColor="#C2B19B"
+        android:pathData="M44,82 C44,79 49,78 52,80 C54,82 51,86 47,85 C44,84 44,83 44,82 Z" />
+    <path
+        android:fillColor="#E8D5B7"
+        android:strokeColor="#C2A782"
+        android:strokeWidth="1.2"
+        android:pathData="M34,68 C34,61 44,60 47,65 C49,69 44,74 38,73 C35,72 34,70 34,68 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M38,67 C40,65 43,66 43,68 C43,70 40,71 39,69"
+        android:strokeColor="#B89B74"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.1" />
+
+    <!-- Right side: rounded light-blue Starfish (~44dp, rotated ~14 deg) at x~338, y~50 -->
+    <group
+        android:pivotX="338"
+        android:pivotY="50"
+        android:rotation="14">
+        <path
+            android:pathData="M338,28 C341,28 342,38 345,42 C349,43 359,40 360,44 C361,48 351,51 349,55 C351,59 356,68 352,70 C348,72 342,63 338,63 C334,63 328,72 324,70 C320,68 325,59 327,55 C325,51 315,48 316,44 C317,40 327,43 331,42 C334,38 335,28 338,28 Z"
+            android:strokeColor="#7FA6CB"
+            android:strokeLineJoin="round"
+            android:strokeWidth="1.6">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="355"
+                    android:endY="70"
+                    android:startX="322"
+                    android:startY="30"
+                    android:type="linear">
+                    <item android:color="#CFE3F2" android:offset="0.0" />
+                    <item android:color="#8FB4D6" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- Starfish center & arm dots -->
+        <path
+            android:fillColor="#EBF4FA"
+            android:pathData="M336.5,50 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 M337,42 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 M345,47 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 M342,57 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 M332,57 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 M329,47 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0" />
+    </group>
+
+    <!-- Cream scalloped seashell at x~366, y~82 -->
+    <path
+        android:fillColor="#F4E6D0"
+        android:strokeColor="#C9B18C"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.3"
+        android:pathData="M356,84 C358,73 374,73 377,84 C373,90 369,92 366.5,93 C364,92 360,90 356,84 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M366.5,92 L362,77 M366.5,92 L366.5,76 M366.5,92 L371,77"
+        android:strokeColor="#D5BE9A"
+        android:strokeWidth="1" />
 </vector>

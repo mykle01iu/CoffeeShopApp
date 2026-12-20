@@ -39,4 +39,19 @@ public final class SystemInsets {
         });
         root.requestApplyInsets();
     }
+
+    public static void applyTopMargin(View view) {
+        if (view == null || !(view.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams)) return;
+        int initialTop = ((android.view.ViewGroup.MarginLayoutParams) view.getLayoutParams()).topMargin;
+        view.setOnApplyWindowInsetsListener((v, insets) -> {
+            int top = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? insets.getInsets(WindowInsets.Type.statusBars()).top
+                    : insets.getSystemWindowInsetTop();
+            android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.topMargin = initialTop + top;
+            v.setLayoutParams(lp);
+            return insets;
+        });
+        view.requestApplyInsets();
+    }
 }

@@ -143,6 +143,7 @@
     <style name="Widget.Mm.Button.Primary" parent="Widget.Coffee.Button.Primary">
         <item name="android:layout_height">50dp</item>
         <item name="android:background">@drawable/bg_primary_button</item>
+        <item name="backgroundTint">@null</item>
         <item name="android:elevation">4dp</item>
         <item name="android:textColor">@color/mm_surface</item>
         <item name="android:textSize">15sp</item>

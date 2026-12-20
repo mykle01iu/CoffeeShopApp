@@ -1,7 +1,94 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="390dp" android:height="90dp" android:viewportWidth="390" android:viewportHeight="90">
-    <path android:fillColor="@android:color/transparent" android:pathData="M0,38 C65,64 120,12 195,40 C270,68 325,16 390,40" android:strokeColor="#2E5E3A" android:strokeWidth="7" />
-    <path android:fillColor="#3C7A4A" android:pathData="M55,43 l-14,-17 20,10z M84,39 l-5,22 15,-17z M300,40 l-12,-18 20,9z M329,35 l1,21 12,-18z" />
-    <path android:fillColor="#C8322A" android:pathData="M184,43a7,7 0,1 0,14 0a7,7 0,1 0,-14 0 M195,57a7,7 0,1 0,14 0a7,7 0,1 0,-14 0 M174,57a7,7 0,1 0,14 0a7,7 0,1 0,-14 0" />
-    <path android:fillColor="#D9A63A" android:pathData="M34,53a8,8 0,1 0,16 0a8,8 0,1 0,-16 0 M342,52a8,8 0,1 0,16 0a8,8 0,1 0,-16 0" />
-    <path android:fillColor="#FFD36B" android:pathData="M24,32a3,3 0,1 0,6 0a3,3 0,1 0,-6 0 M108,28a3,3 0,1 0,6 0a3,3 0,1 0,-6 0 M274,36a3,3 0,1 0,6 0a3,3 0,1 0,-6 0 M370,34a3,3 0,1 0,6 0a3,3 0,1 0,-6 0" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="110dp"
+    android:viewportWidth="390"
+    android:viewportHeight="110">
+
+    <!-- Pine needles along the wavy garland -->
+    <path
+        android:fillColor="#3C7A4A"
+        android:pathData="M14,42 L4,34 L18,37 Z M26,45 L20,58 L31,47 Z M44,50 L36,38 L49,45 Z M62,54 L56,66 L67,55 Z M80,52 L72,40 L85,48 Z M98,46 L94,58 L104,48 Z M116,40 L108,28 L121,36 Z M134,37 L130,49 L140,39 Z M152,38 L145,26 L157,34 Z M170,42 L166,54 L176,44 Z M222,52 L214,40 L227,48 Z M240,54 L236,66 L246,56 Z M258,52 L250,40 L263,48 Z M276,46 L272,58 L282,48 Z M294,40 L286,28 L299,36 Z M312,37 L308,49 L318,39 Z M330,38 L323,26 L335,34 Z M348,42 L344,54 L354,44 Z M366,46 L359,34 L371,42 Z M382,50 L377,62 L387,52 Z" />
+
+    <!-- Main wavy garland stem -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M-8,46 C58,64 126,28 195,46 C264,64 332,28 398,46"
+        android:strokeColor="#2E5E3A"
+        android:strokeLineCap="round"
+        android:strokeWidth="7" />
+
+    <!-- Glowing fairy lights: halo (7dp diameter = r3.5, 35% alpha) -->
+    <path
+        android:fillColor="#59FFD36B"
+        android:pathData="M20,41 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M132,33 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M258,47 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M370,39 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#59FF8A7A"
+        android:pathData="M48,48 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M160,36 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M286,40 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#599EE0A6"
+        android:pathData="M76,47 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M230,49 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M314,34 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#598CC8FF"
+        android:pathData="M104,40 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 M342,35 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+
+    <!-- Fairy lights: bright cores (2.6dp diameter = r1.3) -->
+    <path
+        android:fillColor="#FFD36B"
+        android:pathData="M22.2,41 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 M134.2,33 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 M260.2,47 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 M372.2,39 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0" />
+    <path
+        android:fillColor="#FF8A7A"
+        android:pathData="M50.2,48 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 M162.2,36 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 M288.2,40 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0" />
+    <path
+        android:fillColor="#9EE0A6"
+        android:pathData="M78.2,47 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 M232.2,49 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 M316.2,34 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0" />
+    <path
+        android:fillColor="#8CC8FF"
+        android:pathData="M106.2,40 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 M344.2,35 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0" />
+
+    <!-- Ornament hangers -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M34,53 V60 M96,49 V56 M148,40 V48 M244,54 V61 M296,42 V50 M356,42 V50"
+        android:strokeColor="#C9A24A"
+        android:strokeWidth="1.2" />
+
+    <!-- Gold caps for 6 ornaments -->
+    <path
+        android:fillColor="#C9A24A"
+        android:pathData="M31.5,58 H36.5 V62 H31.5 Z M93.5,54 H98.5 V58 H93.5 Z M145.5,46 H150.5 V50 H145.5 Z M241.5,59 H246.5 V63 H241.5 Z M293.5,48 H298.5 V52 H293.5 Z M353.5,48 H358.5 V52 H353.5 Z" />
+
+    <!-- 3 Red ornaments (16dp = r8) -->
+    <path
+        android:fillColor="#C8322A"
+        android:pathData="M26,69 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 M140,57 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 M288,59 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+
+    <!-- 3 Gold ornaments (16dp = r8) -->
+    <path
+        android:fillColor="#D9A63A"
+        android:pathData="M88,65 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 M236,70 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 M348,59 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+
+    <!-- Specular white highlights (60% alpha) on ornaments -->
+    <path
+        android:fillColor="#99FFFFFF"
+        android:pathData="M29.5,65.5 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M91.5,61.5 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M143.5,53.5 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M239.5,66.5 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M291.5,55.5 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M351.5,55.5 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+
+    <!-- Center Holly Sprig (x~206): 2 leaves + 3 red berries -->
+    <path
+        android:fillColor="#2F6B3E"
+        android:pathData="M196,46 C188,42 183,46 179,52 C184,53 185,57 183,61 C189,59 193,56 196,52 Z" />
+    <path
+        android:fillColor="#3A7D49"
+        android:pathData="M204,46 C212,42 218,46 222,52 C217,53 216,57 218,61 C212,59 208,56 204,52 Z" />
+    <path
+        android:fillColor="#C8322A"
+        android:pathData="M196,50 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#B8282A"
+        android:pathData="M202,54 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#D63B30"
+        android:pathData="M193,55 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#99FFFFFF"
+        android:pathData="M197.5,48.8 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 M203.5,52.8 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 M194.5,53.8 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0" />
 </vector>

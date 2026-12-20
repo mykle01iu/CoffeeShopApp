@@ -1,7 +1,83 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="390dp" android:height="100dp" android:viewportWidth="390" android:viewportHeight="100">
-    <path android:fillColor="@android:color/transparent" android:pathData="M-8,85 C80,70 100,16 190,26 C230,31 250,49 286,30" android:strokeColor="#6B3F2A" android:strokeWidth="5" />
-    <path android:fillColor="#F6A3B6" android:pathData="M45,55a8,8 0,1 0,8 0a8,8 0,1 0,-8 0 M92,36a8,8 0,1 0,8 0a8,8 0,1 0,-8 0 M150,26a8,8 0,1 0,8 0a8,8 0,1 0,-8 0 M211,34a8,8 0,1 0,8 0a8,8 0,1 0,-8 0 M260,40a8,8 0,1 0,8 0a8,8 0,1 0,-8 0" />
-    <path android:fillColor="#F2C14E" android:pathData="M49,55a2,2 0,1 0,4 0a2,2 0,1 0,-4 0 M96,36a2,2 0,1 0,4 0a2,2 0,1 0,-4 0 M154,26a2,2 0,1 0,4 0a2,2 0,1 0,-4 0 M215,34a2,2 0,1 0,4 0a2,2 0,1 0,-4 0 M264,40a2,2 0,1 0,4 0a2,2 0,1 0,-4 0" />
-    <path android:fillColor="#D2362B" android:strokeColor="#F2C14E" android:strokeWidth="2" android:pathData="M347,18 L368,18 L368,45 Q357,54 347,45z" />
-    <path android:fillColor="#F2C14E" android:pathData="M355,49 L360,49 L360,82 L355,82z M351,82 L364,82 L357,92z" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="110dp"
+    android:viewportWidth="390"
+    android:viewportHeight="110">
+
+    <!-- Main peach branch + 2 sub-branches -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M-8,92 C60,78 108,34 190,42 C228,46 254,56 286,40"
+        android:strokeColor="#6B3F2A"
+        android:strokeLineCap="round"
+        android:strokeWidth="5" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M78,60 C96,38 118,22 142,18 M174,40 C196,24 222,18 242,22"
+        android:strokeColor="#6B3F2A"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+
+    <!-- Small green buds/leaves -->
+    <path
+        android:fillColor="#4E7C44"
+        android:pathData="M142,18 C148,12 154,14 150,20 Z M242,22 C249,17 254,20 248,26 Z M286,40 C294,35 298,38 292,44 Z" />
+
+    <!-- 7 five-petal peach blossoms #F6A3B6 -->
+    <group android:translateX="44" android:translateY="68">
+        <path android:fillColor="#F6A3B6" android:pathData="M0,-9 C3,-9 4,-3 0,0 C-4,-3 -3,-9 0,-9 Z M8.5,-3 C10,0 5,4 0,0 C2,-4 6,-5 8.5,-3 Z M5.3,7.3 C3,9 -1,6 0,0 C4,1 7,4.5 5.3,7.3 Z M-5.3,7.3 C-7,4.5 -4,1 0,0 C1,6 -3,9 -5.3,7.3 Z M-8.5,-3 C-6,-5 -2,-4 0,0 C-5,4 -10,0 -8.5,-3 Z" />
+        <path android:fillColor="#F9D56E" android:pathData="M-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    </group>
+    <group android:translateX="92" android:translateY="46" android:scaleX="0.9" android:scaleY="0.9">
+        <path android:fillColor="#F6A3B6" android:pathData="M0,-9 C3,-9 4,-3 0,0 C-4,-3 -3,-9 0,-9 Z M8.5,-3 C10,0 5,4 0,0 C2,-4 6,-5 8.5,-3 Z M5.3,7.3 C3,9 -1,6 0,0 C4,1 7,4.5 5.3,7.3 Z M-5.3,7.3 C-7,4.5 -4,1 0,0 C1,6 -3,9 -5.3,7.3 Z M-8.5,-3 C-6,-5 -2,-4 0,0 C-5,4 -10,0 -8.5,-3 Z" />
+        <path android:fillColor="#F9D56E" android:pathData="M-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    </group>
+    <group android:translateX="128" android:translateY="22" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:fillColor="#F6A3B6" android:pathData="M0,-9 C3,-9 4,-3 0,0 C-4,-3 -3,-9 0,-9 Z M8.5,-3 C10,0 5,4 0,0 C2,-4 6,-5 8.5,-3 Z M5.3,7.3 C3,9 -1,6 0,0 C4,1 7,4.5 5.3,7.3 Z M-5.3,7.3 C-7,4.5 -4,1 0,0 C1,6 -3,9 -5.3,7.3 Z M-8.5,-3 C-6,-5 -2,-4 0,0 C-5,4 -10,0 -8.5,-3 Z" />
+        <path android:fillColor="#F9D56E" android:pathData="M-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    </group>
+    <group android:translateX="158" android:translateY="42" android:scaleX="1.05" android:scaleY="1.05">
+        <path android:fillColor="#F6A3B6" android:pathData="M0,-9 C3,-9 4,-3 0,0 C-4,-3 -3,-9 0,-9 Z M8.5,-3 C10,0 5,4 0,0 C2,-4 6,-5 8.5,-3 Z M5.3,7.3 C3,9 -1,6 0,0 C4,1 7,4.5 5.3,7.3 Z M-5.3,7.3 C-7,4.5 -4,1 0,0 C1,6 -3,9 -5.3,7.3 Z M-8.5,-3 C-6,-5 -2,-4 0,0 C-5,4 -10,0 -8.5,-3 Z" />
+        <path android:fillColor="#F9D56E" android:pathData="M-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    </group>
+    <group android:translateX="212" android:translateY="26" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:fillColor="#F6A3B6" android:pathData="M0,-9 C3,-9 4,-3 0,0 C-4,-3 -3,-9 0,-9 Z M8.5,-3 C10,0 5,4 0,0 C2,-4 6,-5 8.5,-3 Z M5.3,7.3 C3,9 -1,6 0,0 C4,1 7,4.5 5.3,7.3 Z M-5.3,7.3 C-7,4.5 -4,1 0,0 C1,6 -3,9 -5.3,7.3 Z M-8.5,-3 C-6,-5 -2,-4 0,0 C-5,4 -10,0 -8.5,-3 Z" />
+        <path android:fillColor="#F9D56E" android:pathData="M-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    </group>
+    <group android:translateX="226" android:translateY="48" android:scaleX="0.95" android:scaleY="0.95">
+        <path android:fillColor="#F6A3B6" android:pathData="M0,-9 C3,-9 4,-3 0,0 C-4,-3 -3,-9 0,-9 Z M8.5,-3 C10,0 5,4 0,0 C2,-4 6,-5 8.5,-3 Z M5.3,7.3 C3,9 -1,6 0,0 C4,1 7,4.5 5.3,7.3 Z M-5.3,7.3 C-7,4.5 -4,1 0,0 C1,6 -3,9 -5.3,7.3 Z M-8.5,-3 C-6,-5 -2,-4 0,0 C-5,4 -10,0 -8.5,-3 Z" />
+        <path android:fillColor="#F9D56E" android:pathData="M-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    </group>
+    <group android:translateX="268" android:translateY="46" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:fillColor="#F6A3B6" android:pathData="M0,-9 C3,-9 4,-3 0,0 C-4,-3 -3,-9 0,-9 Z M8.5,-3 C10,0 5,4 0,0 C2,-4 6,-5 8.5,-3 Z M5.3,7.3 C3,9 -1,6 0,0 C4,1 7,4.5 5.3,7.3 Z M-5.3,7.3 C-7,4.5 -4,1 0,0 C1,6 -3,9 -5.3,7.3 Z M-8.5,-3 C-6,-5 -2,-4 0,0 C-5,4 -10,0 -8.5,-3 Z" />
+        <path android:fillColor="#F9D56E" android:pathData="M-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    </group>
+
+    <!-- Red Tet lantern #D2362B with gold trim #F2C14E on right (x~356) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M356,0 V22"
+        android:strokeColor="#F2C14E"
+        android:strokeWidth="1.8" />
+    <path
+        android:fillColor="#D2362B"
+        android:strokeColor="#F2C14E"
+        android:strokeWidth="1.5"
+        android:pathData="M343,26 C338,34 338,48 344,54 H368 C374,48 374,34 369,26 Z" />
+    <!-- Lantern ribs & caps -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M351,26 C348,36 348,46 351,54 M361,26 C364,36 364,46 361,54"
+        android:strokeColor="#F2C14E"
+        android:strokeWidth="1.1" />
+    <path
+        android:fillColor="#F2C14E"
+        android:pathData="M348,22 H364 V26 H348 Z M349,54 H363 V58 H349 Z" />
+    <!-- Lantern tassel -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M356,58 V84 M353,60 L351,82 M359,60 L361,82"
+        android:strokeColor="#D2362B"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
 </vector>

@@ -1,14 +1,123 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_beach_gradient">
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="centerCrop" android:src="@drawable/bg_login" />
-    <ImageView android:layout_width="match_parent" android:layout_height="260dp" android:layout_gravity="bottom" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/deco_beach_shore" />
-    <ImageView android:layout_width="match_parent" android:layout_height="100dp" android:layout_gravity="bottom" android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/deco_beach_shells" />
-    <ImageButton android:id="@+id/emailBackButton" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="top|start" android:layout_marginStart="20dp" android:layout_marginTop="16dp" android:background="@drawable/bg_back_circle" android:contentDescription="@string/back_button_description" android:padding="10dp" android:src="@drawable/ic_arrow_back" android:tint="@color/mm_text" />
-    <TextView android:id="@+id/emailLanguage" android:layout_width="wrap_content" android:layout_height="32dp" android:layout_gravity="top|end" android:layout_marginTop="20dp" android:layout_marginEnd="20dp" android:background="@drawable/bg_language_pill" android:gravity="center" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="🇻🇳  VI" android:textColor="@color/mm_text" android:textSize="13sp" android:textStyle="bold" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:layout_marginBottom="28dp" android:gravity="center_horizontal" android:orientation="vertical">
-        <TextView android:id="@+id/emailWelcomeText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontWeight="500" android:text="Chào mừng bạn đến với" android:textColor="#6B5A45" android:textSize="15sp" />
-        <TextView android:id="@+id/emailBrandName" android:layout_width="wrap_content" android:layout_height="68dp" android:fontFamily="@font/italianno_regular" android:gravity="center" android:text="Mộc Miên" android:textColor="@color/mm_text" android:textSize="60sp" />
-        <EditText android:id="@+id/emailLoginInput" style="@style/Widget.Mm.Input" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp" android:background="@drawable/bg_input_beach" android:drawableStart="@drawable/ic_email" android:drawablePadding="10dp" android:hint="Nhập email" android:inputType="textEmailAddress|textNoSuggestions" android:singleLine="true" />
-        <TextView android:id="@+id/emailLoginError" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="@color/mm_error" android:textSize="12sp" android:visibility="gone" />
-        <Button android:id="@+id/emailContinueButton" style="@style/Widget.Mm.Button.Primary" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="12dp" android:background="@drawable/bg_btn_beach" android:enabled="false" android:text="ĐĂNG NHẬP" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_beach_gradient">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_login" />
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="340dp"
+        android:layout_gravity="bottom"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/deco_beach_shore" />
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="155dp"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/deco_beach_shells" />
+
+    <ImageButton
+        android:id="@+id/emailBackButton"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_back_circle"
+        android:contentDescription="@string/back_button_description"
+        android:elevation="2dp"
+        android:padding="10dp"
+        android:src="@drawable/ic_arrow_back"
+        android:tint="@color/mm_text" />
+
+    <TextView
+        android:id="@+id/emailLanguage"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="20dp"
+        android:background="@drawable/bg_language_pill"
+        android:drawableStart="@drawable/ic_flag_vi"
+        android:drawablePadding="6dp"
+        android:elevation="2dp"
+        android:gravity="center"
+        android:paddingStart="4dp"
+        android:paddingEnd="10dp"
+        android:text="VI"
+        android:textColor="@color/mm_text"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="28dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/emailWelcomeText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontWeight="500"
+            android:text="Chào mừng bạn đến với"
+            android:textColor="#6B5A45"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/emailBrandName"
+            style="@style/TextAppearance.Mm.Logo.Login"
+            android:layout_width="wrap_content"
+            android:layout_height="68dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="Mộc Miên" />
+
+        <EditText
+            android:id="@+id/emailLoginInput"
+            style="@style/Widget.Mm.Input"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_input_beach"
+            android:drawableStart="@drawable/ic_email"
+            android:drawablePadding="10dp"
+            android:hint="Nhập email"
+            android:inputType="textEmailAddress|textNoSuggestions"
+            android:singleLine="true" />
+
+        <TextView
+            android:id="@+id/emailLoginError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/mm_error"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/emailContinueButton"
+            style="@style/Widget.Mm.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_btn_beach"
+            android:enabled="false"
+            android:text="ĐĂNG NHẬP" />
     </LinearLayout>
 </FrameLayout>

@@ -48,7 +48,17 @@ public final class FontUtils {
         return result;
     }
 
+    private static Typeface italiannoCache;
+
     public static Typeface italianno(Context context) {
+        if (italiannoCache != null) return italiannoCache;
+        try {
+            Typeface loaded = ResourcesCompat.getFont(context, R.font.italianno_regular);
+            if (loaded != null) {
+                italiannoCache = loaded;
+                return loaded;
+            }
+        } catch (Exception ignored) { }
         return Typeface.create("cursive", Typeface.NORMAL);
     }
 

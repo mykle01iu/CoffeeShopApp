@@ -1,6 +1,73 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="390dp" android:height="220dp" android:viewportWidth="390" android:viewportHeight="220">
-    <path android:fillColor="#3FB3C8" android:pathData="M0,24 C60,4 90,48 150,27 C220,2 260,47 320,22 C350,10 370,16 390,5 L390,220 L0,220z" />
-    <path android:fillColor="#9ED8DA" android:pathData="M0,80 C60,60 90,104 150,83 C220,58 260,103 320,78 C350,66 370,72 390,61 L390,220 L0,220z" />
-    <path android:fillColor="#F1E6D2" android:pathData="M0,102 C60,82 90,126 150,105 C220,80 260,125 320,100 C350,88 370,94 390,83 L390,220 L0,220z" />
-    <path android:fillColor="@android:color/transparent" android:pathData="M0,90 C60,70 90,114 150,93 C220,68 260,113 320,88 C350,76 370,82 390,71" android:strokeColor="#F5FFFFFF" android:strokeWidth="5" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="390dp"
+    android:height="340dp"
+    android:viewportWidth="390"
+    android:viewportHeight="340">
+
+    <!-- Water band fading smoothly from transparent at top (y=0 -> ~505dp on screen) to turquoise -->
+    <path android:pathData="M0,0 H390 V135 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="0"
+                android:endY="135"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#003FB3C8" android:offset="0.0" />
+                <item android:color="#B35EC3CF" android:offset="0.42" />
+                <item android:color="#F29ED8DA" android:offset="0.88" />
+                <item android:color="#F29ED8DA" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Warm sand from organic wave edge (y~80 -> ~585dp on screen) to bottom -->
+    <path android:pathData="M0,82 C55,66 105,94 175,80 C245,65 310,92 390,74 L390,340 L0,340 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="0"
+                android:endY="340"
+                android:startX="0"
+                android:startY="74"
+                android:type="linear">
+                <item android:color="#D6B98C" android:offset="0.0" />
+                <item android:color="#E6D2B0" android:offset="0.30" />
+                <item android:color="#F1E6D2" android:offset="0.65" />
+                <item android:color="#FBF7EF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft translucent outer glow behind sea foam -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M-8,82 C55,66 105,94 175,80 C245,65 310,92 398,74"
+        android:strokeColor="#66FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="16" />
+
+    <!-- Main soft organic white sea foam (96% alpha, rounded) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M-8,80 C55,64 105,92 175,78 C245,63 310,90 398,72"
+        android:strokeColor="#F5FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="9" />
+
+    <!-- Organic foam puffs along the wave crest -->
+    <path
+        android:fillColor="#EBFFFFFF"
+        android:pathData="M18,76 a14,5 0 1,0 28,0 a14,5 0 1,0 -28,0 M76,82 a16,5 0 1,0 32,0 a16,5 0 1,0 -32,0 M146,79 a18,5.5 0 1,0 36,0 a18,5.5 0 1,0 -36,0 M220,73 a15,5 0 1,0 30,0 a15,5 0 1,0 -30,0 M294,81 a17,5 0 1,0 34,0 a17,5 0 1,0 -34,0 M352,75 a14,5 0 1,0 28,0 a14,5 0 1,0 -28,0" />
+
+    <!-- Secondary thin foam ripple just below (55% alpha, 3dp) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M-8,94 C60,79 112,106 182,91 C250,77 315,103 398,86"
+        android:strokeColor="#8CFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
 </vector>
