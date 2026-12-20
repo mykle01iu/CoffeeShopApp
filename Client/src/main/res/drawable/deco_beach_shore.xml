@@ -22,13 +22,13 @@
     </path>
 
     <!-- Sand: mm_beach_sand_1 -> mm_beach_sand_2 (30%) -> mm_beach_sand_3 (65%) -> mm_beach_sand_4 -->
-    <path android:pathData="M0,84 C65,70 120,94 195,82 C270,70 325,90 390,78 L390,380 L0,380 Z">
+    <path android:pathData="M0,82 C70,74 130,90 195,82 C260,74 320,88 390,80 L390,380 L0,380 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:endX="0"
                 android:endY="380"
                 android:startX="0"
-                android:startY="72"
+                android:startY="74"
                 android:type="linear">
                 <item android:color="#D6B98C" android:offset="0.0" />
                 <item android:color="#E6D2B0" android:offset="0.30" />
@@ -38,46 +38,45 @@
         </aapt:attr>
     </path>
 
-    <!-- Soft feathered sea foam: layered translucent strokes (#F5FFFFFF / mm_beach_foam) -->
+    <!-- Wide, misty, airbrushed sea foam without any hard lines -->
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-12,84 C65,70 120,94 195,82 C270,70 325,90 402,78"
-        android:strokeAlpha="0.16"
+        android:pathData="M-16,82 C70,74 130,90 195,82 C260,74 320,88 406,80"
+        android:strokeAlpha="0.10"
         android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="30" />
+        android:strokeWidth="52" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-12,83 C65,69 120,93 195,81 C270,69 325,89 402,77"
-        android:strokeAlpha="0.28"
+        android:pathData="M-16,82 C70,74 130,90 195,82 C260,74 320,88 406,80"
+        android:strokeAlpha="0.18"
         android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="20" />
+        android:strokeWidth="36" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-12,82 C65,68 120,92 195,80 C270,68 325,88 402,76"
-        android:strokeAlpha="0.50"
+        android:pathData="M-16,81 C70,73 130,89 195,81 C260,73 320,87 406,79"
+        android:strokeAlpha="0.32"
         android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="12" />
+        android:strokeWidth="24" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-12,81 C65,67 120,91 195,79 C270,67 325,87 402,75"
+        android:pathData="M-16,81 C70,73 130,89 195,81 C260,73 320,87 406,79"
+        android:strokeAlpha="0.58"
+        android:strokeColor="#F5FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="14" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M-16,80 C70,72 130,88 195,80 C260,72 320,86 406,78"
         android:strokeAlpha="0.88"
         android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="6" />
-
-    <!-- Secondary soft wave line (mm_beach_foam_line #8CFFFFFF, 3dp) -->
-    <path
-        android:fillColor="@android:color/transparent"
-        android:pathData="M-12,96 C65,82 120,106 195,94 C270,82 325,102 402,90"
-        android:strokeColor="#8CFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="3" />
+        android:strokeWidth="7" />
 </vector>
