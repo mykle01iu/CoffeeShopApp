@@ -33,11 +33,11 @@
         <path android:fillColor="#F2C14E" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
         <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
     </group>
-    <group android:translateX="22" android:translateY="240" android:rotation="56" android:scaleX="0.85" android:scaleY="0.85">
+    <group android:translateX="52" android:translateY="206" android:rotation="28" android:scaleX="0.82" android:scaleY="0.82">
         <path android:fillColor="#E8B04A" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
         <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
     </group>
-    <group android:translateX="368" android:translateY="246" android:rotation="-12" android:scaleX="0.9" android:scaleY="0.9">
+    <group android:translateX="368" android:translateY="202" android:rotation="-12" android:scaleX="0.85" android:scaleY="0.85">
         <path android:fillColor="#E3A23C" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
         <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
     </group>
