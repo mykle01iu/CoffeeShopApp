@@ -5,69 +5,67 @@
     android:viewportWidth="390"
     android:viewportHeight="340">
 
-    <!-- Water band fading smoothly from transparent at top (y=0 -> ~505dp on screen) to turquoise -->
-    <path android:pathData="M0,0 H390 V135 H0 Z">
+    <!-- Water band fading smoothly from transparent at top to soft turquoise -->
+    <path android:pathData="M0,0 H390 V130 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:endX="0"
-                android:endY="135"
+                android:endY="130"
                 android:startX="0"
                 android:startY="0"
                 android:type="linear">
                 <item android:color="#003FB3C8" android:offset="0.0" />
-                <item android:color="#B35EC3CF" android:offset="0.42" />
-                <item android:color="#F29ED8DA" android:offset="0.88" />
-                <item android:color="#F29ED8DA" android:offset="1.0" />
+                <item android:color="#995EC3CF" android:offset="0.45" />
+                <item android:color="#E69ED8DA" android:offset="0.88" />
+                <item android:color="#E69ED8DA" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Warm sand from organic wave edge (y~80 -> ~585dp on screen) to bottom -->
-    <path android:pathData="M0,82 C55,66 105,94 175,80 C245,65 310,92 390,74 L390,340 L0,340 Z">
+    <!-- Warm sand from wave edge down to bottom -->
+    <path android:pathData="M0,84 C65,70 120,94 195,82 C270,70 325,90 390,78 L390,340 L0,340 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:endX="0"
                 android:endY="340"
                 android:startX="0"
-                android:startY="74"
+                android:startY="72"
                 android:type="linear">
                 <item android:color="#D6B98C" android:offset="0.0" />
-                <item android:color="#E6D2B0" android:offset="0.30" />
-                <item android:color="#F1E6D2" android:offset="0.65" />
+                <item android:color="#E6D2B0" android:offset="0.28" />
+                <item android:color="#F1E6D2" android:offset="0.62" />
                 <item android:color="#FBF7EF" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Soft translucent outer glow behind sea foam -->
+    <!-- Soft feathered sea foam: layered translucent strokes for an airbrushed mist effect -->
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-8,82 C55,66 105,94 175,80 C245,65 310,92 398,74"
-        android:strokeColor="#66FFFFFF"
+        android:pathData="M-12,84 C65,70 120,94 195,82 C270,70 325,90 402,78"
+        android:strokeColor="#26FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="16" />
-
-    <!-- Main soft organic white sea foam (96% alpha, rounded) -->
+        android:strokeWidth="30" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-8,80 C55,64 105,92 175,78 C245,63 310,90 398,72"
-        android:strokeColor="#F5FFFFFF"
+        android:pathData="M-12,83 C65,69 120,93 195,81 C270,69 325,89 402,77"
+        android:strokeColor="#40FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="9" />
-
-    <!-- Organic foam puffs along the wave crest -->
-    <path
-        android:fillColor="#EBFFFFFF"
-        android:pathData="M18,76 a14,5 0 1,0 28,0 a14,5 0 1,0 -28,0 M76,82 a16,5 0 1,0 32,0 a16,5 0 1,0 -32,0 M146,79 a18,5.5 0 1,0 36,0 a18,5.5 0 1,0 -36,0 M220,73 a15,5 0 1,0 30,0 a15,5 0 1,0 -30,0 M294,81 a17,5 0 1,0 34,0 a17,5 0 1,0 -34,0 M352,75 a14,5 0 1,0 28,0 a14,5 0 1,0 -28,0" />
-
-    <!-- Secondary thin foam ripple just below (55% alpha, 3dp) -->
+        android:strokeWidth="20" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M-8,94 C60,79 112,106 182,91 C250,77 315,103 398,86"
-        android:strokeColor="#8CFFFFFF"
+        android:pathData="M-12,82 C65,68 120,92 195,80 C270,68 325,88 402,76"
+        android:strokeColor="#73FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="3" />
+        android:strokeWidth="12" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M-12,81 C65,67 120,91 195,79 C270,67 325,87 402,75"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6" />
 </vector>
