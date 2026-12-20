@@ -1,1 +1,7 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="270" android:startColor="#CF4634" android:endColor="#A92E22"/><corners android:radius="12dp"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:endColor="@color/mm_tet_btn_end"
+        android:startColor="@color/mm_tet_btn_start" />
+    <corners android:radius="12dp" />
+</shape>

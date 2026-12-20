@@ -1,17 +1,16 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="390dp"
-    android:height="480dp"
+    android:height="520dp"
     android:viewportWidth="390"
-    android:viewportHeight="480">
+    android:viewportHeight="520">
 
-    <!-- Falling peach blossom petals #F7A9B8 (alpha 40-80%) scattered across form -->
+    <!-- 7 falling peach petals (#F7A9B8, alpha 0.6-0.8) ONLY in margins / empty spaces -->
     <path
-        android:fillColor="#CCF7A9B8"
-        android:pathData="M332,36 C337,28 346,32 343,40 C341,47 333,44 332,36 Z M28,162 C33,154 42,158 39,166 C37,173 29,170 28,162 Z M354,286 C359,278 368,282 365,290 C363,297 355,294 354,286 Z" />
+        android:fillColor="#F7A9B8"
+        android:fillAlpha="0.72"
+        android:pathData="M328,16 C333,8 341,12 338,20 C336,27 329,24 328,16 Z M354,104 C359,96 367,100 364,108 C362,115 355,112 354,104 Z M10,192 C15,184 23,188 20,196 C18,203 11,200 10,192 Z" />
     <path
-        android:fillColor="#99F7A9B8"
-        android:pathData="M24,42 C29,35 37,39 34,46 C32,52 25,49 24,42 Z M284,114 C289,107 297,111 294,118 C292,124 285,121 284,114 Z M342,188 C347,181 355,185 352,192 C350,198 343,195 342,188 Z M52,328 C57,321 65,325 62,332 C60,338 53,335 52,328 Z M312,412 C317,405 325,409 322,416 C320,422 313,419 312,412 Z" />
-    <path
-        android:fillColor="#66F7A9B8"
-        android:pathData="M180,58 C184,52 191,55 189,61 C187,66 181,64 180,58 Z M120,236 C124,230 131,233 129,239 C127,244 121,242 120,236 Z M224,352 C228,346 235,349 233,355 C231,360 225,358 224,352 Z M32,438 C36,432 43,435 41,441 C39,446 33,444 32,438 Z" />
+        android:fillColor="#F7A9B8"
+        android:fillAlpha="0.62"
+        android:pathData="M242,88 C246,81 253,85 251,92 C249,98 243,95 242,88 Z M372,278 C376,271 383,275 381,282 C379,288 373,285 372,278 Z M12,354 C16,347 23,351 21,358 C19,364 13,361 12,354 Z M368,468 C372,461 379,465 377,472 C375,478 369,475 368,468 Z" />
 </vector>
