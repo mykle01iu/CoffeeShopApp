@@ -20,11 +20,10 @@
 
     <ImageView
         android:layout_width="match_parent"
-        android:layout_height="240dp"
-        android:layout_gravity="bottom"
+        android:layout_height="match_parent"
         android:contentDescription="@null"
         android:scaleType="fitXY"
-        android:src="@drawable/deco_noel_snowflakes" />
+        android:src="@drawable/deco_noel_overlay" />
 
     <LinearLayout
         android:id="@+id/onboardingTopBar"
@@ -76,16 +75,6 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-
-        <ImageView
-            android:id="@+id/onboardingGarland"
-            android:layout_width="match_parent"
-            android:layout_height="110dp"
-            android:layout_above="@id/onboardingBottomBlock"
-            android:layout_marginBottom="-18dp"
-            android:contentDescription="@null"
-            android:scaleType="fitXY"
-            android:src="@drawable/deco_noel_garland" />
 
         <LinearLayout
             android:id="@+id/onboardingBottomBlock"
