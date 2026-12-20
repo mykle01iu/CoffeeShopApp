@@ -2,6 +2,7 @@ package com.coffeeshop.client.ui.common;
 
 import android.content.Context;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -27,16 +28,32 @@ public final class FontUtils {
         int key = weight >= 700 ? 700 : weight >= 600 ? 600 : weight >= 500 ? 500 : 400;
         Typeface cached = BE_VIETNAM_CACHE.get(key);
         if (cached != null) return cached;
-        int resource = key == 700 ? R.font.be_vietnam_pro_bold
-                : key == 600 ? R.font.be_vietnam_pro_semibold
-                : key == 500 ? R.font.be_vietnam_pro_medium : R.font.be_vietnam_pro_regular;
-        Typeface result = ResourcesCompat.getFont(context, resource);
+        Typeface result = null;
+        try {
+            Typeface base = ResourcesCompat.getFont(context, R.font.be_vietnam_pro);
+            if (base != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    result = Typeface.create(base, key, false);
+                } else {
+                    int style = key >= 600 ? Typeface.BOLD : Typeface.NORMAL;
+                    result = Typeface.create(base, style);
+                }
+            }
+        } catch (Exception ignored) { }
+        if (result == null) {
+            int style = key >= 600 ? Typeface.BOLD : Typeface.NORMAL;
+            result = Typeface.create(Typeface.SANS_SERIF, style);
+        }
         BE_VIETNAM_CACHE.put(key, result);
         return result;
     }
 
     public static Typeface italianno(Context context) {
-        return ResourcesCompat.getFont(context, R.font.italianno_regular);
+        try {
+            Typeface tf = ResourcesCompat.getFont(context, R.font.italianno_regular);
+            if (tf != null) return tf;
+        } catch (Exception ignored) { }
+        return Typeface.create(Typeface.SERIF, Typeface.ITALIC);
     }
 
     public static void applyInter(View view) {
