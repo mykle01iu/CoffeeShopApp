@@ -43,6 +43,7 @@ import com.coffeeshop.client.data.OptionsConfig;
 import com.coffeeshop.client.model.SelectedOptions;
 import com.coffeeshop.client.ui.auth.LoginActivity;
 import com.coffeeshop.client.ui.auth.OnboardingActivity;
+import com.coffeeshop.client.ui.auth.RegisterActivity;
 import com.coffeeshop.client.ui.home.CartActivity;
 import com.coffeeshop.client.ui.home.HomeActivity;
 import com.coffeeshop.client.ui.home.MenuActivity;
@@ -89,6 +90,21 @@ public final class MainFlowE2ETest {
             onView(withId(R.id.tvRegisterLink)).perform(click());
             waitForView(R.id.registerButton);
             onView(withId(R.id.registerEmailInput)).check(matches(withText("")));
+        }
+    }
+
+    @Test
+    public void testE2E00B_registerBirthdayWheelSetsFormattedDate() {
+        try (ActivityScenario<RegisterActivity> ignored = ActivityScenario.launch(RegisterActivity.class)) {
+            onView(withId(R.id.birthDateInput)).perform(click());
+            waitForView(R.id.birthSheetDoneButton);
+            onView(withId(R.id.birthSheetDoneButton)).perform(click());
+            waitForView(R.id.birthDateInput);
+            onView(withId(R.id.birthDateInput)).check((view, noViewFoundException) -> {
+                if (noViewFoundException != null) throw noViewFoundException;
+                String text = ((TextView) view).getText().toString();
+                assertTrue("Expected dd/MM/yyyy, got: " + text, text.matches("\\d{2}/\\d{2}/\\d{4}"));
+            });
         }
     }
 

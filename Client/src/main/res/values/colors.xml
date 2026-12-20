@@ -84,6 +84,12 @@
     <color name="mm_tet_btn_text">#FFE6A8</color>
     <color name="mm_tet_logo">#FFFFFF</color>
     <color name="mm_tet_logo_shadow">#59000000</color>
+    <color name="mm_tet_scrim">#733C140C</color>
+    <color name="mm_tet_sheet_top">#FFF8F1</color>
+    <color name="mm_tet_sheet_bottom">#FCE6DA</color>
+    <color name="mm_tet_handle">#E2C2B2</color>
+    <color name="mm_tet_wheel_frame_bg">#FFFFFF</color>
+    <color name="mm_tet_wheel_frame_line">#E7A08F</color>
     <color name="mm_tet_red">#C8402F</color>
     <color name="mm_tet_gold">#FFE6A8</color>
     <color name="mm_hanoi_bg_top">#FBF1E2</color>
