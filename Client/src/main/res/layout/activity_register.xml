@@ -15,7 +15,8 @@
         android:layout_width="match_parent"
         android:layout_height="140dp"
         android:layout_gravity="top"
-        android:background="@drawable/bg_register_top_fade" />
+        android:background="@drawable/bg_register_top_fade"
+        android:visibility="gone" />
 
     <View
         android:layout_width="match_parent"
@@ -68,7 +69,8 @@
         android:shadowDy="2"
         android:shadowRadius="10"
         android:text="Mộc Miên"
-        android:textColor="@color/mm_tet_logo" />
+        android:textColor="@color/mm_tet_logo"
+        android:visibility="gone" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/registerScrollView"
