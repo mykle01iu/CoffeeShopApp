@@ -5,7 +5,7 @@
     android:viewportWidth="390"
     android:viewportHeight="380">
 
-    <!-- Water band fading smoothly from transparent at top to soft turquoise -->
+    <!-- Water band: mm_beach_water_start -> mm_beach_water_mid -> mm_beach_water_end -->
     <path android:pathData="M0,0 H390 V135 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -15,14 +15,13 @@
                 android:startY="0"
                 android:type="linear">
                 <item android:color="#003FB3C8" android:offset="0.0" />
-                <item android:color="#995EC3CF" android:offset="0.45" />
-                <item android:color="#E69ED8DA" android:offset="0.88" />
-                <item android:color="#E69ED8DA" android:offset="1.0" />
+                <item android:color="#B35EC3CF" android:offset="0.40" />
+                <item android:color="#F29ED8DA" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Rich warm-to-ivory sand gradient from wave edge down to bottom -->
+    <!-- Sand: mm_beach_sand_1 -> mm_beach_sand_2 (30%) -> mm_beach_sand_3 (65%) -> mm_beach_sand_4 -->
     <path android:pathData="M0,84 C65,70 120,94 195,82 C270,70 325,90 390,78 L390,380 L0,380 Z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -31,42 +30,54 @@
                 android:startX="0"
                 android:startY="72"
                 android:type="linear">
-                <item android:color="#C8AA7D" android:offset="0.0" />
-                <item android:color="#D6B98C" android:offset="0.18" />
-                <item android:color="#E6D2B0" android:offset="0.42" />
-                <item android:color="#F3E8D5" android:offset="0.72" />
-                <item android:color="#FCF9F3" android:offset="1.0" />
+                <item android:color="#D6B98C" android:offset="0.0" />
+                <item android:color="#E6D2B0" android:offset="0.30" />
+                <item android:color="#F1E6D2" android:offset="0.65" />
+                <item android:color="#FBF7EF" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Soft feathered sea foam: layered translucent strokes -->
+    <!-- Soft feathered sea foam: layered translucent strokes (#F5FFFFFF / mm_beach_foam) -->
     <path
         android:fillColor="@android:color/transparent"
         android:pathData="M-12,84 C65,70 120,94 195,82 C270,70 325,90 402,78"
-        android:strokeColor="#26FFFFFF"
+        android:strokeAlpha="0.16"
+        android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="30" />
     <path
         android:fillColor="@android:color/transparent"
         android:pathData="M-12,83 C65,69 120,93 195,81 C270,69 325,89 402,77"
-        android:strokeColor="#40FFFFFF"
+        android:strokeAlpha="0.28"
+        android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="20" />
     <path
         android:fillColor="@android:color/transparent"
         android:pathData="M-12,82 C65,68 120,92 195,80 C270,68 325,88 402,76"
-        android:strokeColor="#73FFFFFF"
+        android:strokeAlpha="0.50"
+        android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="12" />
     <path
         android:fillColor="@android:color/transparent"
         android:pathData="M-12,81 C65,67 120,91 195,79 C270,67 325,87 402,75"
-        android:strokeColor="#CCFFFFFF"
+        android:strokeAlpha="0.88"
+        android:strokeColor="#F5FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="6" />
+
+    <!-- Secondary soft wave line (mm_beach_foam_line #8CFFFFFF, 3dp) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M-12,96 C65,82 120,106 195,94 C270,82 325,102 402,90"
+        android:strokeColor="#8CFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
 </vector>

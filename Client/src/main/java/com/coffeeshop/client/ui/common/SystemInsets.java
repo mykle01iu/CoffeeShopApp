@@ -54,4 +54,23 @@ public final class SystemInsets {
         });
         view.requestApplyInsets();
     }
+
+    public static void applyBottomImeMargin(View view) {
+        if (view == null || !(view.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams)) return;
+        int initialBottom = ((android.view.ViewGroup.MarginLayoutParams) view.getLayoutParams()).bottomMargin;
+        view.setOnApplyWindowInsetsListener((v, insets) -> {
+            int bottom;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Insets ime = insets.getInsets(WindowInsets.Type.ime() | WindowInsets.Type.navigationBars());
+                bottom = ime.bottom;
+            } else {
+                bottom = insets.getSystemWindowInsetBottom();
+            }
+            android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.bottomMargin = initialBottom + bottom;
+            v.setLayoutParams(lp);
+            return insets;
+        });
+        view.requestApplyInsets();
+    }
 }
