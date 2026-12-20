@@ -4,6 +4,8 @@
     <string name="splash_motto">Chậm một nhịp. Đậm một hương.</string>
     <string name="splash_footer_reference">CÀ PHÊ MỘC • KHOẢNH KHẮC MIÊN MAN</string>
     <string name="app_name">Mộc Miên Coffee</string>
+    <string name="onboarding_no_account">Chưa có tài khoản?</string>
+    <string name="onboarding_register">Đăng ký</string>
     <string name="splash_tagline">Chậm một nhịp. Đậm một vị.</string>
     <string name="splash_brand_name">Mộc Miên</string>
     <string name="splash_eyebrow">ĐẬM VỊ TỰ NHIÊN</string>

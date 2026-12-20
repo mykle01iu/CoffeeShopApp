@@ -73,7 +73,7 @@ public class HomeActivity extends Activity {
         SystemInsets.apply(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
-        ((TextView) findViewById(R.id.homeBrandName)).setTypeface(FontUtils.lora(this, 600));
+        ((TextView) findViewById(R.id.homeBrandName)).setTypeface(FontUtils.italianno(this));
         ((TextView) findViewById(R.id.promoTitle)).setTypeface(FontUtils.lora(this, 600));
         ((TextView) findViewById(R.id.popularTitle)).setTypeface(FontUtils.lora(this, 600));
 

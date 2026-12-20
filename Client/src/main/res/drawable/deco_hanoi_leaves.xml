@@ -1,0 +1,44 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="320dp"
+    android:viewportWidth="390"
+    android:viewportHeight="320">
+
+    <!-- 9 falling autumn leaves (#E3A23C / #D9822B / #F2C14E / #E8B04A) with midrib #9C5A1E -->
+    <group android:translateX="36" android:translateY="24" android:rotation="-28" android:scaleX="0.95" android:scaleY="0.95">
+        <path android:fillColor="#E3A23C" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
+        <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
+    </group>
+    <group android:translateX="142" android:translateY="42" android:rotation="35" android:scaleX="0.75" android:scaleY="0.75">
+        <path android:fillColor="#F2C14E" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
+        <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
+    </group>
+    <group android:translateX="268" android:translateY="30" android:rotation="-18" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:fillColor="#D9822B" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
+        <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
+    </group>
+    <group android:translateX="348" android:translateY="64" android:rotation="48" android:scaleX="1.05" android:scaleY="1.05">
+        <path android:fillColor="#E8B04A" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
+        <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
+    </group>
+    <group android:translateX="368" android:translateY="112" android:rotation="-35" android:scaleX="0.7" android:scaleY="0.7">
+        <path android:fillColor="#E3A23C" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
+        <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
+    </group>
+    <group android:translateX="28" android:translateY="156" android:rotation="24" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:fillColor="#D9822B" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
+        <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
+    </group>
+    <group android:translateX="362" android:translateY="178" android:rotation="-22" android:scaleX="0.9" android:scaleY="0.9">
+        <path android:fillColor="#F2C14E" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
+        <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
+    </group>
+    <group android:translateX="52" android:translateY="206" android:rotation="28" android:scaleX="0.82" android:scaleY="0.82">
+        <path android:fillColor="#E8B04A" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
+        <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
+    </group>
+    <group android:translateX="368" android:translateY="202" android:rotation="-12" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:fillColor="#E3A23C" android:pathData="M0,-12 C6,-4 7,6 0,12 C-7,6 -6,-4 0,-12 Z" />
+        <path android:fillColor="@android:color/transparent" android:pathData="M0,-10 V11" android:strokeColor="#9C5A1E" android:strokeWidth="1.2" />
+    </group>
+</vector>

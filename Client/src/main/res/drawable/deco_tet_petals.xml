@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="520dp"
+    android:viewportWidth="390"
+    android:viewportHeight="520">
+
+    <!-- 7 falling peach petals (#F7A9B8, alpha 0.6-0.8) ONLY in margins / empty spaces -->
+    <path
+        android:fillColor="#F7A9B8"
+        android:fillAlpha="0.72"
+        android:pathData="M328,16 C333,8 341,12 338,20 C336,27 329,24 328,16 Z M354,104 C359,96 367,100 364,108 C362,115 355,112 354,104 Z M10,192 C15,184 23,188 20,196 C18,203 11,200 10,192 Z" />
+    <path
+        android:fillColor="#F7A9B8"
+        android:fillAlpha="0.62"
+        android:pathData="M242,88 C246,81 253,85 251,92 C249,98 243,95 242,88 Z M372,278 C376,271 383,275 381,282 C379,288 373,285 372,278 Z M12,354 C16,347 23,351 21,358 C19,364 13,361 12,354 Z M368,468 C372,461 379,465 377,472 C375,478 369,475 368,468 Z" />
+</vector>

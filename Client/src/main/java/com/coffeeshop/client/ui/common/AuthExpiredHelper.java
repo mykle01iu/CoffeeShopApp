@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.widget.Toast;
 
 import com.coffeeshop.client.data.session.SessionManager;
+import com.coffeeshop.client.ui.auth.EmailLoginActivity;
 import com.coffeeshop.client.ui.auth.LoginActivity;
 
 public final class AuthExpiredHelper {
@@ -15,7 +16,7 @@ public final class AuthExpiredHelper {
         loginLaunchPending = true;
         Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
         SessionManager.markExpired(activity, false);
-        Intent login = new Intent(activity, LoginActivity.class);
+        Intent login = new Intent(activity, EmailLoginActivity.class);
         login.putExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, true);
         activity.startActivityForResult(login, requestCode);
     }

@@ -75,6 +75,17 @@
             android:windowSoftInputMode="adjustResize"
             android:exported="false" />
         <activity
+            android:name=".ui.auth.EmailLoginActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
+        <activity
+            android:name=".ui.auth.PasswordActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
+        <activity
+            android:name=".ui.auth.OnboardingActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.auth.AuthChoiceActivity"
             android:exported="false" />
         <activity

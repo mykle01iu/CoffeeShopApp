@@ -1,0 +1,7 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/mm_tet_wheel_frame_bg" />
+    <stroke
+        android:width="1.5dp"
+        android:color="@color/mm_tet_wheel_frame_line" />
+    <corners android:radius="12dp" />
+</shape>

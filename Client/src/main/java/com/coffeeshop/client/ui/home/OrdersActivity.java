@@ -82,7 +82,7 @@ public class OrdersActivity extends Activity {
         swipeRefresh.setOnRefreshListener(this::loadOrders);
         filterBar = (View) chipAll.getParent().getParent();
         findViewById(R.id.ordersLoginButton).setOnClickListener(v -> {
-            Intent login = new Intent(this, LoginActivity.class);
+            Intent login = new Intent(this, com.coffeeshop.client.ui.auth.EmailLoginActivity.class);
             login.putExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, true);
             startActivityForResult(login, REQUEST_LOGIN);
         });
