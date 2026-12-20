@@ -5,7 +5,7 @@
 
     <ImageView
         android:layout_width="match_parent"
-        android:layout_height="300dp"
+        android:layout_height="335dp"
         android:layout_gravity="top"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
@@ -19,16 +19,16 @@
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="95dp"
+        android:layout_height="100dp"
         android:layout_gravity="top"
-        android:layout_marginTop="235dp"
+        android:layout_marginTop="260dp"
         android:background="@drawable/bg_register_bottom_fade" />
 
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="115dp"
         android:layout_gravity="top"
-        android:layout_marginTop="205dp"
+        android:layout_marginTop="235dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/deco_tet_branch" />
@@ -36,7 +36,7 @@
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="300dp"
+        android:layout_marginTop="330dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/deco_tet_petals" />
@@ -74,7 +74,7 @@
         android:id="@+id/registerScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="296dp"
+        android:layout_marginTop="328dp"
         android:clipToPadding="false"
         android:fillViewport="true"
         android:overScrollMode="never">
