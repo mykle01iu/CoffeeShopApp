@@ -1,10 +1,10 @@
 package com.coffeeshop.client.ui.auth;
 
 import android.app.Activity;
-import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -17,6 +17,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.NumberPicker;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -30,6 +31,7 @@ import com.coffeeshop.client.ui.common.Snack;
 import com.coffeeshop.client.ui.common.SystemInsets;
 import com.coffeeshop.client.ui.common.UiGuard;
 import com.coffeeshop.client.ui.home.HomeActivity;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Calendar;
@@ -112,17 +114,7 @@ public class RegisterActivity extends Activity {
         addErrorClearingWatcher(passwordInput, passwordError, refreshButton);
         addErrorClearingWatcher(confirmPasswordInput, confirmPasswordError, refreshButton);
 
-        birthDateInput.setOnClickListener(view -> {
-            Calendar initial = Calendar.getInstance();
-            initial.add(Calendar.YEAR, -18);
-            DatePickerDialog picker = new DatePickerDialog(this, R.style.Theme_Mm_DatePickerSpinner, (dialog, year, month, day) -> {
-                birthDateInput.setText(String.format(Locale.ROOT, "%02d/%02d/%04d", day, month + 1, year));
-                clearError(birthDateError);
-                refreshButton.run();
-            }, initial.get(Calendar.YEAR), initial.get(Calendar.MONTH), initial.get(Calendar.DAY_OF_MONTH));
-            picker.getDatePicker().setMaxDate(System.currentTimeMillis());
-            picker.show();
-        });
+        birthDateInput.setOnClickListener(view -> showBirthDateWheelSheet(birthDateInput, birthDateError, refreshButton));
 
         setupPasswordToggle(passwordInput, passwordVisibilityButton);
         setupPasswordToggle(confirmPasswordInput, confirmPasswordVisibilityButton);
@@ -238,6 +230,105 @@ public class RegisterActivity extends Activity {
                 }
             });
         });
+    }
+
+    private void showBirthDateWheelSheet(EditText birthDateInput, TextView birthDateError, Runnable refreshButton) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = getLayoutInflater().inflate(R.layout.bottom_sheet_birth_date, null);
+        dialog.setContentView(sheet);
+        if (sheet.getParent() instanceof View) {
+            ((View) sheet.getParent()).setBackgroundColor(Color.TRANSPARENT);
+        }
+
+        ((TextView) sheet.findViewById(R.id.birthSheetTitle)).setTypeface(FontUtils.beVietnamPro(this, 700));
+        ((TextView) sheet.findViewById(R.id.birthSheetSubtitle)).setTypeface(FontUtils.beVietnamPro(this, 400));
+        Button doneButton = sheet.findViewById(R.id.birthSheetDoneButton);
+        doneButton.setTypeface(FontUtils.beVietnamPro(this, 700));
+
+        NumberPicker dayPicker = sheet.findViewById(R.id.birthDayPicker);
+        NumberPicker monthPicker = sheet.findViewById(R.id.birthMonthPicker);
+        NumberPicker yearPicker = sheet.findViewById(R.id.birthYearPicker);
+
+        Calendar today = Calendar.getInstance();
+        int maxYear = today.get(Calendar.YEAR);
+        int minYear = 1930;
+
+        yearPicker.setMinValue(minYear);
+        yearPicker.setMaxValue(maxYear);
+        yearPicker.setWrapSelectorWheel(false);
+
+        String[] monthLabels = new String[12];
+        for (int i = 0; i < 12; i++) {
+            monthLabels[i] = "Tháng " + (i + 1);
+        }
+        monthPicker.setMinValue(1);
+        monthPicker.setMaxValue(12);
+        monthPicker.setDisplayedValues(monthLabels);
+
+        int initYear = maxYear - 18;
+        int initMonth = today.get(Calendar.MONTH) + 1;
+        int initDay = today.get(Calendar.DAY_OF_MONTH);
+        String existing = birthDateInput.getText().toString().trim();
+        if (existing.matches("\\d{2}/\\d{2}/\\d{4}")) {
+            String[] parts = existing.split("/");
+            initDay = Integer.parseInt(parts[0]);
+            initMonth = Integer.parseInt(parts[1]);
+            initYear = Math.max(minYear, Math.min(maxYear, Integer.parseInt(parts[2])));
+        }
+
+        yearPicker.setValue(initYear);
+        monthPicker.setValue(initMonth);
+        dayPicker.setMinValue(1);
+        dayPicker.setMaxValue(daysInMonth(initYear, initMonth));
+        dayPicker.setValue(Math.min(initDay, dayPicker.getMaxValue()));
+
+        hidePickerDividers(dayPicker);
+        hidePickerDividers(monthPicker);
+        hidePickerDividers(yearPicker);
+
+        Runnable clampFutureAndDays = () -> {
+            int y = yearPicker.getValue();
+            int m = monthPicker.getValue();
+            if (y == maxYear && m > today.get(Calendar.MONTH) + 1) {
+                m = today.get(Calendar.MONTH) + 1;
+                monthPicker.setValue(m);
+            }
+            int maxD = daysInMonth(y, m);
+            if (y == maxYear && m == today.get(Calendar.MONTH) + 1) {
+                maxD = Math.min(maxD, today.get(Calendar.DAY_OF_MONTH));
+            }
+            int prevDay = dayPicker.getValue();
+            dayPicker.setMaxValue(maxD);
+            if (prevDay > maxD) dayPicker.setValue(maxD);
+        };
+
+        yearPicker.setOnValueChangedListener((p, o, n) -> clampFutureAndDays.run());
+        monthPicker.setOnValueChangedListener((p, o, n) -> clampFutureAndDays.run());
+
+        doneButton.setOnClickListener(v -> {
+            clampFutureAndDays.run();
+            birthDateInput.setText(String.format(Locale.ROOT, "%02d/%02d/%04d",
+                    dayPicker.getValue(), monthPicker.getValue(), yearPicker.getValue()));
+            clearError(birthDateError);
+            refreshButton.run();
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    private static int daysInMonth(int year, int month1Based) {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.YEAR, year);
+        cal.set(Calendar.MONTH, month1Based - 1);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        return cal.getActualMaximum(Calendar.DAY_OF_MONTH);
+    }
+
+    private static void hidePickerDividers(NumberPicker picker) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            picker.setSelectionDividerHeight(0);
+        }
     }
 
     private static boolean isValidPassword(String password) {
