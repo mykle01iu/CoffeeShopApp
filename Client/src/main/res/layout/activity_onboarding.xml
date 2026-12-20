@@ -31,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="110dp"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="238dp"
+        android:layout_marginBottom="256dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/deco_noel_garland" />
@@ -89,7 +89,7 @@
         android:layout_gravity="bottom"
         android:layout_marginStart="20dp"
         android:layout_marginEnd="20dp"
-        android:layout_marginBottom="28dp"
+        android:layout_marginBottom="18dp"
         android:gravity="center_horizontal"
         android:orientation="vertical">
 
@@ -134,9 +134,35 @@
             style="@style/Widget.Mm.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_btn_noel"
             android:text="ĐĂNG NHẬP"
             android:textColor="@color/mm_surface" />
+
+        <LinearLayout
+            android:id="@+id/onboardingRegisterRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Chưa có tài khoản? "
+                android:textColor="@color/mm_text_2"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/onboardingRegister"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Đăng ký"
+                android:textColor="@color/mm_noel_red"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>
