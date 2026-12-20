@@ -34,6 +34,10 @@ public class OnboardingActivity extends Activity {
         SystemInsets.applyTopMargin(findViewById(R.id.onboardingTopBar));
         FontUtils.applyInter(findViewById(android.R.id.content));
         title=findViewById(R.id.onboardingTitle); description=findViewById(R.id.onboardingDescription); dots=findViewById(R.id.onboardingDots); pager=findViewById(R.id.onboardingPager);
+        title.setTypeface(FontUtils.beVietnamPro(this, 700));
+        ((TextView) findViewById(R.id.onboardingTag)).setTypeface(FontUtils.beVietnamPro(this, 700));
+        ((TextView) findViewById(R.id.onboardingSkip)).setTypeface(FontUtils.beVietnamPro(this, 600));
+        ((TextView) findViewById(R.id.onboardingLoginButton)).setTypeface(FontUtils.beVietnamPro(this, 700));
         LinearLayoutManager manager=new LinearLayoutManager(this,RecyclerView.HORIZONTAL,false); pager.setLayoutManager(manager); pager.setAdapter(new ImageAdapter()); new PagerSnapHelper().attachToRecyclerView(pager);
         pager.addOnScrollListener(new RecyclerView.OnScrollListener(){@Override public void onScrollStateChanged(RecyclerView r,int s){if(s==RecyclerView.SCROLL_STATE_IDLE){int p=manager.findFirstVisibleItemPosition();if(p>=0)showPage(p);}}});
         findViewById(R.id.onboardingLanguage).setOnClickListener(v->Toast.makeText(this,"Sắp có tiếng Anh",Toast.LENGTH_SHORT).show());

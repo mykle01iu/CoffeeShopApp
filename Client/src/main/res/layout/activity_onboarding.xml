@@ -7,15 +7,15 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/onboardingPager"
         android:layout_width="match_parent"
-        android:layout_height="696dp"
+        android:layout_height="match_parent"
         android:layout_gravity="top"
+        android:layout_marginBottom="120dp"
         android:clipToPadding="false"
-        android:overScrollMode="never"
-        android:translationY="-70dp" />
+        android:overScrollMode="never" />
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="381dp"
+        android:layout_height="430dp"
         android:layout_gravity="bottom"
         android:background="@drawable/bg_onboarding_fade" />
 
@@ -30,8 +30,8 @@
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="110dp"
-        android:layout_gravity="top"
-        android:layout_marginTop="530dp"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="252dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/deco_noel_garland" />

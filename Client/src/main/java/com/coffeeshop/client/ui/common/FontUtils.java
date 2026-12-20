@@ -30,11 +30,15 @@ public final class FontUtils {
         if (cached != null) return cached;
         Typeface result = null;
         try {
-            Typeface base = ResourcesCompat.getFont(context, R.font.be_vietnam_pro);
-            if (base != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    result = Typeface.create(base, key, false);
-                } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                Typeface varBase = ResourcesCompat.getFont(context, R.font.be_vietnam_pro_regular);
+                if (varBase != null) {
+                    result = Typeface.create(varBase, key, false);
+                }
+            }
+            if (result == null) {
+                Typeface base = ResourcesCompat.getFont(context, R.font.be_vietnam_pro);
+                if (base != null) {
                     int style = key >= 600 ? Typeface.BOLD : Typeface.NORMAL;
                     result = Typeface.create(base, style);
                 }
