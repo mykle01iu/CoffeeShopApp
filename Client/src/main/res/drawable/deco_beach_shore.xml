@@ -1,16 +1,16 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="390dp"
-    android:height="340dp"
+    android:height="380dp"
     android:viewportWidth="390"
-    android:viewportHeight="340">
+    android:viewportHeight="380">
 
     <!-- Water band fading smoothly from transparent at top to soft turquoise -->
-    <path android:pathData="M0,0 H390 V130 H0 Z">
+    <path android:pathData="M0,0 H390 V135 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:endX="0"
-                android:endY="130"
+                android:endY="135"
                 android:startX="0"
                 android:startY="0"
                 android:type="linear">
@@ -22,24 +22,25 @@
         </aapt:attr>
     </path>
 
-    <!-- Warm sand from wave edge down to bottom -->
-    <path android:pathData="M0,84 C65,70 120,94 195,82 C270,70 325,90 390,78 L390,340 L0,340 Z">
+    <!-- Rich warm-to-ivory sand gradient from wave edge down to bottom -->
+    <path android:pathData="M0,84 C65,70 120,94 195,82 C270,70 325,90 390,78 L390,380 L0,380 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:endX="0"
-                android:endY="340"
+                android:endY="380"
                 android:startX="0"
                 android:startY="72"
                 android:type="linear">
-                <item android:color="#D6B98C" android:offset="0.0" />
-                <item android:color="#E6D2B0" android:offset="0.28" />
-                <item android:color="#F1E6D2" android:offset="0.62" />
-                <item android:color="#FBF7EF" android:offset="1.0" />
+                <item android:color="#C8AA7D" android:offset="0.0" />
+                <item android:color="#D6B98C" android:offset="0.18" />
+                <item android:color="#E6D2B0" android:offset="0.42" />
+                <item android:color="#F3E8D5" android:offset="0.72" />
+                <item android:color="#FCF9F3" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Soft feathered sea foam: layered translucent strokes for an airbrushed mist effect -->
+    <!-- Soft feathered sea foam: layered translucent strokes -->
     <path
         android:fillColor="@android:color/transparent"
         android:pathData="M-12,84 C65,70 120,94 195,82 C270,70 325,90 402,78"
