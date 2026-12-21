@@ -27,8 +27,8 @@ public final class VoucherRepository {
     private static final List<Voucher> MOCK_VOUCHERS = new ArrayList<>();
 
     static {
-        MOCK_VOUCHERS.add(new Voucher("GIAM20", "Giảm 20% đơn đầu tiên", "Áp dụng cho đơn hàng đầu tiên", "HSD 30/11/2026", R.drawable.ic_favorite_border, VoucherStatus.ACTIVE, VoucherType.PERCENT, 20, 0, 30000, true, null));
-        MOCK_VOUCHERS.add(new Voucher("FREESHIP", "Miễn phí giao hàng", "Cho đơn từ 50.000đ", "HSD 15/12/2026", R.drawable.ic_nav_cup, VoucherStatus.ACTIVE, VoucherType.FREESHIP, 0, 50000, null, false, null));
+        MOCK_VOUCHERS.add(new Voucher("GIAM20", "Giáng Sinh ấm – giảm 20%", "Tối đa 30.000đ · Cold Brew & Syphon", "HSD 25/12/2026", R.drawable.ic_favorite_border, VoucherStatus.ACTIVE, VoucherType.PERCENT, 20, 0, 30000, false, null));
+        MOCK_VOUCHERS.add(new Voucher("FREESHIP", "Miễn phí giao hàng", "Đơn từ 99.000đ · Giao tận nơi", "HSD 31/12/2026", R.drawable.ic_nav_cup, VoucherStatus.ACTIVE, VoucherType.FREESHIP, 0, 99000, null, false, null));
         MOCK_VOUCHERS.add(new Voucher("VOUCHER20K", "Giảm 20.000đ", "Đổi từ 50 điểm tích lũy", "Đã dùng 03/11/2026", R.drawable.ic_orders, VoucherStatus.USED, VoucherType.FIXED, 20000, 0, null, false, "03/11/2026"));
         MOCK_VOUCHERS.add(new Voucher("WELCOME7", "Giảm 7.000đ", "Quà chào mừng thành viên", "Hết hạn 31/10/2026", R.drawable.ic_splash_cup, VoucherStatus.EXPIRED, VoucherType.FIXED, 7000, 0, null, false, null));
     }
@@ -98,7 +98,7 @@ public final class VoucherRepository {
         if ("FREESHIP".equals(code) || d.kind == VoucherVisual.Kind.FREESHIP) {
             type = VoucherType.FREESHIP;
             value = 0;
-            minOrder = 50000;
+            minOrder = 99000;
         } else if ("GIAM20".equals(code)) {
             type = VoucherType.PERCENT;
             value = 20;

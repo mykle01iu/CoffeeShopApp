@@ -116,6 +116,14 @@ public class DealsFragment extends Fragment {
     }
 
     @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) {
+            render();
+        }
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
         render();

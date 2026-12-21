@@ -114,6 +114,16 @@ public class HomeFragment extends Fragment {
     }
 
     @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) {
+            updateGreetingAndUser();
+            updateAddressText();
+            updateHeaderCounts();
+        }
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
         updateGreetingAndUser();
