@@ -146,7 +146,7 @@ public class HomeFragment extends Fragment {
         final int padH = dp(20);
         final int padTop = dp(8);
         final int padBottom = dp(6);
-        final int artBaseTop = dp(84);
+        final int artBaseTop = dp(66);
         final int baseScrollBottom = dp(110);
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
