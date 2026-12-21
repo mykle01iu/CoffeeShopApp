@@ -99,7 +99,7 @@ public class OnboardingActivity extends Activity {
 
         findViewById(R.id.onboardingLanguage).setOnClickListener(
                 v -> Toast.makeText(this, "Sắp có tiếng Anh", Toast.LENGTH_SHORT).show());
-        findViewById(R.id.onboardingSkip).setOnClickListener(v -> finishOnboarding());
+        findViewById(R.id.onboardingSkip).setOnClickListener(v -> showMenuPreview());
         findViewById(R.id.onboardingLoginButton).setOnClickListener(v -> finishOnboarding());
         showPage(0);
     }
@@ -137,6 +137,25 @@ public class OnboardingActivity extends Activity {
             d.setBackgroundResource(i == p ? R.drawable.bg_onboarding_dot_active : R.drawable.bg_onboarding_dot);
             dots.addView(d);
         }
+    }
+
+    private void showMenuPreview() {
+        Dialog dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_menu_preview);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+        }
+        ((TextView) dialog.findViewById(R.id.menuPreviewTitle)).setTypeface(FontUtils.beVietnamPro(this, 600));
+        ((TextView) dialog.findViewById(R.id.menuPreviewLoginButton)).setTypeface(FontUtils.beVietnamPro(this, 700));
+        dialog.findViewById(R.id.menuPreviewClose).setOnClickListener(v -> dialog.dismiss());
+        dialog.findViewById(R.id.menuPreviewLoginButton).setOnClickListener(v -> {
+            dialog.dismiss();
+            finishOnboarding();
+        });
+        dialog.show();
     }
 
     private void markOnboardingSeen() {
