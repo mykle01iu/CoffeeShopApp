@@ -20,7 +20,7 @@
             android:id="@+id/homeHeaderContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#F5ECD8">
+            android:background="#F7E2C4">
 
             <FrameLayout
                 android:id="@+id/homeHeaderArt"
@@ -48,7 +48,7 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="18dp"
+                    android:layout_height="24dp"
                     android:layout_gravity="top"
                     android:background="@drawable/bg_home_header_top_fade" />
             </FrameLayout>
