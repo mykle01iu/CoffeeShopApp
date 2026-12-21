@@ -137,15 +137,12 @@
     <color name="mm_home_name">#8B2E22</color>
     <color name="mm_home_tag">#2E6B3E</color>
     <color name="mm_home_price">#8B2E22</color>
-    <color name="mm_home_accent">#A82720</color>
-    <color name="mm_home_plus_bg">#F6E0D4</color>
+    <color name="mm_home_plus_bg">#FDECEE</color>
     <color name="mm_home_card">#FFFFFF</color>
     <color name="mm_home_img_bg_1">#FFF6EC</color>
     <color name="mm_home_img_bg_2">#F3E2CF</color>
     <color name="mm_home_cat_text">#2E211A</color>
     <color name="mm_home_nav_inactive">#8A7A6C</color>
-    <color name="mm_home_btn_start">#D23A2E</color>
-    <color name="mm_home_btn_end">#A82720</color>
     <color name="mm_home_dot_inactive">#E3CBBE</color>
     <color name="mm_home_placeholder">#E9D9C8</color>
     <color name="mm_home_delivery_icon_bg">#FCE3D6</color>
@@ -155,13 +152,15 @@
     <color name="mm_home_popup_scrim">#99000000</color>
     <color name="mm_home_popup_dot_inactive">#80FFFFFF</color>
 
-    <!-- Đặt hàng & Giỏ hàng S4 Đỏ hồng mận -->
-    <color name="mm_order_grad_start">#E8646C</color>
-    <color name="mm_order_grad_end">#B83A46</color>
-    <color name="mm_order_soft_start">#FDECEE</color>
-    <color name="mm_order_soft_end">#F6C6CB</color>
-    <color name="mm_order_accent">#B83A46</color>
-    <color name="mm_order_shadow">#47B83A46</color>
+    <!-- S5 Đỏ rượu mềm (dùng chung Trang chủ, Đặt hàng, Giỏ hàng, Nav) -->
+    <color name="mm_red_grad_start">#D9505A</color>
+    <color name="mm_red_grad_end">#A12F3B</color>
+    <color name="mm_red_accent">#A12F3B</color>
+    <color name="mm_red_soft_start">#FDECEE</color>
+    <color name="mm_red_soft_end">#F3C2C7</color>
+    <color name="mm_red_shadow">#47A12F3B</color>
+
+    <!-- Đặt hàng & Giỏ hàng -->
     <color name="mm_order_price">#8B2E22</color>
     <color name="mm_order_bg_1">#FBF5EE</color>
     <color name="mm_order_bg_2">#F5E8DA</color>

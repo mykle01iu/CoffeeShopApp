@@ -22,8 +22,7 @@
         <FrameLayout
             android:layout_width="92dp"
             android:layout_height="92dp"
-            android:background="@drawable/bg_home_drink_img_round"
-            android:padding="6dp">
+            android:background="@color/mm_order_card">
 
             <ImageView
                 android:id="@+id/orderDrinkImage"
@@ -31,7 +30,7 @@
                 android:layout_height="match_parent"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
-                android:scaleType="fitCenter"
+                android:scaleType="centerCrop"
                 tools:src="@drawable/mm_o_long_sua" />
         </FrameLayout>
 
@@ -99,11 +98,11 @@
                     android:id="@+id/orderDrinkAddBtn"
                     android:layout_width="28dp"
                     android:layout_height="28dp"
-                    android:background="@drawable/bg_mm_soft_oval"
+                    android:background="@drawable/bg_red_soft_oval"
                     android:contentDescription="@string/options_add_description"
                     android:gravity="center"
                     android:text="+"
-                    android:textColor="@color/mm_order_accent"
+                    android:textColor="@color/mm_red_accent"
                     android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>

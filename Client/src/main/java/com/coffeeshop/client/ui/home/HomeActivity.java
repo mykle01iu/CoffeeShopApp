@@ -32,10 +32,8 @@ public class HomeActivity extends AppCompatActivity {
     private boolean showingOrder = false;
     private int bottomNavFullHeightPx = 0;
 
-    private View navHomeIconBg;
     private ImageView navHomeIcon;
     private TextView navHomeLabel;
-    private View navMenuIconBg;
     private ImageView navMenuIcon;
     private TextView navMenuLabel;
 
@@ -50,10 +48,8 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
-        navHomeIconBg = findViewById(R.id.navHomeIconBg);
         navHomeIcon = findViewById(R.id.navHomeIcon);
         navHomeLabel = findViewById(R.id.navHomeLabel);
-        navMenuIconBg = findViewById(R.id.navMenuIconBg);
         navMenuIcon = findViewById(R.id.navMenuIcon);
         navMenuLabel = findViewById(R.id.navMenuLabel);
 
@@ -125,7 +121,7 @@ public class HomeActivity extends AppCompatActivity {
         View bottomNavBar = findViewById(R.id.homeBottomNavBar);
         View qrBtn = findViewById(R.id.homeQrButton);
         final int baseNavHeight = dp(72);
-        final int baseQrBottom = dp(44);
+        final int baseQrBottom = dp(38);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -159,18 +155,16 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void updateNavSelection(boolean orderActive) {
-        int activeColor = ContextCompat.getColor(this, R.color.mm_order_accent);
+        int activeColor = ContextCompat.getColor(this, R.color.mm_red_accent);
         int inactiveColor = ContextCompat.getColor(this, R.color.mm_order_body);
 
-        navHomeIconBg.setBackgroundResource(orderActive ? 0 : R.drawable.bg_mm_nav_pill);
-        navHomeIcon.setColorFilter(orderActive ? inactiveColor : activeColor);
+        navHomeIcon.setImageResource(orderActive ? R.drawable.ic_nav_home_line : R.drawable.ic_nav_home_active);
         navHomeLabel.setTextColor(orderActive ? inactiveColor : activeColor);
-        navHomeLabel.setTypeface(FontUtils.beVietnamPro(this, orderActive ? 400 : 700));
+        navHomeLabel.setTypeface(FontUtils.beVietnamPro(this, orderActive ? 500 : 700));
 
-        navMenuIconBg.setBackgroundResource(orderActive ? R.drawable.bg_mm_nav_pill : 0);
-        navMenuIcon.setColorFilter(orderActive ? activeColor : inactiveColor);
+        navMenuIcon.setImageResource(orderActive ? R.drawable.ic_nav_cup_active : R.drawable.ic_nav_cup_line);
         navMenuLabel.setTextColor(orderActive ? activeColor : inactiveColor);
-        navMenuLabel.setTypeface(FontUtils.beVietnamPro(this, orderActive ? 700 : 400));
+        navMenuLabel.setTypeface(FontUtils.beVietnamPro(this, orderActive ? 700 : 500));
     }
 
     private int dp(int value) {

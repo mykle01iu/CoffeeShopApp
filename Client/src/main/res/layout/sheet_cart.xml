@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -99,7 +99,7 @@
                 android:paddingTop="6dp"
                 android:paddingBottom="10dp"
                 android:text="@string/cart_sheet_add_more"
-                android:textColor="@color/mm_order_accent"
+                android:textColor="@color/mm_red_accent"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -150,7 +150,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:textColor="@color/mm_order_accent"
+            android:textColor="@color/mm_red_accent"
             android:textSize="20sp"
             android:textStyle="bold"
             tools:text="109.000đ" />
@@ -159,7 +159,7 @@
             android:id="@+id/cartSheetCheckoutBtn"
             android:layout_width="170dp"
             android:layout_height="48dp"
-            android:background="@drawable/bg_mm_grad_round"
+            android:background="@drawable/bg_red_grad_round"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"

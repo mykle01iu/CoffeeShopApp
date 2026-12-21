@@ -58,7 +58,7 @@ public class OrderChipAdapter extends RecyclerView.Adapter<OrderChipAdapter.Hold
         boolean active = position == selectedIndex;
         holder.text.setText(cat.displayName);
         holder.text.setTypeface(FontUtils.beVietnamPro(ctx, active ? 700 : 600));
-        holder.text.setBackgroundResource(active ? R.drawable.bg_mm_grad_round : R.drawable.bg_mm_order_chip);
+        holder.text.setBackgroundResource(active ? R.drawable.bg_red_grad_round : R.drawable.bg_mm_order_chip);
         holder.text.setTextColor(ContextCompat.getColor(ctx, active ? R.color.mm_order_card : R.color.mm_order_text));
         holder.text.setElevation(active ? 6f : 0f);
         holder.text.setOnClickListener(v -> {

@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- 3d. BOTTOM NAV DÙNG CHUNG (S4 Đỏ hồng mận) -->
+    <!-- 4. BOTTOM NAV LIỀN KHỐI (S5 Đỏ rượu mềm) -->
     <FrameLayout
         android:id="@+id/homeBottomNavContainer"
         android:layout_width="match_parent"
@@ -42,29 +42,20 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <FrameLayout
-                    android:id="@+id/navHomeIconBg"
-                    android:layout_width="44dp"
-                    android:layout_height="30dp"
-                    android:background="@drawable/bg_mm_order_hint">
-
-                    <ImageView
-                        android:id="@+id/navHomeIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        app:srcCompat="@drawable/ic_nav_home_line"
-                        app:tint="@color/mm_order_accent" />
-                </FrameLayout>
+                <ImageView
+                    android:id="@+id/navHomeIcon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:contentDescription="@null"
+                    app:srcCompat="@drawable/ic_nav_home_active" />
 
                 <TextView
                     android:id="@+id/navHomeLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="4dp"
                     android:text="@string/home_nav_home"
-                    android:textColor="@color/mm_order_accent"
+                    android:textColor="@color/mm_red_accent"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -79,26 +70,18 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <FrameLayout
-                    android:id="@+id/navMenuIconBg"
-                    android:layout_width="44dp"
-                    android:layout_height="30dp">
-
-                    <ImageView
-                        android:id="@+id/navMenuIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        app:srcCompat="@drawable/ic_nav_cup_line"
-                        app:tint="@color/mm_order_body" />
-                </FrameLayout>
+                <ImageView
+                    android:id="@+id/navMenuIcon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:contentDescription="@null"
+                    app:srcCompat="@drawable/ic_nav_cup_line" />
 
                 <TextView
                     android:id="@+id/navMenuLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="4dp"
                     android:text="@string/home_nav_order"
                     android:textColor="@color/mm_order_body"
                     android:textSize="12sp" />
@@ -119,23 +102,16 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="30dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        app:srcCompat="@drawable/ic_nav_voucher_line"
-                        app:tint="@color/mm_order_body" />
-                </FrameLayout>
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:contentDescription="@null"
+                    app:srcCompat="@drawable/ic_nav_voucher_line" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="4dp"
                     android:text="@string/home_nav_voucher"
                     android:textColor="@color/mm_order_body"
                     android:textSize="12sp" />
@@ -151,23 +127,16 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="30dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        app:srcCompat="@drawable/ic_nav_more_line"
-                        app:tint="@color/mm_order_body" />
-                </FrameLayout>
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:contentDescription="@null"
+                    app:srcCompat="@drawable/ic_nav_more_line" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="4dp"
                     android:text="@string/home_nav_more"
                     android:textColor="@color/mm_order_body"
                     android:textSize="12sp" />
@@ -179,7 +148,7 @@
             android:layout_width="62dp"
             android:layout_height="62dp"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="44dp"
+            android:layout_marginBottom="38dp"
             android:background="@drawable/bg_mm_qr_btn"
             android:contentDescription="@string/home_coming_soon"
             android:elevation="10dp"
