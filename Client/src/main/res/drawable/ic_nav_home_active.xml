@@ -5,16 +5,16 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F3C2C7"
+        android:fillColor="@color/mm_red_soft_end"
         android:pathData="M3,10L12,3L21,10V20C21,20.55 20.55,21 20,21H4C3.45,21 3,20.55 3,20V10Z"
-        android:strokeColor="#A12F3B"
+        android:strokeColor="@color/mm_red_accent"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="1.8" />
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M9,21V13H15V21"
-        android:strokeColor="#A12F3B"
+        android:strokeColor="@color/mm_red_accent"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="1.8" />
