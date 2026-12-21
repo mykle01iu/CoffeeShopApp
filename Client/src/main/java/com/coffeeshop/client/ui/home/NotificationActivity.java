@@ -169,29 +169,8 @@ public class NotificationActivity extends AppCompatActivity {
         emptyView.setVisibility(View.GONE);
 
         long now = System.currentTimeMillis();
-        Map<NotificationDateHelper.DateGroup, List<AppNotification>> map = new LinkedHashMap<>();
-        for (AppNotification n : loadedItems) {
-            NotificationDateHelper.DateGroup group = NotificationDateHelper.groupOf(n.createdAt, now);
-            List<AppNotification> bucket = map.get(group);
-            if (bucket == null) {
-                bucket = new ArrayList<>();
-                map.put(group, bucket);
-            }
-            bucket.add(n);
-        }
-
         List<GroupSection> sections = new ArrayList<>();
-        for (Map.Entry<NotificationDateHelper.DateGroup, List<AppNotification>> e : map.entrySet()) {
-            int titleRes;
-            if (e.getKey() == NotificationDateHelper.DateGroup.TODAY) {
-                titleRes = R.string.notif_group_today;
-            } else if (e.getKey() == NotificationDateHelper.DateGroup.YESTERDAY) {
-                titleRes = R.string.notif_group_yesterday;
-            } else {
-                titleRes = R.string.notif_group_earlier;
-            }
-            sections.add(new GroupSection(getString(titleRes), e.getValue(), now));
-        }
+        sections.add(new GroupSection("", loadedItems, now));
         adapter.submit(sections);
     }
 
@@ -264,7 +243,12 @@ public class NotificationActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull Holder h, int position) {
             GroupSection section = sections.get(position);
-            h.title.setText(section.title);
+            if (section.title == null || section.title.isEmpty()) {
+                h.title.setVisibility(View.GONE);
+            } else {
+                h.title.setVisibility(View.VISIBLE);
+                h.title.setText(section.title);
+            }
             h.card.removeAllViews();
             h.card.setClipToOutline(true);
 
