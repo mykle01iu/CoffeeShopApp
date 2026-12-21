@@ -15,47 +15,24 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- 3a. HEADER -->
+        <!-- 3a. HEADER (Chữ + nút ở trên, ảnh động nằm thấp bên dưới) -->
         <LinearLayout
             android:id="@+id/homeHeaderContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/mm_home_bg_1"
-            android:orientation="vertical"
-            android:paddingBottom="34dp">
-
-            <FrameLayout
-                android:id="@+id/homeHeaderArt"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="#F5ECD8">
-
-                <ImageView
-                    android:id="@+id/imgHomeHeader"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter"
-                    android:visibility="gone" />
-
-                <ImageView
-                    android:id="@+id/decoHomeNoel"
-                    android:layout_width="match_parent"
-                    android:layout_height="120dp"
-                    android:contentDescription="@null"
-                    android:scaleType="fitXY"
-                    app:srcCompat="@drawable/deco_home_noel" />
-            </FrameLayout>
+            android:background="#F5ECD8"
+            android:orientation="vertical">
 
             <LinearLayout
+                android:id="@+id/homeHeaderTopRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="20dp"
-                android:paddingEnd="20dp">
+                android:paddingTop="12dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="6dp">
 
                 <LinearLayout
                     android:id="@+id/homeHeaderLeft"
@@ -146,6 +123,29 @@
                         app:srcCompat="@drawable/ic_bell" />
                 </LinearLayout>
             </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/homeHeaderArt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/imgHomeHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@null"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/decoHomeNoel"
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY"
+                    app:srcCompat="@drawable/deco_home_noel" />
+            </FrameLayout>
         </LinearLayout>
 
         <!-- 3b. BANNER -->
@@ -154,7 +154,7 @@
             android:layout_width="match_parent"
             android:layout_height="190dp"
             android:layout_marginStart="20dp"
-            android:layout_marginTop="-26dp"
+            android:layout_marginTop="-14dp"
             android:layout_marginEnd="20dp"
             app:cardBackgroundColor="@color/mm_home_placeholder"
             app:cardCornerRadius="18dp"
