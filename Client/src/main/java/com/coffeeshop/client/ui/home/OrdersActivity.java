@@ -23,8 +23,10 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.data.CartRepository;
+import com.coffeeshop.client.data.DemoReviewRepository;
 import com.coffeeshop.client.data.OrderExtrasStore;
 import com.coffeeshop.client.data.OrderRepository;
+import com.coffeeshop.client.data.ReviewRepository;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.model.Order;
@@ -106,10 +108,13 @@ public class OrdersActivity extends AppCompatActivity {
                 MmToast.show(OrdersActivity.this, getString(R.string.order_history_cancel_unavailable));
             }
             @Override public void onRate(Order order) {
-                MmToast.show(OrdersActivity.this, getString(R.string.order_history_rate_thanks, order.id));
+                ReviewSheet.newInstance(order.id, DemoReviewRepository.formatOrderSummary(order), order.createdAt)
+                        .show(getSupportFragmentManager(), "ReviewSheet");
             }
             @Override public void onReorder(Order order) { beginReorder(order); }
-        });
+        }, new DemoReviewRepository(this));
+        getSupportFragmentManager().setFragmentResultListener(
+                ReviewSheet.RESULT_KEY, this, (key, bundle) -> selectFilter(selectedFilter));
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
@@ -281,8 +286,12 @@ public class OrdersActivity extends AppCompatActivity {
 
         private final List<Order> items = new ArrayList<>();
         private final OnOrderActionListener listener;
+        private final ReviewRepository reviewRepo;
 
-        OrderHistoryAdapter(OnOrderActionListener listener) { this.listener = listener; }
+        OrderHistoryAdapter(OnOrderActionListener listener, ReviewRepository reviewRepo) {
+            this.listener = listener;
+            this.reviewRepo = reviewRepo;
+        }
 
         void submit(List<Order> orders) {
             List<Order> next = orders == null ? new ArrayList<>() : new ArrayList<>(orders);
@@ -377,11 +386,19 @@ public class OrdersActivity extends AppCompatActivity {
                 h.btnRight.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_accent));
                 h.btnRight.setOnClickListener(v -> { if (listener != null) listener.onOpenDetail(order); });
             } else if (order.status == OrderStatus.COMPLETED) {
+                boolean reviewed = reviewRepo != null && reviewRepo.hasReviewed(order.id);
                 h.btnLeft.setVisibility(View.VISIBLE);
-                h.btnLeft.setText(R.string.order_history_rate_btn);
-                h.btnLeft.setBackgroundResource(R.drawable.bg_order_btn_outline);
-                h.btnLeft.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_text));
-                h.btnLeft.setOnClickListener(v -> { if (listener != null) listener.onRate(order); });
+                if (reviewed) {
+                    h.btnLeft.setText(R.string.order_history_detail_btn);
+                    h.btnLeft.setBackgroundResource(R.drawable.bg_order_btn_outline);
+                    h.btnLeft.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_text));
+                    h.btnLeft.setOnClickListener(v -> { if (listener != null) listener.onOpenDetail(order); });
+                } else {
+                    h.btnLeft.setText(R.string.order_history_rate_btn);
+                    h.btnLeft.setBackgroundResource(R.drawable.bg_order_btn_outline);
+                    h.btnLeft.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_text));
+                    h.btnLeft.setOnClickListener(v -> { if (listener != null) listener.onRate(order); });
+                }
 
                 h.btnRight.setText(R.string.order_history_reorder_btn);
                 h.btnRight.setBackgroundResource(R.drawable.bg_order_btn_accent);

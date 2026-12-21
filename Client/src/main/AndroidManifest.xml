@@ -26,6 +26,9 @@
             android:name=".ui.home.OrdersActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.home.ReviewListActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.home.ProfileActivity"
             android:exported="false" />
         <activity

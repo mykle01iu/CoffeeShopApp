@@ -170,8 +170,8 @@ public class MoreFragment extends Fragment {
                 startActivity(new Intent(requireContext(), OrdersActivity.class)));
         view.findViewById(R.id.moreUtilBeans).setOnClickListener(v ->
                 new PointsHistoryBottomSheet().show(getParentFragmentManager(), "PointsHistoryBottomSheet"));
-        // TODO: Mở màn Đánh giá đơn khi triển khai.
-        view.findViewById(R.id.moreUtilReviews).setOnClickListener(v -> showComingSoon());
+        view.findViewById(R.id.moreUtilReviews).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), ReviewListActivity.class)));
         view.findViewById(R.id.moreUtilAddresses).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), AddressActivity.class)));
 
@@ -203,6 +203,13 @@ public class MoreFragment extends Fragment {
 
     private void render() {
         if (getView() == null || !isAdded()) return;
+        TextView reviewBadge = getView().findViewById(R.id.moreReviewBadge);
+        if (reviewBadge != null) {
+            int pendingReviews = new com.coffeeshop.client.data.DemoReviewRepository(requireContext())
+                    .getPendingReviews().size();
+            reviewBadge.setVisibility(pendingReviews > 0 ? View.VISIBLE : View.GONE);
+            reviewBadge.setText(String.valueOf(pendingReviews));
+        }
         String storedName = SessionManager.getName(requireContext());
         String displayName = (storedName == null || storedName.trim().isEmpty())
                 ? getString(R.string.home_guest_name)

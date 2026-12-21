@@ -213,6 +213,15 @@
     <color name="mm_st_done">#56724A</color>
     <color name="mm_st_cancel_bg">#F1ECE8</color>
     <color name="mm_st_cancel">#8A7F78</color>
+
+    <!-- Đánh giá đơn -->
+    <color name="mm_review_star_pending">#D8C3AA</color>
+    <color name="mm_review_star_off">#E4D8CC</color>
+    <color name="mm_review_star_on">#C49A6C</color>
+    <color name="mm_review_bean_hint">#8E6440</color>
+    <color name="mm_review_chip_border">#E6D6C4</color>
+    <color name="mm_review_sheet_handle">#E2D4C4</color>
+    <color name="mm_review_error">#B3261E</color>
     <color name="mm_voucher_caramel_start">#C49A6C</color>
     <color name="mm_voucher_caramel_end">#8E6440</color>
     <color name="mm_voucher_caramel_text">#8E6440</color>

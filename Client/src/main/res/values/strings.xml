@@ -669,4 +669,19 @@
     <string name="address_confirm_upper">XÁC NHẬN</string>
     <string name="address_location_denied">Chưa có quyền vị trí, bạn vui lòng nhập địa chỉ thủ công nhé</string>
     <string name="address_location_unavailable">Chưa lấy được vị trí hiện tại, bạn thử nhập thủ công nhé</string>
+
+    <!-- Đánh giá đơn -->
+    <string name="review_list_title">Đánh giá đơn</string>
+    <string name="review_tab_pending">Chờ đánh giá (%1$d)</string>
+    <string name="review_tab_done">Đã đánh giá</string>
+    <string name="review_btn_action">Đánh giá</string>
+    <string name="review_beans_hint">Đánh giá để nhận +2 Hạt Mộc</string>
+    <string name="review_empty_pending">Bạn chưa có đơn nào cần đánh giá</string>
+    <string name="review_empty_done">Bạn chưa đánh giá đơn nào</string>
+    <string name="review_sheet_title">Đơn %1$s thế nào?</string>
+    <string name="review_sheet_comment_hint">Góp ý thêm cho Mộc Miên (không bắt buộc)…</string>
+    <string name="review_sheet_counter">%1$d/300</string>
+    <string name="review_sheet_submit">Gửi đánh giá</string>
+    <string name="review_sheet_submitting">Đang gửi…</string>
+    <string name="review_submit_success">Cảm ơn bạn đã đánh giá \uD83C\uDF31</string>
 </resources>
