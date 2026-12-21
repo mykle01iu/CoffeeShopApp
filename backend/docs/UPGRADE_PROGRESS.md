@@ -19,6 +19,7 @@
 
 - V2 adds M/L and topping configuration, product labels and per-product customization flags. Existing `available` remains the on-sale/in-stock switch. No ingredient inventory was added. Options are independent of category code.
 - V3 adds profile fields, unique member code and addresses. Existing data is retained; ownership comes from JWT and one-default writes are serialized.
+- V3/V4 MySQL 8 source migrations align with local Workbench fixes: `default_user_id` is VIRTUAL and V4 preserves existing `order_details.line_total` without add/update.
 - V4 adds server-priced checkout snapshots and idempotency; legacy rows are retained and backfilled.
 - V5 creates stores/tables and QR payloads without guessing store, table or fulfillment for historical orders.
 - V6 adds configurable loyalty tiers, bean ledger and tier history. Existing members start at SEED with zero balances; historical orders earn no beans. Award requires PAID + COMPLETED. Current checkout has no payment confirmation endpoint.

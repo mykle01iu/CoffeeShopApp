@@ -32,7 +32,7 @@ CREATE TABLE `addresses` (
   `longitude` decimal(10,7) NULL,
   `is_default` bit(1) NOT NULL DEFAULT 0,
   `default_user_id` bigint GENERATED ALWAYS AS
-      (CASE WHEN `is_default` = b'1' THEN `user_id` ELSE NULL END) STORED,
+      (CASE WHEN `is_default` = b'1' THEN `user_id` ELSE NULL END) VIRTUAL,
   `created_at` datetime(6) NOT NULL,
   `updated_at` datetime(6) NOT NULL,
   PRIMARY KEY (`id`),

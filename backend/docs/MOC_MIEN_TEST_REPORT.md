@@ -7,6 +7,7 @@
 - Stage 4 coverage exercises all fulfillment-specific state routes, invalid transitions, ADMIN-only status updates, USER history ownership, mandatory Admin cancellation reason, store/table CRUD, unique per-store table numbers, QR resolve and invalid/inactive QR, wrong-store rejection, multiple active orders on one table, table state restoration, and concurrent order/table writes.
 - Earlier phase coverage remains in place for product customization, profile/member codes, address CRUD/ownership/default concurrency, and Stage 3 checkout snapshots/idempotency.
 - MySQL migration execution was not run because MySQL tools/server and Docker/Podman are unavailable.
+- MySQL 8 local Workbench validation reported V2-V14 successfully run on an empty test database after manual V3/V4 fixes: V3 `default_user_id` was changed from STORED to VIRTUAL and V4 stopped adding/updating existing `order_details.line_total`. SHOW TABLES returned 31 tables. The test database had no business data; legacy-order/address backfill with real records was not validated.
 
 ## Operational boundary
 

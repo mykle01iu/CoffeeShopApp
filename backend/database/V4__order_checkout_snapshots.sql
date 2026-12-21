@@ -1,4 +1,7 @@
 -- Stage 3: additive extension of existing orders/order_details. Do not drop old rows.
+-- Precondition: legacy databases must already provide order_details.line_total.
+-- V4 only adds option snapshot columns; it never adds or overwrites line_total.
+-- Run precheck_order_checkout.sql and stop if the column is absent.
 
 ALTER TABLE `orders`
   ADD COLUMN `order_code` varchar(40) NULL,
@@ -43,7 +46,6 @@ ALTER TABLE `orders`
   ADD KEY `idx_orders_customer_phone` (`customer_phone`);
 
 ALTER TABLE `order_details`
-  ADD COLUMN `line_total` decimal(15,2) NOT NULL DEFAULT 0.00,
   ADD COLUMN `size` varchar(10) NULL,
   ADD COLUMN `sugar_level` int NULL,
   ADD COLUMN `ice_level` varchar(20) NULL,
@@ -51,9 +53,6 @@ ALTER TABLE `order_details`
   ADD COLUMN `warm_up` bit(1) NOT NULL DEFAULT 0,
   ADD COLUMN `topping_price` decimal(15,2) NOT NULL DEFAULT 0.00,
   ADD COLUMN `note` varchar(1000) NULL;
-
-UPDATE `order_details`
-SET `line_total` = `unit_price` * `quantity`;
 
 CREATE TABLE `order_detail_toppings` (
   `id` bigint NOT NULL AUTO_INCREMENT,

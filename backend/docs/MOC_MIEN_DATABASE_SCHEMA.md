@@ -6,7 +6,7 @@ Existing tables remain `users`, `products`, `categories`, `orders`, `order_detai
 
 - V2 adds M/L/topping tables and product flags/options. Existing `available` is retained. It does not infer prices for existing products.
 - V3 adds optional `birthday`, `gender`, `avatar_url`, a unique `member_code`, and the `addresses` table. Existing member codes are derived from existing user primary keys; existing profile/order data is retained.
-- V3 stores a generated `default_user_id` that is non-null only for a default address. Its unique key enforces at most one default address per user in MySQL. The service also serializes writes by locking the owning user row.
+- V3 stores a virtual generated `default_user_id` that is non-null only for a default address. Its unique key enforces at most one default address per user in MySQL. The virtual expression avoids the STORED generated-column foreign-key limitation reported on MySQL 8 test runs. The service also serializes writes by locking the owning user row.
 - New tables use InnoDB and utf8mb4.
 
 ## Apply and rollback
@@ -24,7 +24,7 @@ No ingredient inventory is tracked. `available` remains the product on-sale/in-s
 
 ## Phase 3 / V4 additions
 
-V4 additively extends existing `orders` and `order_details` with order code, customer/fulfillment/payment/price/review/idempotency fields and item option snapshots. It creates `order_detail_toppings` to preserve topping names and prices. Existing rows receive deterministic `MM-LEGACY-{id}` codes, `subtotal=total_amount`, `updated_at=created_at`, and detail `line_total=unit_price*quantity`; no old rows are deleted. V4 does not add foreign keys from historical address/store references because checkout stores address snapshots and stores are outside this phase.
+V4 additively extends existing `orders` and `order_details` with order code, customer/fulfillment/payment/price/review/idempotency fields and item option snapshots. It creates `order_detail_toppings` to preserve topping names and prices. Existing rows receive deterministic `MM-LEGACY-{id}` codes, `subtotal=total_amount`, and `updated_at=created_at`; no old rows are deleted. V4 no longer adds or recalculates `order_details.line_total`: the database/test baseline must already provide that column. Run `precheck_order_checkout.sql`; if absent, stop and use a reviewed schema-specific pre-migration rather than overwriting existing amounts. V4 does not add foreign keys from historical address/store references because checkout stores address snapshots and stores are outside this phase.
 
 Apply V2 through V7 to a disposable MySQL database matching the target version. Verify old-order backfills, table/store constraints, and snapshot CRUD before rollout. No migration has been applied to Railway or production.
 
@@ -74,3 +74,9 @@ V11 adds banners, popups, posts, notifications, notification_reads and user_devi
 V12 adds notification `event_key` (unique) and `audience_tier` to notifications. It is additive and must not modify V11 after application.
 
 V13 adds refund audit fields and unique refund idempotency key to `orders`. V14 adds `app_config` and `pages` (when not already present). Both require disposable MySQL 8 validation; V1-V14 are not production-applied by this work.
+
+## Local MySQL 8 migration validation notes
+
+- V3's `default_user_id` generated column is `VIRTUAL`, not `STORED`, for MySQL 8 foreign-key compatibility.
+- V4 does not add or update `order_details.line_total`. Legacy schemas lacking this column require an explicitly reviewed pre-migration; do not infer or overwrite historical amounts in V4.
+- Workbench Safe Update can block keyed updates. Prefer primary-key/key predicates. If temporarily disabling Safe Update, use a disposable database and re-enable it immediately; never do this against active production or `coffee_shop`.

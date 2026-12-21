@@ -21,3 +21,5 @@ Do not set `EMAIL_SENDER=mock` in production. Missing SMTP production configurat
 ## Stage 10 deployment limits
 
 V13-V14 and V1-V12 require isolated MySQL 8 validation. V1 must not be rerun blindly. Refund is manual Admin confirmation, not a bank transfer. No production datasource/Railway environment was accessed.
+
+For local Workbench execution, disable Safe Update temporarily only if a migration contains reviewed keyed `UPDATE`s and cannot execute under Safe Update; preferably add primary-key predicates and run in a disposable test database. Never disable Safe Update casually against production or active `coffee_shop`. V3 `default_user_id` is VIRTUAL on MySQL 8. V4 assumes `order_details.line_total` already exists and never overwrites it.
