@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom Nav -->
+    <string name="nav_home">Home</string>
+    <string name="nav_order">Order</string>
+    <string name="nav_deals">Deals</string>
+    <string name="nav_more">More</string>
+
+    <!-- Greeting -->
+    <string name="greeting_morning">Good morning ☀️</string>
+    <string name="greeting_noon">Good afternoon 🌤️</string>
+    <string name="greeting_afternoon">Good afternoon 🍃</string>
+    <string name="greeting_evening">Good evening 🌙</string>
+    <string name="greeting_night">Late night, rest well 🌙</string>
+    <string name="home_guest_name">Guest</string>
+    <string name="home_delivery_title">Home delivery</string>
+    <string name="home_delivery_placeholder">Choose delivery address</string>
+    <string name="home_bestseller_title">Best sellers 🔥</string>
+    <string name="home_see_more">See more →</string>
+
+    <!-- Order -->
+    <string name="order_title">Order</string>
+    <string name="order_delivery_badge">🛵 Delivery</string>
+    <string name="order_checkout_cta">ORDER NOW</string>
+
+    <!-- Deals -->
+    <string name="deals_title">Your deals</string>
+    <string name="deals_tab_available">Available</string>
+    <string name="deals_tab_used">Used / Expired</string>
+    <string name="deals_seg_vouchers">Deals</string>
+    <string name="deals_seg_beans">Redeem Beans</string>
+    <string name="deals_promo_hint">Enter promo code…</string>
+    <string name="deals_promo_apply">APPLY</string>
+    <string name="deals_group_shipping">Delivery deals</string>
+    <string name="deals_group_drinks">Drink deals</string>
+    <string name="deals_use_now">Use now ›</string>
+    <string name="deals_redeem_now">Redeem now ›</string>
+    <string name="deals_not_enough_beans">Not enough beans</string>
+    <string name="deals_beans_available">Available Mộc Beans</string>
+    <string name="deals_beans_history">History</string>
+
+    <!-- More -->
+    <string name="more_member_tier_label">MEMBER TIER</string>
+    <string name="more_redeem_short">Redeem</string>
+    <string name="more_member_code_btn">Member code ▦</string>
+    <string name="more_journey_title">Blooming journey</string>
+    <string name="more_tier_benefits">Tier benefits ›</string>
+    <string name="more_bloomed_max">You have bloomed 🌸</string>
+    <string name="more_section_utilities">Utilities</string>
+    <string name="more_section_account">Account</string>
+    <string name="more_section_other">Other</string>
+    <string name="more_util_orders">Order history</string>
+    <string name="more_util_beans">Beans history</string>
+    <string name="more_util_reviews">Order reviews</string>
+    <string name="more_util_addresses">Saved addresses</string>
+    <string name="more_acc_profile">Personal info</string>
+    <string name="more_acc_password">Change password</string>
+    <string name="more_other_about">About Mộc Miên</string>
+    <string name="more_other_support">Help &amp; Contact</string>
+    <string name="more_other_legal">Terms &amp; Policies</string>
+    <string name="more_other_language">Language</string>
+    <string name="more_language_vi">Tiếng Việt</string>
+    <string name="more_language_en">English</string>
+    <string name="more_language_picker_title">Choose language</string>
+    <string name="more_language_changed">Language switched to %1$s</string>
+    <string name="more_logout">LOG OUT</string>
+    <string name="more_follow_us">Follow Mộc Miên on</string>
+    <string name="more_version_format">Version %1$s</string>
+    <string name="more_coming_soon">Coming soon</string>
+
+    <!-- Tiers & Points History -->
+    <string name="tier_screen_title">Membership tiers</string>
+    <string name="tier_status_current">Your current tier</string>
+    <string name="tier_status_remaining">%1$s more Beans needed</string>
+    <string name="tier_status_achieved">Achieved</string>
+    <string name="tier_compare_heading">Compare tiers</string>
+    <string name="tier_compare_col_benefit">Benefit</string>
+    <string name="tier_rules_heading">Tier rules</string>
+    <string name="tier_footer_terms">See Terms &amp; Policies</string>
+    <string name="points_beans_header_label">MỘC MIÊN ACCUMULATED BEANS</string>
+    <string name="points_beans_total_format">%1$s Beans</string>
+    <string name="points_beans_to_next_format">%1$s more Beans to %2$s</string>
+    <string name="points_redeem_beans_btn">Redeem Beans</string>
+    <string name="common_close">Close</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_back">Back</string>
+</resources>

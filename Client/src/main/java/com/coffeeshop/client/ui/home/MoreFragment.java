@@ -33,6 +33,8 @@ import com.coffeeshop.client.loyalty.LoyaltyRepository;
 import com.coffeeshop.client.loyalty.MemberTier;
 import com.coffeeshop.client.ui.auth.EmailLoginActivity;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.coffeeshop.client.ui.common.LocaleHelper;
+import com.coffeeshop.client.ui.common.MmToast;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -56,7 +58,7 @@ public class MoreFragment extends Fragment {
     private View m2ProgressTrack, m2ProgressFill;
     private TextView m2ProgressLeft, m2ProgressRight;
     private ProgressBar tierProgressBar;
-    private TextView pointsToNextText, levelUpGiftBtn;
+    private TextView pointsToNextText, levelUpGiftBtn, languageValueText;
     private View[] tierCircles;
     private ImageView[] tierIcons;
     private TextView[] tierLabels;
@@ -88,6 +90,8 @@ public class MoreFragment extends Fragment {
         tierProgressBar = view.findViewById(R.id.moreTierProgressBar);
         pointsToNextText = view.findViewById(R.id.morePointsToNextText);
         levelUpGiftBtn = view.findViewById(R.id.moreLevelUpGiftBtn);
+        languageValueText = view.findViewById(R.id.moreLanguageValue);
+        updateLanguageLabel();
 
         tierCircles = new View[] {
                 view.findViewById(R.id.tierCircle1),
@@ -184,8 +188,7 @@ public class MoreFragment extends Fragment {
                 startActivity(new Intent(requireContext(), SupportActivity.class)));
         view.findViewById(R.id.moreRowLegal).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), LegalActivity.class)));
-        view.findViewById(R.id.moreRowLanguage).setOnClickListener(v ->
-                Toast.makeText(requireContext(), R.string.more_coming_soon, Toast.LENGTH_SHORT).show());
+        view.findViewById(R.id.moreRowLanguage).setOnClickListener(v -> showLanguagePickerSheet());
 
         // 4f. Đăng xuất
         view.findViewById(R.id.moreLogoutBtn).setOnClickListener(v -> confirmLogout());
@@ -385,6 +388,64 @@ public class MoreFragment extends Fragment {
                     if (getActivity() != null) getActivity().finish();
                 })
                 .show();
+    }
+
+    private void updateLanguageLabel() {
+        if (languageValueText == null || !isAdded()) return;
+        String lang = LocaleHelper.getLanguage(requireContext());
+        languageValueText.setText(LocaleHelper.LANG_EN.equals(lang)
+                ? R.string.more_language_en
+                : R.string.more_language_vi);
+    }
+
+    private void showLanguagePickerSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        LinearLayout box = new LinearLayout(requireContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundResource(R.drawable.bg_knit_snow);
+        box.setPadding(dp(20), dp(16), dp(20), dp(28));
+
+        TextView title = new TextView(requireContext());
+        title.setText(R.string.more_language_picker_title);
+        title.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_text));
+        title.setTextSize(18f);
+        title.setTypeface(FontUtils.beVietnamPro(requireContext(), 700));
+        box.addView(title);
+
+        String currentLang = LocaleHelper.getLanguage(requireContext());
+        addLanguageOption(box, dialog, getString(R.string.more_language_vi),
+                LocaleHelper.LANG_VI, LocaleHelper.LANG_VI.equals(currentLang));
+        addLanguageOption(box, dialog, getString(R.string.more_language_en),
+                LocaleHelper.LANG_EN, LocaleHelper.LANG_EN.equals(currentLang));
+
+        dialog.setContentView(box);
+        dialog.show();
+    }
+
+    private void addLanguageOption(LinearLayout parent, BottomSheetDialog dialog,
+                                   String label, String langCode, boolean selected) {
+        TextView row = new TextView(requireContext());
+        row.setText(selected ? label + "  ✓" : label);
+        row.setTextColor(ContextCompat.getColor(requireContext(),
+                selected ? R.color.mm_brown_accent : R.color.mm_brown_text_dark));
+        row.setTextSize(15f);
+        row.setTypeface(FontUtils.beVietnamPro(requireContext(), selected ? 700 : 500));
+        row.setBackgroundResource(selected ? R.drawable.bg_address_chip_selected : R.drawable.bg_brown_card);
+        row.setPadding(dp(16), dp(14), dp(16), dp(14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        row.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (!langCode.equals(LocaleHelper.getLanguage(requireContext()))) {
+                LocaleHelper.setLanguage(requireContext(), langCode);
+                updateLanguageLabel();
+                MmToast.show(getActivity(),
+                        getString(R.string.more_language_changed, label),
+                        null);
+            }
+        });
+        parent.addView(row, lp);
     }
 
     private void showComingSoon() {

@@ -22,6 +22,7 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.coffeeshop.client.ui.common.LocaleHelper;
 
 /** Màn hình chính chứa 4 tab (Trang chủ, Đặt hàng, Ưu đãi, Khác) dùng chung Bottom Nav tone nâu be. */
 public class HomeActivity extends AppCompatActivity {
@@ -45,6 +46,7 @@ public class HomeActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        LocaleHelper.applySavedLocale(this);
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         getWindow().setStatusBarColor(Color.TRANSPARENT);

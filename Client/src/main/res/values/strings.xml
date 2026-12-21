@@ -553,6 +553,9 @@
     <string name="more_other_legal">Điều khoản &amp; Chính sách</string>
     <string name="more_other_language">Ngôn ngữ</string>
     <string name="more_language_vi">Tiếng Việt</string>
+    <string name="more_language_en">English</string>
+    <string name="more_language_picker_title">Chọn ngôn ngữ</string>
+    <string name="more_language_changed">Đã đổi ngôn ngữ sang %1$s</string>
     <string name="more_logout">ĐĂNG XUẤT</string>
     <string name="more_follow_us">Theo dõi Mộc Miên tại</string>
     <string name="more_version_format">Phiên bản %1$s</string>
