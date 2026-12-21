@@ -152,9 +152,9 @@ public class OnboardingActivity extends Activity {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
         }
-        ((TextView) dialog.findViewById(R.id.menuPreviewTitle)).setTypeface(FontUtils.beVietnamPro(this, 600));
+        ((TextView) dialog.findViewById(R.id.menuPreviewTitle)).setTypeface(FontUtils.beVietnamPro(this, 700));
+        ((TextView) dialog.findViewById(R.id.menuPreviewHint)).setTypeface(FontUtils.beVietnamPro(this, 400));
         ((TextView) dialog.findViewById(R.id.menuPreviewLoginButton)).setTypeface(FontUtils.beVietnamPro(this, 700));
-        SystemInsets.applyTopMargin(dialog.findViewById(R.id.menuPreviewTopBar));
         dialog.findViewById(R.id.menuPreviewClose).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.menuPreviewLoginButton).setOnClickListener(v -> {
             dialog.dismiss();
