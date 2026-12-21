@@ -1,10 +1,14 @@
 package com.coffeeshop.client.ui.auth;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.Window;
+import android.view.WindowManager;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -150,6 +154,7 @@ public class OnboardingActivity extends Activity {
         }
         ((TextView) dialog.findViewById(R.id.menuPreviewTitle)).setTypeface(FontUtils.beVietnamPro(this, 600));
         ((TextView) dialog.findViewById(R.id.menuPreviewLoginButton)).setTypeface(FontUtils.beVietnamPro(this, 700));
+        SystemInsets.applyTopMargin(dialog.findViewById(R.id.menuPreviewTopBar));
         dialog.findViewById(R.id.menuPreviewClose).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.menuPreviewLoginButton).setOnClickListener(v -> {
             dialog.dismiss();
