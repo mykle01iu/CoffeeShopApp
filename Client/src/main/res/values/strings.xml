@@ -472,7 +472,11 @@
     <string name="order_delivery_pill">🛵 Giao hàng</string>
     <string name="order_search_hint">Tìm theo tên món, thành phần…</string>
     <string name="order_topping_subtitle">Gọi thêm cho ly của bạn</string>
-    <string name="order_topping_hint">💡 Topping cũng chọn được ngay trong màn chi tiết món</string>
+    <string name="order_topping_hint">Topping cũng chọn được ngay trong màn chi tiết món</string>
+    <string name="mm_topping_cascara">Thạch trà vỏ</string>
+    <string name="mm_topping_oolong">Trân châu ô long</string>
+    <string name="mm_topping_rice">Trân châu gạo rang</string>
+    <string name="mm_topping_vanilla">Trân châu phong lan</string>
     <string name="order_cta_button">ĐẶT HÀNG</string>
     <string name="order_added_toast">Đã thêm vào giỏ</string>
     <string name="order_topping_pick_drink">Chọn một ly nước để thêm topping nhé</string>

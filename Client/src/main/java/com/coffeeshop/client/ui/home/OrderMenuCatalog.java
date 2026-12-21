@@ -185,12 +185,6 @@ public final class OrderMenuCatalog {
     }
 
     public static String formatDrinkPriceLine(int priceM, int priceL, String singleSizeLabel) {
-        if (priceL > 0) {
-            return "M " + formatPrice(priceM) + "   L " + formatPrice(priceL);
-        }
-        if (singleSizeLabel != null && !singleSizeLabel.isEmpty()) {
-            return formatPrice(priceM) + "  " + singleSizeLabel;
-        }
         return formatPrice(priceM);
     }
 }

@@ -9,10 +9,10 @@ public class OrderMenuTest {
     @Test
     public void priceFormattingMatchesSpec() {
         assertEquals("55.000đ", OrderMenuCatalog.formatPrice(55000));
-        assertEquals("M 55.000đ   L 70.000đ", OrderMenuCatalog.formatDrinkPriceLine(55000, 70000, null));
+        assertEquals("55.000đ", OrderMenuCatalog.formatDrinkPriceLine(55000, 70000, null));
         assertEquals("45.000đ", OrderMenuCatalog.formatDrinkPriceLine(45000, 0, null));
-        assertEquals("65.000đ  size L", OrderMenuCatalog.formatDrinkPriceLine(65000, 0, "size L"));
-        assertEquals("55.000đ  size M", OrderMenuCatalog.formatDrinkPriceLine(55000, 0, "size M"));
+        assertEquals("65.000đ", OrderMenuCatalog.formatDrinkPriceLine(65000, 0, "size L"));
+        assertEquals("55.000đ", OrderMenuCatalog.formatDrinkPriceLine(55000, 0, "size M"));
     }
 
     @Test

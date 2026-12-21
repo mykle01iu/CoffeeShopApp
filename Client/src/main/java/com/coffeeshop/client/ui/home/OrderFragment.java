@@ -204,7 +204,7 @@ public class OrderFragment extends Fragment {
                     Snack.show(requireView(), R.string.order_topping_pick_drink, Snackbar.LENGTH_SHORT).show();
                     return;
                 }
-                if (entry.priceL == 0 && entry.singleSizeLabel == null) {
+                if (!entry.isTopping) {
                     CartRepository.ChangeResult res = CartRepository.add(requireContext(), entry.product);
                     if (res == CartRepository.ChangeResult.OK) {
                         refreshCartBar();

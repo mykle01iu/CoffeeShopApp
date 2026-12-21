@@ -111,7 +111,7 @@ public class OrderListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         Context ctx = holder.itemView.getContext();
         if (holder instanceof HeaderHolder) {
             HeaderHolder h = (HeaderHolder) holder;
-            h.title.setText(row.category.displayName + " 🍃");
+            h.title.setText(row.category.displayName);
             h.title.setTypeface(FontUtils.beVietnamPro(ctx, 700));
             if (row.category.headerImageRes != 0) h.bg.setImageResource(row.category.headerImageRes);
         } else if (holder instanceof DrinkHolder) {

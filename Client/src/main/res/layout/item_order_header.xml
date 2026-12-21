@@ -36,9 +36,9 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical|start"
             android:layout_marginStart="14dp"
-            android:textColor="@color/mm_order_section"
+            android:textColor="@color/mm_order_text"
             android:textSize="19sp"
             android:textStyle="bold"
-            tools:text="Syphon 🍃" />
+            tools:text="Syphon" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>
