@@ -319,6 +319,13 @@ public class OrderFragment extends Fragment {
     private void setupCartBar(View root) {
         root.findViewById(R.id.orderCartSummaryArea).setOnClickListener(v ->
                 CartSheet.show(getChildFragmentManager(), this::refreshCartBar));
+        root.findViewById(R.id.orderTopCartBtn).setOnClickListener(v -> {
+            if (CartRepository.getItems(requireContext()).isEmpty()) {
+                MmToast.show(getActivity(), getString(R.string.cart_empty_title));
+            } else {
+                CartSheet.show(getChildFragmentManager(), this::refreshCartBar);
+            }
+        });
         root.findViewById(R.id.orderCheckoutBtn).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), CheckoutActivity.class)));
     }
@@ -326,18 +333,31 @@ public class OrderFragment extends Fragment {
     public void refreshCartBar() {
         if (!isAdded() || cartBar == null) return;
         List<CartItem> items = CartRepository.getItems(requireContext());
-        int qty = 0;
-        int total = 0;
+        int totalAllQty = 0;
+        int selectedQty = 0;
+        int selectedTotal = 0;
         for (CartItem item : items) {
-            qty += item.quantity;
-            total += item.getLineTotal();
+            totalAllQty += item.quantity;
+            if (CartRepository.isSelected(requireContext(), item)) {
+                selectedQty += item.quantity;
+                selectedTotal += item.getLineTotal();
+            }
         }
-        if (qty <= 0) {
+        TextView topBadge = getView() != null ? getView().findViewById(R.id.orderTopCartBadge) : null;
+        if (topBadge != null) {
+            if (totalAllQty <= 0) {
+                topBadge.setVisibility(View.GONE);
+            } else {
+                topBadge.setVisibility(View.VISIBLE);
+                topBadge.setText(totalAllQty > 9 ? "9+" : String.valueOf(totalAllQty));
+            }
+        }
+        if (totalAllQty <= 0) {
             cartBar.setVisibility(View.GONE);
         } else {
             cartBar.setVisibility(View.VISIBLE);
-            cartBadge.setText(String.valueOf(qty));
-            cartTotal.setText(OrderMenuCatalog.formatPrice(total));
+            cartBadge.setText(String.valueOf(selectedQty));
+            cartTotal.setText(OrderMenuCatalog.formatPrice(selectedTotal));
         }
     }
 

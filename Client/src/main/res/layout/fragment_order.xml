@@ -39,6 +39,37 @@
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
+                <FrameLayout
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="6dp">
+
+                    <ImageButton
+                        android:id="@+id/orderTopCartBtn"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="bottom|start"
+                        android:background="@drawable/bg_red_soft_oval"
+                        android:contentDescription="@string/home_cart_title"
+                        android:padding="10dp"
+                        app:srcCompat="@drawable/ic_cart_line" />
+
+                    <TextView
+                        android:id="@+id/orderTopCartBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="18dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_mm_cart_badge"
+                        android:gravity="center"
+                        android:minWidth="18dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:textColor="@color/mm_order_card"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </FrameLayout>
+
                 <ImageButton
                     android:id="@+id/orderSearchBtn"
                     android:layout_width="44dp"
