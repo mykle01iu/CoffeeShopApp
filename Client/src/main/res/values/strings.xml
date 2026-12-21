@@ -705,4 +705,10 @@
     <string name="notif_group_earlier">Trước đó</string>
     <string name="notif_empty">Chưa có thông báo nào</string>
     <string name="notif_bell_desc">Thông báo</string>
+
+    <!-- Hộp xác nhận xoá món khỏi giỏ -->
+    <string name="remove_item_title">Xoá \"%1$s\" khỏi giỏ?</string>
+    <string name="remove_item_confirm">Xoá</string>
+    <string name="remove_item_keep">Giữ lại</string>
+    <string name="remove_item_done">Đã xoá \"%1$s\"</string>
 </resources>

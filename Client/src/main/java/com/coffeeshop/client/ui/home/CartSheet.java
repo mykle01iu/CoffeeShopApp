@@ -1,6 +1,6 @@
 package com.coffeeshop.client.ui.home;
 
-import android.app.AlertDialog;
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Color;
@@ -23,6 +23,7 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.coffeeshop.client.ui.common.MmToast;
 import com.coffeeshop.client.ui.common.Snack;
 import com.coffeeshop.client.ui.home.adapter.CartSheetAdapter;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -113,14 +114,17 @@ public class CartSheet extends BottomSheetDialogFragment {
             @Override
             public void onMinus(CartItem item) {
                 if (item.quantity <= 1) {
-                    new AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.cart_remove_confirm_title)
-                            .setNegativeButton(R.string.cart_remove_cancel, null)
-                            .setPositiveButton(R.string.cart_remove_confirm, (d, w) -> {
-                                CartRepository.update(requireContext(), item, item.options, 0);
-                                refresh();
-                            })
-                            .show();
+                    int imgRes = HomeImages.resolveDrinkDrawable(requireContext(), item.product);
+                    String opts = item.getOptionSummary(requireContext());
+                    RemoveItemDialog.newInstance(item.product.name, opts, imgRes, () -> {
+                        if (!isAdded()) return;
+                        Activity host = getActivity();
+                        CartRepository.update(requireContext(), item, item.options, 0);
+                        refresh();
+                        if (host != null) {
+                            MmToast.show(host, host.getString(R.string.remove_item_done, item.product.name));
+                        }
+                    }).show(getParentFragmentManager(), "RemoveItemDialog");
                 } else {
                     CartRepository.update(requireContext(), item, item.options, item.quantity - 1);
                     refresh();
