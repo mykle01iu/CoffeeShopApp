@@ -182,6 +182,17 @@
     <color name="mm_member_track">#99FFFFFF</color>
     <color name="mm_member_btn_bg">#80FFFFFF</color>
     <color name="mm_member_flower">#A47A5A</color>
+    <color name="mm_tier_hat_mam_start">#F6E7D3</color>
+    <color name="mm_tier_hat_mam_end">#E8CDAA</color>
+    <color name="mm_tier_choi_non_start">#EEF1DE</color>
+    <color name="mm_tier_choi_non_end">#CFDDB2</color>
+    <color name="mm_tier_la_xanh_start">#E3EDDC</color>
+    <color name="mm_tier_la_xanh_end">#B5CFA3</color>
+    <color name="mm_tier_hoa_gao_start">#F8E3DE</color>
+    <color name="mm_tier_hoa_gao_end">#E7B5A8</color>
+    <color name="mm_tier_card_stroke">#667A5238</color>
+    <color name="mm_tier_benefit_bg">#F7F1E8</color>
+    <color name="mm_tier_tree_bg">#EFE1D5</color>
     <color name="mm_voucher_caramel_start">#C49A6C</color>
     <color name="mm_voucher_caramel_end">#8E6440</color>
     <color name="mm_voucher_caramel_text">#8E6440</color>

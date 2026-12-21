@@ -154,7 +154,8 @@ public class MoreFragment extends Fragment {
         View.OnClickListener openBenefits = v -> showTierBenefitsSheet();
         tierIllustration.setOnClickListener(openBenefits);
         tierTitleText.setOnClickListener(openBenefits);
-        view.findViewById(R.id.moreTierBenefitsBtn).setOnClickListener(openBenefits);
+        view.findViewById(R.id.moreTierBenefitsBtn).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), TierActivity.class)));
         levelUpGiftBtn.setOnClickListener(v ->
                 Toast.makeText(requireContext(), R.string.more_coming_soon, Toast.LENGTH_SHORT).show());
         view.findViewById(R.id.moreBirthdayGiftBtn).setOnClickListener(v ->
@@ -352,9 +353,9 @@ public class MoreFragment extends Fragment {
 
         String[] lines = new String[] {
                 "🌱 Hạt Mầm (0 Hạt Mộc): Tích luỹ Hạt Mộc mọi đơn hàng.",
-                "🌿 Chồi Non (200 Hạt Mộc): Quà sinh nhật + ưu đãi riêng.",
-                "🍃 Lá Xanh (600 Hạt Mộc): Freeship mỗi tháng + quà lên hạng.",
-                "🌸 Hoa Gạo (1.500 Hạt Mộc): Đặc quyền ưu tiên & quà đặc biệt."
+                "🌿 Chồi Non (30 Hạt Mộc): Quà sinh nhật + ưu đãi riêng.",
+                "🍃 Lá Xanh (200 Hạt Mộc): Freeship mỗi tháng + quà lên hạng.",
+                "🌸 Hoa Gạo (600 Hạt Mộc): Đặc quyền ưu tiên & quà đặc biệt."
         };
         for (String line : lines) {
             TextView tv = new TextView(requireContext());

@@ -6,9 +6,9 @@ import androidx.annotation.Nullable;
 /** 4 hạng thành viên Mộc Miên theo số Hạt Mộc tích luỹ (TODO: đồng bộ ngưỡng khi backend hỗ trợ). */
 public enum MemberTier {
     HAT_MAM(0, "Hạt Mầm", "\uD83C\uDF31"),
-    CHOI_NON(200, "Chồi Non", "\uD83C\uDF3F"),
-    LA_XANH(600, "Lá Xanh", "\uD83C\uDF43"),
-    HOA_GAO(1500, "Hoa Gạo", "\uD83C\uDF38");
+    CHOI_NON(30, "Chồi Non", "\uD83C\uDF3F"),
+    LA_XANH(200, "Lá Xanh", "\uD83C\uDF43"),
+    HOA_GAO(600, "Hoa Gạo", "\uD83C\uDF38");
 
     public final int minPoints;
     public final String displayName;

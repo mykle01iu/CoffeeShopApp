@@ -60,6 +60,9 @@
             android:name=".ui.home.LegalActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.home.TierActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.home.CartActivity"
             android:exported="false" />
         <activity

@@ -582,6 +582,20 @@
     <string name="address_picker_add_action">Thêm địa chỉ</string>
     <string name="address_picker_default_tag">\u0020· MẶC ĐỊNH</string>
     <string name="address_picker_title_format">%1$s · %2$s</string>
+
+    <!-- Màn Các hạng thành viên -->
+    <string name="tier_screen_title">Các hạng thành viên</string>
+    <string name="common_back">Quay lại</string>
+    <string name="tier_status_current">Hạng hiện tại của bạn</string>
+    <string name="tier_status_remaining">Còn %1$s Hạt Mộc nữa</string>
+    <string name="tier_status_achieved">Đã đạt</string>
+    <string name="tier_benefits_heading">Quyền lợi hạng %1$s</string>
+    <string name="tier_compare_heading">So sánh các hạng</string>
+    <string name="tier_compare_col_benefit">Quyền lợi</string>
+    <string name="tier_rules_heading">Cách xét hạng</string>
+    <string name="tier_plant_tree_title">🌳 Trồng một cây xanh</string>
+    <string name="tier_plant_tree_desc">Lên Hoa Gạo, Mộc Miên trồng 1 cây nhân danh bạn và gửi chứng nhận vào app.</string>
+    <string name="tier_footer_terms">Xem thêm Điều khoản &amp; Chính sách</string>
     <string name="address_save_book_sub">Dùng lại cho lần đặt sau</string>
     <string name="address_make_default_sub">Tự chọn khi đặt hàng</string>
     <string name="address_cancel_vi">Huỷ</string>
