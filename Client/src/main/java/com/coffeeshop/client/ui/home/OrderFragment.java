@@ -205,14 +205,16 @@ public class OrderFragment extends Fragment {
                     return;
                 }
                 if (!entry.isTopping) {
-                    CartRepository.ChangeResult res = CartRepository.add(requireContext(), entry.product);
-                    if (res == CartRepository.ChangeResult.OK) {
-                        refreshCartBar();
-                        Snack.show(requireView(), R.string.order_added_toast, Snackbar.LENGTH_SHORT).show();
-                    } else {
-                        Snack.show(requireView(), res == CartRepository.ChangeResult.LIMIT_PRODUCTS
-                                ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
-                    }
+                    ProductOptionsSheet.show(requireActivity(), entry.product, null, (options, quantity) -> {
+                        CartRepository.ChangeResult res = CartRepository.add(requireContext(), entry.product, options, quantity);
+                        if (res == CartRepository.ChangeResult.OK) {
+                            refreshCartBar();
+                            Snack.show(requireView(), R.string.order_added_toast, Snackbar.LENGTH_SHORT).show();
+                        } else {
+                            Snack.show(requireView(), res == CartRepository.ChangeResult.LIMIT_PRODUCTS
+                                    ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
+                        }
+                    });
                 } else {
                     onEntryClick(entry);
                 }
