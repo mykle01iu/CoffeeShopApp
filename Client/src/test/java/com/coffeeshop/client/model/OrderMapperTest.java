@@ -94,7 +94,7 @@ public final class OrderMapperTest {
         OrderExtras.Line second = new OrderExtras.Line(); second.productId=77; second.quantity=1; second.size="L"; second.sugar="HUNDRED"; second.ice="LESS";
         extras.lines.add(first); extras.lines.add(second);
         OrderItemView view = OrderMapper.toOrder(dto, null, extras, 1).itemViews.get(0);
-        assertEquals(Size.S, view.options.size);
+        assertEquals(Size.M, view.options.size);
         assertTrue(view.optionText.contains("2 ly: Size M"));
         assertTrue(view.optionText.contains("1 ly: Size L"));
         assertTrue(view.optionText.contains(" | "));

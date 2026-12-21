@@ -41,7 +41,7 @@ public final class OptionsConfig {
     }
 
     public SelectedOptions defaults(Context context) {
-        return new SelectedOptions(size ? Size.S : null,
+        return new SelectedOptions(size ? Size.M : null,
                 sugar ? SugarLevel.HUNDRED : null,
                 ice ? IceLevel.NORMAL : null,
                 Collections.emptyList(), false, "");

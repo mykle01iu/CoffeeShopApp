@@ -23,7 +23,7 @@ public class CartItemOrderTest {
         Product secondInCatalog = product(10);
         CartItem laterProduct = new CartItem(secondInCatalog, 1);
         CartItem firstProductLarge = new CartItem(firstInCatalog, options(Size.L), 1);
-        CartItem firstProductSmall = new CartItem(firstInCatalog, options(Size.S), 1);
+        CartItem firstProductSmall = new CartItem(firstInCatalog, options(Size.M), 1);
 
         List<CartItem> sorted = CartItemOrder.sort(
                 Arrays.asList(laterProduct, firstProductLarge, firstProductSmall),
