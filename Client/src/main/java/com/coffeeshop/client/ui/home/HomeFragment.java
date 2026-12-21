@@ -141,29 +141,12 @@ public class HomeFragment extends Fragment {
     }
 
     private void applyInsets(View root) {
-        View headerContainer = root.findViewById(R.id.homeHeaderContainer);
-        View headerLeft = root.findViewById(R.id.homeHeaderLeft);
-        View headerRight = root.findViewById(R.id.homeHeaderRight);
-
-        final int baseHeaderHeight = dp(178);
-        final int baseLeftTop = dp(52);
-        final int baseRightTop = dp(48);
+        View headerArt = root.findViewById(R.id.homeHeaderArt);
         final int baseScrollBottom = dp(110);
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            ViewGroup.LayoutParams hlp = headerContainer.getLayoutParams();
-            hlp.height = baseHeaderHeight + sys.top;
-            headerContainer.setLayoutParams(hlp);
-
-            ViewGroup.MarginLayoutParams llp = (ViewGroup.MarginLayoutParams) headerLeft.getLayoutParams();
-            llp.topMargin = baseLeftTop + sys.top;
-            headerLeft.setLayoutParams(llp);
-
-            ViewGroup.MarginLayoutParams rlp = (ViewGroup.MarginLayoutParams) headerRight.getLayoutParams();
-            rlp.topMargin = baseRightTop + sys.top;
-            headerRight.setLayoutParams(rlp);
-
+            headerArt.setPadding(0, sys.top, 0, 0);
             homeScrollView.setPadding(0, 0, 0, baseScrollBottom + sys.bottom);
             return insets;
         });

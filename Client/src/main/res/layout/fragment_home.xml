@@ -16,127 +16,137 @@
         android:orientation="vertical">
 
         <!-- 3a. HEADER -->
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/homeHeaderContainer"
             android:layout_width="match_parent"
-            android:layout_height="178dp"
-            android:background="@drawable/bg_home_header_fallback">
+            android:layout_height="wrap_content"
+            android:background="@color/mm_home_bg_1"
+            android:orientation="vertical"
+            android:paddingBottom="34dp">
 
-            <ImageView
-                android:id="@+id/imgHomeHeader"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="@null"
-                android:scaleType="centerCrop"
-                android:visibility="gone" />
-
-            <ImageView
-                android:id="@+id/decoHomeNoel"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="@null"
-                android:scaleType="fitXY"
-                app:srcCompat="@drawable/deco_home_noel" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_home_header_scrim" />
-
-            <LinearLayout
-                android:id="@+id/homeHeaderLeft"
+            <FrameLayout
+                android:id="@+id/homeHeaderArt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginTop="52dp"
-                android:layout_marginEnd="140dp"
-                android:orientation="vertical">
+                android:background="#F5ECD8">
 
-                <TextView
-                    android:id="@+id/tvGreeting"
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:id="@+id/imgHomeHeader"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/greeting_morning"
-                    android:textColor="@color/mm_home_greet"
-                    android:textSize="14sp" />
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@null"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/tvUserName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    android:text="@string/home_guest_name"
-                    android:textColor="@color/mm_home_name"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/homeBrandName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:letterSpacing="0.1"
-                    android:text="@string/home_season_tag"
-                    android:textColor="@color/mm_home_tag"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                <ImageView
+                    android:id="@+id/decoHomeNoel"
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY"
+                    app:srcCompat="@drawable/deco_home_noel" />
+            </FrameLayout>
 
             <LinearLayout
-                android:id="@+id/homeHeaderRight"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="48dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp">
 
                 <LinearLayout
-                    android:id="@+id/homeVoucherPill"
-                    android:layout_width="wrap_content"
-                    android:layout_height="34dp"
-                    android:background="@drawable/bg_home_pill_white"
-                    android:clickable="true"
-                    android:elevation="2dp"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="12dp">
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:contentDescription="@null"
-                        app:srcCompat="@drawable/ic_voucher" />
+                    android:id="@+id/homeHeaderLeft"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
                     <TextView
-                        android:id="@+id/tvVoucherCount"
+                        android:id="@+id/tvGreeting"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:text="@string/home_voucher_count_default"
-                        android:textColor="@color/mm_red_accent"
-                        android:textSize="13sp"
+                        android:text="@string/greeting_morning"
+                        android:textColor="@color/mm_home_greet"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvUserName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:text="@string/home_guest_name"
+                        android:textColor="@color/mm_home_name"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/homeBrandName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:letterSpacing="0.1"
+                        android:text="@string/home_season_tag"
+                        android:textColor="@color/mm_home_tag"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <ImageButton
-                    android:id="@+id/homeBellBtn"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_home_circle_white"
-                    android:contentDescription="@string/home_coming_soon"
-                    android:elevation="2dp"
-                    android:padding="8dp"
-                    app:srcCompat="@drawable/ic_bell" />
+                <LinearLayout
+                    android:id="@+id/homeHeaderRight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/homeVoucherPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_home_pill_white"
+                        android:clickable="true"
+                        android:elevation="2dp"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="12dp">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@null"
+                            app:srcCompat="@drawable/ic_voucher" />
+
+                        <TextView
+                            android:id="@+id/tvVoucherCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:text="@string/home_voucher_count_default"
+                            android:textColor="@color/mm_red_accent"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/homeBellBtn"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_home_circle_white"
+                        android:contentDescription="@string/home_coming_soon"
+                        android:elevation="2dp"
+                        android:padding="8dp"
+                        app:srcCompat="@drawable/ic_bell" />
+                </LinearLayout>
             </LinearLayout>
-        </FrameLayout>
+        </LinearLayout>
 
         <!-- 3b. BANNER -->
         <com.google.android.material.card.MaterialCardView
