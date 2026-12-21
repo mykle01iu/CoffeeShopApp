@@ -88,4 +88,11 @@ public final class AuthValidation {
         if (normalized.startsWith("84") && normalized.length() == 11) return "0" + normalized.substring(2);
         return normalized;
     }
+
+    /** Chuyển email hoặc SĐT Việt Nam sang định dạng email hợp lệ để gửi lên backend (@Email). */
+    public static String toBackendEmail(String value) {
+        String normalized = normalizeIdentifier(value == null ? "" : value);
+        if (normalized.isEmpty() || normalized.contains("@")) return normalized;
+        return normalized + "@phone.mocmien.vn";
+    }
 }

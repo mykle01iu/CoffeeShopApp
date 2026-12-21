@@ -224,7 +224,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
-                android:text="Email (*)"
+                android:text="Email hoặc số điện thoại (*)"
                 android:textColor="@color/mm_tet_label"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -236,7 +236,7 @@
                 android:layout_height="42dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/bg_input_tet"
-                android:hint="Nhập email"
+                android:hint="Nhập email hoặc số điện thoại"
                 android:inputType="textEmailAddress"
                 android:maxLength="100"
                 android:singleLine="true"

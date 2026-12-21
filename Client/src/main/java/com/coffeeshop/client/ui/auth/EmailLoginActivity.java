@@ -45,12 +45,12 @@ public class EmailLoginActivity extends Activity {
         EditText email = findViewById(R.id.emailLoginInput);
         TextView error = findViewById(R.id.emailLoginError);
         String saved = getIntent().getStringExtra(LocalAuthRepository.EXTRA_IDENTIFIER);
-        if (AuthValidation.isValidEmail(saved)) {
+        if (AuthValidation.isValidIdentifier(saved)) {
             email.setText(saved.trim());
         }
 
         View next = findViewById(R.id.emailContinueButton);
-        updateButtonState(next, AuthValidation.isValidEmail(email.getText().toString()));
+        updateButtonState(next, AuthValidation.isValidIdentifier(email.getText().toString()));
         ((TextView) next).setTypeface(FontUtils.beVietnamPro(this, 700));
 
         email.addTextChangedListener(new TextWatcher() {
@@ -59,7 +59,7 @@ public class EmailLoginActivity extends Activity {
 
             @Override
             public void onTextChanged(CharSequence s, int st, int before, int count) {
-                updateButtonState(next, AuthValidation.isValidEmail(s.toString()));
+                updateButtonState(next, AuthValidation.isValidIdentifier(s.toString()));
                 error.setVisibility(View.GONE);
             }
 
@@ -73,8 +73,8 @@ public class EmailLoginActivity extends Activity {
 
         next.setOnClickListener(v -> {
             String value = email.getText().toString().trim();
-            if (!AuthValidation.isValidEmail(value)) {
-                error.setText(R.string.validation_email_invalid);
+            if (!AuthValidation.isValidIdentifier(value)) {
+                error.setText("Email hoặc số điện thoại không hợp lệ");
                 error.setVisibility(View.VISIBLE);
                 return;
             }

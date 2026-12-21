@@ -101,7 +101,7 @@
             android:background="@drawable/bg_input_beach"
             android:drawableStart="@drawable/ic_email"
             android:drawablePadding="10dp"
-            android:hint="Nhập email"
+            android:hint="Nhập email hoặc số điện thoại"
             android:inputType="textEmailAddress|textNoSuggestions"
             android:singleLine="true" />
 

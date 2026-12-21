@@ -92,7 +92,7 @@ public class RegisterActivity extends AppCompatActivity {
                 Toast.makeText(this, R.string.register_terms_notice, Toast.LENGTH_SHORT).show());
 
         String initialEmail = getIntent().getStringExtra(LocalAuthRepository.EXTRA_IDENTIFIER);
-        if (AuthValidation.isValidEmail(initialEmail)) {
+        if (AuthValidation.isValidIdentifier(initialEmail)) {
             identifierInput.setText(initialEmail.trim());
         }
 
@@ -100,7 +100,7 @@ public class RegisterActivity extends AppCompatActivity {
             if (registerInFlight) return;
             boolean valid = AuthValidation.validateName(nameInput.getText().toString()) == null
                     && !birthDateInput.getText().toString().trim().isEmpty()
-                    && AuthValidation.isValidEmail(identifierInput.getText().toString())
+                    && AuthValidation.isValidIdentifier(identifierInput.getText().toString())
                     && isValidPassword(passwordInput.getText().toString())
                     && termsCheckBox.isChecked();
             registerButton.setEnabled(valid);
@@ -163,9 +163,8 @@ public class RegisterActivity extends AppCompatActivity {
                 birthDateInput.requestFocus();
                 return;
             }
-            AuthValidation.Error emailValidation = AuthValidation.validateEmail(identifier);
-            if (emailValidation != null) {
-                showError(emailError, AuthValidation.messageRes(emailValidation));
+            if (!AuthValidation.isValidIdentifier(identifier)) {
+                showErrorDirect(emailError, "Vui lòng nhập email hoặc số điện thoại hợp lệ.");
                 identifierInput.requestFocus();
                 return;
             }
@@ -187,7 +186,8 @@ public class RegisterActivity extends AppCompatActivity {
             registerProgress.setVisibility(View.VISIBLE);
             registerInFlight = true;
 
-            AuthRepository.register(this, name, identifier, password, new AuthRepository.Callback() {
+            String backendEmail = AuthValidation.toBackendEmail(identifier);
+            AuthRepository.register(this, name, backendEmail, password, new AuthRepository.Callback() {
                 @Override
                 public void onSuccess() {
                     if (!UiGuard.isAlive(RegisterActivity.this)) return;
