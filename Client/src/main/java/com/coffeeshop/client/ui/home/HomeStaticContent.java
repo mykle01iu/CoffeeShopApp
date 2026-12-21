@@ -19,13 +19,12 @@ public final class HomeStaticContent {
     }
 
     private static final List<String> EVENT_TITLES = Arrays.asList(
-            "Giáng sinh ấm – tặng ly sứ Mộc Miên cho đơn từ 2 món 🎄",
-            "Mộc Miên chào chi nhánh mới 🎶"
+            "Giáng Sinh an lành – Giảm 10% tổng hóa đơn duy nhất ngày 25.12 🎄",
+            "Mộc Miên khai trương cơ sở Hải Phòng – Hẹn gặp bạn ngày 10.01.2026 🎉"
     );
 
     private static final List<String> NEWS_TITLES = Arrays.asList(
-            "Câu chuyện trà ô long trên những đồi chè",
-            "Cà phê Cầu Đất – hạt ngon từ cao nguyên"
+            "Mộc Miên tuyển gấp đồng đội: Pha chế · Phục vụ · Thu ngân (Part-time & Full-time)"
     );
 
     private HomeStaticContent() { }
