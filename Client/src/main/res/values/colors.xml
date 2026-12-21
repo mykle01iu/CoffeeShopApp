@@ -170,6 +170,10 @@
     <color name="mm_brown_qr_icon">#FBEFE2</color>
     <color name="mm_brown_tier_inactive">#C9B9AC</color>
     <color name="mm_brown_voucher_used">#C9BFB6</color>
+    <color name="mm_input_border">#E6D6C4</color>
+    <color name="mm_input_icon">#B79C82</color>
+    <color name="mm_address_handle">#E2D4C4</color>
+    <color name="mm_address_chip_text">#6B5A4E</color>
     <color name="mm_member_1">#F6E7D3</color>
     <color name="mm_member_2">#E8CDAA</color>
     <color name="mm_member_3">#D9B48A</color>

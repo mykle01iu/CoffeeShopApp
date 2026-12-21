@@ -550,4 +550,27 @@
     <string name="more_follow_us">Theo dõi Mộc Miên tại</string>
     <string name="more_version_format">Phiên bản %1$s</string>
     <string name="more_coming_soon">Sắp ra mắt</string>
+
+    <!-- Sheet Thông tin giao hàng -->
+    <string name="address_sheet_title">Thông tin giao hàng</string>
+    <string name="address_sheet_subtitle">Mộc Miên sẽ giao đến địa chỉ này</string>
+    <string name="address_use_current_location">Dùng vị trí hiện tại</string>
+    <string name="address_section_receiver">NGƯỜI NHẬN</string>
+    <string name="address_section_address">ĐỊA CHỈ</string>
+    <string name="address_label_name">Họ tên (*)</string>
+    <string name="address_label_phone">Số điện thoại (*)</string>
+    <string name="address_label_street">Số nhà, tên đường (*)</string>
+    <string name="address_label_ward">Phường / Xã (*)</string>
+    <string name="address_label_district">Quận / Huyện (*)</string>
+    <string name="address_label_city">Tỉnh / Thành phố</string>
+    <string name="address_hint_name">Nhập họ tên</string>
+    <string name="address_hint_phone">09xx xxx xxx</string>
+    <string name="address_hint_street">VD: 1 Đường Demo</string>
+    <string name="address_hint_choose">Chọn</string>
+    <string name="address_save_book_sub">Dùng lại cho lần đặt sau</string>
+    <string name="address_make_default_sub">Tự chọn khi đặt hàng</string>
+    <string name="address_cancel_vi">Huỷ</string>
+    <string name="address_confirm_upper">XÁC NHẬN</string>
+    <string name="address_location_denied">Chưa có quyền vị trí, bạn vui lòng nhập địa chỉ thủ công nhé</string>
+    <string name="address_location_unavailable">Chưa lấy được vị trí hiện tại, bạn thử nhập thủ công nhé</string>
 </resources>

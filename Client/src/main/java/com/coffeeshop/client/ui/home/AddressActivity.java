@@ -1,6 +1,6 @@
 package com.coffeeshop.client.ui.home;
 
-import android.app.Activity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.View;
@@ -11,7 +11,7 @@ import com.coffeeshop.client.model.Address;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.SystemInsets;
 
-public class AddressActivity extends Activity implements AddressRepository.Listener {
+public class AddressActivity extends AppCompatActivity implements AddressRepository.Listener {
     private LinearLayout list;
     private AddressRepository repo;
     @Override protected void onCreate(Bundle b){super.onCreate(b); repo=AddressRepository.get(this); LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(20),dp(24),dp(20),dp(20));root.setBackgroundResource(R.drawable.bg_knit_snow);

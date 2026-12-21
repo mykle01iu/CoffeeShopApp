@@ -25,15 +25,23 @@ final class AddressDialogs {
         if(rows.isEmpty()){ showForm(c,null,callback); return; }
         LinearLayout content=new LinearLayout(c); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(c,20),dp(c,8),dp(c,20),dp(c,8));
         RadioGroup group=new RadioGroup(c); final Address[] choice={selected};
+        final androidx.appcompat.app.AlertDialog[] pickerDialog = new androidx.appcompat.app.AlertDialog[1];
         for(Address a:rows){
             LinearLayout row=new LinearLayout(c); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(android.view.Gravity.CENTER_VERTICAL);
             RadioButton rb=new RadioButton(c); rb.setText(a.receiverName+"  ·  "+a.phone+"\n"+a.getFullAddress()+(a.isDefault?"\n"+c.getString(R.string.address_default_badge):"")); rb.setTextColor(androidx.core.content.ContextCompat.getColor(c, R.color.coffee_dialog_text)); rb.setPadding(0,dp(c,8),0,dp(c,8)); rb.setChecked(selected!=null&&selected.id.equals(a.id)); rb.setOnClickListener(v->choice[0]=a);
-            row.addView(rb,new LinearLayout.LayoutParams(0,-2,1)); Button edit=new Button(c); edit.setText(R.string.address_edit); row.addView(edit); edit.setOnClickListener(v->showForm(c,a,callback)); group.addView(row);
+            row.addView(rb,new LinearLayout.LayoutParams(0,-2,1)); Button edit=new Button(c); edit.setText(R.string.address_edit); row.addView(edit); edit.setOnClickListener(v->{ if(pickerDialog[0]!=null)pickerDialog[0].dismiss(); showForm(c,a,callback); }); group.addView(row);
         }
-        content.addView(group); Button add=new Button(c); add.setText(R.string.address_add_new); content.addView(add); add.setOnClickListener(v->{showForm(c,null,callback);});
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(c).setTitle(R.string.address_picker_title).setView(content).setPositiveButton(R.string.address_confirm,(d,w)->{if(choice[0]!=null)callback.onSelected(choice[0]);}).setNegativeButton(android.R.string.cancel,null).show();
+        content.addView(group); Button add=new Button(c); add.setText(R.string.address_add_new); content.addView(add); add.setOnClickListener(v->{ if(pickerDialog[0]!=null)pickerDialog[0].dismiss(); showForm(c,null,callback); });
+        pickerDialog[0] = new com.google.android.material.dialog.MaterialAlertDialogBuilder(c).setTitle(R.string.address_picker_title).setView(content).setPositiveButton(R.string.address_confirm,(d,w)->{if(choice[0]!=null)callback.onSelected(choice[0]);}).setNegativeButton(android.R.string.cancel,null).show();
     }
     static void showForm(Context c, Address existing, Selection callback) {
+        if (c instanceof androidx.fragment.app.FragmentActivity) {
+            androidx.fragment.app.FragmentActivity fa = (androidx.fragment.app.FragmentActivity) c;
+            AddressSheet sheet = AddressSheet.newInstance(existing);
+            sheet.setOnAddressConfirmedListener(callback::onSelected);
+            sheet.show(fa.getSupportFragmentManager(), "AddressSheet");
+            return;
+        }
         LinearLayout outer=new LinearLayout(c); outer.setOrientation(LinearLayout.VERTICAL); outer.setPadding(dp(c,20),dp(c,8),dp(c,20),dp(c,12));
         ScrollView scroll=new ScrollView(c); LinearLayout fields=new LinearLayout(c); fields.setOrientation(LinearLayout.VERTICAL); scroll.addView(fields); outer.addView(scroll,new LinearLayout.LayoutParams(-1,dp(c,470)));
         String[] labels={c.getString(R.string.address_receiver),c.getString(R.string.address_phone),c.getString(R.string.address_street),c.getString(R.string.address_ward),c.getString(R.string.address_district),c.getString(R.string.address_city)};
