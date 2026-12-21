@@ -83,6 +83,15 @@ public class OrderSuccessActivity extends AppCompatActivity {
         TextView beansText = findViewById(R.id.orderSuccessBeansText);
 
         String displayCode = order != null ? order.id : (orderId != null ? orderId : "");
+        if (savedInstanceState == null && !displayCode.isEmpty()) {
+            String rawId = displayCode.replace("#", "").replaceFirst("^0+", "");
+            if (rawId.isEmpty()) rawId = displayCode.replace("#", "");
+            new com.coffeeshop.client.data.DemoNotificationRepository(this).addLocalNotification(
+                    com.coffeeshop.client.model.NotificationType.ORDER,
+                    "Đặt đơn " + displayCode + " thành công",
+                    "Mộc Miên đang chuẩn bị món cho bạn.",
+                    "order/" + rawId);
+        }
         codeText.setText(displayCode);
         bindQr(displayCode);
 

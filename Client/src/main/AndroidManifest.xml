@@ -29,6 +29,9 @@
             android:name=".ui.home.ReviewListActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.home.NotificationActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.home.ProfileActivity"
             android:exported="false" />
         <activity

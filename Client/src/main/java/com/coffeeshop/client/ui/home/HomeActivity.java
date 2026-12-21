@@ -27,6 +27,8 @@ import com.coffeeshop.client.ui.common.LocaleHelper;
 /** Màn hình chính chứa 4 tab (Trang chủ, Đặt hàng, Ưu đãi, Khác) dùng chung Bottom Nav tone nâu be. */
 public class HomeActivity extends AppCompatActivity {
     public static final String EXTRA_OPEN_ORDER = "extra_open_order";
+    public static final String EXTRA_OPEN_DEALS = "extra_open_deals";
+    public static final String EXTRA_OPEN_HOME = "extra_open_home";
     public static final String EXTRA_CATEGORY = "extra_category";
 
     private static final int TAB_HOME = 0;
@@ -90,6 +92,10 @@ public class HomeActivity extends AppCompatActivity {
         if (getIntent().getBooleanExtra(EXTRA_OPEN_ORDER, false)) {
             MenuCategory cat = MenuCategory.fromKey(getIntent().getStringExtra(EXTRA_CATEGORY));
             openOrder(cat);
+        } else if (getIntent().getBooleanExtra(EXTRA_OPEN_DEALS, false)) {
+            openDeals(false);
+        } else if (getIntent().getBooleanExtra(EXTRA_OPEN_HOME, false)) {
+            showHome();
         } else if (currentTab == TAB_ORDER) {
             openOrder(null);
         } else if (currentTab == TAB_DEALS) {
@@ -110,6 +116,10 @@ public class HomeActivity extends AppCompatActivity {
         if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_ORDER, false)) {
             MenuCategory cat = MenuCategory.fromKey(intent.getStringExtra(EXTRA_CATEGORY));
             openOrder(cat);
+        } else if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_DEALS, false)) {
+            openDeals(false);
+        } else if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_HOME, false)) {
+            showHome();
         }
     }
 

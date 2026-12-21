@@ -692,4 +692,17 @@
     <string name="logout_dialog_stay">Ở lại</string>
     <string name="logout_dialog_loading">Đang đăng xuất…</string>
     <string name="logout_cup_desc">Ly cà phê vẫy tay</string>
+
+    <!-- Thông báo -->
+    <string name="notif_title">Thông báo</string>
+    <string name="notif_mark_all_read">Đọc tất cả</string>
+    <string name="notif_filter_all">Tất cả</string>
+    <string name="notif_filter_order">Đơn hàng</string>
+    <string name="notif_filter_promo">Ưu đãi</string>
+    <string name="notif_filter_tier">Thành viên</string>
+    <string name="notif_group_today">Hôm nay</string>
+    <string name="notif_group_yesterday">Hôm qua</string>
+    <string name="notif_group_earlier">Trước đó</string>
+    <string name="notif_empty">Chưa có thông báo nào</string>
+    <string name="notif_bell_desc">Thông báo</string>
 </resources>

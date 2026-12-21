@@ -385,6 +385,13 @@ public class DealsFragment extends Fragment {
                 return false;
             }
             render();
+            if (isAdded()) {
+                new com.coffeeshop.client.data.DemoNotificationRepository(requireContext()).addLocalNotification(
+                        com.coffeeshop.client.model.NotificationType.PROMO,
+                        "Đã đổi " + item.title,
+                        "Voucher đã sẵn sàng trong ví ưu đãi của bạn.",
+                        "deals");
+            }
             int remaining = repo.getBeansBalance();
             String sub = getString(R.string.mm_toast_redeem_sub_format,
                     item.beanCost, formatNumber(remaining));

@@ -228,6 +228,12 @@ public class ReviewSheet extends BottomSheetDialogFragment {
                     @Override
                     public void onSuccess(OrderReview review) {
                         if (!isAdded()) return;
+                        new com.coffeeshop.client.data.DemoNotificationRepository(requireContext())
+                                .addLocalNotification(
+                                        com.coffeeshop.client.model.NotificationType.TIER,
+                                        "Cảm ơn bạn đã đánh giá đơn " + review.orderId,
+                                        "Bạn đã nhận +2 Hạt Mộc vào tài khoản.",
+                                        "tiers");
                         Activity host = getActivity();
                         Bundle res = new Bundle();
                         res.putString(ARG_ORDER_ID, review.orderId);

@@ -227,6 +227,11 @@
     <color name="mm_logout_bg">#FFFBF4</color>
     <color name="mm_logout_btn_border">#C9B3A3</color>
     <color name="mm_logout_btn_text">#9A5444</color>
+
+    <!-- Thông báo -->
+    <color name="mm_notif_badge_bg">#B8452F</color>
+    <color name="mm_notif_unread_bg">#FBF3E9</color>
+    <color name="mm_notif_read_icon_bg">#F4EEE8</color>
     <color name="mm_voucher_caramel_start">#C49A6C</color>
     <color name="mm_voucher_caramel_end">#8E6440</color>
     <color name="mm_voucher_caramel_text">#8E6440</color>

@@ -118,6 +118,7 @@ public class HomeFragment extends Fragment {
         super.onResume();
         updateGreetingAndUser();
         updateAddressText();
+        updateHeaderCounts();
         startBannerAutoScroll();
         if (CatalogStore.isLoaded()) {
             renderDrinkSections(CatalogStore.getProducts());
@@ -186,7 +187,26 @@ public class HomeFragment extends Fragment {
                 showComingSoon();
             }
         });
-        root.findViewById(R.id.homeBellBtn).setOnClickListener(v -> showComingSoon());
+        root.findViewById(R.id.homeBellBtn).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), NotificationActivity.class)));
+    }
+
+    private void updateHeaderCounts() {
+        if (getView() == null || !isAdded()) return;
+        TextView bellBadge = getView().findViewById(R.id.tvBellBadge);
+        if (bellBadge != null) {
+            int unread = new com.coffeeshop.client.data.DemoNotificationRepository(requireContext())
+                    .getUnreadCount();
+            String badge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(unread);
+            bellBadge.setVisibility(badge.isEmpty() ? View.GONE : View.VISIBLE);
+            bellBadge.setText(badge);
+        }
+        TextView voucherCount = getView().findViewById(R.id.tvVoucherCount);
+        if (voucherCount != null) {
+            int active = com.coffeeshop.client.data.VoucherRepository
+                    .getVouchersByStatus(com.coffeeshop.client.model.VoucherStatus.ACTIVE).size();
+            voucherCount.setText(String.valueOf(active));
+        }
     }
 
     private void updateGreetingAndUser() {
