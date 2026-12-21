@@ -58,7 +58,7 @@ public class OrdersActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_orders);
-        SystemInsets.apply(this);
+        SystemInsets.applyEdgeToEdge(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
         ((TextView) findViewById(R.id.ordersTitle)).setTypeface(FontUtils.lora(this, 600));

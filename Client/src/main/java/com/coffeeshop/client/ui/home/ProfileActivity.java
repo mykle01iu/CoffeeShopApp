@@ -39,7 +39,7 @@ public class ProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
         profileState = new StateView(findViewById(R.id.profileStateView));
-        SystemInsets.apply(this);
+        SystemInsets.applyEdgeToEdge(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
         ((TextView) findViewById(R.id.profileTitle)).setTypeface(FontUtils.lora(this, 600));

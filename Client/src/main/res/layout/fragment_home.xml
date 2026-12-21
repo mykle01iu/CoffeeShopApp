@@ -5,7 +5,7 @@
     android:id="@+id/homeScrollView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_linen"
+    android:background="@android:color/transparent"
     android:clipToPadding="false"
     android:overScrollMode="never"
     android:paddingBottom="110dp">
@@ -20,7 +20,7 @@
             android:id="@+id/homeHeaderContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_linen">
+            android:background="@android:color/transparent">
 
             <FrameLayout
                 android:id="@+id/homeHeaderArt"
@@ -191,7 +191,7 @@
             app:cardBackgroundColor="@color/mm_home_card"
             app:cardCornerRadius="14dp"
             app:cardElevation="2dp"
-            app:strokeColor="@color/mm_linen_border"
+            app:strokeColor="@color/mm_knit_shade"
             app:strokeWidth="1dp">
 
             <LinearLayout

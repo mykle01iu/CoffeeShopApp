@@ -5,7 +5,7 @@
     android:id="@+id/cartSheetRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_linen"
+    android:background="@drawable/bg_knit_snow"
     android:orientation="vertical"
     android:paddingTop="10dp">
 

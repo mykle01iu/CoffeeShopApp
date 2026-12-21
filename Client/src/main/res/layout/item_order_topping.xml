@@ -10,7 +10,7 @@
     app:cardBackgroundColor="@color/mm_order_card"
     app:cardCornerRadius="16dp"
     app:cardElevation="2dp"
-    app:strokeColor="@color/mm_linen_border"
+    app:strokeColor="@color/mm_knit_shade"
     app:strokeWidth="1dp">
 
     <LinearLayout
