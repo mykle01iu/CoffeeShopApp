@@ -71,7 +71,7 @@ public class ZoomableImageView extends ImageView {
         int dh = d.getIntrinsicHeight();
         if (dw <= 0 || dh <= 0) return;
 
-        baseScale = Math.min((float) vw / dw, (float) vh / dh);
+        baseScale = Math.min((vw * 0.94f) / dw, (vh * 0.84f) / dh);
         currentScale = 1f;
         float dx = (vw - dw * baseScale) / 2f;
         float dy = (vh - dh * baseScale) / 2f;
