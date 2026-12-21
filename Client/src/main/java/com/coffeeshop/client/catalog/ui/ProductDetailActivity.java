@@ -34,7 +34,7 @@ public class ProductDetailActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_product_detail);
-        com.coffeeshop.client.ui.common.SystemInsets.apply(this);
+        com.coffeeshop.client.ui.common.SystemInsets.applyEdgeToEdge(this);
         com.coffeeshop.client.ui.common.FontUtils.applyInter(findViewById(android.R.id.content));
 
         findViewById(R.id.detailBack).setOnClickListener(v -> finish());

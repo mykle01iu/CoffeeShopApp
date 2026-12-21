@@ -68,7 +68,7 @@ public class CheckoutActivity extends AppCompatActivity {
             finish();
             return;
         }
-        SystemInsets.apply(this);
+        SystemInsets.applyEdgeToEdge(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
         ((TextView) findViewById(R.id.checkoutTitle)).setTypeface(FontUtils.lora(this, 600));

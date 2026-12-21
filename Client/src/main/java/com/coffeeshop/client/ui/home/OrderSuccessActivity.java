@@ -21,7 +21,7 @@ public class OrderSuccessActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_order_success);
-        SystemInsets.apply(this);
+        SystemInsets.applyEdgeToEdge(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
         ((TextView) findViewById(R.id.orderSuccessTitle)).setTypeface(FontUtils.lora(this, 600));
 

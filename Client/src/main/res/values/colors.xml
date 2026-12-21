@@ -133,7 +133,7 @@
     <color name="mm_home_header_top">#FFF4F2</color>
     <color name="mm_home_header_bottom">#F7D9D3</color>
     <color name="mm_home_header_scrim">#D9FFF4F2</color>
-    <color name="mm_home_greet">#5C4B40</color>
+    <color name="mm_home_greet">@color/mm_linen_text_sub</color>
     <color name="mm_home_name">#8B2E22</color>
     <color name="mm_home_tag">#2E6B3E</color>
     <color name="mm_home_price">#8B2E22</color>
@@ -141,13 +141,13 @@
     <color name="mm_home_card">#FFFFFF</color>
     <color name="mm_home_img_bg_1">#FFF6EC</color>
     <color name="mm_home_img_bg_2">#F3E2CF</color>
-    <color name="mm_home_cat_text">#2E211A</color>
-    <color name="mm_home_nav_inactive">#8A7A6C</color>
+    <color name="mm_home_cat_text">@color/mm_linen_text</color>
+    <color name="mm_home_nav_inactive">@color/mm_linen_text_sub</color>
     <color name="mm_home_dot_inactive">#E3CBBE</color>
     <color name="mm_home_placeholder">#E9D9C8</color>
     <color name="mm_home_delivery_icon_bg">#FCE3D6</color>
-    <color name="mm_home_title">#2E211A</color>
-    <color name="mm_home_muted">#8A7A6C</color>
+    <color name="mm_home_title">@color/mm_linen_text</color>
+    <color name="mm_home_muted">@color/mm_linen_text_sub</color>
     <color name="mm_home_badge_text">#FFE6A8</color>
     <color name="mm_home_popup_scrim">#99000000</color>
     <color name="mm_home_popup_dot_inactive">#80FFFFFF</color>
@@ -166,17 +166,25 @@
     <color name="mm_order_bg_2">#F5E8DA</color>
     <color name="mm_order_bg_3">#EEDCC8</color>
     <color name="mm_order_card">#FFFFFF</color>
-    <color name="mm_order_text">#2E211A</color>
-    <color name="mm_order_sub">#8A7A6C</color>
-    <color name="mm_order_body">#5C4B40</color>
-    <color name="mm_order_chip_border">#E6D8C4</color>
+    <color name="mm_order_text">@color/mm_linen_text</color>
+    <color name="mm_order_sub">@color/mm_linen_text_sub</color>
+    <color name="mm_order_body">@color/mm_linen_text_sub</color>
+    <color name="mm_order_chip_border">@color/mm_linen_border</color>
     <color name="mm_order_section">#4F6B3A</color>
     <color name="mm_order_hint_bg">#FCE3D6</color>
     <color name="mm_order_img_bg_1">#FFF6EC</color>
     <color name="mm_order_img_bg_2">#F3E2CF</color>
-    <color name="mm_order_divider">#E6D8C4</color>
-    <color name="mm_order_nav_border">#F0E4D6</color>
+    <color name="mm_order_divider">@color/mm_linen_border</color>
+    <color name="mm_order_nav_border">@color/mm_linen_border</color>
     <color name="mm_order_header_scrim">#F2FBF5EE</color>
     <color name="mm_order_sheet_handle">#E2D2C2</color>
     <color name="mm_order_placeholder">#E9D9C8</color>
+
+    <!-- Nền vải bố kem (Linen) -->
+    <color name="mm_linen_bg">#F6E1C3</color>
+    <color name="mm_linen_light">#FDE9CB</color>
+    <color name="mm_linen_thread">#EFDBBC</color>
+    <color name="mm_linen_border">#E2C9A4</color>
+    <color name="mm_linen_text_sub">#8A6A4F</color>
+    <color name="mm_linen_text">#491F12</color>
 </resources>
