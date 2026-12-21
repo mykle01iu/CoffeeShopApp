@@ -5,6 +5,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.coffeeshop.client.R;
+import com.coffeeshop.client.loyalty.DealItem;
+import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.VoucherVisual;
 import com.coffeeshop.client.model.Voucher;
 import com.coffeeshop.client.model.VoucherStatus;
 import com.coffeeshop.client.model.VoucherType;
@@ -36,6 +39,21 @@ public final class VoucherRepository {
 
     public static List<Voucher> getVouchersByStatus(VoucherStatus status) {
         List<Voucher> result = new ArrayList<>();
+        if (status == VoucherStatus.ACTIVE) {
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (DealItem d : DemoLoyaltyRepository.getInstance().getAvailableVouchers()) {
+                Voucher mapped = fromDealItem(d, VoucherStatus.ACTIVE);
+                if (mapped != null && seen.add(mapped.code.toUpperCase(Locale.ROOT))) {
+                    result.add(mapped);
+                }
+            }
+            for (Voucher v : MOCK_VOUCHERS) {
+                if (v.status == VoucherStatus.ACTIVE && seen.add(v.code.toUpperCase(Locale.ROOT))) {
+                    result.add(v);
+                }
+            }
+            return Collections.unmodifiableList(result);
+        }
         for (Voucher v : MOCK_VOUCHERS) {
             if (v.status == status) {
                 result.add(v);
@@ -45,11 +63,7 @@ public final class VoucherRepository {
     }
 
     public static int getVoucherCount(VoucherStatus status) {
-        int count = 0;
-        for (Voucher v : MOCK_VOUCHERS) {
-            if (v.status == status) count++;
-        }
-        return count;
+        return getVouchersByStatus(status).size();
     }
 
     public static int getActiveCount() {
@@ -58,12 +72,70 @@ public final class VoucherRepository {
 
     public static Voucher getVoucherByCode(String code) {
         if (code == null || code.trim().isEmpty()) return null;
+        String clean = code.trim();
+        for (DealItem d : DemoLoyaltyRepository.getInstance().getAvailableVouchers()) {
+            if (d.code != null && d.code.equalsIgnoreCase(clean)) {
+                return fromDealItem(d, VoucherStatus.ACTIVE);
+            }
+        }
         for (Voucher v : MOCK_VOUCHERS) {
-            if (v.code.equalsIgnoreCase(code.trim())) {
+            if (v.code.equalsIgnoreCase(clean)) {
                 return v;
             }
         }
         return null;
+    }
+
+    private static Voucher fromDealItem(DealItem d, VoucherStatus status) {
+        if (d == null || d.code == null) return null;
+        String code = d.code.trim().toUpperCase(Locale.ROOT);
+        VoucherType type = VoucherType.FIXED;
+        int value = 15000;
+        int minOrder = 0;
+        Integer maxDiscount = null;
+        boolean firstOrderOnly = false;
+
+        if ("FREESHIP".equals(code) || d.kind == VoucherVisual.Kind.FREESHIP) {
+            type = VoucherType.FREESHIP;
+            value = 0;
+            minOrder = 50000;
+        } else if ("GIAM20".equals(code)) {
+            type = VoucherType.PERCENT;
+            value = 20;
+            maxDiscount = 30000;
+        } else if ("BEAN10K".equals(code)) {
+            type = VoucherType.FIXED;
+            value = 10000;
+            minOrder = 35000;
+        } else if ("BEAN25K".equals(code)) {
+            type = VoucherType.FIXED;
+            value = 25000;
+            minOrder = 70000;
+        } else if ("BEAN45K".equals(code)) {
+            type = VoucherType.FIXED;
+            value = 45000;
+            minOrder = 120000;
+        } else if ("BEAN1LY".equals(code) || "BOGO2".equals(code)) {
+            type = VoucherType.FIXED;
+            value = 39000;
+        } else if (d.leftValue != null) {
+            String lv = d.leftValue.trim().toUpperCase(Locale.ROOT);
+            try {
+                if (lv.endsWith("%")) {
+                    type = VoucherType.PERCENT;
+                    value = Integer.parseInt(lv.replace("%", "").trim());
+                } else if (lv.endsWith("K")) {
+                    type = VoucherType.FIXED;
+                    value = Integer.parseInt(lv.replace("K", "").trim()) * 1000;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        String note = d.expiryDate != null && !d.expiryDate.isEmpty()
+                ? "HSD " + d.expiryDate : "";
+        return new Voucher(code, d.title, d.condition, note,
+                R.drawable.ic_nav_voucher_line, status, type, value,
+                minOrder, maxDiscount, firstOrderOnly, null);
     }
 
     public static boolean isFirstOrder(Context context) {
