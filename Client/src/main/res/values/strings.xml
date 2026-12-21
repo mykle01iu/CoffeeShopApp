@@ -510,7 +510,7 @@
     <string name="deals_redeem_confirm_title">Đổi Hạt Mộc lấy ưu đãi</string>
     <string name="deals_redeem_confirm_msg">Đổi %1$d Hạt Mộc lấy %2$s?</string>
     <string name="deals_redeem_confirm_ok">Đổi</string>
-    <string name="deals_redeem_success">Đã đổi %1$s thành công</string>
+    <string name="deals_redeem_success">Đã đổi %1$s 🎉</string>
     <string name="deals_empty_used">Chưa có ưu đãi nào đã dùng hoặc hết hạn</string>
     <string name="deals_empty_available">Hiện chưa có ưu đãi khả dụng</string>
     <string name="deals_bean_cost_format">%1$d Hạt Mộc</string>
@@ -596,6 +596,17 @@
     <string name="tier_plant_tree_title">🌳 Trồng một cây xanh</string>
     <string name="tier_plant_tree_desc">Lên Hoa Gạo, Mộc Miên trồng 1 cây nhân danh bạn và gửi chứng nhận vào app.</string>
     <string name="tier_footer_terms">Xem thêm Điều khoản &amp; Chính sách</string>
+
+    <!-- Hộp xác nhận đổi Hạt Mộc -->
+    <string name="redeem_dialog_title">Đổi Hạt Mộc lấy ưu đãi?</string>
+    <string name="redeem_voucher_subtitle">Dùng trên app hoặc tại quầy</string>
+    <string name="redeem_label_current">Hạt Mộc hiện có</string>
+    <string name="redeem_label_cost">Sẽ dùng</string>
+    <string name="redeem_cost_format">− %1$s</string>
+    <string name="redeem_label_remaining">Còn lại</string>
+    <string name="redeem_btn_confirm">Đổi ngay</string>
+    <string name="redeem_btn_loading">Đang đổi…</string>
+    <string name="redeem_error_failed">Không thể đổi ưu đãi, vui lòng thử lại</string>
     <string name="address_save_book_sub">Dùng lại cho lần đặt sau</string>
     <string name="address_make_default_sub">Tự chọn khi đặt hàng</string>
     <string name="address_cancel_vi">Huỷ</string>

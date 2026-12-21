@@ -321,7 +321,7 @@ public class DealsFragment extends Fragment {
                 actionBtn.setText(R.string.deals_redeem_now);
                 actionBtn.setTextColor(voucherAccent);
                 actionBtn.setEnabled(true);
-                actionBtn.setOnClickListener(v -> confirmRedeem(item));
+                actionBtn.setOnClickListener(v -> confirmRedeem(item, index));
             } else {
                 actionBtn.setText(R.string.deals_not_enough_beans);
                 actionBtn.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_hint));
@@ -340,21 +340,21 @@ public class DealsFragment extends Fragment {
         return card;
     }
 
-    private void confirmRedeem(DealItem item) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.deals_redeem_confirm_title)
-                .setMessage(getString(R.string.deals_redeem_confirm_msg, item.beanCost, item.title))
-                .setNegativeButton(R.string.common_cancel, null)
-                .setPositiveButton(R.string.deals_redeem_confirm_ok, (d, w) -> {
-                    if (repo.redeemVoucher(item)) {
-                        render();
-                        if (getView() != null) {
-                            Snackbar.make(getView(), getString(R.string.deals_redeem_success, item.title),
-                                    Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-                })
-                .show();
+    private void confirmRedeem(DealItem item, int positionIndex) {
+        int balance = repo.getBeansBalance();
+        RedeemConfirmDialog dialog = RedeemConfirmDialog.newInstance(item, positionIndex, balance);
+        dialog.setOnRedeemConfirmListener(() -> {
+            if (!repo.redeemVoucher(item)) {
+                return false;
+            }
+            render();
+            if (getView() != null) {
+                Snackbar.make(getView(), getString(R.string.deals_redeem_success, item.title),
+                        Snackbar.LENGTH_SHORT).show();
+            }
+            return true;
+        });
+        dialog.show(getParentFragmentManager(), "RedeemConfirmDialog");
     }
 
     private void useVoucher(DealItem item) {
