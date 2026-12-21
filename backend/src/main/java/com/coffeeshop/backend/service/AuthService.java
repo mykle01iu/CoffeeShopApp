@@ -11,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Locale;
 
@@ -19,6 +20,8 @@ public class AuthService {
     private static final String INVALID_CREDENTIALS = "Email/so dien thoai hoac mat khau khong dung";
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    @Autowired(required=false)
+    private SecurityAuditService audit;
 
     public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -73,7 +76,11 @@ public class AuthService {
                 ? userRepository.findByPhone(identifier.substring(6))
                 : userRepository.findByEmail(identifier.substring(6)))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_CREDENTIALS));
+        if (Boolean.FALSE.equals(user.getEnabled())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_CREDENTIALS);
+        }
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            if (audit != null) audit.record(user.getId(), "LOGIN_FAILED", "Invalid password");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_CREDENTIALS);
         }
         return user;

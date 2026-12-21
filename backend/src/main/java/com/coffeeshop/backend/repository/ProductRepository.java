@@ -14,6 +14,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByCategory(String category);
 
     List<Product> findByAvailableTrue();
+    long countByAvailableTrue();
+    long countByAvailableFalse();
 
     @Query("SELECT p FROM Product p WHERE "
             + "(:search IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))) AND "

@@ -1,0 +1,26 @@
+package com.coffeeshop.backend.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name="banners")
+@Getter @Setter @NoArgsConstructor
+public class Banner {
+    @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
+    @Column(nullable=false,length=150) private String title;
+    @Column(name="image_url",nullable=false,length=500) private String imageUrl;
+    @Column(name="link_type",length=30) private String linkType;
+    @Column(name="link_target",length=500) private String linkTarget;
+    @Column(name="start_at") private LocalDateTime startAt;
+    @Column(name="end_at") private LocalDateTime endAt;
+    @Column(name="sort_order",nullable=false) private Integer sortOrder=0;
+    @Column(nullable=false) private Boolean available=true;
+    @Column(name="created_at",nullable=false) private LocalDateTime createdAt;
+    @Column(name="updated_at",nullable=false) private LocalDateTime updatedAt;
+    @PrePersist void prePersist(){createdAt=LocalDateTime.now();updatedAt=createdAt;if(available==null)available=true;if(sortOrder==null)sortOrder=0;}
+    @PreUpdate void preUpdate(){updatedAt=LocalDateTime.now();}
+}

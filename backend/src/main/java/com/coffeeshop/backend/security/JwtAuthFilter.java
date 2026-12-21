@@ -74,7 +74,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     && SecurityContextHolder.getContext().getAuthentication() == null) {
                 User user = userRepository.findByEmail(email).orElse(null);
 
-                if (user != null) {
+                if (user != null && !Boolean.FALSE.equals(user.getEnabled())
+                        && jwtService.extractSecurityVersion(token) == (user.getSecurityVersion() == null ? 0 : user.getSecurityVersion())) {
                     SimpleGrantedAuthority authority =
                             new SimpleGrantedAuthority(
                                     "ROLE_" + user.getRole().name()

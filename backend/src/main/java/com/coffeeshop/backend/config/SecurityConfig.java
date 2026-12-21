@@ -2,6 +2,7 @@
 package com.coffeeshop.backend.config;
 
 import com.coffeeshop.backend.security.JwtAuthFilter;
+import com.coffeeshop.backend.security.SecurityRateLimitFilter;
 import com.coffeeshop.backend.security.ApiErrorResponseWriter;
 import jakarta.servlet.DispatcherType;
 
@@ -20,11 +21,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final SecurityRateLimitFilter securityRateLimitFilter;
     private final ApiErrorResponseWriter apiErrorResponseWriter;
 
     public SecurityConfig(JwtAuthFilter jwtAuthFilter,
+                          SecurityRateLimitFilter securityRateLimitFilter,
                           ApiErrorResponseWriter apiErrorResponseWriter) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.securityRateLimitFilter = securityRateLimitFilter;
         this.apiErrorResponseWriter = apiErrorResponseWriter;
     }
 
@@ -71,10 +75,21 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 "/api/health",
-                                "/api/auth/**"
+                                "/api/auth/**",
+                                "/api/home",
+                                "/api/app-config",
+                                "/api/pages",
+                                "/api/pages/**",
+                                "/api/posts",
+                                "/api/posts/**",
+                                "/api/stores",
+                                "/api/stores/**",
+                                "/api/tables/resolve",
+                                "/api/tiers"
                         ).permitAll()
 
                         // ADMIN statistics API
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/statistics/**").hasRole("ADMIN")
 
                         // Paginated user directory is ADMIN-only
@@ -143,6 +158,8 @@ public class SecurityConfig {
                                 "/api/orders/admin"
                         ).hasRole("ADMIN")
 
+                        .requestMatchers(HttpMethod.GET, "/api/orders/admin/**").hasRole("ADMIN")
+
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/orders/admin/page"
@@ -194,6 +211,10 @@ public class SecurityConfig {
                 )
 
                 // Kiem tra JWT truoc filter dang nhap
+                .addFilterBefore(
+                        securityRateLimitFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                )
                 .addFilterBefore(
                         jwtAuthFilter,
                         UsernamePasswordAuthenticationFilter.class
