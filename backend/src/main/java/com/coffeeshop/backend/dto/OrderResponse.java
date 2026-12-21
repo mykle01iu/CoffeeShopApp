@@ -14,7 +14,8 @@ public record OrderResponse(
     String status,
     BigDecimal totalAmount,
     LocalDateTime createdAt,
-    List<ItemResponse> items
+    List<ItemResponse> items,
+    String customerPhone
 
 ) {
 

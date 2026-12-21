@@ -182,7 +182,7 @@ public class OrderService {
 
         historyRepository.save(history);
 
-        return toResponse(savedOrder);
+        return toResponse(savedOrder, false);
     }
 
     // 2. Lay don hang cua user hien tai
@@ -203,7 +203,7 @@ public class OrderService {
                         user.getId()
                 )
                 .stream()
-                .map(this::toResponse)
+                .map(order -> toResponse(order, false))
                 .toList();
     }
 
@@ -214,7 +214,7 @@ public class OrderService {
         return orderRepository
                 .findAllByOrderByCreatedAtDesc()
                 .stream()
-                .map(this::toResponse)
+                .map(order -> toResponse(order, true))
                 .toList();
     }
 
@@ -242,7 +242,7 @@ public class OrderService {
         LocalDateTime start = fromDate == null ? null : fromDate.atStartOfDay();
         LocalDateTime endExclusive = toDate == null ? null : toDate.plusDays(1).atStartOfDay();
         return orderRepository.searchAllOrders(normalizedStatus, start, endExclusive, pageable)
-                .map(this::toResponse);
+                .map(order -> toResponse(order, true));
     }
 
     @Transactional(readOnly = true)
@@ -254,11 +254,11 @@ public class OrderService {
         Pageable pageable = PageableFactory.create(page, size, sortBy, direction,
                 Set.of("id", "createdAt", "totalAmount", "status"));
         return orderRepository.findByUser_Id(user.getId(), pageable)
-                .map(this::toResponse);
+                .map(order -> toResponse(order, false));
     }
 
     // 4. Chuyen Entity thanh DTO
-    private OrderResponse toResponse(Order order) {
+    private OrderResponse toResponse(Order order, boolean includeCustomerPhone) {
 
         List<OrderResponse.ItemResponse> items =
                 order.getDetails()
@@ -282,7 +282,8 @@ public class OrderService {
                 order.getStatus(),
                 order.getTotalAmount(),
                 order.getCreatedAt(),
-                items
+                items,
+                includeCustomerPhone ? order.getUser().getPhone() : null
         );
     }
 }

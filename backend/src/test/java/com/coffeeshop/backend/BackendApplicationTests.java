@@ -1,10 +1,15 @@
 package com.coffeeshop.backend;
 
 import com.coffeeshop.backend.dto.RegisterRequest;
+import com.coffeeshop.backend.entity.Order;
+import com.coffeeshop.backend.entity.Role;
 import com.coffeeshop.backend.entity.User;
+import com.coffeeshop.backend.repository.OrderRepository;
 import com.coffeeshop.backend.repository.UserRepository;
 import com.coffeeshop.backend.service.AuthService;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -37,11 +43,17 @@ class BackendApplicationTests {
     private static final String PHONE_USER_EMAIL = "phone-user-integration@example.test";
     private static final String LEGACY_EMAIL_ONE = "legacy-one-integration@example.test";
     private static final String LEGACY_EMAIL_TWO = "legacy-two-integration@example.test";
+    private static final String ORDER_ADMIN_EMAIL = "orders-admin-integration@example.test";
+    private static final String ORDER_CUSTOMER_EMAIL = "orders-customer-phone@example.test";
+    private static final String ORDER_LEGACY_CUSTOMER_EMAIL = "orders-customer-no-phone@example.test";
     private static final String TEST_PASSWORD = "IntegrationPassword123";
 
     @Autowired private AuthService authService;
     @Autowired private UserRepository userRepository;
+    @Autowired private OrderRepository orderRepository;
     @Autowired private MockMvc mockMvc;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private EntityManagerFactory entityManagerFactory;
     private String concurrentEmailOne;
     private String concurrentEmailTwo;
 
@@ -52,20 +64,28 @@ class BackendApplicationTests {
 
     @BeforeEach
     void cleanFixtures() {
+        orderRepository.deleteAll();
         userRepository.findByPhone(TEST_PHONE).ifPresent(userRepository::delete);
         userRepository.findByEmail(PHONE_USER_EMAIL).ifPresent(userRepository::delete);
         userRepository.findByEmail(LEGACY_EMAIL_ONE).ifPresent(userRepository::delete);
         userRepository.findByEmail(LEGACY_EMAIL_TWO).ifPresent(userRepository::delete);
+        userRepository.findByEmail(ORDER_ADMIN_EMAIL).ifPresent(userRepository::delete);
+        userRepository.findByEmail(ORDER_CUSTOMER_EMAIL).ifPresent(userRepository::delete);
+        userRepository.findByEmail(ORDER_LEGACY_CUSTOMER_EMAIL).ifPresent(userRepository::delete);
     }
 
     @AfterEach
     void removeFixtures() {
+        orderRepository.deleteAll();
         userRepository.findByPhone(TEST_PHONE).ifPresent(userRepository::delete);
         if (concurrentEmailOne != null) userRepository.findByEmail(concurrentEmailOne).ifPresent(userRepository::delete);
         if (concurrentEmailTwo != null) userRepository.findByEmail(concurrentEmailTwo).ifPresent(userRepository::delete);
         userRepository.findByEmail(PHONE_USER_EMAIL).ifPresent(userRepository::delete);
         userRepository.findByEmail(LEGACY_EMAIL_ONE).ifPresent(userRepository::delete);
         userRepository.findByEmail(LEGACY_EMAIL_TWO).ifPresent(userRepository::delete);
+        userRepository.findByEmail(ORDER_ADMIN_EMAIL).ifPresent(userRepository::delete);
+        userRepository.findByEmail(ORDER_CUSTOMER_EMAIL).ifPresent(userRepository::delete);
+        userRepository.findByEmail(ORDER_LEGACY_CUSTOMER_EMAIL).ifPresent(userRepository::delete);
     }
 
     @Test
@@ -99,6 +119,79 @@ class BackendApplicationTests {
         mockMvc.perform(get("/api/users/admin/page")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isForbidden());
+        mockMvc.perform(get("/api/orders/admin")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isForbidden());
+        mockMvc.perform(get("/api/orders/admin/page")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isForbidden());
+    }
+
+    @Test
+    void adminOrderListAndPageIncludeCustomerPhoneWithoutNPlusOne() throws Exception {
+        User admin = userRepository.saveAndFlush(User.builder()
+                .name("Order Admin").email(ORDER_ADMIN_EMAIL).phone(null)
+                .password(passwordEncoder.encode(TEST_PASSWORD)).role(Role.ADMIN).build());
+        User withPhone = userRepository.saveAndFlush(User.builder()
+                .name("Phone Customer").email(ORDER_CUSTOMER_EMAIL).phone("0912345678")
+                .password("encoded-test-password").role(Role.USER).build());
+        User withoutPhone = userRepository.saveAndFlush(User.builder()
+                .name("Legacy Customer").email(ORDER_LEGACY_CUSTOMER_EMAIL).phone(null)
+                .password("encoded-test-password").role(Role.USER).build());
+        orderRepository.saveAndFlush(new Order(withPhone));
+        orderRepository.saveAndFlush(new Order(withoutPhone));
+
+        String loginResponse = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"identifier":"orders-admin-integration@example.test","password":"IntegrationPassword123"}
+                                """))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String token = JsonMapper.builder().build().readTree(loginResponse).get("token").asText();
+
+        var statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+        String listJson = mockMvc.perform(get("/api/orders/admin")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        var list = JsonMapper.builder().build().readTree(listJson);
+        assertEquals(2, list.size());
+        assertOrderCustomer(list, ORDER_CUSTOMER_EMAIL, "0912345678");
+        assertOrderCustomer(list, ORDER_LEGACY_CUSTOMER_EMAIL, null);
+        assertTrue(statistics.getPrepareStatementCount() <= 2,
+                "admin order list must load users and details in bounded queries");
+
+        statistics.clear();
+        String pageJson = mockMvc.perform(get("/api/orders/admin/page?page=0&size=20&sortBy=createdAt&direction=desc")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        var page = JsonMapper.builder().build().readTree(pageJson);
+        assertEquals(2, page.get("totalElements").asInt());
+        var content = page.get("content");
+        assertOrderCustomer(content, ORDER_CUSTOMER_EMAIL, "0912345678");
+        assertOrderCustomer(content, ORDER_LEGACY_CUSTOMER_EMAIL, null);
+        assertTrue(statistics.getPrepareStatementCount() <= 4,
+                "admin order page must use count, page and one batched details query");
+        assertEquals("Order Admin", admin.getName());
+    }
+
+    private static void assertOrderCustomer(com.fasterxml.jackson.databind.JsonNode orders,
+                                            String email, String expectedPhone) {
+        var order = java.util.stream.StreamSupport.stream(orders.spliterator(), false)
+                .filter(item -> email.equals(item.get("customerEmail").asText()))
+                .findFirst().orElseThrow();
+        if (expectedPhone == null) assertTrue(order.get("customerPhone").isNull());
+        else assertEquals(expectedPhone, order.get("customerPhone").asText());
+        assertTrue(order.has("id"));
+        assertTrue(order.has("userId"));
+        assertTrue(order.has("customerName"));
+        assertTrue(order.has("status"));
+        assertTrue(order.has("totalAmount"));
+        assertTrue(order.has("createdAt"));
+        assertTrue(order.has("items"));
     }
 
     @Test
