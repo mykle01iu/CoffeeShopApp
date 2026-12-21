@@ -1,5 +1,6 @@
 package com.coffeeshop.client.ui.home;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -98,6 +99,16 @@ public class HomeActivity extends AppCompatActivity {
         }
 
         HomePopupDialog.showIfNeeded(this, getSupportFragmentManager());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_ORDER, false)) {
+            MenuCategory cat = MenuCategory.fromKey(intent.getStringExtra(EXTRA_CATEGORY));
+            openOrder(cat);
+        }
     }
 
     @Override

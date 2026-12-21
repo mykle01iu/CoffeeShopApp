@@ -88,7 +88,10 @@ public class OrdersActivity extends Activity {
         });
 
         findViewById(R.id.btnOrderNow).setOnClickListener(v -> {
-            startActivity(new Intent(this, ProductListActivity.class));
+            Intent intent = new Intent(this, HomeActivity.class);
+            intent.putExtra(HomeActivity.EXTRA_OPEN_ORDER, true);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
             finish();
         });
 
