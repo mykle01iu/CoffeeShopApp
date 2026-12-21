@@ -103,19 +103,19 @@ public final class VoucherRepository {
             type = VoucherType.PERCENT;
             value = 20;
             maxDiscount = 30000;
-        } else if ("BEAN10K".equals(code)) {
+        } else if (code.startsWith("BEAN10K")) {
             type = VoucherType.FIXED;
             value = 10000;
             minOrder = 35000;
-        } else if ("BEAN25K".equals(code)) {
+        } else if (code.startsWith("BEAN25K")) {
             type = VoucherType.FIXED;
             value = 25000;
             minOrder = 70000;
-        } else if ("BEAN45K".equals(code)) {
+        } else if (code.startsWith("BEAN45K")) {
             type = VoucherType.FIXED;
             value = 45000;
             minOrder = 120000;
-        } else if ("BEAN1LY".equals(code) || "BOGO2".equals(code)) {
+        } else if (code.startsWith("BEAN1LY") || "BOGO2".equals(code)) {
             type = VoucherType.FIXED;
             value = 39000;
         } else if (d.leftValue != null) {
@@ -173,6 +173,7 @@ public final class VoucherRepository {
 
     public static void markUsed(Context context, String code, String date) {
         if (code == null) return;
+        DemoLoyaltyRepository.getInstance().markUsed(code, date);
         for (int i = 0; i < MOCK_VOUCHERS.size(); i++) {
             Voucher v = MOCK_VOUCHERS.get(i);
             if (v.code.equalsIgnoreCase(code.trim())) {

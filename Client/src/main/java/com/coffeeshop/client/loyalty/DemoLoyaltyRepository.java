@@ -200,4 +200,21 @@ public final class DemoLoyaltyRepository implements LoyaltyRepository {
         }
         return false;
     }
+
+    public synchronized void markUsed(String code, String usedDate) {
+        if (code == null || code.trim().isEmpty()) return;
+        String clean = code.trim();
+        for (int i = 0; i < available.size(); i++) {
+            DealItem item = available.get(i);
+            if (item.code != null && item.code.equalsIgnoreCase(clean)) {
+                available.remove(i);
+                String expiry = usedDate != null && !usedDate.isEmpty() ? usedDate : item.expiryDate;
+                usedOrExpired.add(0, new DealItem(
+                        item.code, item.title, item.condition, expiry,
+                        item.kind, null, item.leftValue, item.leftUnit,
+                        item.shippingGroup, 0, true));
+                break;
+            }
+        }
+    }
 }
