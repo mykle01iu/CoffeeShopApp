@@ -845,7 +845,8 @@
                 android:paddingBottom="4dp"
                 android:text="@string/home_see_more"
                 android:textColor="@color/mm_home_price"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
@@ -885,7 +886,8 @@
                 android:paddingBottom="4dp"
                 android:text="@string/home_see_more"
                 android:textColor="@color/mm_home_price"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
