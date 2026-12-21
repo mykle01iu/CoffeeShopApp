@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
@@ -14,10 +15,19 @@
         android:textSize="12sp"
         android:textStyle="bold" />
 
-    <LinearLayout
-        android:id="@+id/notifGroupCard"
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_notif_card"
-        android:orientation="vertical" />
+        app:cardBackgroundColor="@color/mm_brown_card"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/mm_brown_border"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:id="@+id/notifGroupCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

@@ -131,7 +131,7 @@ public class DemoNotificationRepository implements NotificationRepository {
                 "home", now - 2 * day, true));
         seed.add(new AppNotification(
                 "seed_5", NotificationType.PROMO,
-                "Freeship đơn từ 50.000đ",
+                "Freeship đơn từ 99.000đ",
                 "Nhập mã FREESHIP khi đặt giao tận nơi.",
                 "deals", now - 4 * day, true));
         seed.add(new AppNotification(
