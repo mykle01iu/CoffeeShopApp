@@ -6,6 +6,7 @@ public record UserProfileResponse(
         Long id,
         String name,
         String email,
+        String phone,
         String role,
         LocalDateTime createdAt
 ) {

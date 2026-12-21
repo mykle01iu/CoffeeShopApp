@@ -1,6 +1,6 @@
 package com.coffeeshop.backend.dto;
 
-import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,11 +8,15 @@ import lombok.Setter;
 @Getter
 @Setter
 public class LoginRequest {
-
-    @NotBlank(message = "Email không được để trống")
-    @Email(message = "Email không hợp lệ")
+    private String identifier;
     private String email;
 
-    @NotBlank(message = "Mật khẩu không được để trống")
+    @NotBlank(message = "Mat khau khong duoc de trong")
     private String password;
+
+    @AssertTrue(message = "Can cung cap identifier hoac email")
+    public boolean isIdentifierProvided() {
+        return (identifier != null && !identifier.isBlank())
+                || (email != null && !email.isBlank());
+    }
 }
