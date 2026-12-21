@@ -212,7 +212,7 @@
 
     <string name="order_success_title">Đặt hàng thành công!</string>
     <string name="order_success_desc">Cảm ơn bạn đã đặt món tại Mộc Miên Coffee.\nĐơn hàng của bạn đang được quán chuẩn bị.</string>
-    <string name="order_success_code_label">Mã đơn hàng</string>
+    <string name="order_success_code_label">Mã đơn</string>
     <string name="order_success_total_label">Tổng tiền thanh toán</string>
     <string name="order_success_view_order">Xem đơn hàng</string>
     <string name="order_success_back_home">Về trang chủ</string>
@@ -623,6 +623,46 @@
     <string name="points_beans_to_next_format">Còn %1$s Hạt Mộc nữa lên hạng %2$s</string>
     <string name="points_redeem_beans_btn">Đổi Hạt Mộc</string>
     <string name="common_close">Đóng</string>
+
+    <!-- Đặt hàng thành công -->
+    <string name="order_success_heading">Đặt hàng thành công!</string>
+    <string name="order_success_subtitle">Mộc Miên đang chuẩn bị món cho bạn</string>
+    <string name="order_success_step_1">Đã\nnhận</string>
+    <string name="order_success_step_2">Pha\nchế</string>
+    <string name="order_success_step_3">Đang\ngiao</string>
+    <string name="order_success_step_4">Hoàn\nthành</string>
+    <string name="order_success_more_items">+%1$d món</string>
+    <string name="order_success_total_method">Tổng · %1$s</string>
+    <string name="order_success_beans_hint">+%1$d Hạt Mộc khi đơn hoàn thành</string>
+    <string name="order_success_track_btn">Theo dõi đơn hàng</string>
+    <string name="order_success_home_btn">Về trang chủ</string>
+
+    <!-- Lịch sử đơn hàng -->
+    <string name="orders_title">Lịch sử đơn hàng</string>
+    <string name="orders_filter_all">Tất cả</string>
+    <string name="orders_filter_preparing">Đang xử lý</string>
+    <string name="orders_filter_completed">Hoàn thành</string>
+    <string name="orders_filter_cancelled">Đã huỷ</string>
+    <string name="orders_load_error">Không tải được đơn hàng</string>
+    <string name="order_history_date_format">%1$s · %2$s</string>
+    <string name="order_history_cancel_btn">Huỷ đơn</string>
+    <string name="order_history_detail_btn">Xem chi tiết</string>
+    <string name="order_history_rate_btn">Đánh giá</string>
+    <string name="order_history_reorder_btn">Đặt lại</string>
+    <string name="order_history_cancel_unavailable">Liên hệ quán hoặc chờ xác nhận để huỷ đơn</string>
+    <string name="order_history_rate_thanks">Cảm ơn bạn đã đánh giá đơn %1$s</string>
+    <string name="order_history_empty_title">Bạn chưa có đơn nào</string>
+    <string name="order_history_empty_cta">Đặt món ngay</string>
+    <string name="order_receive_delivery">Giao tận nơi</string>
+    <string name="order_receive_pickup">Tự đến lấy</string>
+    <string name="order_receive_dinein">Tại quán</string>
+
+    <!-- Sổ địa chỉ -->
+    <string name="address_book_add_btn">+ Thêm địa chỉ mới</string>
+    <string name="address_book_edit_link">Sửa</string>
+    <string name="address_book_default_link">Đặt mặc định</string>
+    <string name="address_book_delete_link">Xoá</string>
+    <string name="address_book_delete_title">Xoá địa chỉ này?</string>
     <string name="address_save_book_sub">Dùng lại cho lần đặt sau</string>
     <string name="address_make_default_sub">Tự chọn khi đặt hàng</string>
     <string name="address_cancel_vi">Huỷ</string>

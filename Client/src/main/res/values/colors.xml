@@ -204,6 +204,15 @@
     <color name="mm_toast_action_bg">#FBEFE2</color>
     <color name="mm_toast_action_text">#5E3D28</color>
     <color name="mm_toast_track_bg">#2EFFFFFF</color>
+    <color name="mm_step_inactive">#E4D8CC</color>
+    <color name="mm_st_wait_bg">#FBF1DC</color>
+    <color name="mm_st_wait">#9C7A45</color>
+    <color name="mm_st_doing_bg">#F7EBDD</color>
+    <color name="mm_st_doing">#7A5238</color>
+    <color name="mm_st_done_bg">#E7EEDD</color>
+    <color name="mm_st_done">#56724A</color>
+    <color name="mm_st_cancel_bg">#F1ECE8</color>
+    <color name="mm_st_cancel">#8A7F78</color>
     <color name="mm_voucher_caramel_start">#C49A6C</color>
     <color name="mm_voucher_caramel_end">#8E6440</color>
     <color name="mm_voucher_caramel_text">#8E6440</color>

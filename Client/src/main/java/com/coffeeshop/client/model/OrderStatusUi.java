@@ -12,15 +12,15 @@ public final class OrderStatusUi {
         return R.string.order_status_cancelled;
     }
     public static int background(Context context, OrderStatus status) {
-        if (status == OrderStatus.PENDING) return context.getColor(R.color.status_pending_bg);
-        if (status == OrderStatus.PREPARING) return context.getColor(R.color.status_preparing_bg);
-        if (status == OrderStatus.COMPLETED) return context.getColor(R.color.status_completed_bg);
-        return context.getColor(R.color.status_cancelled_bg);
+        if (status == OrderStatus.PENDING) return context.getColor(R.color.mm_st_wait_bg);
+        if (status == OrderStatus.PREPARING) return context.getColor(R.color.mm_st_doing_bg);
+        if (status == OrderStatus.COMPLETED) return context.getColor(R.color.mm_st_done_bg);
+        return context.getColor(R.color.mm_st_cancel_bg);
     }
     public static int foreground(Context context, OrderStatus status) {
-        if (status == OrderStatus.PENDING) return context.getColor(R.color.status_pending_fg);
-        if (status == OrderStatus.PREPARING) return context.getColor(R.color.status_preparing_fg);
-        if (status == OrderStatus.COMPLETED) return context.getColor(R.color.status_completed_fg);
-        return context.getColor(R.color.status_cancelled_fg);
+        if (status == OrderStatus.PENDING) return context.getColor(R.color.mm_st_wait);
+        if (status == OrderStatus.PREPARING) return context.getColor(R.color.mm_st_doing);
+        if (status == OrderStatus.COMPLETED) return context.getColor(R.color.mm_st_done);
+        return context.getColor(R.color.mm_st_cancel);
     }
 }

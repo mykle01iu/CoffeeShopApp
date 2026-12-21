@@ -107,7 +107,7 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:contentDescription="@null"
-                    app:srcCompat="@drawable/ic_gps_target" />
+                    app:srcCompat="@drawable/ic_addr_pin" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -447,7 +447,7 @@
                             android:layout_width="17dp"
                             android:layout_height="17dp"
                             android:contentDescription="@null"
-                            app:srcCompat="@drawable/ic_nav_home_line"
+                            app:srcCompat="@drawable/ic_addr_home"
                             app:tint="@color/mm_brown_accent" />
 
                         <TextView
@@ -478,7 +478,7 @@
                             android:layout_width="17dp"
                             android:layout_height="17dp"
                             android:contentDescription="@null"
-                            app:srcCompat="@drawable/ic_work_bag"
+                            app:srcCompat="@drawable/ic_addr_work"
                             app:tint="@color/mm_address_chip_text" />
 
                         <TextView
@@ -507,7 +507,7 @@
                             android:layout_width="17dp"
                             android:layout_height="17dp"
                             android:contentDescription="@null"
-                            app:srcCompat="@drawable/ic_star_outline"
+                            app:srcCompat="@drawable/ic_addr_other"
                             app:tint="@color/mm_address_chip_text" />
 
                         <TextView

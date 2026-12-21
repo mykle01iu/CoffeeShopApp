@@ -23,6 +23,21 @@
             android:layout_height="22dp"
             android:background="@drawable/bg_address_radio_off" />
 
+        <FrameLayout
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_addr_icon_box">
+
+            <ImageView
+                android:id="@+id/rowTypeIcon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_addr_home" />
+        </FrameLayout>
+
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"

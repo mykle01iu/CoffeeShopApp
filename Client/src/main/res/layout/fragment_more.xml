@@ -413,7 +413,7 @@
                     android:layout_width="26dp"
                     android:layout_height="26dp"
                     android:contentDescription="@null"
-                    app:srcCompat="@drawable/ic_location"
+                    app:srcCompat="@drawable/ic_addr_pin"
                     app:tint="@color/mm_brown_accent" />
 
                 <TextView

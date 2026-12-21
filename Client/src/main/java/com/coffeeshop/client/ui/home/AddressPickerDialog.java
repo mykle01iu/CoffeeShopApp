@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -204,6 +205,12 @@ public class AddressPickerDialog extends DialogFragment {
         return null;
     }
 
+    private static int iconFor(Address.AddressLabel label) {
+        if (label == Address.AddressLabel.OFFICE) return R.drawable.ic_addr_work;
+        if (label == Address.AddressLabel.OTHER) return R.drawable.ic_addr_other;
+        return R.drawable.ic_addr_home;
+    }
+
     private String labelFor(Address.AddressLabel label) {
         if (label == Address.AddressLabel.OFFICE) {
             return getString(R.string.address_office_label);
@@ -235,6 +242,7 @@ public class AddressPickerDialog extends DialogFragment {
             h.radio.setBackgroundResource(isSelected
                     ? R.drawable.bg_address_radio_on
                     : R.drawable.bg_address_radio_off);
+            h.typeIcon.setImageResource(iconFor(a.label));
             h.title.setText(getString(R.string.address_picker_title_format,
                     labelFor(a.label), a.receiverName));
             h.defaultBadge.setVisibility(a.isDefault ? View.VISIBLE : View.GONE);
@@ -256,6 +264,7 @@ public class AddressPickerDialog extends DialogFragment {
         final class Holder extends RecyclerView.ViewHolder {
             final View container;
             final View radio;
+            final ImageView typeIcon;
             final TextView title;
             final TextView defaultBadge;
             final TextView address;
@@ -266,6 +275,7 @@ public class AddressPickerDialog extends DialogFragment {
                 super(itemView);
                 container = itemView.findViewById(R.id.rowContainer);
                 radio = itemView.findViewById(R.id.rowRadio);
+                typeIcon = itemView.findViewById(R.id.rowTypeIcon);
                 title = itemView.findViewById(R.id.rowTitle);
                 defaultBadge = itemView.findViewById(R.id.rowDefaultBadge);
                 address = itemView.findViewById(R.id.rowAddress);
