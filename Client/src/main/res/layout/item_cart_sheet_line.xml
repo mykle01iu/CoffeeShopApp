@@ -17,13 +17,14 @@
         <FrameLayout
             android:layout_width="76dp"
             android:layout_height="76dp"
-            android:background="@drawable/bg_home_drink_img_round">
+            android:background="@drawable/bg_home_drink_img_round"
+            android:padding="6dp">
 
             <ImageView
                 android:id="@+id/cartLineImg"
                 android:layout_width="match_parent"
-                android:layout_height="72dp"
-                android:layout_gravity="bottom|center_horizontal"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter"
                 tools:src="@drawable/mm_gam" />

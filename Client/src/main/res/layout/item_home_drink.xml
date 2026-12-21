@@ -19,13 +19,14 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="150dp"
-            android:background="@drawable/bg_home_drink_img">
+            android:background="@drawable/bg_home_drink_img"
+            android:padding="8dp">
 
             <ImageView
                 android:id="@+id/drinkImage"
                 android:layout_width="match_parent"
-                android:layout_height="144dp"
-                android:layout_gravity="bottom|center_horizontal"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter"
                 tools:src="@drawable/mm_si_mo" />

@@ -696,13 +696,14 @@
                     <FrameLayout
                         android:layout_width="96dp"
                         android:layout_height="96dp"
-                        android:background="@drawable/bg_home_drink_img_round">
+                        android:background="@drawable/bg_home_drink_img_round"
+                        android:padding="6dp">
 
                         <ImageView
                             android:id="@+id/mustTryImage"
                             android:layout_width="match_parent"
-                            android:layout_height="90dp"
-                            android:layout_gravity="bottom|center_horizontal"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:scaleType="fitCenter"
                             tools:src="@drawable/mm_san_may" />
