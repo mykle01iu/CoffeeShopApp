@@ -35,6 +35,7 @@ import com.coffeeshop.client.data.remote.ApiClient;
 import com.coffeeshop.client.data.remote.dto.UserProfileDto;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.Address;
+import com.coffeeshop.client.model.AddressFormatter;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.NetworkUtils;
 import com.coffeeshop.client.ui.common.Snack;
@@ -270,16 +271,16 @@ public class HomeFragment extends Fragment {
 
     private void setupDeliveryRow(View root) {
         root.findViewById(R.id.homeAddressRow).setOnClickListener(v -> {
-            Address current = AddressRepository.get(requireContext()).getDefault();
+            Address current = AddressRepository.get(requireContext()).getSelected();
             AddressDialogs.showPicker(requireActivity(), current, selected -> updateAddressText());
         });
     }
 
     private void updateAddressText() {
         if (!isAdded() || homeAddressDescription == null) return;
-        Address def = AddressRepository.get(requireContext()).getDefault();
+        Address def = AddressRepository.get(requireContext()).getSelected();
         if (def != null) {
-            homeAddressDescription.setText(getString(R.string.address_home_delivery_prefix, def.street, def.district));
+            homeAddressDescription.setText(getString(R.string.address_delivery_prefix_formatted, AddressFormatter.format(def)));
         } else {
             homeAddressDescription.setText(R.string.home_delivery_placeholder);
         }

@@ -27,6 +27,7 @@ import com.coffeeshop.client.catalog.ui.ProductDetailActivity;
 import com.coffeeshop.client.data.AddressRepository;
 import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.model.Address;
+import com.coffeeshop.client.model.AddressFormatter;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.Snack;
@@ -161,16 +162,16 @@ public class OrderFragment extends Fragment {
 
     private void setupAddress(View root) {
         root.findViewById(R.id.orderAddressRow).setOnClickListener(v -> {
-            Address current = AddressRepository.get(requireContext()).getDefault();
+            Address current = AddressRepository.get(requireContext()).getSelected();
             AddressDialogs.showPicker(requireActivity(), current, selected -> updateAddress());
         });
     }
 
     private void updateAddress() {
         if (addressText == null || !isAdded()) return;
-        Address def = AddressRepository.get(requireContext()).getDefault();
+        Address def = AddressRepository.get(requireContext()).getSelected();
         if (def != null) {
-            addressText.setText(getString(R.string.address_home_delivery_prefix, def.street, def.district));
+            addressText.setText(getString(R.string.address_delivery_prefix_formatted, AddressFormatter.format(def)));
         } else {
             addressText.setText(R.string.home_delivery_placeholder);
         }

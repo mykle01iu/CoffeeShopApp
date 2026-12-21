@@ -21,6 +21,13 @@ final class AddressDialogs {
     interface Selection { void onSelected(Address address); }
     private AddressDialogs() {}
     static void showPicker(Context c, Address selected, Selection callback) {
+        if (c instanceof androidx.fragment.app.FragmentActivity) {
+            androidx.fragment.app.FragmentActivity fa = (androidx.fragment.app.FragmentActivity) c;
+            AddressPickerDialog dialog = AddressPickerDialog.newInstance(selected);
+            dialog.setOnAddressSelectedListener(callback::onSelected);
+            dialog.show(fa.getSupportFragmentManager(), "AddressPickerDialog");
+            return;
+        }
         AddressRepository repo=AddressRepository.get(c); List<Address> rows=repo.getAddresses();
         if(rows.isEmpty()){ showForm(c,null,callback); return; }
         LinearLayout content=new LinearLayout(c); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(c,20),dp(c,8),dp(c,20),dp(c,8));

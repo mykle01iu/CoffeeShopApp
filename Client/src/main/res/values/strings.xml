@@ -574,6 +574,14 @@
     <string name="address_hint_phone">09xx xxx xxx</string>
     <string name="address_hint_street">VD: 1 Đường Demo</string>
     <string name="address_hint_choose">Chọn</string>
+    <string name="address_delivery_prefix_formatted">Giao đến: %1$s</string>
+    <string name="address_picker_heading">Giao đến</string>
+    <string name="address_picker_add_inline">+ Thêm mới</string>
+    <string name="address_picker_edit_inline">Sửa</string>
+    <string name="address_picker_empty">Bạn chưa lưu địa chỉ nào</string>
+    <string name="address_picker_add_action">Thêm địa chỉ</string>
+    <string name="address_picker_default_tag">\u0020· MẶC ĐỊNH</string>
+    <string name="address_picker_title_format">%1$s · %2$s</string>
     <string name="address_save_book_sub">Dùng lại cho lần đặt sau</string>
     <string name="address_make_default_sub">Tự chọn khi đặt hàng</string>
     <string name="address_cancel_vi">Huỷ</string>
