@@ -310,6 +310,8 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.catSyphon).setOnClickListener(v -> openMenu("syphon"));
         findViewById(R.id.catMoka).setOnClickListener(v -> openMenu("moka_pot"));
         findViewById(R.id.catFrench).setOnClickListener(v -> openMenu("french_press"));
+        findViewById(R.id.catMatcha).setOnClickListener(v -> openMenu("matcha"));
+        findViewById(R.id.catColdBrew).setOnClickListener(v -> openMenu("cold_brew"));
     }
 
     private void setupDrinkSections() {

@@ -450,6 +450,8 @@
     <string name="home_cat_syphon">Syphon</string>
     <string name="home_cat_moka">Moka pot</string>
     <string name="home_cat_french">French\npress</string>
+    <string name="home_cat_matcha">Ô long\nMatcha</string>
+    <string name="home_cat_cold_brew">Cold\nBrew</string>
     <string name="home_section_bestseller">Món bán chạy 🔥</string>
     <string name="home_section_for_you">Dành cho bạn</string>
     <string name="home_section_must_try">Món ngon phải thử ✨</string>

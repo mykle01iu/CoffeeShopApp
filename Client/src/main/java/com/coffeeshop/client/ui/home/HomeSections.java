@@ -54,8 +54,7 @@ public final class HomeSections {
 
     public static String formatPrice(int price, boolean hasMultipleSizes) {
         NumberFormat nf = NumberFormat.getIntegerInstance(new Locale("vi", "VN"));
-        String formatted = nf.format(price).replace(',', '.') + "đ";
-        return hasMultipleSizes ? "từ " + formatted : formatted;
+        return nf.format(price).replace(',', '.') + "đ";
     }
 
     private static List<Product> pickByNames(List<Product> all, List<String> names, int fallbackLimit) {
