@@ -383,18 +383,7 @@ public class MoreFragment extends Fragment {
     }
 
     private void confirmLogout() {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.profile_logout_title)
-                .setMessage(R.string.profile_logout_message)
-                .setNegativeButton(R.string.common_cancel, null)
-                .setPositiveButton(R.string.profile_logout_confirm, (dialog, which) -> {
-                    AuthRepository.logout(requireContext());
-                    Intent intent = new Intent(requireContext(), EmailLoginActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    if (getActivity() != null) getActivity().finish();
-                })
-                .show();
+        new LogoutDialog().show(getParentFragmentManager(), "LogoutDialog");
     }
 
     private void updateLanguageLabel() {

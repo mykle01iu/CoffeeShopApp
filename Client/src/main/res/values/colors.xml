@@ -222,6 +222,11 @@
     <color name="mm_review_chip_border">#E6D6C4</color>
     <color name="mm_review_sheet_handle">#E2D4C4</color>
     <color name="mm_review_error">#B3261E</color>
+
+    <!-- Hộp xác nhận đăng xuất -->
+    <color name="mm_logout_bg">#FFFBF4</color>
+    <color name="mm_logout_btn_border">#C9B3A3</color>
+    <color name="mm_logout_btn_text">#9A5444</color>
     <color name="mm_voucher_caramel_start">#C49A6C</color>
     <color name="mm_voucher_caramel_end">#8E6440</color>
     <color name="mm_voucher_caramel_text">#8E6440</color>
