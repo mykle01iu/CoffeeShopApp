@@ -36,10 +36,17 @@ public class JwtService {
                 .claim("userId", user.getId())
                 .claim("name", user.getName())
                 .claim("role", user.getRole().name())
+                .claim("securityVersion", user.getSecurityVersion() == null ? 0 : user.getSecurityVersion())
                 .issuedAt(now)
                 .expiration(expirationDate)
                 .signWith(getSigningKey())
                 .compact();
+    }
+
+    public Integer extractSecurityVersion(String token) {
+        Object value = Jwts.parser().verifyWith(getSigningKey()).build()
+                .parseSignedClaims(token).getPayload().get("securityVersion");
+        return value == null ? 0 : Integer.parseInt(value.toString());
     }
 
     public String extractEmail(String token) {

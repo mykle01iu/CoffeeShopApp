@@ -164,6 +164,17 @@ public class ProductService {
         } else if (creating) {
             product.setAvailable(true);
         }
+
+        if (request.getIsNew() != null) product.setIsNew(request.getIsNew());
+        else if (creating) product.setIsNew(false);
+        if (request.getIsBestseller() != null) product.setIsBestseller(request.getIsBestseller());
+        else if (creating) product.setIsBestseller(false);
+        if (request.getSupportsSugar() != null) product.setSupportsSugar(request.getSupportsSugar());
+        else if (creating) product.setSupportsSugar(false);
+        if (request.getSupportsIce() != null) product.setSupportsIce(request.getSupportsIce());
+        else if (creating) product.setSupportsIce(false);
+        if (request.getSupportsTemperature() != null) product.setSupportsTemperature(request.getSupportsTemperature());
+        else if (creating) product.setSupportsTemperature(false);
     }
 
     // 9. Kiem tra ten san pham

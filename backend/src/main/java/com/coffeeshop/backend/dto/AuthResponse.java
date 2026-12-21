@@ -11,4 +11,9 @@ public class AuthResponse {
     private String name;
     private String email;
     private String role;
+    private String refreshToken;
+
+    public AuthResponse(String token, String name, String email, String role) {
+        this(token, name, email, role, null);
+    }
 }

@@ -24,19 +24,17 @@ class UserProfileServiceTest {
     @Mock Authentication authentication;
     @InjectMocks UserProfileService profileService;
 
-    @Test void updateProfileSavesNormalizedPhoneForAuthenticatedAccount() {
+    @Test void updateProfileRejectsUnverifiedPhoneChange() {
         User user = user(1L, "0911111111");
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("owner@example.com");
         when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
-        when(userRepository.findByPhone("0912345678")).thenReturn(Optional.empty());
-        when(userRepository.save(user)).thenReturn(user);
 
-        var response = profileService.updateMyProfile(authentication,
-                new UpdateProfileRequest("Updated Name", "+84912345678"));
-
-        assertEquals("0912345678", response.phone());
-        assertEquals("Updated Name", user.getName());
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> profileService.updateMyProfile(authentication,
+                        new UpdateProfileRequest("Updated Name", "+84912345678")));
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        verify(userRepository, never()).save(any());
     }
 
     @Test void updateProfileRejectsPhoneOwnedByAnotherAccount() {
@@ -44,7 +42,6 @@ class UserProfileServiceTest {
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("owner@example.com");
         when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
-        when(userRepository.findByPhone("0912345678")).thenReturn(Optional.of(user(2L, "0912345678")));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> profileService.updateMyProfile(authentication,
