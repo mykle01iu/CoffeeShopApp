@@ -126,10 +126,11 @@ public class OrderFragment extends Fragment {
 
     private void applyInsets(View root) {
         final int pad12 = Math.round(12 * getResources().getDisplayMetrics().density);
+        final int pad6 = Math.round(6 * getResources().getDisplayMetrics().density);
         final int baseNavPx = Math.round(72 * getResources().getDisplayMetrics().density);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            topBar.setPadding(0, sys.top + pad12, 0, pad12);
+            topBar.setPadding(0, sys.top + pad12, 0, pad6);
             int navHeight = bottomNavHeightPx > 0 ? bottomNavHeightPx : (baseNavPx + sys.bottom);
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) cartBar.getLayoutParams();
             lp.bottomMargin = navHeight;
