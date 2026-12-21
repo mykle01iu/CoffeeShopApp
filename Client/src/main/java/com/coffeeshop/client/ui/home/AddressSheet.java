@@ -39,8 +39,10 @@ import com.coffeeshop.client.data.AddressRepository;
 import com.coffeeshop.client.data.UserRepository;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.Address;
+import com.coffeeshop.client.model.AddressFormatter;
 import com.coffeeshop.client.ui.auth.AuthValidation;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.coffeeshop.client.ui.common.MmToast;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
@@ -428,6 +430,12 @@ public class AddressSheet extends BottomSheetDialogFragment {
             AddressRepository repo = AddressRepository.get(requireContext());
             if (existing == null) result = repo.add(result);
             else repo.update(result);
+            MmToast.show(getActivity(),
+                    getString(R.string.address_saved_toast),
+                    AddressFormatter.format(result),
+                    R.drawable.ic_pin_location,
+                    null,
+                    null);
         }
 
         Bundle bundle = new Bundle();

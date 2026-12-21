@@ -26,10 +26,11 @@ import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
 import com.coffeeshop.client.loyalty.LoyaltyRepository;
 import com.coffeeshop.client.loyalty.VoucherVisual;
 import com.coffeeshop.client.ui.common.FontUtils;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.snackbar.Snackbar;
+import com.coffeeshop.client.ui.common.MmToast;
 
+import java.text.NumberFormat;
 import java.util.List;
+import java.util.Locale;
 
 /** Màn Ưu đãi: 2 tab (Khả dụng / Đã dùng-hết hạn) + 2 segment (Ưu đãi / Đổi Hạt Mộc). */
 public class DealsFragment extends Fragment {
@@ -126,6 +127,38 @@ public class DealsFragment extends Fragment {
         if (getView() != null) render();
     }
 
+    public void openVouchersAndScrollTo(@Nullable String code) {
+        showingAvailableTab = true;
+        showingBeansSegment = false;
+        if (getView() != null) {
+            render();
+            if (code != null && dealsScrollView != null) {
+                dealsScrollView.post(() -> {
+                    View target = findCardByTag(shippingList, code);
+                    if (target == null) target = findCardByTag(drinksList, code);
+                    if (target != null && dealsScrollView instanceof androidx.core.widget.NestedScrollView) {
+                        int[] targetLoc = new int[2];
+                        int[] scrollLoc = new int[2];
+                        target.getLocationInWindow(targetLoc);
+                        dealsScrollView.getLocationInWindow(scrollLoc);
+                        int y = dealsScrollView.getScrollY() + (targetLoc[1] - scrollLoc[1]) - dp(12);
+                        ((androidx.core.widget.NestedScrollView) dealsScrollView).smoothScrollTo(0, Math.max(0, y));
+                    }
+                });
+            }
+        }
+    }
+
+    @Nullable
+    private static View findCardByTag(@Nullable ViewGroup group, @NonNull String code) {
+        if (group == null) return null;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (code.equals(child.getTag())) return child;
+        }
+        return null;
+    }
+
     public void setBottomNavInsetHeight(int heightPx) {
         bottomNavInsetPx = heightPx;
         if (dealsScrollView != null) {
@@ -156,9 +189,12 @@ public class DealsFragment extends Fragment {
             codeError.setVisibility(View.GONE);
             codeInput.setText("");
             render();
-            if (getView() != null) {
-                Snackbar.make(getView(), R.string.deals_code_added, Snackbar.LENGTH_SHORT).show();
-            }
+            MmToast.show(getActivity(),
+                    getString(R.string.deals_code_added),
+                    code,
+                    R.drawable.ic_nav_voucher_line,
+                    null,
+                    null);
         } else {
             codeError.setText(R.string.deals_code_invalid);
             codeError.setVisibility(View.VISIBLE);
@@ -265,6 +301,7 @@ public class DealsFragment extends Fragment {
             boolean redeemMode,
             int currentBalance) {
         View card = inflater.inflate(R.layout.item_deal_voucher, shippingList, false);
+        card.setTag(item.code);
         FontUtils.applyInter(card);
 
         View leftPanel = card.findViewById(R.id.dealLeftPanel);
@@ -348,10 +385,20 @@ public class DealsFragment extends Fragment {
                 return false;
             }
             render();
-            if (getView() != null) {
-                Snackbar.make(getView(), getString(R.string.deals_redeem_success, item.title),
-                        Snackbar.LENGTH_SHORT).show();
-            }
+            int remaining = repo.getBeansBalance();
+            String sub = getString(R.string.mm_toast_redeem_sub_format,
+                    item.beanCost, formatNumber(remaining));
+            MmToast.show(getActivity(),
+                    getString(R.string.deals_redeem_success, item.title),
+                    sub,
+                    R.drawable.ic_nav_voucher_line,
+                    getString(R.string.mm_toast_action_view),
+                    () -> {
+                        if (getActivity() instanceof HomeActivity) {
+                            ((HomeActivity) getActivity()).openDeals(false);
+                        }
+                        openVouchersAndScrollTo(item.code);
+                    });
             return true;
         });
         dialog.show(getParentFragmentManager(), "RedeemConfirmDialog");
@@ -366,6 +413,10 @@ public class DealsFragment extends Fragment {
         } else {
             startActivity(new Intent(requireContext(), CheckoutActivity.class));
         }
+    }
+
+    private static String formatNumber(int value) {
+        return NumberFormat.getIntegerInstance(new Locale("vi", "VN")).format(Math.max(0, value));
     }
 
     private int dp(int value) {

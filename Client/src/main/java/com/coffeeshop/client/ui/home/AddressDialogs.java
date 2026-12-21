@@ -1,7 +1,10 @@
 package com.coffeeshop.client.ui.home;
 
 import android.app.AlertDialog;
+import android.app.Activity;
 import android.content.Context;
+import com.coffeeshop.client.model.AddressFormatter;
+import com.coffeeshop.client.ui.common.MmToast;
 import android.graphics.Color;
 import android.text.InputType;
 import android.text.InputFilter;
@@ -68,6 +71,6 @@ final class AddressDialogs {
             if(existing!=null){dialog.getButton(-3).setOnClickListener(v->confirmDelete(c,existing));}
         }); dialog.show();
     }
-    private static void confirmDelete(Context c,Address a){new com.google.android.material.dialog.MaterialAlertDialogBuilder(c).setMessage(R.string.address_delete_confirm).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.address_delete,(d,w)->AddressRepository.get(c).delete(a.id)).show();}
+    private static void confirmDelete(Context c,Address a){new com.google.android.material.dialog.MaterialAlertDialogBuilder(c).setMessage(R.string.address_delete_confirm).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.address_delete,(d,w)->{ AddressRepository.get(c).delete(a.id); if(c instanceof Activity){ MmToast.show((Activity)c,c.getString(R.string.address_deleted_toast),AddressFormatter.format(a),R.drawable.ic_pin_location,null,null); } }).show();}
     private static int dp(Context c,int n){return (int)(n*c.getResources().getDisplayMetrics().density+.5f);}
 }

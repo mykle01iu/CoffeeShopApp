@@ -607,6 +607,14 @@
     <string name="redeem_btn_confirm">Đổi ngay</string>
     <string name="redeem_btn_loading">Đang đổi…</string>
     <string name="redeem_error_failed">Không thể đổi ưu đãi, vui lòng thử lại</string>
+
+    <!-- MmToast -->
+    <string name="mm_toast_action_view">Xem</string>
+    <string name="mm_toast_redeem_sub_format">−%1$d Hạt Mộc · còn %2$s hạt</string>
+    <string name="mm_toast_added_to_cart">Đã thêm vào giỏ</string>
+    <string name="mm_toast_cart_sub_format">%1$s · %2$d món trong giỏ</string>
+    <string name="address_saved_toast">Đã lưu địa chỉ giao hàng</string>
+    <string name="address_deleted_toast">Đã xoá địa chỉ</string>
     <string name="address_save_book_sub">Dùng lại cho lần đặt sau</string>
     <string name="address_make_default_sub">Tự chọn khi đặt hàng</string>
     <string name="address_cancel_vi">Huỷ</string>

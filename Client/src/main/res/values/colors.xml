@@ -193,6 +193,17 @@
     <color name="mm_tier_card_stroke">#667A5238</color>
     <color name="mm_tier_benefit_bg">#F7F1E8</color>
     <color name="mm_tier_tree_bg">#EFE1D5</color>
+    <color name="mm_toast_grad_start">#9C6E4B</color>
+    <color name="mm_toast_grad_end">#5E3D28</color>
+    <color name="mm_toast_error_start">#8E3B30</color>
+    <color name="mm_toast_error_end">#5E2A20</color>
+    <color name="mm_toast_icon_bg">#29FFFFFF</color>
+    <color name="mm_toast_icon_border">#4DFFFFFF</color>
+    <color name="mm_toast_icon_tint">#FBEFE2</color>
+    <color name="mm_toast_sub">#EAD5BE</color>
+    <color name="mm_toast_action_bg">#FBEFE2</color>
+    <color name="mm_toast_action_text">#5E3D28</color>
+    <color name="mm_toast_track_bg">#2EFFFFFF</color>
     <color name="mm_voucher_caramel_start">#C49A6C</color>
     <color name="mm_voucher_caramel_end">#8E6440</color>
     <color name="mm_voucher_caramel_text">#8E6440</color>

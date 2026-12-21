@@ -37,6 +37,7 @@ import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.Address;
 import com.coffeeshop.client.model.AddressFormatter;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.coffeeshop.client.ui.common.MmToast;
 import com.coffeeshop.client.ui.common.NetworkUtils;
 import com.coffeeshop.client.ui.common.Snack;
 import com.coffeeshop.client.ui.home.adapter.HomeBannerAdapter;
@@ -402,17 +403,22 @@ public class HomeFragment extends Fragment {
         ProductOptionsSheet.show(requireActivity(), product, null, (options, quantity) -> {
             CartRepository.ChangeResult result = CartRepository.add(requireContext(), product, options, quantity);
             if (result != CartRepository.ChangeResult.OK) {
-                Snack.show(requireView(),
-                        result == CartRepository.ChangeResult.LIMIT_PRODUCTS
-                                ? R.string.cart_limit_products : R.string.cart_limit_quantity,
-                        Snackbar.LENGTH_LONG).show();
+                int errRes = result == CartRepository.ChangeResult.LIMIT_PRODUCTS
+                        ? R.string.cart_limit_products : R.string.cart_limit_quantity;
+                MmToast.showError(getActivity(), getString(errRes), null);
                 return;
             }
             if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).refreshOrderCartBar();
-            String size = options.size == null ? getString(R.string.options_no_size) : options.size.label;
-            Snack.show(requireView(),
-                    getString(R.string.options_added_snackbar, product.name, size, CartRepository.totalQuantity(requireContext())),
-                    Snackbar.LENGTH_SHORT).show();
+            MmToast.show(getActivity(),
+                    getString(R.string.mm_toast_added_to_cart),
+                    getString(R.string.mm_toast_cart_sub_format, product.name, CartRepository.totalQuantity(requireContext())),
+                    R.drawable.ic_nav_cup_line,
+                    getString(R.string.mm_toast_action_view),
+                    () -> {
+                        if (getActivity() instanceof HomeActivity) {
+                            ((HomeActivity) getActivity()).openOrder(null);
+                        }
+                    });
         });
     }
 

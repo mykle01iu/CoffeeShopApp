@@ -30,6 +30,7 @@ import com.coffeeshop.client.model.Address;
 import com.coffeeshop.client.model.AddressFormatter;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.coffeeshop.client.ui.common.MmToast;
 import com.coffeeshop.client.ui.common.Snack;
 import com.coffeeshop.client.ui.home.adapter.OrderChipAdapter;
 import com.coffeeshop.client.ui.home.adapter.OrderListAdapter;
@@ -211,10 +212,17 @@ public class OrderFragment extends Fragment {
                         CartRepository.ChangeResult res = CartRepository.add(requireContext(), entry.product, options, quantity);
                         if (res == CartRepository.ChangeResult.OK) {
                             refreshCartBar();
-                            Snack.show(requireView(), R.string.order_added_toast, Snackbar.LENGTH_SHORT).show();
+                            MmToast.show(getActivity(),
+                                    getString(R.string.mm_toast_added_to_cart),
+                                    getString(R.string.mm_toast_cart_sub_format,
+                                            entry.product.name, CartRepository.totalQuantity(requireContext())),
+                                    R.drawable.ic_nav_cup_line,
+                                    null,
+                                    null);
                         } else {
-                            Snack.show(requireView(), res == CartRepository.ChangeResult.LIMIT_PRODUCTS
-                                    ? R.string.cart_limit_products : R.string.cart_limit_quantity, Snackbar.LENGTH_LONG).show();
+                            int errRes = res == CartRepository.ChangeResult.LIMIT_PRODUCTS
+                                    ? R.string.cart_limit_products : R.string.cart_limit_quantity;
+                            MmToast.showError(getActivity(), getString(errRes), null);
                         }
                     });
                 } else {
