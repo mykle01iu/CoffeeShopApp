@@ -14,7 +14,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
+    Optional<User> findByPhone(String phone);
+
     boolean existsByEmail(String email);
+
+    boolean existsByPhone(String phone);
 
     @Query("SELECT u FROM User u WHERE "
             + "(:search IS NULL OR LOWER(u.name) LIKE LOWER(CONCAT('%', :search, '%')) "

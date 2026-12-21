@@ -121,6 +121,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Isolated in-memory database for tests; never connects to MySQL/Railway. -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>

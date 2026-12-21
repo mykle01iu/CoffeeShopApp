@@ -6,6 +6,7 @@ import com.coffeeshop.backend.entity.User;
 import com.coffeeshop.backend.entity.Role;
 import com.coffeeshop.backend.repository.UserRepository;
 import com.coffeeshop.backend.util.PageableFactory;
+import com.coffeeshop.backend.util.VietnamPhoneNumber;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -64,6 +65,24 @@ public class UserProfileService {
         }
 
         user.setName(newName);
+
+        if (request.phone() != null) {
+            String phone;
+            try {
+                phone = VietnamPhoneNumber.normalize(request.phone());
+            } catch (IllegalArgumentException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "So dien thoai Viet Nam khong hop le");
+            }
+            if (phone != null) {
+                User existing = userRepository.findByPhone(phone).orElse(null);
+                if (existing != null && !existing.getId().equals(user.getId())) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "So dien thoai da ton tai");
+                }
+            }
+            user.setPhone(phone);
+        }
 
         User savedUser = userRepository.save(user);
 
@@ -161,6 +180,7 @@ public class UserProfileService {
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
+                user.getPhone(),
                 user.getRole().name(),
                 user.getCreatedAt()
         );

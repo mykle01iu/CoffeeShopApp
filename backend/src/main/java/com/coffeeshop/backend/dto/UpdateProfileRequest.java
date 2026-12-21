@@ -10,7 +10,11 @@ public record UpdateProfileRequest(
                 max = 100,
                 message = "Ten khong duoc vuot qua 100 ky tu"
         )
-        String name
+        String name,
+
+        @jakarta.validation.constraints.Pattern(regexp = "^$|^(0\\d{9}|\\+84\\d{9})$",
+                message = "So dien thoai Viet Nam khong hop le")
+        String phone
 
 ) {
 }
