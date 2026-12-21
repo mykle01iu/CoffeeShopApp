@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -12,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.coffeeshop.client.R;
+import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.model.SelectedOptions;
 import com.coffeeshop.client.model.Topping;
@@ -28,6 +30,7 @@ public class CartSheetAdapter extends RecyclerView.Adapter<CartSheetAdapter.Hold
         void onEdit(CartItem item);
         void onMinus(CartItem item);
         void onPlus(CartItem item);
+        void onToggleSelect(CartItem item, boolean selected);
     }
 
     private final List<CartItem> items = new ArrayList<>();
@@ -68,6 +71,15 @@ public class CartSheetAdapter extends RecyclerView.Adapter<CartSheetAdapter.Hold
         h.qty.setTypeface(FontUtils.beVietnamPro(ctx, 700));
 
         h.divider.setVisibility(position < items.size() - 1 ? View.VISIBLE : View.GONE);
+
+        boolean selected = CartRepository.isSelected(ctx, item);
+        h.checkBox.setOnCheckedChangeListener(null);
+        h.checkBox.setChecked(selected);
+        h.itemView.setAlpha(selected ? 1.0f : 0.6f);
+        h.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (listener != null) listener.onToggleSelect(item, isChecked);
+        });
+
         h.editBtn.setOnClickListener(v -> { if (listener != null) listener.onEdit(item); });
         h.minusBtn.setOnClickListener(v -> { if (listener != null) listener.onMinus(item); });
         h.plusBtn.setOnClickListener(v -> { if (listener != null) listener.onPlus(item); });
@@ -93,6 +105,7 @@ public class CartSheetAdapter extends RecyclerView.Adapter<CartSheetAdapter.Hold
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
+        final CheckBox checkBox;
         final ImageView img;
         final TextView title, options, price, minusBtn, qty, plusBtn;
         final ImageButton editBtn;
@@ -100,6 +113,7 @@ public class CartSheetAdapter extends RecyclerView.Adapter<CartSheetAdapter.Hold
 
         Holder(@NonNull View v) {
             super(v);
+            checkBox = v.findViewById(R.id.cartLineCheckBox);
             img = v.findViewById(R.id.cartLineImg);
             title = v.findViewById(R.id.cartLineTitle);
             options = v.findViewById(R.id.cartLineOptions);

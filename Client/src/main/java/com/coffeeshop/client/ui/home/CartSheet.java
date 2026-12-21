@@ -44,6 +44,7 @@ public class CartSheet extends BottomSheetDialogFragment {
     private TextView subtotalValue;
     private TextView badge;
     private TextView totalText;
+    private View checkoutBtn;
 
     public static void show(FragmentManager fm, Listener listener) {
         if (fm.findFragmentByTag("cart_sheet") != null) return;
@@ -135,12 +136,23 @@ public class CartSheet extends BottomSheetDialogFragment {
                 }
                 refresh();
             }
+
+            @Override
+            public void onToggleSelect(CartItem item, boolean selected) {
+                CartRepository.setSelected(requireContext(), item, selected);
+                refresh();
+            }
         });
         rv.setAdapter(adapter);
 
         view.findViewById(R.id.cartSheetCloseBtn).setOnClickListener(v -> dismissAllowingStateLoss());
         view.findViewById(R.id.cartSheetAddMoreBtn).setOnClickListener(v -> dismissAllowingStateLoss());
-        view.findViewById(R.id.cartSheetCheckoutBtn).setOnClickListener(v -> {
+        checkoutBtn = view.findViewById(R.id.cartSheetCheckoutBtn);
+        checkoutBtn.setOnClickListener(v -> {
+            if (CartRepository.getSelectedItems(requireContext()).isEmpty()) {
+                Snack.show(requireView(), R.string.checkout_no_selected_items, Snackbar.LENGTH_SHORT).show();
+                return;
+            }
             dismissAllowingStateLoss();
             startActivity(new Intent(requireContext(), CheckoutActivity.class));
         });
@@ -160,14 +172,21 @@ public class CartSheet extends BottomSheetDialogFragment {
         int qty = 0;
         int total = 0;
         for (CartItem item : items) {
-            qty += item.quantity;
-            total += item.getLineTotal();
+            if (CartRepository.isSelected(requireContext(), item)) {
+                qty += item.quantity;
+                total += item.getLineTotal();
+            }
         }
         subtotalLabel.setText(getString(R.string.cart_sheet_subtotal, qty));
         String money = OrderMenuCatalog.formatPrice(total);
         subtotalValue.setText(money);
         badge.setText(String.valueOf(qty));
         totalText.setText(money);
+        if (checkoutBtn != null) {
+            boolean hasSelected = qty > 0;
+            checkoutBtn.setEnabled(hasSelected);
+            checkoutBtn.setAlpha(hasSelected ? 1.0f : 0.45f);
+        }
         if (listener != null) listener.onCartChanged();
     }
 }
