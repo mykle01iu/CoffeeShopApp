@@ -197,14 +197,14 @@ public class OrderFragment extends Fragment {
                     startActivity(new Intent(requireContext(), ProductDetailActivity.class)
                             .putExtra(ProductDetailActivity.EXTRA_PRODUCT_ID, entry.product.id));
                 } else {
-                    Snack.show(requireView(), R.string.order_topping_pick_drink, Snackbar.LENGTH_SHORT).show();
+                    handleToppingAdd(entry);
                 }
             }
 
             @Override
             public void onEntryAddClick(OrderMenuCatalog.OrderEntry entry) {
-                if (entry.product == null) {
-                    Snack.show(requireView(), R.string.order_topping_pick_drink, Snackbar.LENGTH_SHORT).show();
+                if (entry.product == null || entry.isTopping) {
+                    handleToppingAdd(entry);
                     return;
                 }
                 if (!entry.isTopping) {
@@ -248,6 +248,72 @@ public class OrderFragment extends Fragment {
                 }
             }
         });
+    }
+
+    private void handleToppingAdd(OrderMenuCatalog.OrderEntry entry) {
+        if (entry == null || !isAdded()) return;
+        List<com.coffeeshop.client.model.CartItem> cart = CartRepository.getItems(requireContext());
+        if (cart.isEmpty()) {
+            MmToast.show(getActivity(), getString(R.string.order_topping_pick_drink));
+            return;
+        }
+        if (cart.size() == 1) {
+            applyToppingToCartItem(entry, cart.get(0));
+            return;
+        }
+        String[] labels = new String[cart.size()];
+        for (int i = 0; i < cart.size(); i++) {
+            com.coffeeshop.client.model.CartItem item = cart.get(i);
+            String opt = item.options != null ? item.options.summary() : "";
+            labels[i] = opt.isEmpty() ? item.product.name : (item.product.name + " (" + opt + ")");
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Thêm \"" + entry.name + "\" vào ly nào?")
+                .setItems(labels, (dialog, which) -> applyToppingToCartItem(entry, cart.get(which)))
+                .show();
+    }
+
+    private void applyToppingToCartItem(OrderMenuCatalog.OrderEntry entry,
+                                        com.coffeeshop.client.model.CartItem target) {
+        if (target == null || !isAdded()) return;
+        com.coffeeshop.client.model.SelectedOptions cur = target.options;
+        List<com.coffeeshop.client.model.Topping> nextToppings = new ArrayList<>(cur.toppings);
+        for (com.coffeeshop.client.model.Topping existing : nextToppings) {
+            if (existing.name != null && existing.name.equalsIgnoreCase(entry.name)) {
+                MmToast.show(getActivity(), entry.name + " đã có trong " + target.product.name);
+                return;
+            }
+        }
+        com.coffeeshop.client.model.Topping matched = null;
+        for (com.coffeeshop.client.model.ToppingOption opt : com.coffeeshop.client.data.OptionsConfig
+                .forProduct(target.product).toppings) {
+            String optName = getString(opt.nameRes);
+            if (optName.equalsIgnoreCase(entry.name)) {
+                matched = new com.coffeeshop.client.model.Topping(opt.id, optName, opt.price);
+                break;
+            }
+        }
+        if (matched == null) {
+            String topId = "top_" + Math.abs(entry.name.hashCode());
+            matched = new com.coffeeshop.client.model.Topping(topId, entry.name, entry.priceM);
+        }
+        nextToppings.add(matched);
+        com.coffeeshop.client.model.SelectedOptions updated = new com.coffeeshop.client.model.SelectedOptions(
+                cur.size, cur.sugar, cur.ice, nextToppings, cur.warmUp, cur.note);
+        CartRepository.ChangeResult res = CartRepository.update(requireContext(), target, updated, target.quantity);
+        if (res == CartRepository.ChangeResult.OK) {
+            refreshCartBar();
+            MmToast.show(getActivity(),
+                    "Đã thêm " + entry.name,
+                    "Vào " + target.product.name,
+                    R.drawable.ic_nav_cup_line,
+                    null,
+                    null);
+        } else {
+            int errRes = res == CartRepository.ChangeResult.LIMIT_PRODUCTS
+                    ? R.string.cart_limit_products : R.string.cart_limit_quantity;
+            MmToast.showError(getActivity(), getString(errRes), null);
+        }
     }
 
     private void setupCartBar(View root) {
