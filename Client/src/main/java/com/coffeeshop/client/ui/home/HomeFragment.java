@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.bumptech.glide.Glide;
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.catalog.data.ProductRepository;
@@ -173,7 +174,7 @@ public class HomeFragment extends Fragment {
         ImageView imgHeader = root.findViewById(R.id.imgHomeHeader);
         ImageView decoNoel = root.findViewById(R.id.decoHomeNoel);
         if (headerRes != 0) {
-            imgHeader.setImageResource(headerRes);
+            Glide.with(this).load(headerRes).into(imgHeader);
             imgHeader.setVisibility(View.VISIBLE);
             decoNoel.setVisibility(View.GONE);
         } else {
