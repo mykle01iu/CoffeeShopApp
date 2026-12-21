@@ -1,0 +1,374 @@
+package com.coffeeshop.client.ui.home;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+
+import com.coffeeshop.client.R;
+import com.coffeeshop.client.data.CartRepository;
+import com.coffeeshop.client.data.VoucherRepository;
+import com.coffeeshop.client.loyalty.DealItem;
+import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.LoyaltyRepository;
+import com.coffeeshop.client.loyalty.VoucherVisual;
+import com.coffeeshop.client.ui.common.FontUtils;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
+
+import java.util.List;
+
+/** Màn Ưu đãi: 2 tab (Khả dụng / Đã dùng-hết hạn) + 2 segment (Ưu đãi / Đổi Hạt Mộc). */
+public class DealsFragment extends Fragment {
+    private final LoyaltyRepository repo = DemoLoyaltyRepository.getInstance();
+
+    private boolean showingAvailableTab = true;
+    private boolean showingBeansSegment = false;
+    private int bottomNavInsetPx = 0;
+
+    private View dealsHeader;
+    private View dealsScrollView;
+    private TextView tabAvailableText, tabUsedText;
+    private View tabAvailableIndicator, tabUsedIndicator;
+    private View segmentRow;
+    private TextView segVouchersBtn, segBeansBtn;
+    private View vouchersPanel, beansPanel, usedPanel;
+
+    private EditText codeInput;
+    private TextView codeError;
+    private TextView shippingTitle, drinksTitle;
+    private LinearLayout shippingList, drinksList, redeemList, usedList;
+    private TextView beansBalanceText, emptyUsedText;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_deals, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        FontUtils.applyInter(view);
+
+        dealsHeader = view.findViewById(R.id.dealsHeader);
+        dealsScrollView = view.findViewById(R.id.dealsScrollView);
+        tabAvailableText = view.findViewById(R.id.dealsTabAvailableText);
+        tabUsedText = view.findViewById(R.id.dealsTabUsedText);
+        tabAvailableIndicator = view.findViewById(R.id.dealsTabAvailableIndicator);
+        tabUsedIndicator = view.findViewById(R.id.dealsTabUsedIndicator);
+        segmentRow = view.findViewById(R.id.dealsSegmentRow);
+        segVouchersBtn = view.findViewById(R.id.dealsSegVouchers);
+        segBeansBtn = view.findViewById(R.id.dealsSegBeans);
+        vouchersPanel = view.findViewById(R.id.dealsVouchersPanel);
+        beansPanel = view.findViewById(R.id.dealsBeansPanel);
+        usedPanel = view.findViewById(R.id.dealsUsedPanel);
+
+        codeInput = view.findViewById(R.id.dealsCodeInput);
+        codeError = view.findViewById(R.id.dealsCodeError);
+        shippingTitle = view.findViewById(R.id.dealsShippingTitle);
+        drinksTitle = view.findViewById(R.id.dealsDrinksTitle);
+        shippingList = view.findViewById(R.id.dealsShippingList);
+        drinksList = view.findViewById(R.id.dealsDrinksList);
+        redeemList = view.findViewById(R.id.dealsRedeemList);
+        usedList = view.findViewById(R.id.dealsUsedList);
+        beansBalanceText = view.findViewById(R.id.dealsBeansBalanceText);
+        emptyUsedText = view.findViewById(R.id.dealsEmptyText);
+
+        applyInsets(view);
+
+        view.findViewById(R.id.dealsTabAvailable).setOnClickListener(v -> {
+            showingAvailableTab = true;
+            render();
+        });
+        view.findViewById(R.id.dealsTabUsed).setOnClickListener(v -> {
+            showingAvailableTab = false;
+            render();
+        });
+        segVouchersBtn.setOnClickListener(v -> {
+            showingBeansSegment = false;
+            render();
+        });
+        segBeansBtn.setOnClickListener(v -> {
+            showingBeansSegment = true;
+            render();
+        });
+        view.findViewById(R.id.dealsApplyBtn).setOnClickListener(v -> handleApplyPromoCode());
+        view.findViewById(R.id.dealsBeansHistoryBtn).setOnClickListener(v ->
+                new PointsHistoryBottomSheet().show(getParentFragmentManager(), "PointsHistoryBottomSheet"));
+
+        render();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        render();
+    }
+
+    public void openBeansSegment() {
+        showingAvailableTab = true;
+        showingBeansSegment = true;
+        if (getView() != null) render();
+    }
+
+    public void setBottomNavInsetHeight(int heightPx) {
+        bottomNavInsetPx = heightPx;
+        if (dealsScrollView != null) {
+            int extra = Math.round(20 * getResources().getDisplayMetrics().density);
+            dealsScrollView.setPadding(0, 0, 0, Math.max(dp(110), heightPx + extra));
+        }
+    }
+
+    private void applyInsets(View root) {
+        final int pad12 = dp(12);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            dealsHeader.setPadding(0, sys.top + pad12, 0, 0);
+            int baseBottom = bottomNavInsetPx > 0 ? bottomNavInsetPx + dp(20) : (dp(110) + sys.bottom);
+            dealsScrollView.setPadding(0, 0, 0, baseBottom);
+            return insets;
+        });
+    }
+
+    private void handleApplyPromoCode() {
+        String code = codeInput.getText() == null ? "" : codeInput.getText().toString().trim();
+        if (code.isEmpty()) {
+            codeError.setText(R.string.deals_code_empty);
+            codeError.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (repo.applyPromoCode(code)) {
+            codeError.setVisibility(View.GONE);
+            codeInput.setText("");
+            render();
+            if (getView() != null) {
+                Snackbar.make(getView(), R.string.deals_code_added, Snackbar.LENGTH_SHORT).show();
+            }
+        } else {
+            codeError.setText(R.string.deals_code_invalid);
+            codeError.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void render() {
+        if (getView() == null || !isAdded()) return;
+
+        int accentColor = ContextCompat.getColor(requireContext(), R.color.mm_brown_accent);
+        int textColor = ContextCompat.getColor(requireContext(), R.color.mm_brown_text);
+        int whiteColor = ContextCompat.getColor(requireContext(), R.color.mm_brown_card);
+
+        tabAvailableText.setTextColor(showingAvailableTab ? accentColor : textColor);
+        tabAvailableText.setTypeface(FontUtils.beVietnamPro(requireContext(), showingAvailableTab ? 700 : 600));
+        tabAvailableIndicator.setVisibility(showingAvailableTab ? View.VISIBLE : View.INVISIBLE);
+
+        tabUsedText.setTextColor(!showingAvailableTab ? accentColor : textColor);
+        tabUsedText.setTypeface(FontUtils.beVietnamPro(requireContext(), !showingAvailableTab ? 700 : 600));
+        tabUsedIndicator.setVisibility(!showingAvailableTab ? View.VISIBLE : View.INVISIBLE);
+
+        if (!showingAvailableTab) {
+            segmentRow.setVisibility(View.GONE);
+            vouchersPanel.setVisibility(View.GONE);
+            beansPanel.setVisibility(View.GONE);
+            usedPanel.setVisibility(View.VISIBLE);
+            renderUsedVouchers();
+            return;
+        }
+
+        segmentRow.setVisibility(View.VISIBLE);
+        usedPanel.setVisibility(View.GONE);
+
+        segVouchersBtn.setBackgroundResource(showingBeansSegment
+                ? R.drawable.bg_brown_outline_round : R.drawable.bg_brown_grad_round);
+        segVouchersBtn.setTextColor(showingBeansSegment ? accentColor : whiteColor);
+        segVouchersBtn.setElevation(showingBeansSegment ? 0f : dp(3));
+
+        segBeansBtn.setBackgroundResource(showingBeansSegment
+                ? R.drawable.bg_brown_grad_round : R.drawable.bg_brown_outline_round);
+        segBeansBtn.setTextColor(showingBeansSegment ? whiteColor : accentColor);
+        segBeansBtn.setElevation(showingBeansSegment ? dp(3) : 0f);
+
+        vouchersPanel.setVisibility(showingBeansSegment ? View.GONE : View.VISIBLE);
+        beansPanel.setVisibility(showingBeansSegment ? View.VISIBLE : View.GONE);
+
+        if (showingBeansSegment) {
+            renderBeansSegment();
+        } else {
+            renderAvailableVouchers();
+        }
+    }
+
+    private void renderAvailableVouchers() {
+        shippingList.removeAllViews();
+        drinksList.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        List<DealItem> items = repo.getAvailableVouchers();
+        int shippingCount = 0;
+        int drinksCount = 0;
+
+        for (int i = 0; i < items.size(); i++) {
+            DealItem item = items.get(i);
+            View card = buildVoucherCard(inflater, item, i, false, 0);
+            if (item.shippingGroup) {
+                shippingList.addView(card);
+                shippingCount++;
+            } else {
+                drinksList.addView(card);
+                drinksCount++;
+            }
+        }
+        shippingTitle.setVisibility(shippingCount > 0 ? View.VISIBLE : View.GONE);
+        shippingList.setVisibility(shippingCount > 0 ? View.VISIBLE : View.GONE);
+        drinksTitle.setVisibility(drinksCount > 0 ? View.VISIBLE : View.GONE);
+        drinksList.setVisibility(drinksCount > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private void renderBeansSegment() {
+        int balance = repo.getBeansBalance();
+        beansBalanceText.setText(String.valueOf(balance));
+        redeemList.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        List<DealItem> items = repo.getRedeemableVouchers();
+        for (int i = 0; i < items.size(); i++) {
+            redeemList.addView(buildVoucherCard(inflater, items.get(i), i, true, balance));
+        }
+    }
+
+    private void renderUsedVouchers() {
+        usedList.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        List<DealItem> items = repo.getUsedOrExpiredVouchers();
+        for (int i = 0; i < items.size(); i++) {
+            usedList.addView(buildVoucherCard(inflater, items.get(i), i, false, 0));
+        }
+        emptyUsedText.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private View buildVoucherCard(
+            LayoutInflater inflater,
+            DealItem item,
+            int index,
+            boolean redeemMode,
+            int currentBalance) {
+        View card = inflater.inflate(R.layout.item_deal_voucher, shippingList, false);
+        FontUtils.applyInter(card);
+
+        View leftPanel = card.findViewById(R.id.dealLeftPanel);
+        ImageView leftIcon = card.findViewById(R.id.dealLeftIcon);
+        TextView leftValue = card.findViewById(R.id.dealLeftValue);
+        TextView leftUnit = card.findViewById(R.id.dealLeftUnit);
+        TextView titleView = card.findViewById(R.id.dealTitle);
+        TextView badgeView = card.findViewById(R.id.dealBadge);
+        TextView conditionView = card.findViewById(R.id.dealCondition);
+        ImageView beanIcon = card.findViewById(R.id.dealBeanIcon);
+        TextView metaText = card.findViewById(R.id.dealMetaText);
+        TextView actionBtn = card.findViewById(R.id.dealActionBtn);
+
+        VoucherVisual.Shade shade = VoucherVisual.shadeFor(item.kind, index);
+        leftPanel.setBackgroundResource(item.usedOrExpired ? R.drawable.bg_voucher_used : shade.bgDrawableRes);
+
+        if (item.kind == VoucherVisual.Kind.FREESHIP) {
+            leftIcon.setVisibility(View.VISIBLE);
+            leftValue.setVisibility(View.GONE);
+        } else {
+            leftIcon.setVisibility(View.GONE);
+            leftValue.setVisibility(View.VISIBLE);
+            leftValue.setText(item.leftValue);
+        }
+        leftUnit.setText(item.leftUnit);
+
+        titleView.setText(item.title);
+        conditionView.setText(item.condition);
+
+        if (item.badge != null && !item.badge.isEmpty() && !item.usedOrExpired) {
+            badgeView.setVisibility(View.VISIBLE);
+            badgeView.setText(item.badge);
+        } else {
+            badgeView.setVisibility(View.GONE);
+        }
+
+        int voucherAccent = ContextCompat.getColor(requireContext(), shade.textColorRes);
+        if (item.usedOrExpired) {
+            beanIcon.setVisibility(View.GONE);
+            metaText.setText(getString(R.string.deals_hsd_format, item.expiryDate));
+            metaText.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_hint));
+            actionBtn.setVisibility(View.GONE);
+            return card;
+        }
+
+        if (redeemMode) {
+            beanIcon.setVisibility(View.VISIBLE);
+            metaText.setText(getString(R.string.deals_bean_cost_format, item.beanCost));
+            metaText.setTextColor(voucherAccent);
+            metaText.setTypeface(FontUtils.beVietnamPro(requireContext(), 700));
+
+            boolean enough = currentBalance >= item.beanCost;
+            if (enough) {
+                actionBtn.setText(R.string.deals_redeem_now);
+                actionBtn.setTextColor(voucherAccent);
+                actionBtn.setEnabled(true);
+                actionBtn.setOnClickListener(v -> confirmRedeem(item));
+            } else {
+                actionBtn.setText(R.string.deals_not_enough_beans);
+                actionBtn.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_hint));
+                actionBtn.setEnabled(false);
+                actionBtn.setClickable(false);
+            }
+        } else {
+            beanIcon.setVisibility(View.GONE);
+            metaText.setText(getString(R.string.deals_hsd_format, item.expiryDate));
+            metaText.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_hint));
+            actionBtn.setVisibility(View.VISIBLE);
+            actionBtn.setText(R.string.deals_use_now);
+            actionBtn.setTextColor(voucherAccent);
+            actionBtn.setOnClickListener(v -> useVoucher(item));
+        }
+        return card;
+    }
+
+    private void confirmRedeem(DealItem item) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.deals_redeem_confirm_title)
+                .setMessage(getString(R.string.deals_redeem_confirm_msg, item.beanCost, item.title))
+                .setNegativeButton(R.string.common_cancel, null)
+                .setPositiveButton(R.string.deals_redeem_confirm_ok, (d, w) -> {
+                    if (repo.redeemVoucher(item)) {
+                        render();
+                        if (getView() != null) {
+                            Snackbar.make(getView(), getString(R.string.deals_redeem_success, item.title),
+                                    Snackbar.LENGTH_SHORT).show();
+                        }
+                    }
+                })
+                .show();
+    }
+
+    private void useVoucher(DealItem item) {
+        VoucherRepository.setSelectedVoucherCode(requireContext(), item.code);
+        if (CartRepository.getSelectedItems(requireContext()).isEmpty()) {
+            if (getActivity() instanceof HomeActivity) {
+                ((HomeActivity) getActivity()).openOrder(null);
+            }
+        } else {
+            startActivity(new Intent(requireContext(), CheckoutActivity.class));
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}

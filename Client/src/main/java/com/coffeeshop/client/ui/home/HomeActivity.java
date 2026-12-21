@@ -1,6 +1,5 @@
 package com.coffeeshop.client.ui.home;
 
-import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -17,25 +16,31 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.ui.common.FontUtils;
 
-/** Màn hình chính chứa tab Trang chủ (HomeFragment) và tab Đặt hàng (OrderFragment) dùng chung Bottom Nav S4. */
+/** Màn hình chính chứa 4 tab (Trang chủ, Đặt hàng, Ưu đãi, Khác) dùng chung Bottom Nav tone nâu be. */
 public class HomeActivity extends AppCompatActivity {
     public static final String EXTRA_OPEN_ORDER = "extra_open_order";
     public static final String EXTRA_CATEGORY = "extra_category";
 
+    private static final int TAB_HOME = 0;
+    private static final int TAB_ORDER = 1;
+    private static final int TAB_DEALS = 2;
+    private static final int TAB_MORE = 3;
+
     private HomeFragment homeFragment;
     private OrderFragment orderFragment;
-    private boolean showingOrder = false;
+    private DealsFragment dealsFragment;
+    private MoreFragment moreFragment;
+    private int currentTab = TAB_HOME;
     private int bottomNavFullHeightPx = 0;
 
-    private ImageView navHomeIcon;
-    private TextView navHomeLabel;
-    private ImageView navMenuIcon;
-    private TextView navMenuLabel;
+    private ImageView navHomeIcon, navMenuIcon, navOrdersIcon, navProfileIcon;
+    private TextView navHomeLabel, navMenuLabel, navOrdersLabel, navProfileLabel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +57,10 @@ public class HomeActivity extends AppCompatActivity {
         navHomeLabel = findViewById(R.id.navHomeLabel);
         navMenuIcon = findViewById(R.id.navMenuIcon);
         navMenuLabel = findViewById(R.id.navMenuLabel);
+        navOrdersIcon = findViewById(R.id.navOrdersIcon);
+        navOrdersLabel = findViewById(R.id.navOrdersLabel);
+        navProfileIcon = findViewById(R.id.navProfileIcon);
+        navProfileLabel = findViewById(R.id.navProfileLabel);
 
         applyBottomNavInsets();
         setupBottomNav();
@@ -59,22 +68,31 @@ public class HomeActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             homeFragment = new HomeFragment();
             orderFragment = new OrderFragment();
+            dealsFragment = new DealsFragment();
+            moreFragment = new MoreFragment();
             getSupportFragmentManager().beginTransaction()
-                    .add(R.id.homeTabContainer, orderFragment, "order")
-                    .hide(orderFragment)
+                    .add(R.id.homeTabContainer, orderFragment, "order").hide(orderFragment)
+                    .add(R.id.homeTabContainer, dealsFragment, "deals").hide(dealsFragment)
+                    .add(R.id.homeTabContainer, moreFragment, "more").hide(moreFragment)
                     .add(R.id.homeTabContainer, homeFragment, "home")
                     .commitNow();
         } else {
             homeFragment = (HomeFragment) getSupportFragmentManager().findFragmentByTag("home");
             orderFragment = (OrderFragment) getSupportFragmentManager().findFragmentByTag("order");
-            showingOrder = savedInstanceState.getBoolean("showingOrder", false);
+            dealsFragment = (DealsFragment) getSupportFragmentManager().findFragmentByTag("deals");
+            moreFragment = (MoreFragment) getSupportFragmentManager().findFragmentByTag("more");
+            currentTab = savedInstanceState.getInt("currentTab", TAB_HOME);
         }
 
         if (getIntent().getBooleanExtra(EXTRA_OPEN_ORDER, false)) {
             MenuCategory cat = MenuCategory.fromKey(getIntent().getStringExtra(EXTRA_CATEGORY));
             openOrder(cat);
-        } else if (showingOrder) {
+        } else if (currentTab == TAB_ORDER) {
             openOrder(null);
+        } else if (currentTab == TAB_DEALS) {
+            openDeals(false);
+        } else if (currentTab == TAB_MORE) {
+            openMore();
         } else {
             showHome();
         }
@@ -84,33 +102,47 @@ public class HomeActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        outState.putBoolean("showingOrder", showingOrder);
+        outState.putInt("currentTab", currentTab);
         super.onSaveInstanceState(outState);
     }
 
+    public void showHome() {
+        if (homeFragment == null) homeFragment = new HomeFragment();
+        switchTab(TAB_HOME, homeFragment, "home");
+    }
+
     public void openOrder(@Nullable MenuCategory category) {
-        showingOrder = true;
         if (orderFragment == null) orderFragment = new OrderFragment();
-        FragmentTransaction tx = getSupportFragmentManager().beginTransaction();
-        if (homeFragment != null) tx.hide(homeFragment);
-        if (!orderFragment.isAdded()) tx.add(R.id.homeTabContainer, orderFragment, "order");
-        else tx.show(orderFragment);
-        tx.commitNowAllowingStateLoss();
+        switchTab(TAB_ORDER, orderFragment, "order");
         if (bottomNavFullHeightPx > 0) orderFragment.setBottomNavInsetHeight(bottomNavFullHeightPx);
         orderFragment.refreshCartBar();
         if (category != null) orderFragment.scrollToCategory(category);
-        updateNavSelection(true);
     }
 
-    public void showHome() {
-        showingOrder = false;
-        if (homeFragment == null) homeFragment = new HomeFragment();
+    public void openDeals(boolean openBeansSegment) {
+        if (dealsFragment == null) dealsFragment = new DealsFragment();
+        switchTab(TAB_DEALS, dealsFragment, "deals");
+        if (bottomNavFullHeightPx > 0) dealsFragment.setBottomNavInsetHeight(bottomNavFullHeightPx);
+        if (openBeansSegment) dealsFragment.openBeansSegment();
+    }
+
+    public void openMore() {
+        if (moreFragment == null) moreFragment = new MoreFragment();
+        switchTab(TAB_MORE, moreFragment, "more");
+        if (bottomNavFullHeightPx > 0) moreFragment.setBottomNavInsetHeight(bottomNavFullHeightPx);
+    }
+
+    private void switchTab(int targetTab, Fragment target, String tag) {
+        currentTab = targetTab;
         FragmentTransaction tx = getSupportFragmentManager().beginTransaction();
-        if (orderFragment != null) tx.hide(orderFragment);
-        if (!homeFragment.isAdded()) tx.add(R.id.homeTabContainer, homeFragment, "home");
-        else tx.show(homeFragment);
+        if (homeFragment != null && homeFragment != target) tx.hide(homeFragment);
+        if (orderFragment != null && orderFragment != target) tx.hide(orderFragment);
+        if (dealsFragment != null && dealsFragment != target) tx.hide(dealsFragment);
+        if (moreFragment != null && moreFragment != target) tx.hide(moreFragment);
+        if (!target.isAdded()) tx.add(R.id.homeTabContainer, target, tag);
+        else tx.show(target);
         tx.commitNowAllowingStateLoss();
-        updateNavSelection(false);
+        updateNavSelection(targetTab);
     }
 
     public void refreshOrderCartBar() {
@@ -136,35 +168,48 @@ public class HomeActivity extends AppCompatActivity {
             qrBtn.setLayoutParams(qlp);
 
             if (orderFragment != null) orderFragment.setBottomNavInsetHeight(bottomNavFullHeightPx);
+            if (dealsFragment != null) dealsFragment.setBottomNavInsetHeight(bottomNavFullHeightPx);
+            if (moreFragment != null) moreFragment.setBottomNavInsetHeight(bottomNavFullHeightPx);
             return insets;
         });
     }
 
     private void setupBottomNav() {
         findViewById(R.id.navHomeItem).setOnClickListener(v -> {
-            if (!showingOrder && homeFragment != null) homeFragment.scrollToTop();
+            if (currentTab == TAB_HOME && homeFragment != null) homeFragment.scrollToTop();
             else showHome();
         });
         findViewById(R.id.navMenuItem).setOnClickListener(v -> openOrder(null));
         findViewById(R.id.homeQrButton).setOnClickListener(v ->
                 Toast.makeText(this, R.string.home_coming_soon, Toast.LENGTH_SHORT).show());
-        findViewById(R.id.navOrdersItem).setOnClickListener(v ->
-                startActivity(new Intent(this, OrdersActivity.class)));
-        findViewById(R.id.navProfileItem).setOnClickListener(v ->
-                startActivity(new Intent(this, ProfileActivity.class)));
+        findViewById(R.id.navOrdersItem).setOnClickListener(v -> openDeals(false));
+        findViewById(R.id.navProfileItem).setOnClickListener(v -> openMore());
     }
 
-    private void updateNavSelection(boolean orderActive) {
-        int activeColor = ContextCompat.getColor(this, R.color.mm_red_accent);
-        int inactiveColor = ContextCompat.getColor(this, R.color.mm_order_body);
+    private void updateNavSelection(int tab) {
+        int activeColor = ContextCompat.getColor(this, R.color.mm_brown_accent);
+        int inactiveColor = ContextCompat.getColor(this, R.color.mm_brown_nav_inactive);
 
-        navHomeIcon.setImageResource(orderActive ? R.drawable.ic_nav_home_line : R.drawable.ic_nav_home_active);
-        navHomeLabel.setTextColor(orderActive ? inactiveColor : activeColor);
-        navHomeLabel.setTypeface(FontUtils.beVietnamPro(this, orderActive ? 500 : 700));
+        boolean home = tab == TAB_HOME;
+        boolean order = tab == TAB_ORDER;
+        boolean deals = tab == TAB_DEALS;
+        boolean more = tab == TAB_MORE;
 
-        navMenuIcon.setImageResource(orderActive ? R.drawable.ic_nav_cup_active : R.drawable.ic_nav_cup_line);
-        navMenuLabel.setTextColor(orderActive ? activeColor : inactiveColor);
-        navMenuLabel.setTypeface(FontUtils.beVietnamPro(this, orderActive ? 700 : 500));
+        navHomeIcon.setImageResource(home ? R.drawable.ic_nav_home_active : R.drawable.ic_nav_home_line);
+        navHomeLabel.setTextColor(home ? activeColor : inactiveColor);
+        navHomeLabel.setTypeface(FontUtils.beVietnamPro(this, home ? 700 : 500));
+
+        navMenuIcon.setImageResource(order ? R.drawable.ic_nav_cup_active : R.drawable.ic_nav_cup_line);
+        navMenuLabel.setTextColor(order ? activeColor : inactiveColor);
+        navMenuLabel.setTypeface(FontUtils.beVietnamPro(this, order ? 700 : 500));
+
+        navOrdersIcon.setImageResource(deals ? R.drawable.ic_nav_voucher_active : R.drawable.ic_nav_voucher_line);
+        navOrdersLabel.setTextColor(deals ? activeColor : inactiveColor);
+        navOrdersLabel.setTypeface(FontUtils.beVietnamPro(this, deals ? 700 : 500));
+
+        navProfileIcon.setImageResource(more ? R.drawable.ic_nav_more_active : R.drawable.ic_nav_more_line);
+        navProfileLabel.setTextColor(more ? activeColor : inactiveColor);
+        navProfileLabel.setTypeface(FontUtils.beVietnamPro(this, more ? 700 : 500));
     }
 
     private int dp(int value) {

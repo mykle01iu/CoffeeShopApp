@@ -152,13 +152,50 @@
     <color name="mm_home_popup_scrim">#99000000</color>
     <color name="mm_home_popup_dot_inactive">#80FFFFFF</color>
 
-    <!-- Nâu be ấm sang trọng (dùng chung Trang chủ, Đặt hàng, Giỏ hàng, Nav) -->
-    <color name="mm_red_grad_start">#9C6B49</color>
-    <color name="mm_red_grad_end">#6E4328</color>
-    <color name="mm_red_accent">#6E4328</color>
-    <color name="mm_red_soft_start">#F7EDE0</color>
-    <color name="mm_red_soft_end">#EAD4BC</color>
-    <color name="mm_red_shadow">#476E4328</color>
+    <!-- Tone nâu be (dùng chung Bottom Nav, Ưu đãi, Khác, Đặt hàng, Trang chủ) -->
+    <color name="mm_brown_grad_start">#B08463</color>
+    <color name="mm_brown_grad_end">#7A5238</color>
+    <color name="mm_brown_accent">#7A5238</color>
+    <color name="mm_brown_soft_1">#F7EBDD</color>
+    <color name="mm_brown_soft_2">#EAD5BE</color>
+    <color name="mm_brown_text">#491F12</color>
+    <color name="mm_brown_text_dark">#4A2E1E</color>
+    <color name="mm_brown_sub">#8A6A4F</color>
+    <color name="mm_brown_hint">#B3A69C</color>
+    <color name="mm_brown_border">#ECE4D2</color>
+    <color name="mm_brown_shadow">#407A5238</color>
+    <color name="mm_brown_card">#FFFFFF</color>
+    <color name="mm_brown_progress_bg">#F4ECE6</color>
+    <color name="mm_brown_nav_inactive">#5C4B40</color>
+    <color name="mm_brown_qr_icon">#FBEFE2</color>
+    <color name="mm_brown_tier_inactive">#C9B9AC</color>
+    <color name="mm_brown_voucher_used">#C9BFB6</color>
+    <color name="mm_member_1">#F6E7D3</color>
+    <color name="mm_member_2">#E8CDAA</color>
+    <color name="mm_member_3">#D9B48A</color>
+    <color name="mm_member_pill_bg">#B3FFFFFF</color>
+    <color name="mm_member_btn_bg">#80FFFFFF</color>
+    <color name="mm_member_flower">#A47A5A</color>
+    <color name="mm_voucher_caramel_start">#C49A6C</color>
+    <color name="mm_voucher_caramel_end">#8E6440</color>
+    <color name="mm_voucher_caramel_text">#8E6440</color>
+    <color name="mm_voucher_que_start">#C98E64</color>
+    <color name="mm_voucher_que_end">#93593A</color>
+    <color name="mm_voucher_que_text">#93593A</color>
+    <color name="mm_voucher_matong_start">#D2AE76</color>
+    <color name="mm_voucher_matong_end">#9C7A45</color>
+    <color name="mm_voucher_matong_text">#8A6A3A</color>
+    <color name="mm_voucher_mocha_start">#A88A74</color>
+    <color name="mm_voucher_mocha_end">#6E5444</color>
+    <color name="mm_voucher_mocha_text">#6E5444</color>
+
+    <!-- Alias giữ tương thích cho các layout dùng mm_red_* -->
+    <color name="mm_red_grad_start">@color/mm_brown_grad_start</color>
+    <color name="mm_red_grad_end">@color/mm_brown_grad_end</color>
+    <color name="mm_red_accent">@color/mm_brown_accent</color>
+    <color name="mm_red_soft_start">@color/mm_brown_soft_1</color>
+    <color name="mm_red_soft_end">@color/mm_brown_soft_2</color>
+    <color name="mm_red_shadow">@color/mm_brown_shadow</color>
 
     <!-- Đặt hàng & Giỏ hàng -->
     <color name="mm_order_price">#7B4224</color>

@@ -177,7 +177,13 @@ public class HomeFragment extends Fragment {
         ((TextView) root.findViewById(R.id.homeBrandName)).setTypeface(FontUtils.beVietnamPro(requireContext(), 700));
         ((TextView) root.findViewById(R.id.tvVoucherCount)).setTypeface(FontUtils.beVietnamPro(requireContext(), 700));
 
-        root.findViewById(R.id.homeVoucherPill).setOnClickListener(v -> showComingSoon());
+        root.findViewById(R.id.homeVoucherPill).setOnClickListener(v -> {
+            if (getActivity() instanceof HomeActivity) {
+                ((HomeActivity) getActivity()).openDeals(false);
+            } else {
+                showComingSoon();
+            }
+        });
         root.findViewById(R.id.homeBellBtn).setOnClickListener(v -> showComingSoon());
     }
 
