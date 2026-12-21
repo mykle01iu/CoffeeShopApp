@@ -1,12 +1,7 @@
 package com.coffeeshop.backend.service;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.stereotype.Component;
-
-@Component
-@ConditionalOnProperty(name = "mocmien.email.enabled", havingValue = "true")
 public class SmtpEmailSender implements EmailSender {
     private final JavaMailSender mailSender;
 
