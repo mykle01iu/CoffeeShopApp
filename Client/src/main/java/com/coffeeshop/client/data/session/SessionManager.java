@@ -10,6 +10,7 @@ public final class SessionManager {
     private static final String KEY_NAME = "name";
     private static final String KEY_USER_NAME = "user_name";
     private static final String KEY_EMAIL = "email";
+    private static final String KEY_PHONE = "phone";
     private static final String KEY_ROLE = "role";
     private static final String KEY_EXPIRED = "session_expired";
 
@@ -44,6 +45,7 @@ public final class SessionManager {
         return legacy == null ? "" : legacy;
     }
     public static String getEmail(Context context) { return prefs(context).getString(KEY_EMAIL, ""); }
+    public static String getPhone(Context context) { return prefs(context).getString(KEY_PHONE, ""); }
     public static String getRole(Context context) { return prefs(context).getString(KEY_ROLE, ""); }
 
     public static void updateName(Context context, String name) {
@@ -52,6 +54,11 @@ public final class SessionManager {
                 .putString(KEY_NAME, clean)
                 .putString(KEY_USER_NAME, clean)
                 .apply();
+    }
+
+    public static void updatePhone(Context context, String phone) {
+        String clean = phone == null ? "" : phone.trim();
+        prefs(context).edit().putString(KEY_PHONE, clean).apply();
     }
 
     public static void markExpired(Context context, boolean expired) { prefs(context).edit().putBoolean(KEY_EXPIRED, expired).apply(); }

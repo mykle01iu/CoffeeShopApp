@@ -62,10 +62,12 @@ public class RegisterActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.nameLabel)).setTypeface(FontUtils.beVietnamPro(this, 600));
         ((TextView) findViewById(R.id.birthDateLabel)).setTypeface(FontUtils.beVietnamPro(this, 600));
         ((TextView) findViewById(R.id.emailLabel)).setTypeface(FontUtils.beVietnamPro(this, 600));
+        ((TextView) findViewById(R.id.registerPhoneLabel)).setTypeface(FontUtils.beVietnamPro(this, 600));
         ((TextView) findViewById(R.id.passwordLabel)).setTypeface(FontUtils.beVietnamPro(this, 600));
 
         EditText nameInput = findViewById(R.id.nameInput);
         EditText identifierInput = findViewById(R.id.registerEmailInput);
+        EditText phoneInput = findViewById(R.id.registerPhoneInput);
         EditText passwordInput = findViewById(R.id.registerPasswordInput);
         EditText confirmPasswordInput = findViewById(R.id.confirmPasswordInput);
         EditText birthDateInput = findViewById(R.id.birthDateInput);
@@ -73,6 +75,7 @@ public class RegisterActivity extends AppCompatActivity {
         TextView nameError = findViewById(R.id.nameErrorText);
         TextView birthDateError = findViewById(R.id.birthDateErrorText);
         TextView emailError = findViewById(R.id.emailErrorText);
+        TextView phoneError = findViewById(R.id.registerPhoneErrorText);
         TextView passwordError = findViewById(R.id.passwordErrorText);
         TextView confirmPasswordError = findViewById(R.id.confirmPasswordErrorText);
         TextView generalError = findViewById(R.id.registerGeneralErrorText);
@@ -92,15 +95,18 @@ public class RegisterActivity extends AppCompatActivity {
                 Toast.makeText(this, R.string.register_terms_notice, Toast.LENGTH_SHORT).show());
 
         String initialEmail = getIntent().getStringExtra(LocalAuthRepository.EXTRA_IDENTIFIER);
-        if (AuthValidation.isValidIdentifier(initialEmail)) {
+        if (AuthValidation.isValidEmail(initialEmail)) {
             identifierInput.setText(initialEmail.trim());
+        } else if (AuthValidation.isValidIdentifier(initialEmail)) {
+            phoneInput.setText(AuthValidation.normalizeIdentifier(initialEmail));
         }
 
         Runnable refreshButton = () -> {
             if (registerInFlight) return;
             boolean valid = AuthValidation.validateName(nameInput.getText().toString()) == null
                     && !birthDateInput.getText().toString().trim().isEmpty()
-                    && AuthValidation.isValidIdentifier(identifierInput.getText().toString())
+                    && AuthValidation.isValidEmail(identifierInput.getText().toString())
+                    && AuthValidation.validatePhone(phoneInput.getText().toString(), false) == null
                     && isValidPassword(passwordInput.getText().toString())
                     && termsCheckBox.isChecked();
             registerButton.setEnabled(valid);
@@ -109,6 +115,7 @@ public class RegisterActivity extends AppCompatActivity {
 
         addErrorClearingWatcher(nameInput, nameError, refreshButton);
         addErrorClearingWatcher(identifierInput, emailError, refreshButton);
+        addErrorClearingWatcher(phoneInput, phoneError, refreshButton);
         addErrorClearingWatcher(passwordInput, passwordError, refreshButton);
         addErrorClearingWatcher(confirmPasswordInput, confirmPasswordError, refreshButton);
 
@@ -141,12 +148,14 @@ public class RegisterActivity extends AppCompatActivity {
             String name = nameInput.getText().toString().trim();
             String birthDate = birthDateInput.getText().toString().trim();
             String identifier = identifierInput.getText().toString().trim();
+            String phone = phoneInput.getText().toString().trim();
             String password = passwordInput.getText().toString();
             confirmPasswordInput.setText(password);
 
             clearError(nameError);
             clearError(birthDateError);
             clearError(emailError);
+            clearError(phoneError);
             clearError(passwordError);
             clearError(confirmPasswordError);
             clearError(generalError);
@@ -163,9 +172,16 @@ public class RegisterActivity extends AppCompatActivity {
                 birthDateInput.requestFocus();
                 return;
             }
-            if (!AuthValidation.isValidIdentifier(identifier)) {
-                showErrorDirect(emailError, "Vui lòng nhập email hoặc số điện thoại hợp lệ.");
+            AuthValidation.Error emailValidation = AuthValidation.validateEmail(identifier);
+            if (emailValidation != null) {
+                showError(emailError, AuthValidation.messageRes(emailValidation));
                 identifierInput.requestFocus();
+                return;
+            }
+            AuthValidation.Error phoneValidation = AuthValidation.validatePhone(phone, false);
+            if (phoneValidation != null) {
+                showError(phoneError, AuthValidation.messageRes(phoneValidation));
+                phoneInput.requestFocus();
                 return;
             }
             if (!isValidPassword(password)) {
@@ -186,8 +202,7 @@ public class RegisterActivity extends AppCompatActivity {
             registerProgress.setVisibility(View.VISIBLE);
             registerInFlight = true;
 
-            String backendEmail = AuthValidation.toBackendEmail(identifier);
-            AuthRepository.register(this, name, backendEmail, password, new AuthRepository.Callback() {
+            AuthRepository.register(this, name, identifier, phone, password, new AuthRepository.Callback() {
                 @Override
                 public void onSuccess() {
                     if (!UiGuard.isAlive(RegisterActivity.this)) return;

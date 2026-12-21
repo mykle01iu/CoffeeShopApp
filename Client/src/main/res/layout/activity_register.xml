@@ -224,7 +224,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
-                android:text="Email hoặc số điện thoại (*)"
+                android:text="Email (*)"
                 android:textColor="@color/mm_tet_label"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -236,7 +236,7 @@
                 android:layout_height="42dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/bg_input_tet"
-                android:hint="Nhập email hoặc số điện thoại"
+                android:hint="Nhập email"
                 android:inputType="textEmailAddress"
                 android:maxLength="100"
                 android:singleLine="true"
@@ -246,6 +246,39 @@
 
             <TextView
                 android:id="@+id/emailErrorText"
+                style="@style/TextAppearance.Mm.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/mm_error"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/registerPhoneLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:text="Số điện thoại"
+                android:textColor="@color/mm_tet_label"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/registerPhoneInput"
+                style="@style/Widget.Mm.Input"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_input_tet"
+                android:hint="Nhập số điện thoại (tuỳ chọn)"
+                android:inputType="phone"
+                android:maxLength="15"
+                android:singleLine="true"
+                android:textColor="@color/mm_text"
+                android:textColorHint="@color/mm_hint"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/registerPhoneErrorText"
                 style="@style/TextAppearance.Mm.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

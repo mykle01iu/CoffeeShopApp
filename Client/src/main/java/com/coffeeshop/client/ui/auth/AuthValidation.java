@@ -46,9 +46,9 @@ public final class AuthValidation {
 
     public static Error validateConfirmPassword(String password, String confirm) { return password != null && password.equals(confirm) ? null : Error.PASSWORD_MISMATCH; }
     public static Error validatePhone(String value, boolean required) {
-        String phone=value==null?"":value.trim();
+        String phone = value == null ? "" : value.trim().replace(" ", "").replace("-", "");
         if (phone.isEmpty()) return required ? Error.PHONE_INVALID : null;
-        return phone.matches("^0\\d{9}$") ? null : Error.PHONE_INVALID;
+        return VN_PHONE.matcher(phone).matches() ? null : Error.PHONE_INVALID;
     }
     public static Error validateNote(String value, int max) { return value != null && value.length() > max ? Error.NOTE_TOO_LONG : null; }
 
