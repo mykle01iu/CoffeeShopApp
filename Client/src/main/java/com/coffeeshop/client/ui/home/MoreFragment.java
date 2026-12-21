@@ -166,12 +166,10 @@ public class MoreFragment extends Fragment {
                 startActivity(new Intent(requireContext(), OrdersActivity.class)));
         view.findViewById(R.id.moreUtilBeans).setOnClickListener(v ->
                 new PointsHistoryBottomSheet().show(getParentFragmentManager(), "PointsHistoryBottomSheet"));
-        // TODO: Mở màn Cửa hàng / Đánh giá đơn / Hộp thư khi triển khai.
-        view.findViewById(R.id.moreUtilStores).setOnClickListener(v -> showComingSoon());
+        // TODO: Mở màn Đánh giá đơn khi triển khai.
         view.findViewById(R.id.moreUtilReviews).setOnClickListener(v -> showComingSoon());
         view.findViewById(R.id.moreUtilAddresses).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), AddressActivity.class)));
-        view.findViewById(R.id.moreUtilInbox).setOnClickListener(v -> showComingSoon());
 
         // 4d. Tài khoản
         view.findViewById(R.id.moreRowProfile).setOnClickListener(v ->

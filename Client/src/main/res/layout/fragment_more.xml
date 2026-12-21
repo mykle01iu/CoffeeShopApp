@@ -331,7 +331,6 @@
                 android:id="@+id/moreUtilBeans"
                 android:layout_width="0dp"
                 android:layout_height="100dp"
-                android:layout_marginEnd="10dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_brown_card"
                 android:clickable="true"
@@ -352,36 +351,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/more_util_beans"
-                    android:textColor="@color/mm_brown_text"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/moreUtilStores"
-                android:layout_width="0dp"
-                android:layout_height="100dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_brown_card"
-                android:clickable="true"
-                android:elevation="1dp"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:contentDescription="@null"
-                    app:srcCompat="@drawable/ic_nav_home_line"
-                    app:tint="@color/mm_brown_accent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/more_util_stores"
                     android:textColor="@color/mm_brown_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -431,7 +400,6 @@
                 android:id="@+id/moreUtilAddresses"
                 android:layout_width="0dp"
                 android:layout_height="100dp"
-                android:layout_marginEnd="10dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_brown_card"
                 android:clickable="true"
@@ -453,36 +421,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/more_util_addresses"
-                    android:textColor="@color/mm_brown_text"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/moreUtilInbox"
-                android:layout_width="0dp"
-                android:layout_height="100dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_brown_card"
-                android:clickable="true"
-                android:elevation="1dp"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:contentDescription="@null"
-                    app:srcCompat="@drawable/ic_email"
-                    app:tint="@color/mm_brown_accent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/more_util_inbox"
                     android:textColor="@color/mm_brown_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
