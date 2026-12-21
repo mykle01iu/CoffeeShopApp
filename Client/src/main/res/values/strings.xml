@@ -522,6 +522,13 @@
     <string name="tier_hoa_gao">Hoa Gạo</string>
     <string name="more_member_tier_label">HẠNG THÀNH VIÊN</string>
     <string name="more_redeem_gift_btn">Đổi Hạt Mộc lấy quà</string>
+    <string name="more_redeem_short">Đổi quà</string>
+    <string name="more_m2_progress_format">%1$s / %2$s Hạt Mộc</string>
+    <string name="more_m2_next_format">%1$s →</string>
+    <string name="more_m2_max_points_format">%1$s Hạt Mộc</string>
+    <string name="more_level_up_congrats">Chúc mừng! Bạn đã lên hạng %1$s 🎉</string>
+    <string name="more_tier_benefits_title">Quyền lợi các hạng</string>
+    <string name="more_tier_illustration_desc">Minh hoạ hạng thành viên</string>
     <string name="more_member_code_btn">Mã thành viên ▦</string>
     <string name="more_beans_no_expiry">Hạt Mộc tích luỹ không có hạn sử dụng</string>
     <string name="more_journey_title">Hành trình nở hoa</string>

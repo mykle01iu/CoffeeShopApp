@@ -1,15 +1,21 @@
 package com.coffeeshop.client.ui.home;
 
+import android.animation.ValueAnimator;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -27,12 +33,18 @@ import com.coffeeshop.client.loyalty.LoyaltyRepository;
 import com.coffeeshop.client.loyalty.MemberTier;
 import com.coffeeshop.client.ui.auth.EmailLoginActivity;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 
+import java.text.NumberFormat;
 import java.util.Locale;
 
 /** Màn Khác: Thẻ thành viên, Hành trình nở hoa, Tiện ích, Tài khoản, Khác và Đăng xuất. */
 public class MoreFragment extends Fragment {
+    private static final String PREFS_LOYALTY = "mm_loyalty_prefs";
+    private static final String KEY_LAST_TIER = "last_tier";
+
     private final LoyaltyRepository repo = DemoLoyaltyRepository.getInstance();
 
     private View moreScrollView;
@@ -40,11 +52,15 @@ public class MoreFragment extends Fragment {
     private int bottomNavInsetPx = 0;
 
     private TextView userNameText, beansPillText, tierTitleText;
+    private ImageView tierIllustration;
+    private View m2ProgressTrack, m2ProgressFill;
+    private TextView m2ProgressLeft, m2ProgressRight;
     private ProgressBar tierProgressBar;
     private TextView pointsToNextText, levelUpGiftBtn;
     private View[] tierCircles;
     private ImageView[] tierIcons;
     private TextView[] tierLabels;
+    private ValueAnimator progressAnimator;
 
     @Nullable
     @Override
@@ -64,6 +80,11 @@ public class MoreFragment extends Fragment {
         userNameText = view.findViewById(R.id.moreUserName);
         beansPillText = view.findViewById(R.id.moreBeansPillText);
         tierTitleText = view.findViewById(R.id.moreTierTitle);
+        tierIllustration = view.findViewById(R.id.moreTierIllustration);
+        m2ProgressTrack = view.findViewById(R.id.m2ProgressTrack);
+        m2ProgressFill = view.findViewById(R.id.m2ProgressFill);
+        m2ProgressLeft = view.findViewById(R.id.m2ProgressLeft);
+        m2ProgressRight = view.findViewById(R.id.m2ProgressRight);
         tierProgressBar = view.findViewById(R.id.moreTierProgressBar);
         pointsToNextText = view.findViewById(R.id.morePointsToNextText);
         levelUpGiftBtn = view.findViewById(R.id.moreLevelUpGiftBtn);
@@ -111,8 +132,8 @@ public class MoreFragment extends Fragment {
 
     private void applyInsets(View root) {
         final int padH = dp(20);
-        final int padTop = dp(40);
-        final int padBottom = dp(26);
+        final int padTop = dp(26);
+        final int padBottom = dp(22);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             moreMemberContent.setPadding(padH, sys.top + padTop, padH, padBottom);
@@ -130,7 +151,10 @@ public class MoreFragment extends Fragment {
         });
         view.findViewById(R.id.moreMemberCodeBtn).setOnClickListener(v ->
                 Toast.makeText(requireContext(), R.string.home_coming_soon, Toast.LENGTH_SHORT).show());
-        view.findViewById(R.id.moreTierBenefitsBtn).setOnClickListener(v -> showTierBenefitsDialog());
+        View.OnClickListener openBenefits = v -> showTierBenefitsSheet();
+        tierIllustration.setOnClickListener(openBenefits);
+        tierTitleText.setOnClickListener(openBenefits);
+        view.findViewById(R.id.moreTierBenefitsBtn).setOnClickListener(openBenefits);
         levelUpGiftBtn.setOnClickListener(v ->
                 Toast.makeText(requireContext(), R.string.more_coming_soon, Toast.LENGTH_SHORT).show());
         view.findViewById(R.id.moreBirthdayGiftBtn).setOnClickListener(v ->
@@ -184,17 +208,23 @@ public class MoreFragment extends Fragment {
         userNameText.setText(displayName);
 
         int beans = repo.getBeansBalance();
-        beansPillText.setText(String.valueOf(beans));
+        beansPillText.setText(formatNumber(beans));
 
         MemberTier currentTier = MemberTier.tierOf(beans);
-        tierTitleText.setText(currentTier.displayName.toUpperCase(new Locale("vi", "VN")));
+        tierTitleText.setText(currentTier.titleWithEmoji());
+        tierIllustration.setImageResource(illustrationFor(currentTier));
 
         MemberTier next = currentTier.nextTier();
         if (next == null) {
+            m2ProgressLeft.setText(getString(R.string.more_m2_max_points_format, formatNumber(beans)));
+            m2ProgressRight.setText(R.string.more_bloomed_max);
             pointsToNextText.setText(R.string.more_bloomed_max);
             levelUpGiftBtn.setText(getString(R.string.more_gift_level_up, currentTier.displayName));
             tierProgressBar.setProgress(100);
         } else {
+            m2ProgressLeft.setText(getString(R.string.more_m2_progress_format,
+                    formatNumber(beans), formatNumber(next.minPoints)));
+            m2ProgressRight.setText(getString(R.string.more_m2_next_format, next.displayName));
             int remaining = MemberTier.pointsToNext(beans);
             pointsToNextText.setText(getString(R.string.more_points_to_next, remaining, next.displayName));
             levelUpGiftBtn.setText(getString(R.string.more_gift_level_up, next.displayName));
@@ -202,6 +232,9 @@ public class MoreFragment extends Fragment {
             int progress = Math.min(100, Math.max(8, Math.round(((beans - currentTier.minPoints) * 100f) / span)));
             tierProgressBar.setProgress(progress);
         }
+
+        animateProgressBar(MemberTier.progress(beans));
+        checkLevelUp(currentTier);
 
         MemberTier[] allTiers = MemberTier.values();
         int activeText = ContextCompat.getColor(requireContext(), R.color.mm_brown_text);
@@ -220,16 +253,124 @@ public class MoreFragment extends Fragment {
         }
     }
 
-    private void showTierBenefitsDialog() {
-        String msg = "1. Hạt Mầm (0 Hạt Mộc): Tích luỹ Hạt Mộc mọi đơn hàng.\n"
-                + "2. Chồi Non (200 Hạt Mộc): Quà sinh nhật + ưu đãi riêng.\n"
-                + "3. Lá Xanh (600 Hạt Mộc): Freeship mỗi tháng + quà lên hạng.\n"
-                + "4. Hoa Gạo (1.500 Hạt Mộc): Đặc quyền ưu tiên & quà đặc biệt.";
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.more_journey_title)
-                .setMessage(msg)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+    private void animateProgressBar(float fraction) {
+        if (m2ProgressTrack == null || m2ProgressFill == null) return;
+        final float clamped = Math.max(0f, Math.min(1f, fraction));
+        Runnable startAnim = () -> {
+            if (!isAdded() || m2ProgressTrack == null || m2ProgressFill == null) return;
+            int trackWidth = m2ProgressTrack.getWidth();
+            if (trackWidth <= 0) return;
+            int targetWidth = clamped <= 0f ? 0 : Math.max(dp(8), Math.round(trackWidth * clamped));
+            if (progressAnimator != null) progressAnimator.cancel();
+            progressAnimator = ValueAnimator.ofInt(0, targetWidth);
+            progressAnimator.setDuration(600L);
+            progressAnimator.setInterpolator(new DecelerateInterpolator());
+            progressAnimator.addUpdateListener(anim -> {
+                ViewGroup.LayoutParams lp = m2ProgressFill.getLayoutParams();
+                lp.width = (int) anim.getAnimatedValue();
+                m2ProgressFill.setLayoutParams(lp);
+            });
+            progressAnimator.start();
+        };
+        if (m2ProgressTrack.getWidth() > 0) {
+            m2ProgressTrack.post(startAnim);
+        } else {
+            m2ProgressTrack.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                                           int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                    if (right - left > 0) {
+                        v.removeOnLayoutChangeListener(this);
+                        v.post(startAnim);
+                    }
+                }
+            });
+        }
+    }
+
+    private void checkLevelUp(MemberTier currentTier) {
+        SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_LOYALTY, Context.MODE_PRIVATE);
+        String saved = prefs.getString(KEY_LAST_TIER, null);
+        if (saved != null) {
+            try {
+                MemberTier last = MemberTier.valueOf(saved);
+                if (currentTier.ordinal() > last.ordinal()) {
+                    tierIllustration.setScaleX(0.9f);
+                    tierIllustration.setScaleY(0.9f);
+                    tierIllustration.setAlpha(0f);
+                    tierIllustration.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .alpha(1f)
+                            .setDuration(300L)
+                            .start();
+                    View root = getView();
+                    if (root != null) {
+                        Snackbar.make(root,
+                                getString(R.string.more_level_up_congrats, currentTier.displayName),
+                                Snackbar.LENGTH_LONG).show();
+                    }
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        prefs.edit().putString(KEY_LAST_TIER, currentTier.name()).apply();
+    }
+
+    @DrawableRes
+    private static int illustrationFor(MemberTier tier) {
+        switch (tier) {
+            case CHOI_NON:
+                return R.drawable.ill_tier_choi_non;
+            case LA_XANH:
+                return R.drawable.ill_tier_la_xanh;
+            case HOA_GAO:
+                return R.drawable.ill_tier_hoa_gao;
+            case HAT_MAM:
+            default:
+                return R.drawable.ill_tier_hat_mam;
+        }
+    }
+
+    private static String formatNumber(int value) {
+        return NumberFormat.getIntegerInstance(new Locale("vi", "VN")).format(Math.max(0, value));
+    }
+
+    private void showTierBenefitsSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        LinearLayout box = new LinearLayout(requireContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundResource(R.drawable.bg_knit_snow);
+        box.setPadding(dp(20), dp(16), dp(20), dp(28));
+
+        TextView title = new TextView(requireContext());
+        title.setText(R.string.more_tier_benefits_title);
+        title.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_text));
+        title.setTextSize(18f);
+        title.setTypeface(FontUtils.beVietnamPro(requireContext(), 700));
+        box.addView(title);
+
+        String[] lines = new String[] {
+                "🌱 Hạt Mầm (0 Hạt Mộc): Tích luỹ Hạt Mộc mọi đơn hàng.",
+                "🌿 Chồi Non (200 Hạt Mộc): Quà sinh nhật + ưu đãi riêng.",
+                "🍃 Lá Xanh (600 Hạt Mộc): Freeship mỗi tháng + quà lên hạng.",
+                "🌸 Hoa Gạo (1.500 Hạt Mộc): Đặc quyền ưu tiên & quà đặc biệt."
+        };
+        for (String line : lines) {
+            TextView tv = new TextView(requireContext());
+            tv.setText(line);
+            tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_text_dark));
+            tv.setTextSize(14f);
+            tv.setTypeface(FontUtils.beVietnamPro(requireContext(), 400));
+            tv.setBackgroundResource(R.drawable.bg_brown_card);
+            tv.setPadding(dp(14), dp(12), dp(14), dp(12));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(10);
+            box.addView(tv, lp);
+        }
+        dialog.setContentView(box);
+        dialog.show();
     }
 
     private void confirmLogout() {

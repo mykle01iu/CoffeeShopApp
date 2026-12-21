@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="110dp"
+    android:viewportWidth="120"
+    android:viewportHeight="110">
+
+    <!-- Bóng đất mờ -->
+    <path
+        android:fillColor="#59C9A27E"
+        android:pathData="M14,98a46,7 0 1,0 92,0a46,7 0 1,0 -92,0z" />
+
+    <!-- Ụ đất -->
+    <path
+        android:fillColor="#8A5E40"
+        android:pathData="M24,96 Q60,72 96,96 Z" />
+    <path
+        android:fillColor="#A47552"
+        android:pathData="M30,96 Q60,78 90,96 Z" />
+
+    <!-- Tán lá lớp sau (đậm) -->
+    <path
+        android:fillColor="#5E8A47"
+        android:pathData="M60,14 C75,14 86,23 86,36 C94,39 96,52 88,60 C82,66 72,67 60,67 C48,67 38,66 32,60 C24,52 26,39 34,36 C34,23 45,14 60,14 Z" />
+
+    <!-- Thân gỗ -->
+    <path
+        android:fillColor="#6B4430"
+        android:pathData="M56,90 L57,52 L63,52 L64,90 Z" />
+    <path
+        android:pathData="M60,66 L48,54 M60,62 L72,50"
+        android:strokeWidth="3.2"
+        android:strokeColor="#6B4430"
+        android:strokeLineCap="round" />
+
+    <!-- Tán lá lớp giữa -->
+    <path
+        android:fillColor="#6E9A55"
+        android:pathData="M43,32a16,15 0 1,0 32,0a16,15 0 1,0 -32,0z" />
+    <path
+        android:fillColor="#6E9A55"
+        android:pathData="M31,45a14,13 0 1,0 28,0a14,13 0 1,0 -28,0z" />
+    <path
+        android:fillColor="#6E9A55"
+        android:pathData="M61,44a14,13 0 1,0 28,0a14,13 0 1,0 -28,0z" />
+
+    <!-- Tán lá lớp sáng trên -->
+    <path
+        android:fillColor="#7FAE63"
+        android:pathData="M48,25a13,11 0 1,0 26,0a13,11 0 1,0 -26,0z" />
+    <path
+        android:fillColor="#7FAE63"
+        android:pathData="M38,41a10,9 0 1,0 20,0a10,9 0 1,0 -20,0z" />
+</vector>

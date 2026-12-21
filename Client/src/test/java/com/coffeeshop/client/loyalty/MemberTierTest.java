@@ -16,6 +16,26 @@ public class MemberTierTest {
         assertEquals(MemberTier.LA_XANH, MemberTier.tierOf(600));
         assertEquals(MemberTier.LA_XANH, MemberTier.tierOf(1499));
         assertEquals(MemberTier.HOA_GAO, MemberTier.tierOf(1500));
+        assertEquals(MemberTier.HOA_GAO, MemberTier.tierOf(9999));
+    }
+
+    @Test
+    public void progress_computesFractionPerTier() {
+        // Hạt Mầm (0..200)
+        assertEquals(0.0f, MemberTier.progress(0), 0.001f);
+        assertEquals(0.5f, MemberTier.progress(100), 0.001f);
+        assertEquals(199f / 200f, MemberTier.progress(199), 0.001f);
+        // Chồi Non (200..600)
+        assertEquals(0.0f, MemberTier.progress(200), 0.001f);
+        assertEquals(0.5f, MemberTier.progress(400), 0.001f);
+        assertEquals(399f / 400f, MemberTier.progress(599), 0.001f);
+        // Lá Xanh (600..1500)
+        assertEquals(0.0f, MemberTier.progress(600), 0.001f);
+        assertEquals(0.5f, MemberTier.progress(1050), 0.001f);
+        assertEquals(899f / 900f, MemberTier.progress(1499), 0.001f);
+        // Hoa Gạo (1500+)
+        assertEquals(1.0f, MemberTier.progress(1500), 0.001f);
+        assertEquals(1.0f, MemberTier.progress(9999), 0.001f);
     }
 
     @Test

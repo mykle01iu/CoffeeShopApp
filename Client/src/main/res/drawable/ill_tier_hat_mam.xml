@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="110dp"
+    android:viewportWidth="120"
+    android:viewportHeight="110">
+
+    <!-- Bóng đất mờ -->
+    <path
+        android:fillColor="#59C9A27E"
+        android:pathData="M14,98a46,7 0 1,0 92,0a46,7 0 1,0 -92,0z" />
+
+    <!-- Ụ đất -->
+    <path
+        android:fillColor="#8A5E40"
+        android:pathData="M24,96 Q60,72 96,96 Z" />
+    <path
+        android:fillColor="#A47552"
+        android:pathData="M30,96 Q60,78 90,96 Z" />
+
+    <!-- Thân mầm xanh -->
+    <path
+        android:pathData="M60,78 Q59,54 61,38"
+        android:strokeWidth="3.5"
+        android:strokeColor="#6E9A55"
+        android:strokeLineCap="round" />
+
+    <!-- Lá non trái -->
+    <path
+        android:fillColor="#8DBA6E"
+        android:pathData="M60,44 C46,42 36,30 40,21 C50,21 60,31 60,44 Z" />
+    <path
+        android:pathData="M59,42 Q49,33 43,24"
+        android:strokeWidth="1.1"
+        android:strokeColor="#6E9A55"
+        android:strokeLineCap="round" />
+
+    <!-- Lá non phải -->
+    <path
+        android:fillColor="#A6CC84"
+        android:pathData="M61,39 C72,33 83,30 85,20 C74,19 63,27 61,39 Z" />
+    <path
+        android:pathData="M62,38 Q72,30 81,23"
+        android:strokeWidth="1.1"
+        android:strokeColor="#6E9A55"
+        android:strokeLineCap="round" />
+
+    <!-- Hạt cà phê trên ụ đất -->
+    <path
+        android:fillColor="#6B4430"
+        android:pathData="M60,71 C69,71 74,79 72,88 C70,95 65,97 59,97 C51,97 47,90 48,81 C49,74 54,71 60,71 Z" />
+
+    <!-- Rãnh giữa hạt cà phê -->
+    <path
+        android:pathData="M61,72 Q57,84 60,96"
+        android:strokeWidth="2.2"
+        android:strokeColor="#3E2418"
+        android:strokeLineCap="round" />
+</vector>

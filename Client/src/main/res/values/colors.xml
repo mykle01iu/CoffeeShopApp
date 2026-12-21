@@ -177,7 +177,8 @@
     <color name="mm_member_1">#F6E7D3</color>
     <color name="mm_member_2">#E8CDAA</color>
     <color name="mm_member_3">#D9B48A</color>
-    <color name="mm_member_pill_bg">#B3FFFFFF</color>
+    <color name="mm_member_pill_bg">#CCFFFFFF</color>
+    <color name="mm_member_track">#99FFFFFF</color>
     <color name="mm_member_btn_bg">#80FFFFFF</color>
     <color name="mm_member_flower">#A47A5A</color>
     <color name="mm_voucher_caramel_start">#C49A6C</color>

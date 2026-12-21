@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="110dp"
+    android:viewportWidth="120"
+    android:viewportHeight="110">
+
+    <!-- Bóng đất mờ -->
+    <path
+        android:fillColor="#59C9A27E"
+        android:pathData="M14,98a46,7 0 1,0 92,0a46,7 0 1,0 -92,0z" />
+
+    <!-- Ụ đất -->
+    <path
+        android:fillColor="#8A5E40"
+        android:pathData="M24,96 Q60,72 96,96 Z" />
+    <path
+        android:fillColor="#A47552"
+        android:pathData="M30,96 Q60,78 90,96 Z" />
+
+    <!-- Thân gỗ & cành chĩa cây Mộc Miên -->
+    <path
+        android:fillColor="#6B4430"
+        android:pathData="M55,91 Q57,70 57,48 L63,48 Q63,70 65,91 Z" />
+    <path
+        android:pathData="M59,58 Q43,46 31,34 M61,55 Q77,44 89,32 M60,52 Q60,34 58,20 M45,46 Q38,34 41,24 M74,45 Q82,34 78,24"
+        android:strokeWidth="3.2"
+        android:strokeColor="#6B4430"
+        android:strokeLineCap="round" />
+
+    <!-- Lá xanh điểm xuyết -->
+    <path
+        android:fillColor="#6E9A55"
+        android:pathData="M45,42 C39,40 36,34 41,31 C46,32 48,38 45,42 Z" />
+    <path
+        android:fillColor="#8DBA6E"
+        android:pathData="M73,40 C79,38 82,32 77,29 C72,30 70,36 73,40 Z" />
+
+    <!-- Bông 1: tâm (58, 17) -->
+    <path
+        android:fillColor="#C9564A"
+        android:pathData="M54.5,12.5a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z M58.8,15.6a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z M57.1,20.6a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z M51.9,20.6a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z M50.2,15.6a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z" />
+    <path
+        android:fillColor="#E8B64A"
+        android:pathData="M55.5,17a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0z" />
+
+    <!-- Bông 2: tâm (38, 22) -->
+    <path
+        android:fillColor="#C9564A"
+        android:pathData="M34.8,17.8a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M38.8,20.6a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M37.4,25.4a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M32.2,25.4a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M30.8,20.6a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z" />
+    <path
+        android:fillColor="#E8B64A"
+        android:pathData="M35.8,22a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0z" />
+
+    <!-- Bông 3: tâm (79, 22) -->
+    <path
+        android:fillColor="#C9564A"
+        android:pathData="M75.8,17.8a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M79.8,20.6a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M78.4,25.4a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M73.2,25.4a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M71.8,20.6a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z" />
+    <path
+        android:fillColor="#E8B64A"
+        android:pathData="M76.8,22a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0z" />
+
+    <!-- Bông 4: tâm (29, 34) -->
+    <path
+        android:fillColor="#C9564A"
+        android:pathData="M25.8,29.8a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M29.8,32.6a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M28.4,37.4a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M23.2,37.4a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M21.8,32.6a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z" />
+    <path
+        android:fillColor="#E8B64A"
+        android:pathData="M26.8,34a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0z" />
+
+    <!-- Bông 5: tâm (89, 33) -->
+    <path
+        android:fillColor="#C9564A"
+        android:pathData="M85.8,28.8a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M89.8,31.6a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M88.4,36.4a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M83.2,36.4a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z M81.8,31.6a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0z" />
+    <path
+        android:fillColor="#E8B64A"
+        android:pathData="M86.8,33a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0z" />
+
+    <!-- Bông 6: tâm (62, 36) -->
+    <path
+        android:fillColor="#C9564A"
+        android:pathData="M59,32a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z M62.8,34.6a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z M61.4,39.2a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z M56.6,39.2a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z M55.2,34.6a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z" />
+    <path
+        android:fillColor="#E8B64A"
+        android:pathData="M60,36a2,2 0 1,0 4,0a2,2 0 1,0 -4,0z" />
+</vector>
