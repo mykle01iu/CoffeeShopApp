@@ -118,6 +118,28 @@ public final class OrderMenuCatalog {
         put("Trân châu phong lan", MenuCategory.TOPPING, "Vanilla Pearl", "", 10000, 0, null, R.drawable.img_topping_4);
     }
 
+    private static final List<Product> STANDALONE_TOPPINGS = Arrays.asList(
+            new Product(-101, "Thạch trà vỏ", "Topping", 15000, 5.0f, 0, "", R.drawable.img_topping_1),
+            new Product(-102, "Trân châu ô long", "Topping", 10000, 5.0f, 0, "", R.drawable.img_topping_2),
+            new Product(-103, "Trân châu gạo rang", "Topping", 10000, 5.0f, 0, "", R.drawable.img_topping_3),
+            new Product(-104, "Trân châu phong lan", "Topping", 10000, 5.0f, 0, "", R.drawable.img_topping_4)
+    );
+
+    public static List<Product> getStandaloneToppingProducts() {
+        return STANDALONE_TOPPINGS;
+    }
+
+    public static Product standaloneToppingProduct(OrderEntry entry) {
+        if (entry == null) return null;
+        if (entry.product != null) return entry.product;
+        String norm = HomeImages.normalize(entry.name);
+        for (Product p : STANDALONE_TOPPINGS) {
+            if (HomeImages.normalize(p.name).equals(norm)) return p;
+        }
+        return new Product(-100 - Math.abs(norm.hashCode() % 900),
+                entry.name, "Topping", entry.priceM, 5.0f, 0, "", entry.imageRes);
+    }
+
     private OrderMenuCatalog() { }
 
     private static void put(String name, MenuCategory cat, String en, String ing,

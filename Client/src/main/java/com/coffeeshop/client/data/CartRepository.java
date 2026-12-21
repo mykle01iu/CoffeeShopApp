@@ -275,6 +275,9 @@ public final class CartRepository {
     private static Map<Integer, Product> productsById() {
         Map<Integer, Product> products = new HashMap<>();
         for (Product product : ProductRepository.getProducts()) if (product != null) products.put(product.id, product);
+        for (Product topping : com.coffeeshop.client.ui.home.OrderMenuCatalog.getStandaloneToppingProducts()) {
+            products.put(topping.id, topping);
+        }
         return products;
     }
 
