@@ -615,6 +615,11 @@
     <string name="mm_toast_cart_sub_format">%1$s · %2$d món trong giỏ</string>
     <string name="address_saved_toast">Đã lưu địa chỉ giao hàng</string>
     <string name="address_deleted_toast">Đã xoá địa chỉ</string>
+    <string name="points_beans_header_label">HẠT MỘC TÍCH LUỸ MỘC MIÊN</string>
+    <string name="points_beans_total_format">%1$s Hạt Mộc</string>
+    <string name="points_beans_to_next_format">Còn %1$s Hạt Mộc nữa lên hạng %2$s</string>
+    <string name="points_redeem_beans_btn">Đổi Hạt Mộc</string>
+    <string name="common_close">Đóng</string>
     <string name="address_save_book_sub">Dùng lại cho lần đặt sau</string>
     <string name="address_make_default_sub">Tự chọn khi đặt hàng</string>
     <string name="address_cancel_vi">Huỷ</string>
