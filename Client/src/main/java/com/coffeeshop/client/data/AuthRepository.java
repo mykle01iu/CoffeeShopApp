@@ -44,7 +44,10 @@ public final class AuthRepository {
                             return;
                         }
                         String userEmail = body.email == null ? email.trim() : body.email;
-                        String name = body.name == null ? "" : body.name;
+                        String existingName = SessionManager.getName(app);
+                        String name = (body.name != null && !body.name.trim().isEmpty())
+                                ? body.name.trim()
+                                : existingName;
                         SessionManager.save(app, body.token, name, userEmail, body.role);
                         // Giữ cho các màn Profile/EditProfile (vẫn đọc LocalAuthRepository) hiển thị đúng người dùng.
                         LocalAuthRepository.saveRemoteSession(app, name, userEmail);
@@ -70,6 +73,7 @@ public final class AuthRepository {
                             callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.register_error_fallback)));
                             return;
                         }
+                        SessionManager.updateName(app, name.trim());
                         login(app, email, password, callback);
                     }
 

@@ -431,4 +431,37 @@
     <string name="validation_password_rule">Mật khẩu từ 8 ký tự, gồm cả chữ và số</string>
     <string name="validation_password_mismatch">Mật khẩu xác nhận không trùng khớp</string>
     <string name="validation_phone_invalid">Số điện thoại phải gồm 10 số và bắt đầu bằng 0</string>
+
+    <!-- Lời chào theo giờ Việt Nam -->
+    <string name="greeting_morning">Chào buổi sáng ☀️</string>
+    <string name="greeting_noon">Chào buổi trưa 🌤️</string>
+    <string name="greeting_afternoon">Chào buổi chiều 🍃</string>
+    <string name="greeting_evening">Chào buổi tối 🌙</string>
+    <string name="greeting_night">Khuya rồi, nghỉ ngơi nhé 🌙</string>
+
+    <!-- Trang chủ mới -->
+    <string name="home_guest_name">Bạn</string>
+    <string name="home_season_tag">GIÁNG SINH · MỘC MIÊN</string>
+    <string name="home_voucher_count_default">2</string>
+    <string name="home_delivery_title">Giao hàng tận nơi</string>
+    <string name="home_delivery_placeholder">Chọn địa chỉ giao hàng</string>
+    <string name="home_cat_phin">Cà phê\nphin</string>
+    <string name="home_cat_espresso">Cà phê\nmáy</string>
+    <string name="home_cat_syphon">Syphon</string>
+    <string name="home_cat_moka">Moka pot</string>
+    <string name="home_cat_french">French\npress</string>
+    <string name="home_section_bestseller">Món bán chạy 🔥</string>
+    <string name="home_section_for_you">Dành cho bạn</string>
+    <string name="home_section_must_try">Món ngon phải thử ✨</string>
+    <string name="home_section_events">Sự kiện</string>
+    <string name="home_section_news">Tin tức</string>
+    <string name="home_see_more">Xem thêm →</string>
+    <string name="home_badge_bestseller">BÁN CHẠY</string>
+    <string name="home_price_from">từ %1$s</string>
+    <string name="home_menu_load_error">Không tải được menu</string>
+    <string name="home_coming_soon">Sắp ra mắt</string>
+    <string name="home_nav_home">Trang chủ</string>
+    <string name="home_nav_order">Đặt hàng</string>
+    <string name="home_nav_voucher">Ưu đãi</string>
+    <string name="home_nav_more">Khác</string>
 </resources>
