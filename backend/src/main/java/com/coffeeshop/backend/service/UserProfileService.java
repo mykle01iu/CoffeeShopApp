@@ -6,6 +6,7 @@ import com.coffeeshop.backend.entity.User;
 import com.coffeeshop.backend.entity.Role;
 import com.coffeeshop.backend.repository.UserRepository;
 import com.coffeeshop.backend.util.PageableFactory;
+import com.coffeeshop.backend.util.VietnamPhoneNumber;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +20,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.net.URI;
+import java.time.LocalDate;
 
 @Service
 public class UserProfileService {
@@ -64,6 +67,28 @@ public class UserProfileService {
         }
 
         user.setName(newName);
+
+        if (request.phone() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Phone changes require a future verified-SMS flow and cannot be made through profile update");
+        }
+
+        if (request.birthday() != null) {
+            if (!request.birthday().isBefore(LocalDate.now())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Birthday must be in the past");
+            }
+            user.setBirthday(request.birthday());
+        }
+        if (request.gender() != null) {
+            String gender = request.gender().trim().toUpperCase(Locale.ROOT);
+            if (!Set.of("MALE", "FEMALE", "OTHER", "PREFER_NOT_TO_SAY").contains(gender)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Gender must be MALE, FEMALE, OTHER, or PREFER_NOT_TO_SAY");
+            }
+            user.setGender(gender);
+        }
+        if (request.avatarUrl() != null) {
+            user.setAvatarUrl(normalizeAvatarUrl(request.avatarUrl()));
+        }
 
         User savedUser = userRepository.save(user);
 
@@ -161,8 +186,33 @@ public class UserProfileService {
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
+                user.getPhone(),
                 user.getRole().name(),
-                user.getCreatedAt()
+                user.getCreatedAt(),
+                user.getBirthday(),
+                user.getGender(),
+                user.getAvatarUrl(),
+                user.getMemberCode(),
+                user.getTier(),
+                user.getTierSince(),
+                user.getBeanBalance(),
+                user.getTierQualifyingBeans()
         );
+    }
+
+    private String normalizeAvatarUrl(String value) {
+        if (value.isBlank()) return null;
+        String normalized = value.trim();
+        try {
+            URI uri = URI.create(normalized);
+            if (uri.getHost() == null || uri.getScheme() == null
+                    || !(uri.getScheme().equalsIgnoreCase("http")
+                    || uri.getScheme().equalsIgnoreCase("https"))) {
+                throw new IllegalArgumentException();
+            }
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Avatar URL must be HTTP or HTTPS");
+        }
+        return normalized;
     }
 }

@@ -30,8 +30,19 @@ public record ProductRequest(
         @Size(max = 50, message = "Mã danh mục tối đa 50 ký tự")
         String category,
 
-        Boolean available
+        Boolean available,
+        Boolean isNew,
+        Boolean isBestseller,
+        Boolean supportsSugar,
+        Boolean supportsIce,
+        Boolean supportsTemperature
 ) {
+    public ProductRequest(String name, String description, BigDecimal price,
+                          String imageUrl, String category, Boolean available) {
+        this(name, description, price, imageUrl, category, available,
+                null, null, null, null, null);
+    }
+
     public Product toEntity() {
         Product product = new Product();
         product.setName(name);
@@ -40,6 +51,11 @@ public record ProductRequest(
         product.setImageUrl(imageUrl);
         product.setCategory(category);
         product.setAvailable(available);
+        product.setIsNew(isNew);
+        product.setIsBestseller(isBestseller);
+        product.setSupportsSugar(supportsSugar);
+        product.setSupportsIce(supportsIce);
+        product.setSupportsTemperature(supportsTemperature);
         return product;
     }
 }

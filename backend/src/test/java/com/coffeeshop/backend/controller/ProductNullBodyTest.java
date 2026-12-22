@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ProductNullBodyTest {
     private final ProductController controller =
-            new ProductController(new ProductService(null, null));
+            new ProductController(new ProductService(null, null), null, null, null);
     private final GlobalExceptionHandler exceptionHandler =
             new GlobalExceptionHandler();
 
