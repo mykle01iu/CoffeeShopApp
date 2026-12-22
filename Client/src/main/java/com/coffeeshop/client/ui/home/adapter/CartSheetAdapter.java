@@ -96,6 +96,9 @@ public class CartSheetAdapter extends RecyclerView.Adapter<CartSheetAdapter.Hold
                 lines.add("• 1× " + t.name);
             }
         }
+        if (o.note != null && !o.note.trim().isEmpty()) {
+            lines.add("• Ghi chú: " + o.note.trim());
+        }
         return android.text.TextUtils.join("\n", lines);
     }
 
