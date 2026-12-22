@@ -7,8 +7,9 @@
 - Static content uses `imageUrl` URL; do not send Base64 or Railway filesystem paths.
 - Phase 8/9 SMS/Firebase limitations remain.
 - Password-reset and email-change OTP API contracts are unchanged. OTP expiry and resend
-  policy are backend-configured; see `BREVO_EMAIL_CONFIGURATION.md` for Railway variables.
-- Client/Admin must not configure or log Brevo API keys.
+  policy are backend-configured; see `BREVO_EMAIL_CONFIGURATION.md` and
+  `MAILJET_EMAIL_CONFIGURATION.md` for Railway variables.
+- Client/Admin must not configure or log Mailjet or Brevo credentials.
 
 ## Admin
 
