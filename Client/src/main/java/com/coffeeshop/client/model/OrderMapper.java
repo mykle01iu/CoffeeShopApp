@@ -162,10 +162,10 @@ public final class OrderMapper {
 
     private static SugarLevel sugarFromPercent(Integer pct) {
         if (pct == null) return SugarLevel.HUNDRED;
-        String target = pct + "%";
-        for (SugarLevel s : SugarLevel.values()) {
-            if (target.equals(s.label)) return s;
-        }
+        if (pct <= 0) return SugarLevel.ZERO;
+        if (pct <= 35) return SugarLevel.THIRTY;
+        if (pct <= 60) return SugarLevel.FIFTY;
+        if (pct <= 85) return SugarLevel.SEVENTY;
         return SugarLevel.HUNDRED;
     }
 
