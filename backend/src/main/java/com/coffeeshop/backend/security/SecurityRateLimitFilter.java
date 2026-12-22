@@ -55,13 +55,17 @@ public class SecurityRateLimitFilter extends OncePerRequestFilter {
 
     private boolean isLimited(String uri) {
         return uri.equals("/api/auth/login") || uri.equals("/api/auth/forgot-password")
-                || uri.equals("/api/auth/reset-password") || uri.contains("/vouchers");
+                || uri.equals("/api/auth/reset-password")
+                || uri.equals("/api/me/email/change/request")
+                || uri.equals("/api/me/email/change/confirm") || uri.contains("/vouchers");
     }
 
     private Limit limit(String uri) {
         if (uri.equals("/api/auth/login")) return new Limit(10, 60_000);
         if (uri.equals("/api/auth/forgot-password")) return new Limit(5, 3_600_000);
         if (uri.equals("/api/auth/reset-password")) return new Limit(10, 900_000);
+        if (uri.equals("/api/me/email/change/request")) return new Limit(5, 3_600_000);
+        if (uri.equals("/api/me/email/change/confirm")) return new Limit(10, 900_000);
         return new Limit(30, 60_000);
     }
 

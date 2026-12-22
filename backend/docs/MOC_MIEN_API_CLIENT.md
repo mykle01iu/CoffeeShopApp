@@ -182,7 +182,9 @@ Static VietQR requires `VIETQR_BANK_ID`, `VIETQR_ACCOUNT_NO`, optional `VIETQR_T
 - `POST /api/auth/refresh` rotates refresh tokens; `POST /api/auth/logout` revokes the corresponding family.
 - Login response retains `token`, `name`, `email`, `role` and adds `refreshToken`.
 - Password reset/change and account disable increment security version; old access tokens are rejected.
-- SMTP is optional; when `SMTP_ENABLED=false` or omitted, the mock sender is used and no real email is sent.
+- Email delivery is optional. Brevo can be enabled with `BREVO_ENABLED=true` and Railway
+  Brevo variables; existing SMTP configuration remains supported. Mock is test/development
+  only and must not be enabled in production.
 
 Email change endpoints:
 

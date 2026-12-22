@@ -35,6 +35,10 @@ public class EmailChangeService {
 
     @Value("${mocmien.security.otp-hmac-key:}")
     private String otpHmacKey;
+    @Value("${mocmien.security.otp-expiration-minutes:5}")
+    private int otpExpirationMinutes;
+    @Value("${mocmien.security.otp-resend-cooldown-seconds:60}")
+    private int otpResendCooldownSeconds;
 
     public EmailChangeService(UserRepository users, OtpCodeRepository otpCodes,
                               PasswordEncoder passwordEncoder, EmailSender emailSender,
@@ -57,13 +61,22 @@ public class EmailChangeService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New email must differ");
         if (users.existsByEmail(email))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already in use");
+        LocalDateTime now = LocalDateTime.now();
+        String purpose = "EMAIL_CHANGE:" + email;
+        otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(user.getId(), purpose)
+                .ifPresent(latest -> {
+                    if (latest.getCreatedAt().isAfter(now.minusSeconds(otpResendCooldownSeconds))) {
+                        throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                                "Please wait before requesting another OTP");
+                    }
+                });
         String otp = String.format("%06d", random.nextInt(1_000_000));
         OtpCode code = new OtpCode();
         code.setUser(user);
-        code.setPurpose("EMAIL_CHANGE:" + email);
+        code.setPurpose(purpose);
         code.setOtpHash(hmac(otp));
-        code.setCreatedAt(LocalDateTime.now());
-        code.setExpiresAt(LocalDateTime.now().plusMinutes(5));
+        code.setCreatedAt(now);
+        code.setExpiresAt(now.plusMinutes(otpExpirationMinutes));
         code.setAttemptCount(0);
         otpCodes.save(code);
         emailSender.sendEmailChangeOtp(email, otp);
