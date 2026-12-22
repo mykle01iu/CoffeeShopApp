@@ -46,6 +46,7 @@ public class OrderFragment extends Fragment {
     private TextView addressText;
     private RecyclerView chipRv;
     private RecyclerView listRv;
+    private TextView emptyStateView;
     private LinearLayoutManager listLm;
     private OrderChipAdapter chipAdapter;
     private OrderListAdapter listAdapter;
@@ -54,9 +55,10 @@ public class OrderFragment extends Fragment {
     private TextView cartBadge;
     private TextView cartTotal;
 
+    private List<CatalogStore.CategoryItem> categories = new ArrayList<>();
     private List<OrderMenuCatalog.OrderEntry> allEntries = new ArrayList<>();
-    private MenuCategory pendingCategory;
-    private boolean userScrolling = false;
+    private String selectedCategoryKey;
+    private String pendingCategoryKey;
     private int bottomNavHeightPx = 0;
 
     @Nullable
@@ -75,6 +77,7 @@ public class OrderFragment extends Fragment {
         addressText = view.findViewById(R.id.orderAddressText);
         chipRv = view.findViewById(R.id.orderChipRecyclerView);
         listRv = view.findViewById(R.id.orderRecyclerView);
+        emptyStateView = view.findViewById(R.id.orderEmptyState);
         cartBar = view.findViewById(R.id.orderCartBar);
         cartBadge = view.findViewById(R.id.orderCartBadge);
         cartTotal = view.findViewById(R.id.orderCartTotal);
@@ -113,17 +116,44 @@ public class OrderFragment extends Fragment {
     }
 
     public void scrollToCategory(@Nullable MenuCategory category) {
-        pendingCategory = category;
-        if (listAdapter == null || listRv == null || category == null) return;
-        int pos = listAdapter.getHeaderPosition(category);
-        if (pos >= 0) {
-            listRv.post(() -> {
-                listLm.scrollToPositionWithOffset(pos, 0);
-                int chipPos = chipAdapter.setSelectedCategory(category);
-                chipRv.smoothScrollToPosition(chipPos);
-                pendingCategory = null;
-            });
+        selectCategory(category != null ? category.apiKey : null);
+    }
+
+    public void selectCategory(@Nullable String categoryKey) {
+        if (categoryKey == null || categoryKey.trim().isEmpty()) return;
+        pendingCategoryKey = categoryKey.trim();
+        if (categories.isEmpty() || chipAdapter == null || listAdapter == null) return;
+        String resolved = resolveCategoryKey(pendingCategoryKey);
+        if (resolved == null) return;
+        selectedCategoryKey = resolved;
+        pendingCategoryKey = null;
+        if (searchInput != null && searchInput.getText().length() > 0) {
+            searchInput.setText("");
         }
+        int chipPos = chipAdapter.setSelectedCategoryKey(resolved);
+        if (chipRv != null) chipRv.smoothScrollToPosition(chipPos);
+        applyFilter(searchInput != null ? searchInput.getText().toString() : "");
+        if (listRv != null) listRv.scrollToPosition(0);
+    }
+
+    @Nullable
+    private String resolveCategoryKey(String target) {
+        if (target == null || categories.isEmpty()) return null;
+        String clean = target.trim().toLowerCase(java.util.Locale.ROOT);
+        for (CatalogStore.CategoryItem item : categories) {
+            if (item.key().equals(clean) || item.name.trim().toLowerCase(java.util.Locale.ROOT).equals(clean)) {
+                return item.key();
+            }
+        }
+        MenuCategory enumMatch = MenuCategory.fromKey(clean);
+        if (enumMatch != null) {
+            for (CatalogStore.CategoryItem item : categories) {
+                MenuCategory itemEnum = MenuCategory.fromKey(item.key());
+                if (itemEnum == null) itemEnum = MenuCategory.fromKey(item.name);
+                if (itemEnum == enumMatch) return item.key();
+            }
+        }
+        return null;
     }
 
     private void applyInsets(View root) {
@@ -180,10 +210,7 @@ public class OrderFragment extends Fragment {
 
     private void setupChips() {
         chipRv.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
-        chipAdapter = new OrderChipAdapter((cat, pos) -> {
-            userScrolling = false;
-            scrollToCategory(cat);
-        });
+        chipAdapter = new OrderChipAdapter((cat, pos) -> selectCategory(cat.key()));
         chipRv.setAdapter(chipAdapter);
     }
 
@@ -231,23 +258,6 @@ public class OrderFragment extends Fragment {
             }
         });
         listRv.setAdapter(listAdapter);
-        listRv.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) userScrolling = true;
-            }
-
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                if (!userScrolling) return;
-                int first = listLm.findFirstVisibleItemPosition();
-                MenuCategory cat = listAdapter.getCategoryAt(first);
-                if (cat != null) {
-                    int chipPos = chipAdapter.setSelectedCategory(cat);
-                    chipRv.smoothScrollToPosition(chipPos);
-                }
-            }
-        });
     }
 
     private void handleToppingAdd(OrderMenuCatalog.OrderEntry entry) {
@@ -320,26 +330,71 @@ public class OrderFragment extends Fragment {
     }
 
     private void loadMenu() {
-        List<Product> source = CatalogStore.isLoaded() ? CatalogStore.getProducts() : ProductRepository.getFallbackProducts();
-        allEntries = OrderMenuCatalog.buildGroupedEntries(requireContext(), source);
+        if (!CatalogStore.isLoaded()) {
+            categories = new ArrayList<>();
+            allEntries = new ArrayList<>();
+            if (chipAdapter != null) chipAdapter.submitCategories(categories);
+            applyFilter("");
+            return;
+        }
+        categories = new ArrayList<>(CatalogStore.getCategories());
+        if (chipAdapter != null) chipAdapter.submitCategories(categories);
+        allEntries = OrderMenuCatalog.buildGroupedEntries(requireContext(), CatalogStore.getProducts());
+
+        String target = pendingCategoryKey != null ? resolveCategoryKey(pendingCategoryKey) : null;
+        if (target == null && selectedCategoryKey != null) {
+            target = resolveCategoryKey(selectedCategoryKey);
+        }
+        if (target == null && !categories.isEmpty()) {
+            target = categories.get(0).key();
+        }
+        selectedCategoryKey = target;
+        pendingCategoryKey = null;
+        if (chipAdapter != null && selectedCategoryKey != null) {
+            int chipPos = chipAdapter.setSelectedCategoryKey(selectedCategoryKey);
+            if (chipRv != null) chipRv.scrollToPosition(chipPos);
+        }
         applyFilter(searchInput != null ? searchInput.getText().toString() : "");
-        if (pendingCategory != null) scrollToCategory(pendingCategory);
     }
 
     private void applyFilter(String query) {
         String norm = HomeImages.normalize(query);
-        if (norm.isEmpty()) {
-            listAdapter.submitEntries(allEntries);
-            return;
-        }
         List<OrderMenuCatalog.OrderEntry> filtered = new ArrayList<>();
-        for (OrderMenuCatalog.OrderEntry e : allEntries) {
-            if (HomeImages.normalize(e.name).contains(norm)
-                    || HomeImages.normalize(e.englishName).contains(norm)
-                    || HomeImages.normalize(e.ingredients).contains(norm)) {
-                filtered.add(e);
+        if (norm.isEmpty()) {
+            if (selectedCategoryKey != null) {
+                for (OrderMenuCatalog.OrderEntry e : allEntries) {
+                    if (selectedCategoryKey.equalsIgnoreCase(e.categoryKey)) {
+                        filtered.add(e);
+                    }
+                }
+            } else {
+                filtered.addAll(allEntries);
+            }
+        } else {
+            for (OrderMenuCatalog.OrderEntry e : allEntries) {
+                if (HomeImages.normalize(e.name).contains(norm)
+                        || HomeImages.normalize(e.englishName).contains(norm)
+                        || HomeImages.normalize(e.ingredients).contains(norm)) {
+                    filtered.add(e);
+                }
             }
         }
         listAdapter.submitEntries(filtered);
+        if (emptyStateView != null) {
+            if (filtered.isEmpty()) {
+                listRv.setVisibility(View.GONE);
+                emptyStateView.setVisibility(View.VISIBLE);
+                if (!CatalogStore.isLoaded()) {
+                    emptyStateView.setText("Đang tải thực đơn...");
+                } else if (!norm.isEmpty()) {
+                    emptyStateView.setText("Không tìm thấy món phù hợp");
+                } else {
+                    emptyStateView.setText("Chưa có sản phẩm trong danh mục này");
+                }
+            } else {
+                listRv.setVisibility(View.VISIBLE);
+                emptyStateView.setVisibility(View.GONE);
+            }
+        }
     }
 }

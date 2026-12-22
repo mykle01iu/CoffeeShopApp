@@ -205,11 +205,19 @@ public class HomeFragment extends Fragment {
         if (getView() == null || !isAdded()) return;
         TextView bellBadge = getView().findViewById(R.id.tvBellBadge);
         if (bellBadge != null) {
-            int unread = new com.coffeeshop.client.data.DemoNotificationRepository(requireContext())
-                    .getUnreadCount();
+            com.coffeeshop.client.data.DemoNotificationRepository notifRepo =
+                    new com.coffeeshop.client.data.DemoNotificationRepository(requireContext());
+            int unread = notifRepo.getUnreadCount();
             String badge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(unread);
             bellBadge.setVisibility(badge.isEmpty() ? View.GONE : View.VISIBLE);
             bellBadge.setText(badge);
+            notifRepo.syncFromServer(() -> {
+                if (getView() == null || !isAdded()) return;
+                int synced = notifRepo.getUnreadCount();
+                String syncedBadge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(synced);
+                bellBadge.setVisibility(syncedBadge.isEmpty() ? View.GONE : View.VISIBLE);
+                bellBadge.setText(syncedBadge);
+            });
         }
         TextView voucherCount = getView().findViewById(R.id.tvVoucherCount);
         if (voucherCount != null) {
@@ -379,7 +387,7 @@ public class HomeFragment extends Fragment {
 
     private void renderDrinkSections(List<Product> all) {
         if (!isAdded() || getView() == null) return;
-        List<Product> source = (all != null && !all.isEmpty()) ? all : ProductRepository.getFallbackProducts();
+        List<Product> source = all != null ? all : java.util.Collections.emptyList();
         menuLoading.setVisibility(View.GONE);
         menuError.setVisibility(View.GONE);
         menuSections.setVisibility(View.VISIBLE);
@@ -390,12 +398,14 @@ public class HomeFragment extends Fragment {
         mustTryProduct = HomeSections.getMustTry(source);
         if (mustTryProduct != null) {
             View root = getView();
-            ((ImageView) root.findViewById(R.id.mustTryImage)).setImageResource(
-                    HomeImages.resolveDrinkDrawable(requireContext(), mustTryProduct));
+            HomeImages.bindDrinkImage(root.findViewById(R.id.mustTryImage), mustTryProduct);
             ((TextView) root.findViewById(R.id.mustTryCategory)).setText(
                     mustTryProduct.category.toUpperCase(java.util.Locale.ROOT));
             ((TextView) root.findViewById(R.id.mustTryName)).setText(mustTryProduct.name);
-            ((TextView) root.findViewById(R.id.mustTryDesc)).setText(mustTryProduct.description);
+            TextView mustTryDesc = root.findViewById(R.id.mustTryDesc);
+            String desc = mustTryProduct.description != null ? mustTryProduct.description.trim() : "";
+            mustTryDesc.setText(desc);
+            mustTryDesc.setVisibility(desc.isEmpty() ? View.GONE : View.VISIBLE);
             ((TextView) root.findViewById(R.id.mustTryPrice)).setText(
                     HomeSections.formatPrice(mustTryProduct.price, false));
         }

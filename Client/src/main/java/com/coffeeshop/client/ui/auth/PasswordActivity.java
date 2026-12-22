@@ -89,7 +89,7 @@ public class PasswordActivity extends AppCompatActivity {
                         | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
 
         SystemInsets.applyTopMargin(findViewById(R.id.passwordBackButton));
-        SystemInsets.applyBottomImeMargin(findViewById(R.id.otpContentContainer));
+        SystemInsets.applyScrollImePadding(findViewById(R.id.otpScrollView));
 
         FontUtils.applyInter(findViewById(android.R.id.content));
         ((TextView) findViewById(R.id.otpEyebrow)).setTypeface(FontUtils.beVietnamPro(this, 700));

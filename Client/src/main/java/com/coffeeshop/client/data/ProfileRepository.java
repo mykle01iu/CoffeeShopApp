@@ -23,28 +23,48 @@ public final class ProfileRepository {
     private ProfileRepository() { }
 
     public static void fetchMe(Context context, Callback callback) {
-        request(context, null, null, false, callback);
+        request(context, null, null, null, null, false, callback);
     }
 
     public static void updateName(Context context, String name, Callback callback) {
-        request(context, name, null, true, callback);
+        request(context, name, null, null, null, true, callback);
     }
 
     public static void updateProfile(Context context, String name, String phone, Callback callback) {
-        request(context, name, phone, true, callback);
+        request(context, name, phone, null, null, true, callback);
     }
 
-    private static void request(Context context, String name, String phone, boolean isUpdate, Callback callback) {
+    public static void updateProfile(Context context, String name, String phone,
+                                     String birthday, String gender, Callback callback) {
+        request(context, name, phone, toIsoDate(birthday), gender, true, callback);
+    }
+
+    private static String toIsoDate(String raw) {
+        if (raw == null) return null;
+        String s = raw.trim();
+        if (s.matches("\\d{4}-\\d{2}-\\d{2}")) return s;
+        if (s.matches("\\d{2}/\\d{2}/\\d{4}")) {
+            String[] p = s.split("/");
+            return p[2] + "-" + p[1] + "-" + p[0];
+        }
+        return null;
+    }
+
+    private static void request(Context context, String name, String phone,
+                                String birthday, String gender, boolean isUpdate, Callback callback) {
         Context app = context.getApplicationContext();
         if (!NetworkUtils.isOnline(app)) {
-            callback.onError(app.getString(R.string.offline_message), false);
+            if (callback != null) callback.onError(app.getString(R.string.offline_message), false);
             return;
         }
         Call<UserProfileDto> call = !isUpdate
                 ? ApiClient.get(app).getMe()
                 : ApiClient.get(app).updateMe(new UpdateProfileRequestDto(
                         name == null ? "" : name.trim(),
-                        phone == null ? null : phone.trim()));
+                        phone == null ? null : phone.trim(),
+                        birthday,
+                        gender,
+                        null));
         call.enqueue(new retrofit2.Callback<UserProfileDto>() {
             @Override
             public void onResponse(Call<UserProfileDto> call, Response<UserProfileDto> response) {
@@ -60,13 +80,18 @@ public final class ProfileRepository {
                 }
                 SessionManager.updateName(app, dto.name);
                 SessionManager.updatePhone(app, dto.phone);
+                com.coffeeshop.client.ui.common.AvatarProvider.saveCurrentUserId(app, dto.id);
+                if (dto.gender != null) {
+                    com.coffeeshop.client.ui.common.AvatarProvider.saveSalutationForIdAndEmail(
+                            app, dto.id, dto.email, dto.gender);
+                }
                 LocalAuthRepository.saveRemoteSession(app, dto.name, dto.email);
-                callback.onSuccess(dto);
+                if (callback != null) callback.onSuccess(dto);
             }
 
             @Override
             public void onFailure(Call<UserProfileDto> call, Throwable t) {
-                if (!call.isCanceled()) callback.onError(ApiErrors.fromFailure(t), false);
+                if (!call.isCanceled() && callback != null) callback.onError(ApiErrors.fromFailure(t), false);
             }
         });
     }

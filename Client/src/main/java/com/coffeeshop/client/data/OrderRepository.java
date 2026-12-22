@@ -43,6 +43,7 @@ public final class OrderRepository {
     private OrderRepository() { }
 
     public interface PlaceOrderCallback { void onSuccess(Order order); void onError(String message, boolean authExpired); }
+    public interface PreviewCallback { void onSuccess(int subtotal, int shippingFee, int discount, int total); void onError(String message); }
     public interface OrdersCallback { void onSuccess(List<Order> orders); void onError(String message, boolean authExpired); }
     public interface HistoryCallback { void onSuccess(List<OrderStatusHistoryDto> history); void onError(String message, boolean authExpired); }
     public static final class ReorderResult {
@@ -144,6 +145,170 @@ public final class OrderRepository {
         callback.onError(context.getString(R.string.session_expired_message), true);
     }
 
+    public static void previewOrderRemote(Context context, PaymentMethod method, Address delivery,
+                                          String note, String voucherCode, PreviewCallback callback) {
+        Context app = context.getApplicationContext();
+        if (!NetworkUtils.isOnline(app) || !SessionManager.isLoggedIn(app)) return;
+        List<CartItem> cartItems = new ArrayList<>(CartRepository.getSelectedItems(app));
+        List<OrderLine> lines = CartRepository.toSelectedOrderItems(app);
+        if (cartItems.isEmpty() && lines.isEmpty()) return;
+        ensureBackendAddressId(app, delivery, new AddressIdCallback() {
+            @Override
+            public void onReady(Long addressId) {
+                CreateOrderRequestDto body = buildOrderRequest(cartItems, lines, method, delivery, addressId, note, voucherCode);
+                if (body.items == null || body.items.isEmpty()) return;
+                ApiClient.get(app).previewOrder(body).enqueue(
+                        new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto>() {
+                            @Override
+                            public void onResponse(
+                                    Call<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto> call,
+                                    Response<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto> response) {
+                                if (!response.isSuccessful() || response.body() == null) {
+                                    android.util.Log.w("OrderRepo", "previewOrder failed HTTP " + response.code());
+                                    if (callback != null) {
+                                        callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.order_create_error)));
+                                    }
+                                    return;
+                                }
+                                com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto p = response.body();
+                                int sub = p.subtotal == null ? 0 : p.subtotal.intValue();
+                                int ship = p.shippingFee == null ? 0 : p.shippingFee.intValue();
+                                int disc = p.discountAmount == null ? 0 : p.discountAmount.intValue();
+                                int tot = p.totalAmount == null ? Math.max(0, sub + ship - disc) : p.totalAmount.intValue();
+                                if (callback != null) callback.onSuccess(sub, ship, disc, tot);
+                            }
+
+                            @Override
+                            public void onFailure(
+                                    Call<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto> call,
+                                    Throwable t) {
+                                if (!call.isCanceled() && callback != null) callback.onError(ApiErrors.fromFailure(t));
+                            }
+                        });
+            }
+
+            @Override
+            public void onError(String message, boolean authExpired) {
+                if (callback != null) callback.onError(message);
+            }
+        });
+    }
+
+    private interface AddressIdCallback {
+        void onReady(Long addressId);
+        void onError(String message, boolean authExpired);
+    }
+
+    private static void ensureBackendAddressId(Context app, Address delivery, AddressIdCallback cb) {
+        if (delivery == null) {
+            cb.onReady(null);
+            return;
+        }
+        Long existing = parsePositiveId(delivery.id);
+        if (existing != null) {
+            cb.onReady(existing);
+            return;
+        }
+        com.coffeeshop.client.data.remote.dto.AddressDto req = new com.coffeeshop.client.data.remote.dto.AddressDto();
+        if (delivery.label == Address.AddressLabel.OFFICE) {
+            req.label = "WORK";
+        } else if (delivery.label == Address.AddressLabel.OTHER) {
+            req.label = "OTHER";
+            req.customLabel = "Khác";
+        } else {
+            req.label = "HOME";
+        }
+        req.receiverName = delivery.receiverName != null && !delivery.receiverName.trim().isEmpty()
+                ? delivery.receiverName.trim() : "Khách hàng";
+        req.receiverPhone = delivery.phone != null && !delivery.phone.trim().isEmpty()
+                ? delivery.phone.trim() : "0900000000";
+        req.street = delivery.street != null && !delivery.street.trim().isEmpty()
+                ? delivery.street.trim() : "-";
+        req.ward = delivery.ward != null && !delivery.ward.trim().isEmpty()
+                ? delivery.ward.trim() : "-";
+        req.district = delivery.district != null && !delivery.district.trim().isEmpty()
+                ? delivery.district.trim() : "-";
+        req.province = delivery.city != null && !delivery.city.trim().isEmpty()
+                ? delivery.city.trim() : "-";
+        req.isDefault = delivery.isDefault;
+        ApiClient.get(app).createAddress(req).enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.AddressDto>() {
+            @Override
+            public void onResponse(
+                    Call<com.coffeeshop.client.data.remote.dto.AddressDto> call,
+                    Response<com.coffeeshop.client.data.remote.dto.AddressDto> response) {
+                if (response.code() == 401) {
+                    cb.onError(app.getString(R.string.session_expired_message), true);
+                    return;
+                }
+                if (!response.isSuccessful() || response.body() == null || response.body().id == null) {
+                    android.util.Log.w("OrderRepo", "createAddress failed HTTP " + response.code());
+                    cb.onError(ApiErrors.fromResponse(response, app.getString(R.string.order_create_error)), false);
+                    return;
+                }
+                long newId = response.body().id;
+                AddressRepository.get(app).replaceId(delivery.id, String.valueOf(newId));
+                cb.onReady(newId);
+            }
+
+            @Override
+            public void onFailure(Call<com.coffeeshop.client.data.remote.dto.AddressDto> call, Throwable t) {
+                if (!call.isCanceled()) cb.onError(ApiErrors.fromFailure(t), false);
+            }
+        });
+    }
+
+    private static CreateOrderRequestDto buildOrderRequest(
+            List<CartItem> cartItems, List<OrderLine> lines, PaymentMethod method,
+            Address delivery, Long deliveryAddressId, String note, String voucherCode) {
+        List<CreateOrderRequestDto.Item> requestItems = new ArrayList<>();
+        for (CartItem ci : cartItems) {
+            if (ci.product == null || ci.product.id <= 0) continue;
+            CreateOrderRequestDto.Item reqItem = new CreateOrderRequestDto.Item(
+                    (long) ci.product.id, ci.quantity);
+            com.coffeeshop.client.data.remote.dto.ProductDto dto = CatalogStore.dtoOf(ci.product.id);
+            if (ci.options != null) {
+                if (ci.options.size != null && supportsSize(dto, ci.options.size.name())) {
+                    reqItem.size = ci.options.size.name();
+                }
+                if (ci.options.sugar != null && supportsSugar(dto)) {
+                    reqItem.sugarLevel = mapSugar(ci.options.sugar);
+                }
+                if (ci.options.ice != null && supportsIce(dto)) {
+                    reqItem.iceLevel = mapIce(ci.options.ice);
+                }
+                if (supportsTemperature(dto)) {
+                    reqItem.temperature = ci.options.warmUp ? "HOT" : "COLD";
+                    if (ci.options.warmUp) {
+                        reqItem.warmUp = true;
+                    }
+                }
+                List<Long> toppingIds = resolveToppingIds(dto, ci.options.toppings);
+                if (!toppingIds.isEmpty()) {
+                    reqItem.toppingIds = toppingIds;
+                }
+            }
+            requestItems.add(reqItem);
+        }
+        if (requestItems.isEmpty()) {
+            for (OrderLine line : lines) {
+                if (line.productId > 0) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
+            }
+        }
+        CreateOrderRequestDto body = new CreateOrderRequestDto(requestItems);
+        String cleanNote = note == null || note.trim().isEmpty() ? null : note.trim();
+        if (deliveryAddressId != null) {
+            body.fulfillment = "DELIVERY";
+            body.addressId = deliveryAddressId;
+            body.shipNote = cleanNote;
+        } else {
+            body.fulfillment = "PICKUP";
+        }
+        body.paymentMethod = (method == null || method == PaymentMethod.CASH) ? "COD" : "VIETQR";
+        body.note = cleanNote;
+        body.userVoucherId = VoucherRepository.getUserVoucherId(voucherCode);
+        return body;
+    }
+
     public static void placeOrderRemote(Context context, PaymentMethod method, Address delivery, String note,
                                         int shippingFee, int discount, String voucherCode, PlaceOrderCallback callback) {
         Context app = context.getApplicationContext();
@@ -160,54 +325,47 @@ public final class OrderRepository {
         if (lines.size() > 50) { endPlaceOrder(); callback.onError(app.getString(R.string.cart_limit_products), false); return; }
         List<CartItem> cartItems = new ArrayList<>(CartRepository.getSelectedItems(app));
         String accountEmail = SessionManager.getEmail(app);
-        List<CreateOrderRequestDto.Item> requestItems = new ArrayList<>();
-        for (CartItem ci : cartItems) {
-            if (ci.product == null || ci.product.id <= 0) continue;
-            CreateOrderRequestDto.Item reqItem = new CreateOrderRequestDto.Item(
-                    (long) ci.product.id, ci.quantity);
-            if (ci.options != null) {
-                if (ci.options.size != null) reqItem.size = ci.options.size.name();
-                if (ci.options.sugar != null) reqItem.sugarLevel = mapSugar(ci.options.sugar);
-                if (ci.options.ice != null) reqItem.iceLevel = mapIce(ci.options.ice);
-                reqItem.warmUp = ci.options.warmUp;
-                reqItem.temperature = ci.options.warmUp ? "HOT" : "COLD";
+        ensureBackendAddressId(app, delivery, new AddressIdCallback() {
+            @Override
+            public void onReady(Long addressId) {
+                CreateOrderRequestDto body = buildOrderRequest(cartItems, lines, method, delivery, addressId, note, voucherCode);
+                String idempotencyKey = UUID.randomUUID().toString();
+                ApiClient.get(app).createOrder(idempotencyKey, body).enqueue(new retrofit2.Callback<OrderResponseDto>() {
+                    @Override public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
+                        if (response.code() == 401) { notifyPlaceOrderError(callback, app.getString(R.string.session_expired_message), true); return; }
+                        OrderResponseDto dto = response.body();
+                        if (!response.isSuccessful() || dto == null || dto.id == null) {
+                            android.util.Log.w("OrderRepo", "createOrder failed HTTP " + response.code());
+                            notifyPlaceOrderError(callback, ApiErrors.fromResponse(response, app.getString(R.string.order_create_error)), false);
+                            return;
+                        }
+                        String receiver = delivery == null ? "" : delivery.receiverName;
+                        String phone = delivery == null ? "" : delivery.phone;
+                        String address = delivery == null ? "" : delivery.getFullAddress();
+                        OrderExtras extras = OrderExtrasStore.fromCart(cartItems, receiver, phone, address,
+                                (method == null ? PaymentMethod.CASH : method).name(), note == null ? "" : note);
+                        for (CartItem item : cartItems) extras.itemsSubtotal += item.getLineTotal();
+                        extras.shippingFee = shippingFee;
+                        extras.discount = discount;
+                        extras.voucherCode = voucherCode;
+                        OrderExtrasStore.save(app, accountEmail, dto.id, extras);
+                        Order order = OrderMapper.toOrder(dto, productId -> findProduct(productId), extras, R.drawable.logo_moc_mien_icon);
+                        synchronized (OrderRepository.class) { alignAccount(app); ORDERS.add(0, order); BACKEND_IDS.put(order.id, dto.id); completedOrderPendingCheckout = order; placeOrderInFlight = false; }
+                        CartRepository.removeSelected(app);
+                        PlaceOrderCallback activeListener;
+                        synchronized (OrderRepository.class) { activeListener = checkoutListener; }
+                        (activeListener == null ? callback : activeListener).onSuccess(order);
+                    }
+                    @Override public void onFailure(Call<OrderResponseDto> call, Throwable t) {
+                        if (call.isCanceled()) endPlaceOrder();
+                        else notifyPlaceOrderError(callback, ApiErrors.fromFailure(t), false);
+                    }
+                });
             }
-            requestItems.add(reqItem);
-        }
-        if (requestItems.isEmpty()) {
-            for (OrderLine line : lines) {
-                if (line.productId > 0) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
-            }
-        }
-        CreateOrderRequestDto body = new CreateOrderRequestDto(requestItems);
-        body.paymentMethod = method == PaymentMethod.CASH ? "COD" : "VIETQR";
-        body.note = note == null ? "" : note;
-        String idempotencyKey = UUID.randomUUID().toString();
-        ApiClient.get(app).createOrder(idempotencyKey, body).enqueue(new retrofit2.Callback<OrderResponseDto>() {
-            @Override public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
-                if (response.code() == 401) { notifyPlaceOrderError(callback, app.getString(R.string.session_expired_message), true); return; }
-                OrderResponseDto dto = response.body();
-                if (!response.isSuccessful() || dto == null || dto.id == null) { notifyPlaceOrderError(callback, ApiErrors.fromResponse(response, app.getString(R.string.order_create_error)), false); return; }
-                String receiver = delivery == null ? "" : delivery.receiverName;
-                String phone = delivery == null ? "" : delivery.phone;
-                String address = delivery == null ? "" : delivery.getFullAddress();
-                OrderExtras extras = OrderExtrasStore.fromCart(cartItems, receiver, phone, address,
-                        (method == null ? PaymentMethod.CASH : method).name(), note == null ? "" : note);
-                for (CartItem item : cartItems) extras.itemsSubtotal += item.getLineTotal();
-                extras.shippingFee = shippingFee;
-                extras.discount = discount;
-                extras.voucherCode = voucherCode;
-                OrderExtrasStore.save(app, accountEmail, dto.id, extras);
-                Order order = OrderMapper.toOrder(dto, productId -> findProduct(productId), extras, R.drawable.logo_moc_mien_icon);
-                synchronized (OrderRepository.class) { alignAccount(app); ORDERS.add(0, order); BACKEND_IDS.put(order.id, dto.id); completedOrderPendingCheckout = order; placeOrderInFlight = false; }
-                CartRepository.removeSelected(app);
-                PlaceOrderCallback activeListener;
-                synchronized (OrderRepository.class) { activeListener = checkoutListener; }
-                (activeListener == null ? callback : activeListener).onSuccess(order);
-            }
-            @Override public void onFailure(Call<OrderResponseDto> call, Throwable t) {
-                if (call.isCanceled()) endPlaceOrder();
-                else notifyPlaceOrderError(callback, ApiErrors.fromFailure(t), false);
+
+            @Override
+            public void onError(String message, boolean authExpired) {
+                notifyPlaceOrderError(callback, message, authExpired);
             }
         });
     }
@@ -227,6 +385,65 @@ public final class OrderRepository {
             case NONE: return "NONE";
             case LESS: return "LESS";
             default: return "NORMAL";
+        }
+    }
+
+    private static boolean supportsSize(com.coffeeshop.client.data.remote.dto.ProductDto dto, String sizeName) {
+        if (dto == null || dto.sizes == null || dto.sizes.isEmpty()) return false;
+        for (com.coffeeshop.client.data.remote.dto.ProductDto.SizeDto s : dto.sizes) {
+            if (s != null && s.size != null && s.size.equalsIgnoreCase(sizeName)) return true;
+        }
+        return false;
+    }
+
+    private static boolean supportsSugar(com.coffeeshop.client.data.remote.dto.ProductDto dto) {
+        return dto != null && dto.customizationOptions != null
+                && dto.customizationOptions.sugarPercentages != null
+                && !dto.customizationOptions.sugarPercentages.isEmpty();
+    }
+
+    private static boolean supportsIce(com.coffeeshop.client.data.remote.dto.ProductDto dto) {
+        return dto != null && dto.customizationOptions != null
+                && dto.customizationOptions.iceLevels != null
+                && !dto.customizationOptions.iceLevels.isEmpty();
+    }
+
+    private static boolean supportsTemperature(com.coffeeshop.client.data.remote.dto.ProductDto dto) {
+        return dto != null && dto.customizationOptions != null
+                && dto.customizationOptions.temperatures != null
+                && !dto.customizationOptions.temperatures.isEmpty();
+    }
+
+    private static List<Long> resolveToppingIds(
+            com.coffeeshop.client.data.remote.dto.ProductDto dto,
+            List<com.coffeeshop.client.model.Topping> selected) {
+        if (selected == null || selected.isEmpty()) return Collections.emptyList();
+        List<Long> ids = new ArrayList<>();
+        for (com.coffeeshop.client.model.Topping t : selected) {
+            if (t == null) continue;
+            Long id = parsePositiveId(t.id);
+            if (id == null && dto != null && dto.toppings != null && t.name != null) {
+                for (com.coffeeshop.client.data.remote.dto.ProductDto.ToppingDto dt : dto.toppings) {
+                    if (dt != null && dt.id != null && dt.id > 0 && t.name.equalsIgnoreCase(dt.name)) {
+                        id = dt.id;
+                        break;
+                    }
+                }
+            }
+            if (id != null && !ids.contains(id)) {
+                ids.add(id);
+            }
+        }
+        return ids;
+    }
+
+    private static Long parsePositiveId(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        try {
+            long val = Long.parseLong(raw.trim());
+            return val > 0 ? val : null;
+        } catch (NumberFormatException ignored) {
+            return null;
         }
     }
 

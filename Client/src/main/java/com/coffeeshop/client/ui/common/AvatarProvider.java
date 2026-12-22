@@ -58,6 +58,28 @@ public final class AvatarProvider {
         prefs(context).edit().putLong(KEY_USER_ID, userId).apply();
     }
 
+    public static void clearCurrentUserId(Context context) {
+        if (context == null) return;
+        prefs(context).edit().remove(KEY_USER_ID).apply();
+    }
+
+    @Nullable
+    public static String toBackendGender(@Nullable String raw) {
+        if (raw == null) return null;
+        String clean = raw.trim().toLowerCase(Locale.ROOT);
+        if (clean.equals("chi") || clean.equals("chị")
+                || clean.equals("nu") || clean.equals("nữ") || clean.equals("female")) {
+            return "FEMALE";
+        }
+        if (clean.equals("anh") || clean.equals("nam") || clean.equals("male")) {
+            return "MALE";
+        }
+        if (clean.equals("khac") || clean.equals("khác") || clean.equals("other")) {
+            return "OTHER";
+        }
+        return null;
+    }
+
     public static void saveSalutation(Context context, @Nullable String userKey, @Nullable String rawSalutation) {
         if (context == null) return;
         String normalized = normalizeSalutation(rawSalutation);

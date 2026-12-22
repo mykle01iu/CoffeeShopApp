@@ -57,7 +57,7 @@ public class CartSheetAdapter extends RecyclerView.Adapter<CartSheetAdapter.Hold
     public void onBindViewHolder(@NonNull Holder h, int position) {
         CartItem item = items.get(position);
         Context ctx = h.itemView.getContext();
-        h.img.setImageResource(HomeImages.resolveDrinkDrawable(ctx, item.product));
+        HomeImages.bindDrinkImage(h.img, item.product);
         h.title.setText(item.product.name);
         h.title.setTypeface(FontUtils.beVietnamPro(ctx, 700));
 

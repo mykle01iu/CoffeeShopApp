@@ -39,7 +39,6 @@ public class DemoNotificationRepository implements NotificationRepository {
                 ? "guest"
                 : email.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
         this.prefs = appContext.getSharedPreferences(PREF_NAME + "_" + suffix, Context.MODE_PRIVATE);
-        ensureSeeded();
     }
 
     @Override

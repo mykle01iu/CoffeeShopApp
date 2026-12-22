@@ -25,7 +25,7 @@ public class FaqItem {
         List<FaqItem> faqs = new ArrayList<>();
         faqs.add(new FaqItem(
                 "Hủy hoặc đổi món sau khi đã đặt hàng?",
-                "Bạn có thể hủy đơn khi đơn ở trạng thái 'Đang chuẩn bị' trực tiếp tại màn Chi tiết đơn hàng, hoặc gọi ngay cho Hotline 1900 6868 để được hỗ trợ hỗ trợ điều chỉnh món kịp thời."
+                "Bạn có thể hủy đơn khi đơn ở trạng thái 'Đang chuẩn bị' trực tiếp tại màn Chi tiết đơn hàng, hoặc gọi ngay cho Hotline " + SupportInfo.HOTLINE + " để được hỗ trợ điều chỉnh món kịp thời."
         ));
         faqs.add(new FaqItem(
                 "Phí giao hàng được tính như thế nào?",

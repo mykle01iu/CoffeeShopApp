@@ -29,7 +29,7 @@ public final class ApiErrors {
         if (response == null) return fallbackOrDefault(fallback);
         String defaultMessage = fallbackOrDefault(fallback);
         String bodyMessage = readMessage(response);
-        if (hasUsefulMessage(bodyMessage)) return translate(bodyMessage, defaultMessage);
+        if (hasUsefulMessage(bodyMessage)) return translate(bodyMessage, bodyMessage);
         switch (response.code()) {
             case 401: return "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.";
             case 403: return "Bạn không có quyền thực hiện thao tác này.";

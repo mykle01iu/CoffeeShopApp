@@ -10,6 +10,7 @@ public final class CreateOrderRequestDto {
     public Long storeId;
     public Long tableId;
     public String tableCode;
+    public String tableNo;
     public String shipNote;
     public String paymentMethod;
     public String note;
@@ -29,6 +30,7 @@ public final class CreateOrderRequestDto {
         public String iceLevel;
         public String temperature;
         public Boolean warmUp;
+        public String note;
 
         public Item(Long productId, Integer quantity) {
             this.productId = productId;

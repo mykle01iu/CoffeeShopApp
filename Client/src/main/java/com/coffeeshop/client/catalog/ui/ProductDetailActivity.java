@@ -95,7 +95,10 @@ public class ProductDetailActivity extends Activity {
         if (product.rating > 0f) {
             rating.setText(getString(R.string.product_rating_format, stars(product.rating), product.rating, product.reviewCount));
         }
-        ((TextView) findViewById(R.id.detailDescription)).setText(product.description);
+        TextView detailDesc = findViewById(R.id.detailDescription);
+        String desc = product.description != null ? product.description.trim() : "";
+        detailDesc.setText(desc);
+        detailDesc.setVisibility(desc.isEmpty() ? View.GONE : View.VISIBLE);
         ((TextView) findViewById(R.id.reviewCount)).setText(getString(R.string.product_review_count_format, product.reviewCount));
 
         LinearLayout reviewList = findViewById(R.id.reviewListContainer);

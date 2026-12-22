@@ -57,7 +57,7 @@ public class SetNewPasswordActivity extends AppCompatActivity {
                         | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
 
         SystemInsets.applyTopMargin(findViewById(R.id.resetBackButton));
-        SystemInsets.applyBottomImeMargin(findViewById(R.id.resetContentContainer));
+        SystemInsets.applyScrollImePadding(findViewById(R.id.resetScrollView));
 
         FontUtils.applyInter(findViewById(android.R.id.content));
         ((TextView) findViewById(R.id.resetVerifiedChip)).setTypeface(FontUtils.beVietnamPro(this, 700));

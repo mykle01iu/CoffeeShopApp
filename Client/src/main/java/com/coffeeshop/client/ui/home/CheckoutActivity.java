@@ -223,9 +223,12 @@ public class CheckoutActivity extends AppCompatActivity {
         picker.show(getSupportFragmentManager(), "VoucherPickerBottomSheet");
     }
 
+    private int previewShippingFee = 0;
+    private int previewDiscount = 0;
+
     private void calculateSummary() {
         int subtotal = CartRepository.selectedSubtotal(this);
-        int shipping = 15000;
+        int shipping = 0;
 
         if (selectedVoucher != null) {
             String validationError = VoucherRepository.validate(this, selectedVoucher.code, subtotal);
@@ -237,9 +240,8 @@ public class CheckoutActivity extends AppCompatActivity {
         }
 
         int discount = VoucherRepository.calculateDiscount(selectedVoucher, subtotal, shipping);
-        if (selectedVoucher != null && selectedVoucher.type == VoucherType.FREESHIP) {
-            shipping = 0;
-        }
+        previewShippingFee = shipping;
+        previewDiscount = discount;
         int total = OrderTotals.payable(subtotal, shipping, discount).amount;
 
 
@@ -260,6 +262,39 @@ public class CheckoutActivity extends AppCompatActivity {
         shippingText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, shipping));
         discountText.setText("-" + com.coffeeshop.client.ui.common.MoneyFormat.format(this, discount));
         totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, total));
+
+        if (SessionManager.isLoggedIn(this) && NetworkUtils.isOnline(this)) {
+            PaymentMethod method = selectedPaymentMethod();
+            String note = noteInput != null ? noteInput.getText().toString().trim() : "";
+            String voucherCode = selectedVoucher == null ? null : selectedVoucher.code;
+            OrderRepository.previewOrderRemote(this, method, deliveryInfo, note, voucherCode,
+                    new OrderRepository.PreviewCallback() {
+                        @Override
+                        public void onSuccess(int sub, int shipFee, int disc, int tot) {
+                            if (!UiGuard.isAlive(CheckoutActivity.this)) return;
+                            previewShippingFee = shipFee;
+                            previewDiscount = disc;
+                            subtotalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, sub));
+                            shippingText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, shipFee));
+                            discountText.setText("-" + com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, disc));
+                            totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, tot));
+                            if (selectedVoucher != null) {
+                                voucherText.setText(selectedVoucher.code + " (-"
+                                        + com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, disc) + ") ✖");
+                            }
+                        }
+
+                        @Override
+                        public void onError(String message) { }
+                    });
+        }
+    }
+
+    private PaymentMethod selectedPaymentMethod() {
+        int checkedId = paymentGroup.getCheckedRadioButtonId();
+        if (checkedId == R.id.radioWallet) return PaymentMethod.WALLET;
+        if (checkedId == R.id.radioCard) return PaymentMethod.CARD;
+        return PaymentMethod.CASH;
     }
 
     private void performPlaceOrder() {
@@ -295,10 +330,8 @@ public class CheckoutActivity extends AppCompatActivity {
             return;
         }
         startPlacingState();
-        int shippingFee = 15000;
-        int subtotal = CartRepository.selectedSubtotal(this);
-        int discount = VoucherRepository.calculateDiscount(selectedVoucher, subtotal, shippingFee);
-        if (selectedVoucher != null && selectedVoucher.type == VoucherType.FREESHIP) shippingFee = 0;
+        int shippingFee = previewShippingFee;
+        int discount = previewDiscount;
         String voucherCode = selectedVoucher == null ? null : selectedVoucher.code;
         OrderRepository.placeOrderRemote(this, method, deliveryInfo, note, shippingFee, discount, voucherCode, new OrderRepository.PlaceOrderCallback() {
             @Override

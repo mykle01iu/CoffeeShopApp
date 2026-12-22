@@ -16,6 +16,11 @@ public class AuthValidationTest {
     @Test public void validatesEmail() {
         assertEquals(AuthValidation.Error.EMAIL_REQUIRED, AuthValidation.validateEmail(" "));
         assertEquals(AuthValidation.Error.EMAIL_INVALID, AuthValidation.validateEmail("abc@"));
+        assertEquals(AuthValidation.Error.EMAIL_INVALID, AuthValidation.validateEmail("a..b@gmail.com"));
+        assertEquals(AuthValidation.Error.EMAIL_INVALID, AuthValidation.validateEmail(".a@gmail.com"));
+        assertEquals(AuthValidation.Error.EMAIL_INVALID, AuthValidation.validateEmail("a@gmail.con"));
+        assertEquals(AuthValidation.Error.EMAIL_INVALID, AuthValidation.validateEmail("a@gail.com"));
+        assertEquals(AuthValidation.Error.EMAIL_INVALID, AuthValidation.validateEmail("a@gmial.com"));
         assertNull(AuthValidation.validateEmail("user@example.com"));
     }
     @Test public void distinguishesLoginAndRegistrationPasswords() {

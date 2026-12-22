@@ -36,11 +36,16 @@ public class OrderListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public static final class Row {
         public final int type;
         public final MenuCategory category;
+        public final String categoryTitle;
+        public final int headerImageRes;
         public final OrderMenuCatalog.OrderEntry entry;
 
-        private Row(int type, MenuCategory category, OrderMenuCatalog.OrderEntry entry) {
+        private Row(int type, MenuCategory category, String categoryTitle, int headerImageRes,
+                    OrderMenuCatalog.OrderEntry entry) {
             this.type = type;
             this.category = category;
+            this.categoryTitle = categoryTitle;
+            this.headerImageRes = headerImageRes;
             this.entry = entry;
         }
     }
@@ -56,17 +61,27 @@ public class OrderListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public void submitEntries(List<OrderMenuCatalog.OrderEntry> entries) {
         rows.clear();
         headerPositions.clear();
-        MenuCategory current = null;
+        String currentKey = null;
         for (OrderMenuCatalog.OrderEntry e : entries) {
-            if (e.category != current) {
-                current = e.category;
-                headerPositions.put(current, rows.size());
-                rows.add(new Row(current == MenuCategory.TOPPING ? TYPE_TOPPING_HEADER : TYPE_HEADER, current, null));
+            String key = e.categoryKey != null && !e.categoryKey.isEmpty()
+                    ? e.categoryKey
+                    : (e.category != null ? e.category.apiKey : "");
+            if (!key.equals(currentKey)) {
+                currentKey = key;
+                if (e.category != null) {
+                    headerPositions.put(e.category, rows.size());
+                }
+                String title = e.categoryName != null && !e.categoryName.isEmpty()
+                        ? e.categoryName
+                        : (e.category != null ? e.category.displayName : key);
+                int headerImg = e.category != null ? e.category.headerImageRes : 0;
+                boolean isToppingCat = e.isTopping || e.category == MenuCategory.TOPPING || "topping".equalsIgnoreCase(key);
+                rows.add(new Row(isToppingCat ? TYPE_TOPPING_HEADER : TYPE_HEADER, e.category, title, headerImg, null));
             }
-            rows.add(new Row(e.isTopping ? TYPE_TOPPING : TYPE_DRINK, e.category, e));
+            rows.add(new Row(e.isTopping ? TYPE_TOPPING : TYPE_DRINK, e.category, e.categoryName, 0, e));
         }
         if (!rows.isEmpty()) {
-            rows.add(new Row(TYPE_FOOTER, null, null));
+            rows.add(new Row(TYPE_FOOTER, null, "", 0, null));
         }
         notifyDataSetChanged();
     }
@@ -111,9 +126,13 @@ public class OrderListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         Context ctx = holder.itemView.getContext();
         if (holder instanceof HeaderHolder) {
             HeaderHolder h = (HeaderHolder) holder;
-            h.title.setText(row.category.displayName);
+            h.title.setText(row.categoryTitle);
             h.title.setTypeface(FontUtils.beVietnamPro(ctx, 700));
-            if (row.category.headerImageRes != 0) h.bg.setImageResource(row.category.headerImageRes);
+            if (row.headerImageRes != 0) {
+                h.bg.setImageResource(row.headerImageRes);
+            } else {
+                h.bg.setImageResource(R.color.mm_home_placeholder);
+            }
         } else if (holder instanceof DrinkHolder) {
             DrinkHolder h = (DrinkHolder) holder;
             OrderMenuCatalog.OrderEntry e = row.entry;

@@ -20,104 +20,7 @@ public final class DemoLoyaltyRepository implements LoyaltyRepository {
     private final List<DealItem> redeemable = new ArrayList<>();
 
     private DemoLoyaltyRepository() {
-        available.add(new DealItem(
-                "FREESHIP",
-                "Miễn phí giao hàng",
-                "Đơn từ 99.000đ · Giao tận nơi",
-                "31/12/2026",
-                VoucherVisual.Kind.FREESHIP,
-                "MỚI",
-                "",
-                "FREESHIP",
-                true,
-                0,
-                false));
-        available.add(new DealItem(
-                "GIAM20",
-                "Giáng Sinh ấm – giảm 20%",
-                "Tối đa 30.000đ · Cold Brew & Syphon",
-                "25/12/2026",
-                VoucherVisual.Kind.PERCENT,
-                "NOEL",
-                "20%",
-                "GIẢM",
-                false,
-                0,
-                false));
-        available.add(new DealItem(
-                "BOGO2",
-                "Thứ Hai đi đôi",
-                "Áp dụng Nâu, Đen · tại quầy",
-                "30/12/2026",
-                VoucherVisual.Kind.BOGO,
-                null,
-                "1+1",
-                "MUA 1 TẶNG 1",
-                false,
-                0,
-                false));
-
-        usedOrExpired.add(new DealItem(
-                "VOUCHER20K",
-                "Giảm 20.000đ",
-                "Đã dùng cho đơn tại quầy",
-                "03/11/2026",
-                VoucherVisual.Kind.FIXED,
-                null,
-                "20K",
-                "VNĐ",
-                false,
-                0,
-                true));
-
-        redeemable.add(new DealItem(
-                "BEAN10K",
-                "Voucher 10.000đ",
-                "Áp dụng mọi đơn từ 35.000đ",
-                "31/12/2026",
-                VoucherVisual.Kind.FIXED,
-                null,
-                "10K",
-                "VNĐ",
-                false,
-                30,
-                false));
-        redeemable.add(new DealItem(
-                "BEAN25K",
-                "Voucher 25.000đ",
-                "Áp dụng mọi đơn từ 70.000đ",
-                "31/12/2026",
-                VoucherVisual.Kind.PERCENT,
-                null,
-                "25K",
-                "VNĐ",
-                false,
-                70,
-                false));
-        redeemable.add(new DealItem(
-                "BEAN45K",
-                "Voucher 45.000đ",
-                "Áp dụng mọi đơn từ 120.000đ",
-                "31/12/2026",
-                VoucherVisual.Kind.BOGO,
-                null,
-                "45K",
-                "VNĐ",
-                false,
-                120,
-                false));
-        redeemable.add(new DealItem(
-                "BEAN1LY",
-                "Đổi 1 ly Nâu / Đen",
-                "Size S mặc định tại app & quầy",
-                "31/12/2026",
-                VoucherVisual.Kind.FIXED,
-                null,
-                "1",
-                "LY",
-                false,
-                150,
-                false));
+        // Bắt đầu rỗng, đồng bộ dữ liệu thật từ Backend qua RemoteLoyaltySync
     }
 
     public static DemoLoyaltyRepository getInstance() {
@@ -139,8 +42,14 @@ public final class DemoLoyaltyRepository implements LoyaltyRepository {
         available.addAll(serverList);
     }
 
+    public synchronized void replaceUsedOrExpiredFromServer(List<DealItem> serverList) {
+        if (serverList == null) return;
+        usedOrExpired.clear();
+        usedOrExpired.addAll(serverList);
+    }
+
     public synchronized void replaceRedeemableFromServer(List<DealItem> serverList) {
-        if (serverList == null || serverList.isEmpty()) return;
+        if (serverList == null) return;
         redeemable.clear();
         redeemable.addAll(serverList);
     }
