@@ -14,6 +14,7 @@ public final class LoyaltyStore implements LoyaltyRepository {
     private static final LoyaltyStore INSTANCE = new LoyaltyStore();
 
     private int beansBalance = 0;
+    private volatile boolean membershipLoaded = false;
     private final List<DealItem> available = new ArrayList<>();
     private final List<DealItem> usedOrExpired = new ArrayList<>();
     private final List<DealItem> redeemable = new ArrayList<>();
@@ -32,6 +33,19 @@ public final class LoyaltyStore implements LoyaltyRepository {
 
     public synchronized void setBeansBalance(int balance) {
         this.beansBalance = Math.max(0, balance);
+        this.membershipLoaded = true;
+    }
+
+    public boolean isMembershipLoaded() {
+        return membershipLoaded;
+    }
+
+    public synchronized void clear() {
+        this.beansBalance = 0;
+        this.membershipLoaded = false;
+        this.available.clear();
+        this.usedOrExpired.clear();
+        this.redeemable.clear();
     }
 
     public synchronized void replaceAvailableFromServer(List<DealItem> serverList) {

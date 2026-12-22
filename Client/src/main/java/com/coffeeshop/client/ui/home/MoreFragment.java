@@ -125,6 +125,35 @@ public class MoreFragment extends Fragment {
     public void onResume() {
         super.onResume();
         render();
+        syncMembership();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) {
+            render();
+            syncMembership();
+        }
+    }
+
+    public void refreshFromSync() {
+        if (isAdded() && getView() != null) {
+            render();
+        }
+    }
+
+    private void syncMembership() {
+        if (!isAdded()) return;
+        Context ctx = requireContext();
+        if (!SessionManager.isLoggedIn(ctx) || !com.coffeeshop.client.ui.common.NetworkUtils.isOnline(ctx)) {
+            return;
+        }
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(ctx, () -> {
+            if (isAdded() && getActivity() != null) {
+                getActivity().runOnUiThread(this::render);
+            }
+        });
     }
 
     public void setBottomNavInsetHeight(int heightPx) {
@@ -239,7 +268,9 @@ public class MoreFragment extends Fragment {
         }
 
         animateProgressBar(MemberTier.progress(beans));
-        checkLevelUp(currentTier);
+        if (com.coffeeshop.client.loyalty.LoyaltyStore.getInstance().isMembershipLoaded()) {
+            checkLevelUp(currentTier);
+        }
 
         MemberTier[] allTiers = MemberTier.values();
         int activeText = ContextCompat.getColor(requireContext(), R.color.mm_brown_text);
@@ -294,8 +325,11 @@ public class MoreFragment extends Fragment {
     }
 
     private void checkLevelUp(MemberTier currentTier) {
+        String email = SessionManager.getEmail(requireContext());
+        if (email == null || email.trim().isEmpty()) return;
+        String key = KEY_LAST_TIER + "_" + email.trim().toLowerCase(Locale.ROOT);
         SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_LOYALTY, Context.MODE_PRIVATE);
-        String saved = prefs.getString(KEY_LAST_TIER, null);
+        String saved = prefs.getString(key, null);
         if (saved != null) {
             try {
                 MemberTier last = MemberTier.valueOf(saved);
@@ -319,7 +353,7 @@ public class MoreFragment extends Fragment {
             } catch (IllegalArgumentException ignored) {
             }
         }
-        prefs.edit().putString(KEY_LAST_TIER, currentTier.name()).apply();
+        prefs.edit().putString(key, currentTier.name()).apply();
     }
 
     @DrawableRes

@@ -248,7 +248,12 @@ public class HomeActivity extends AppCompatActivity {
         super.onResume();
         refreshNavAvatar();
         if (SessionManager.isLoggedIn(this) && NetworkUtils.isOnline(this)) {
-            RemoteLoyaltySync.syncMembershipAndVouchers(this, this::refreshNavAvatar);
+            RemoteLoyaltySync.syncMembershipAndVouchers(this, () -> {
+                refreshNavAvatar();
+                if (moreFragment != null && moreFragment.isAdded()) {
+                    moreFragment.refreshFromSync();
+                }
+            });
             ApiClient.get(this).getMe().enqueue(new Callback<UserProfileDto>() {
                 @Override
                 public void onResponse(Call<UserProfileDto> call, Response<UserProfileDto> response) {

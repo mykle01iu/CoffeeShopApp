@@ -72,5 +72,6 @@ public final class SessionManager {
 
     public static void clear(Context context) {
         prefs(context).edit().clear().apply();
+        com.coffeeshop.client.loyalty.LoyaltyStore.getInstance().clear();
     }
 }
