@@ -1,6 +1,6 @@
 package com.coffeeshop.backend.dto;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 public record OrderStatusHistoryResponse(
 
@@ -9,6 +9,6 @@ public record OrderStatusHistoryResponse(
     String fromStatus,
     String toStatus,
     String changedBy,
-    LocalDateTime changedAt
+    OffsetDateTime changedAt
 
 ) {}

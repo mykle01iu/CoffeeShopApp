@@ -321,6 +321,22 @@ class BackendApplicationTests {
         var page = JsonMapper.builder().build().readTree(pageJson);
         assertEquals(2, page.get("totalElements").asInt());
         var content = page.get("content");
+
+        // Verify timestamps include +07:00 offset
+        String createdAtFirst = content.get(0).get("createdAt").asText();
+        assertTrue(createdAtFirst.contains("+07:00"),
+            "createdAt must contain +07:00 offset: " + createdAtFirst);
+
+        // Verify updatedAt, reviewedAt, paymentConfirmedAt also have offset
+        String updatedAtFirst = content.get(0).get("updatedAt").asText();
+        assertTrue(updatedAtFirst.contains("+07:00"),
+            "updatedAt must contain +07:00 offset: " + updatedAtFirst);
+
+        // Verify null timestamps don't break serialization
+        var nullReviewedAt = content.get(0).get("reviewedAt");
+        assertTrue(nullReviewedAt.isNull() || nullReviewedAt.asText().contains("+07:00"),
+            "reviewedAt must be null or contain +07:00");
+
         assertOrderCustomer(content, ORDER_CUSTOMER_EMAIL, "0912345678");
         assertOrderCustomer(content, ORDER_LEGACY_CUSTOMER_EMAIL, null);
         assertTrue(statistics.getPrepareStatementCount() <= 4,

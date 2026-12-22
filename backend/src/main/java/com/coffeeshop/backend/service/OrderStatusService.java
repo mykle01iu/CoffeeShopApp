@@ -1,6 +1,7 @@
 package com.coffeeshop.backend.service;
 
 import com.coffeeshop.backend.dto.OrderStatusHistoryResponse;
+import com.coffeeshop.backend.util.TimestampMapper;
 import com.coffeeshop.backend.dto.UpdateOrderStatusRequest;
 import com.coffeeshop.backend.entity.Order;
 import com.coffeeshop.backend.entity.OrderStatus;
@@ -103,6 +104,6 @@ public class OrderStatusService {
     }
     private OrderStatusHistoryResponse toResponse(OrderStatusHistory history) {
         return new OrderStatusHistoryResponse(history.getId(), history.getOrder().getId(), history.getFromStatus(),
-                history.getToStatus(), history.getChangedBy(), history.getChangedAt());
+                history.getToStatus(), history.getChangedBy(), TimestampMapper.toOffsetDateTime(history.getChangedAt()));
     }
 }
