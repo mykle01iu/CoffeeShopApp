@@ -61,6 +61,19 @@ public final class CatalogStore {
     private static volatile List<ProductDto.ToppingDto> serverToppings = Collections.emptyList();
     private static final Map<Integer, String> categoryCodeByProductId = new HashMap<>();
     private static final Map<Integer, ProductDto> dtoByProductId = new HashMap<>();
+
+    public static int sizePriceDelta(int productId, String sizeLabel, int fallbackDelta) {
+        if (sizeLabel == null) return 0;
+        ProductDto dto = dtoByProductId.get(productId);
+        if (dto != null && dto.sizes != null) {
+            for (ProductDto.SizeDto s : dto.sizes) {
+                if (s != null && s.size != null && s.size.equalsIgnoreCase(sizeLabel)) {
+                    return s.priceAddition != null ? s.priceAddition.intValue() : 0;
+                }
+            }
+        }
+        return fallbackDelta;
+    }
     private static boolean loading;
     private static final List<LoadCallback> pending = new ArrayList<>();
 
