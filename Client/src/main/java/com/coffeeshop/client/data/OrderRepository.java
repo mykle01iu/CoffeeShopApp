@@ -330,6 +330,9 @@ public final class OrderRepository {
                 if (!toppingIds.isEmpty()) {
                     reqItem.toppingIds = toppingIds;
                 }
+                if (ci.options.note != null && !ci.options.note.trim().isEmpty()) {
+                    reqItem.note = ci.options.note.trim();
+                }
             }
             requestItems.add(reqItem);
         }
