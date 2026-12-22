@@ -10,7 +10,10 @@ import com.coffeeshop.backend.repository.UserRepository;
 import com.coffeeshop.backend.security.JwtService;
 import com.coffeeshop.backend.service.AuthService;
 import com.coffeeshop.backend.service.MockEmailSender;
+import com.coffeeshop.backend.service.EmailChangeService;
 import com.coffeeshop.backend.service.SecurityTokenService;
+import com.coffeeshop.backend.dto.RequestEmailChangeRequest;
+import com.coffeeshop.backend.dto.ConfirmEmailChangeRequest;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,11 +23,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -50,6 +55,7 @@ class Stage8SecurityIntegrationTest {
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired MockEmailSender mockEmailSender;
     @Autowired JwtService jwtService;
+    @Autowired EmailChangeService emailChanges;
 
     @BeforeEach
     void clean() {
@@ -64,6 +70,21 @@ class Stage8SecurityIntegrationTest {
         assertNotNull(authService.login(login("stage8@example.test", "Stage8Password123")));
         assertNotNull(authService.login(login("+84912345678", "Stage8Password123")));
         assertNotNull(user);
+    }
+
+    @Test
+    void emailChangeRequestSupportsPurposeLongerThanLegacyLimit() {
+        User user = authService.register(register());
+        var authentication = new UsernamePasswordAuthenticationToken(user.getEmail(), null, List.of());
+        String newEmail = "long-email-address-for-otp-purpose@example.test";
+        emailChanges.request(authentication,
+                new RequestEmailChangeRequest(newEmail, "Stage8Password123"));
+
+        assertNotNull(mockEmailSender.consumeEmailChangeOtp());
+        var code = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(
+                        user.getId(), "EMAIL_CHANGE:" + newEmail)
+                .orElseThrow();
+        assertTrue(code.getPurpose().length() > 30);
     }
 
     @Test
@@ -98,6 +119,44 @@ class Stage8SecurityIntegrationTest {
         List<RefreshToken> family = refreshTokens.findAll();
         assertFalse(family.isEmpty());
         assertTrue(family.stream().allMatch(t -> t.getRevokedAt() != null));
+    }
+
+    @Test
+    void emailChangeWrongOtpAttemptIsPersistedAndBlocksAtFiveAttempts() {
+        User user = authService.register(register());
+        var authentication = new UsernamePasswordAuthenticationToken(user.getEmail(), null, List.of());
+        emailChanges.request(authentication,
+                new RequestEmailChangeRequest("stage8-change@example.test", "Stage8Password123"));
+        assertNotNull(mockEmailSender.consumeEmailChangeOtp());
+
+        for (int i = 0; i < 5; i++) {
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> emailChanges.confirm(authentication,
+                            new ConfirmEmailChangeRequest("stage8-change@example.test", "000000")));
+        }
+
+        var code = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(
+                        user.getId(), "EMAIL_CHANGE:stage8-change@example.test")
+                .orElseThrow();
+        assertTrue(code.getAttemptCount() >= 5);
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void otpClaimIsAtomicForConcurrentUse() {
+        User user = authService.register(register());
+        var code = new com.coffeeshop.backend.entity.OtpCode();
+        code.setUser(user);
+        code.setPurpose("PASSWORD_RESET");
+        code.setOtpHash("0".repeat(64));
+        code.setCreatedAt(LocalDateTime.now());
+        code.setExpiresAt(LocalDateTime.now().plusMinutes(5));
+        code.setAttemptCount(0);
+        code = otpCodes.saveAndFlush(code);
+
+        LocalDateTime now = LocalDateTime.now();
+        assertEquals(1, otpCodes.claimForUse(code.getId(), now, now));
+        assertEquals(0, otpCodes.claimForUse(code.getId(), now, now));
     }
 
     @Test

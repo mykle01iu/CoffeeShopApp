@@ -31,6 +31,7 @@ public class EmailChangeService {
     private final EmailSender emailSender;
     private final SecurityTokenService securityTokens;
     private final SecurityAuditService audit;
+    private final OtpAttemptService otpAttempts;
     private final SecureRandom random = new SecureRandom();
 
     @Value("${mocmien.security.otp-hmac-key:}")
@@ -42,13 +43,15 @@ public class EmailChangeService {
 
     public EmailChangeService(UserRepository users, OtpCodeRepository otpCodes,
                               PasswordEncoder passwordEncoder, EmailSender emailSender,
-                              SecurityTokenService securityTokens, SecurityAuditService audit) {
+                              SecurityTokenService securityTokens, SecurityAuditService audit,
+                              OtpAttemptService otpAttempts) {
         this.users = users;
         this.otpCodes = otpCodes;
         this.passwordEncoder = passwordEncoder;
         this.emailSender = emailSender;
         this.securityTokens = securityTokens;
         this.audit = audit;
+        this.otpAttempts = otpAttempts;
     }
 
     @Transactional
@@ -93,14 +96,13 @@ public class EmailChangeService {
         if (code.getAttemptCount() >= 5)
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many OTP attempts");
         if (!hmac(request.otp()).equals(code.getOtpHash())) {
-            code.setAttemptCount(code.getAttemptCount() + 1);
-            otpCodes.save(code);
+            otpAttempts.incrementFailedAttempt(code.getId());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
         }
         if (users.existsByEmail(email))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already in use");
-        code.setUsedAt(LocalDateTime.now());
-        otpCodes.save(code);
+        if (otpCodes.claimForUse(code.getId(), LocalDateTime.now(), LocalDateTime.now()) != 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
         user.setEmail(email);
         user.setSecurityVersion((user.getSecurityVersion() == null ? 0 : user.getSecurityVersion()) + 1);
         try {
