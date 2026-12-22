@@ -49,6 +49,7 @@ public final class AuthRepository {
                                 ? body.name.trim()
                                 : existingName;
                         SessionManager.save(app, body.token, name, userEmail, body.role);
+                        com.coffeeshop.client.ui.home.HomePopupDialog.resetForLogin(app);
                         // Giữ cho các màn Profile/EditProfile (vẫn đọc LocalAuthRepository) hiển thị đúng người dùng.
                         LocalAuthRepository.saveRemoteSession(app, name, userEmail);
                         callback.onSuccess();
@@ -100,6 +101,7 @@ public final class AuthRepository {
         CartRepository.clear(context);
         OrderRepository.clearCache();
         SessionManager.clear(context);
+        com.coffeeshop.client.ui.common.AvatarProvider.clearCurrentUserId(context);
         LocalAuthRepository.logout(context);
     }
 

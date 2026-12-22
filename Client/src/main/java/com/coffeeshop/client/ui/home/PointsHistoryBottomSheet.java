@@ -105,6 +105,53 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
         btnClose.setOnClickListener(v -> dismiss());
 
         selectFilter(0);
+        syncBeansHistoryFromServer();
+    }
+
+    private void syncBeansHistoryFromServer() {
+        if (getContext() == null) return;
+        if (!com.coffeeshop.client.data.session.SessionManager.isLoggedIn(requireContext())
+                || !com.coffeeshop.client.ui.common.NetworkUtils.isOnline(requireContext())) {
+            return;
+        }
+        com.coffeeshop.client.data.remote.ApiClient.get(requireContext())
+                .getBeansHistory(0, 30)
+                .enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>>() {
+                    @Override
+                    public void onResponse(
+                            retrofit2.Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>> call,
+                            retrofit2.Response<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>> response) {
+                        if (!isAdded() || !response.isSuccessful() || response.body() == null || response.body().content == null) {
+                            return;
+                        }
+                        List<PointTransaction> mapped = new ArrayList<>();
+                        int idx = 1;
+                        for (com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto dto : response.body().content) {
+                            if (dto == null) continue;
+                            String title = (dto.note != null && !dto.note.trim().isEmpty())
+                                    ? dto.note.trim()
+                                    : (dto.type != null ? dto.type : "Giao dịch Hạt Mộc");
+                            int amt = dto.amount != null ? dto.amount : 0;
+                            String date = formatIsoDate(dto.createdAt);
+                            mapped.add(new PointTransaction(dto.id != null ? dto.id.intValue() : idx++, title, amt, date));
+                        }
+                        PointsRepository.replaceTransactions(mapped);
+                        selectFilter(currentFilter);
+                    }
+
+                    @Override
+                    public void onFailure(
+                            retrofit2.Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>> call,
+                            Throwable t) { }
+                });
+    }
+
+    private static String formatIsoDate(String iso) {
+        if (iso != null && iso.length() >= 10) {
+            String[] p = iso.substring(0, 10).split("-");
+            if (p.length == 3) return p[2] + "/" + p[1] + "/" + p[0];
+        }
+        return "";
     }
 
     private static String formatNumber(int value) {

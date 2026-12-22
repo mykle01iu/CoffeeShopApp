@@ -78,23 +78,24 @@ public final class HomeImages {
     }
 
     public static int resolveDrinkDrawable(Context context, Product product) {
-        if (product == null) return R.color.mm_home_placeholder;
-        if (product.imageRes != 0 && product.imageRes != R.drawable.logo_moc_mien_icon) {
-            return product.imageRes;
-        }
-        String norm = normalize(product.name);
-        Integer mapped = DRINK_DRAWABLE_BY_NAME.get(norm);
-        if (mapped != null) return mapped;
-        String slug = norm.replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
-        if (!slug.isEmpty()) {
-            Resources res = context.getResources();
-            String pkg = context.getPackageName();
-            int id = res.getIdentifier("img_drink_" + slug, "drawable", pkg);
-            if (id != 0) return id;
-            id = res.getIdentifier("mm_" + slug, "drawable", pkg);
-            if (id != 0) return id;
-        }
         return R.color.mm_home_placeholder;
+    }
+
+    /** Tải ảnh món từ URL backend; nếu chưa có ảnh thì giữ nền placeholder để Admin cập nhật sau. */
+    public static void bindDrinkImage(android.widget.ImageView image, Product product) {
+        if (image == null) return;
+        String url = product != null && product.imageUrl != null ? product.imageUrl.trim() : "";
+        if (!url.isEmpty()) {
+            com.bumptech.glide.Glide.with(image)
+                    .load(url)
+                    .placeholder(R.color.mm_home_placeholder)
+                    .error(R.color.mm_home_placeholder)
+                    .centerCrop()
+                    .into(image);
+        } else {
+            com.bumptech.glide.Glide.with(image).clear(image);
+            image.setImageResource(R.color.mm_home_placeholder);
+        }
     }
 
     private static List<Integer> findNumbered(Context context, String prefix) {

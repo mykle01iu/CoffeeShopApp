@@ -70,6 +70,7 @@ public class EmailLoginActivity extends AppCompatActivity {
 
         SystemInsets.applyTopMargin(findViewById(R.id.emailBackButton));
         SystemInsets.applyTopMargin(findViewById(R.id.emailLanguage));
+        SystemInsets.applyScrollImePadding(findViewById(R.id.mtLoginScroll));
 
         ImageView bgImage = findViewById(R.id.mtLoginBgImage);
         int mienTayRes = getResources().getIdentifier("bg_login_mientay", "drawable", getPackageName());

@@ -52,7 +52,7 @@ public class HomeDrinkAdapter extends RecyclerView.Adapter<HomeDrinkAdapter.View
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Product product = items.get(position);
         Context context = holder.itemView.getContext();
-        holder.image.setImageResource(HomeImages.resolveDrinkDrawable(context, product));
+        HomeImages.bindDrinkImage(holder.image, product);
         holder.name.setText(product.name);
         holder.name.setTypeface(FontUtils.beVietnamPro(context, 600));
         boolean multiSize = HomeSections.hasMultipleSizes(product.name);

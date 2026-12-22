@@ -48,6 +48,15 @@ public class VoucherPickerBottomSheet extends BottomSheetDialogFragment {
         this.listener = listener;
     }
 
+    @NonNull
+    @Override
+    public android.app.Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+        com.google.android.material.bottomsheet.BottomSheetDialog dialog =
+                (com.google.android.material.bottomsheet.BottomSheetDialog) super.onCreateDialog(savedInstanceState);
+        com.coffeeshop.client.ui.common.SystemInsets.configureBottomSheetForKeyboard(dialog);
+        return dialog;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,

@@ -42,6 +42,8 @@ public final class OrderMenuCatalog {
 
     public static final class OrderEntry {
         public final MenuCategory category;
+        public final String categoryKey;
+        public final String categoryName;
         public final Product product; // null for static topping display if not in API
         public final String name;
         public final String englishName;
@@ -53,10 +55,13 @@ public final class OrderMenuCatalog {
         public final String imageUrl;
         public final boolean isTopping;
 
-        public OrderEntry(MenuCategory category, Product product, String name, String englishName,
+        public OrderEntry(MenuCategory category, String categoryKey, String categoryName,
+                          Product product, String name, String englishName,
                           String ingredients, int priceM, int priceL, String singleSizeLabel,
                           int imageRes, String imageUrl, boolean isTopping) {
             this.category = category;
+            this.categoryKey = categoryKey == null ? "" : categoryKey;
+            this.categoryName = categoryName == null ? "" : categoryName;
             this.product = product;
             this.name = name;
             this.englishName = englishName;
@@ -67,6 +72,16 @@ public final class OrderMenuCatalog {
             this.imageRes = imageRes;
             this.imageUrl = imageUrl;
             this.isTopping = isTopping;
+        }
+
+        public OrderEntry(MenuCategory category, Product product, String name, String englishName,
+                          String ingredients, int priceM, int priceL, String singleSizeLabel,
+                          int imageRes, String imageUrl, boolean isTopping) {
+            this(category,
+                    category != null ? category.apiKey : "",
+                    category != null ? category.displayName : "",
+                    product, name, englishName, ingredients, priceM, priceL, singleSizeLabel,
+                    imageRes, imageUrl, isTopping);
         }
 
         public OrderEntry(MenuCategory category, Product product, String name, String englishName,
@@ -172,59 +187,28 @@ public final class OrderMenuCatalog {
     }
 
     public static List<OrderEntry> buildGroupedEntries(Context context, List<Product> products) {
-        Map<MenuCategory, List<OrderEntry>> buckets = new LinkedHashMap<>();
-        for (MenuCategory c : MenuCategory.values()) buckets.put(c, new ArrayList<>());
-
-        boolean fromBackend = com.coffeeshop.client.catalog.data.CatalogStore.isLoaded();
-        if (products != null) {
+        if (com.coffeeshop.client.catalog.data.CatalogStore.isLoaded()) {
+            List<OrderEntry> result = new ArrayList<>();
+            if (products == null) return Collections.emptyList();
             for (Product p : products) {
-                if (fromBackend) {
-                    MenuCategory cat = MenuCategory.fromKey(p.category);
-                    if (cat == null) {
-                        cat = MenuCategory.fromKey(com.coffeeshop.client.catalog.data.CatalogStore.categoryKeyOf(p.id));
-                    }
-                    if (cat == null) {
-                        Log.w(TAG, "Skipping backend product with unknown category: " + p.name + " (" + p.category + ")");
-                        continue;
-                    }
-                    com.coffeeshop.client.data.remote.dto.ProductDto dto =
-                            com.coffeeshop.client.catalog.data.CatalogStore.dtoOf(p.id);
-                    String desc = p.description != null ? p.description.trim() : "";
-                    String url = dto != null ? dto.imageUrl : null;
-                    buckets.get(cat).add(new OrderEntry(
-                            cat, p, p.name, "", desc, p.price, 0, null, 0, url, cat == MenuCategory.TOPPING));
-                    continue;
+                String catKey = com.coffeeshop.client.catalog.data.CatalogStore.categoryKeyOf(p.id);
+                if (catKey.isEmpty() && p.category != null) {
+                    catKey = p.category.trim().toLowerCase(Locale.ROOT);
                 }
-                MenuCategory cat = mapCategory(p.name, p.category);
-                if (cat == null) continue;
-                Meta meta = getMeta(p.name);
-                String en = meta != null ? meta.englishName : "";
-                String ing = meta != null && !meta.ingredients.isEmpty() ? meta.ingredients : p.description;
-                int priceM = p.price > 0 ? p.price : (meta != null ? meta.priceM : 0);
-                int priceL = meta != null ? meta.priceL : 0;
-                String singleSize = meta != null ? meta.singleSizeLabel : null;
-                int img = meta != null ? meta.imageRes : HomeImages.resolveDrinkDrawable(context, p);
-                buckets.get(cat).add(new OrderEntry(cat, p, p.name, en, ing, priceM, priceL, singleSize, img, cat == MenuCategory.TOPPING));
+                String catName = p.category != null && !p.category.trim().isEmpty() ? p.category.trim() : catKey;
+                MenuCategory enumCat = MenuCategory.fromKey(catKey);
+                if (enumCat == null) enumCat = MenuCategory.fromKey(catName);
+                boolean isTopping = enumCat == MenuCategory.TOPPING || "topping".equalsIgnoreCase(catKey);
+                com.coffeeshop.client.data.remote.dto.ProductDto dto =
+                        com.coffeeshop.client.catalog.data.CatalogStore.dtoOf(p.id);
+                String desc = p.description != null ? p.description.trim() : "";
+                String url = dto != null ? dto.imageUrl : p.imageUrl;
+                result.add(new OrderEntry(
+                        enumCat, catKey, catName, p, p.name, "", desc, p.price, 0, null, 0, url, isTopping));
             }
+            return Collections.unmodifiableList(result);
         }
-
-        // Chỉ bổ sung 4 topping tĩnh khi chưa kết nối được backend
-        if (!fromBackend && buckets.get(MenuCategory.TOPPING).isEmpty()) {
-            for (String topName : Arrays.asList("Thạch trà vỏ", "Trân châu ô long", "Trân châu gạo rang", "Trân châu phong lan")) {
-                Meta m = getMeta(topName);
-                if (m != null) {
-                    buckets.get(MenuCategory.TOPPING).add(new OrderEntry(
-                            MenuCategory.TOPPING, null, topName, m.englishName, "",
-                            m.priceM, 0, null, m.imageRes, true));
-                }
-            }
-        }
-
-        List<OrderEntry> flat = new ArrayList<>();
-        for (MenuCategory c : MenuCategory.values()) {
-            flat.addAll(buckets.get(c));
-        }
-        return Collections.unmodifiableList(flat);
+        return Collections.emptyList();
     }
 
     public static String formatPrice(int price) {

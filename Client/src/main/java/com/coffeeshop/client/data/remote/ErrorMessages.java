@@ -36,6 +36,23 @@ public final class ErrorMessages {
             case "ten khong duoc de trong": return "Tên không được để trống.";
             case "ten phai co tu 1 den 100 ky tu":
             case "ten khong duoc vuot qua 100 ky tu": return "Tên phải có từ 1 đến 100 ký tự.";
+            case "email da ton tai": return "Email đã tồn tại";
+            case "so dien thoai da ton tai": return "Số điện thoại đã tồn tại";
+            case "so dien thoai viet nam khong hop le": return "Số điện thoại Việt Nam không hợp lệ";
+            case "email/so dien thoai hoac mat khau khong dung": return "Email/SĐT hoặc mật khẩu chưa đúng";
+            case "address not found": return "Không tìm thấy địa chỉ giao hàng.";
+            case "addressid is required for delivery": return "Vui lòng chọn địa chỉ giao hàng.";
+            case "this product does not support a size": return "Món này không hỗ trợ chọn size.";
+            case "a product size is required": return "Vui lòng chọn size cho món.";
+            case "selected size is not available for this product": return "Size đã chọn không khả dụng cho món này.";
+            case "topping is not configured for this product": return "Topping đã chọn không áp dụng cho món này.";
+            case "selected topping is unavailable": return "Topping đã chọn hiện đang hết.";
+            case "sugar level is not supported by this product": return "Món này không hỗ trợ tuỳ chọn lượng đường.";
+            case "ice level is not supported by this product": return "Món này không hỗ trợ tuỳ chọn đá.";
+            case "temperature is not supported by this product": return "Món này không hỗ trợ tuỳ chọn nóng/lạnh.";
+            case "payment method is invalid": return "Phương thức thanh toán không hợp lệ.";
+            case "fulfillment is invalid": return "Hình thức nhận hàng không hợp lệ.";
+            case "product is not available": return "Sản phẩm hiện đang ngừng bán.";
             default:
                 return hasVietnameseDiacritics(value) ? value : fallback;
         }

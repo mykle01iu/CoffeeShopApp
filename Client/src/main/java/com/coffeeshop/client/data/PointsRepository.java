@@ -11,14 +11,16 @@ import java.util.List;
 public final class PointsRepository {
     private PointsRepository() { }
 
-    private static final List<PointTransaction> TRANSACTIONS = new ArrayList<>(Arrays.asList(
-            new PointTransaction(1, "Đơn hàng #082121", 20, "04/11/2026"),
-            new PointTransaction(2, "Đổi Voucher Giảm 20k", -50, "02/11/2026"),
-            new PointTransaction(3, "Thưởng đăng ký tài khoản", 50, "01/11/2026"),
-            new PointTransaction(4, "Thành viên Mộc Miên mới", 100, "01/11/2026")
-    ));
+    private static final List<PointTransaction> TRANSACTIONS = new ArrayList<>();
 
-    private static int nextId = 5;
+    private static int nextId = 1;
+
+    public static synchronized void replaceTransactions(List<PointTransaction> items) {
+        TRANSACTIONS.clear();
+        if (items != null) {
+            TRANSACTIONS.addAll(items);
+        }
+    }
 
     public static synchronized List<PointTransaction> getTransactions() {
         return Collections.unmodifiableList(new ArrayList<>(TRANSACTIONS));

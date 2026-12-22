@@ -99,11 +99,12 @@ public class ForgotPasswordSheet extends BottomSheetDialogFragment {
         sendBtn = view.findViewById(R.id.forgotSendBtn);
         sendProgress = view.findViewById(R.id.forgotSendProgress);
 
-        int baseBottom = view.getPaddingBottom();
-        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-            int bottom = insets.getInsets(
-                    WindowInsetsCompat.Type.navigationBars() | WindowInsetsCompat.Type.ime()).bottom;
-            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), baseBottom + bottom);
+        View content = view.findViewById(R.id.forgotSheetContent);
+        int baseBottom = content.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            int imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            int navBottom = imeBottom > 0 ? 0 : insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), baseBottom + navBottom);
             return insets;
         });
 

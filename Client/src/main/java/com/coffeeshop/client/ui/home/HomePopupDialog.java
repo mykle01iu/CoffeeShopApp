@@ -32,6 +32,15 @@ public class HomePopupDialog extends DialogFragment {
     private static final String KEY_LAST_SHOWN = "popup_last_shown";
     private static final String KEY_DISABLED = "popup_disabled";
 
+    public static void resetForLogin(Context context) {
+        if (context == null) return;
+        context.getApplicationContext()
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .remove(KEY_LAST_SHOWN)
+                .apply();
+    }
+
     public static void showIfNeeded(Context context, FragmentManager fm) {
         if (isRunningInstrumentationTest()) return;
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -81,9 +90,11 @@ public class HomePopupDialog extends DialogFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         View card = view.findViewById(R.id.popupCard);
+        int screenW = getResources().getDisplayMetrics().widthPixels;
         int screenH = getResources().getDisplayMetrics().heightPixels;
-        int maxH = Math.round(screenH * 0.65f);
-        int desiredH = Math.round(520 * getResources().getDisplayMetrics().density);
+        int maxH = Math.round(screenH * 0.68f);
+        int cardW = Math.max(0, screenW - Math.round(56 * getResources().getDisplayMetrics().density));
+        int desiredH = Math.round(cardW * 1.25f);
         ViewGroup.LayoutParams lp = card.getLayoutParams();
         lp.height = Math.min(desiredH, maxH);
         card.setLayoutParams(lp);

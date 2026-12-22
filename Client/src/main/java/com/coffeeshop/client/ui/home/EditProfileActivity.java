@@ -238,18 +238,14 @@ public class EditProfileActivity extends Activity {
         if (currentAvatarUri != null && !currentAvatarUri.isEmpty()) {
             com.coffeeshop.client.ui.common.AvatarProvider.saveAvatarUrl(this, null, email, currentAvatarUri);
         }
-        if (name.equals(SessionManager.getName(this)) && phone.equals(SessionManager.getPhone(this))) {
-            UserRepository.saveProfile(this, updated);
-            LocalAuthRepository.updateUserProfile(this, name, phone, null);
-            Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish(); return;
-        }
         if (!NetworkUtils.isOnline(this)) {
             com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
             return;
         }
         saveButton.setEnabled(false); saveButton.setText(R.string.profile_saving);
         savingProfile = true;
-        ProfileRepository.updateProfile(this, name, phone, new ProfileRepository.Callback() {
+        String backendGender = com.coffeeshop.client.ui.common.AvatarProvider.toBackendGender(gender);
+        ProfileRepository.updateProfile(this, name, null, birthday, backendGender, new ProfileRepository.Callback() {
             @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
                 if (!UiGuard.isAlive(EditProfileActivity.this)) return;
                 savingProfile = false;

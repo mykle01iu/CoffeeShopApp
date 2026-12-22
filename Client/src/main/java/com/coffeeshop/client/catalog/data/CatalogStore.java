@@ -160,15 +160,10 @@ public final class CatalogStore {
             String categoryName = nameByCode.containsKey(code) ? nameByCode.get(code) : code;
             int price = dto.price == null ? 0 : dto.price.intValue();
 
-            // Backend chưa có ảnh/đánh giá: dùng ảnh có sẵn trong app nếu trùng tên, nếu không dùng logo.
-            Product local = localByName.get(normalize(dto.name));
-            int imageRes = local != null ? local.imageRes : R.drawable.logo_moc_mien_icon;
-            float rating = 0f;
-            int reviewCount = 0;
             String imageUrl = dto.imageUrl == null || dto.imageUrl.trim().isEmpty() ? null : dto.imageUrl.trim();
 
-            newProducts.add(new Product(id, dto.name.trim(), categoryName, price, rating, reviewCount,
-                    dto.description == null ? "" : dto.description.trim(), imageRes, imageUrl));
+            newProducts.add(new Product(id, dto.name.trim(), categoryName, price, 0f, 0,
+                    dto.description == null ? "" : dto.description.trim(), 0, imageUrl));
             categoryCodeByProductId.put(id, code);
             dtoByProductId.put(id, dto);
         }

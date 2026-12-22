@@ -74,7 +74,7 @@ public final class RemoteLoyaltySync {
                                 DealItem item = mapRedeemable(dto);
                                 if (item != null) mapped.add(item);
                             }
-                            if (!mapped.isEmpty()) {
+                            if (mapped != null) {
                                 DemoLoyaltyRepository.getInstance().replaceRedeemableFromServer(mapped);
                                 if (onUpdated != null) onUpdated.run();
                             }
@@ -83,6 +83,51 @@ public final class RemoteLoyaltySync {
 
                     @Override
                     public void onFailure(Call<List<VoucherDtos.RedeemableVoucherDto>> call, Throwable t) { }
+                });
+
+        ApiClient.get(app).getMyVouchers("USED", 0, 20)
+                .enqueue(new Callback<NotificationDtos.SpringPageDto<VoucherDtos.UserVoucherDto>>() {
+                    @Override
+                    public void onResponse(
+                            Call<NotificationDtos.SpringPageDto<VoucherDtos.UserVoucherDto>> call,
+                            Response<NotificationDtos.SpringPageDto<VoucherDtos.UserVoucherDto>> response) {
+                        if (response.isSuccessful() && response.body() != null && response.body().content != null) {
+                            List<DealItem> usedList = new ArrayList<>();
+                            for (VoucherDtos.UserVoucherDto dto : response.body().content) {
+                                DealItem item = mapUserVoucher(dto, true);
+                                if (item != null) usedList.add(item);
+                            }
+                            ApiClient.get(app).getMyVouchers("EXPIRED", 0, 20)
+                                    .enqueue(new Callback<NotificationDtos.SpringPageDto<VoucherDtos.UserVoucherDto>>() {
+                                        @Override
+                                        public void onResponse(
+                                                Call<NotificationDtos.SpringPageDto<VoucherDtos.UserVoucherDto>> call2,
+                                                Response<NotificationDtos.SpringPageDto<VoucherDtos.UserVoucherDto>> resp2) {
+                                            if (resp2.isSuccessful() && resp2.body() != null && resp2.body().content != null) {
+                                                for (VoucherDtos.UserVoucherDto dto : resp2.body().content) {
+                                                    DealItem item = mapUserVoucher(dto, true);
+                                                    if (item != null) usedList.add(item);
+                                                }
+                                            }
+                                            DemoLoyaltyRepository.getInstance().replaceUsedOrExpiredFromServer(usedList);
+                                            if (onUpdated != null) onUpdated.run();
+                                        }
+
+                                        @Override
+                                        public void onFailure(
+                                                Call<NotificationDtos.SpringPageDto<VoucherDtos.UserVoucherDto>> call2,
+                                                Throwable t) {
+                                            DemoLoyaltyRepository.getInstance().replaceUsedOrExpiredFromServer(usedList);
+                                            if (onUpdated != null) onUpdated.run();
+                                        }
+                                    });
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<NotificationDtos.SpringPageDto<VoucherDtos.UserVoucherDto>> call,
+                            Throwable t) { }
                 });
     }
 
@@ -109,7 +154,8 @@ public final class RemoteLoyaltySync {
                 leftUnit,
                 shippingGroup,
                 dto.beanCost == null ? 0 : dto.beanCost,
-                usedOrExpired);
+                usedOrExpired,
+                dto.userVoucherId);
     }
 
     private static DealItem mapRedeemable(VoucherDtos.RedeemableVoucherDto dto) {

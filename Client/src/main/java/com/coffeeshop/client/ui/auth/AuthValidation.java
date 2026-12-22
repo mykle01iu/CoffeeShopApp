@@ -6,7 +6,13 @@ import java.util.regex.Pattern;
 
 public final class AuthValidation {
     private static final Pattern VN_PHONE = Pattern.compile("^(?:0|\\+?84)(?:3|5|7|8|9)[0-9]{8}$");
-    private static final Pattern EMAIL = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Pattern EMAIL = Pattern.compile(
+            "^[A-Za-z0-9_%+-]+(?:\\.[A-Za-z0-9_%+-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\\.[A-Za-z]{2,}$");
+    private static final java.util.Set<String> TYPO_DOMAINS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "gail.com", "gamil.com", "gmial.com", "gnail.com", "gmal.com", "gmaill.com", "gimail.com",
+            "yaho.com", "yahoo.con", "outlok.com", "outlook.con", "hotmal.com", "hotmail.con",
+            "icloud.con"
+    ));
 
     public enum Error { NAME_REQUIRED, NAME_TOO_SHORT, NAME_TOO_LONG, EMAIL_REQUIRED, EMAIL_INVALID, PASSWORD_REQUIRED, PASSWORD_RULE, PASSWORD_MISMATCH, PHONE_INVALID, NOTE_TOO_LONG }
 
@@ -14,11 +20,19 @@ public final class AuthValidation {
 
     public static boolean isValidIdentifier(String value) {
         String input = value == null ? "" : value.trim();
-        return EMAIL.matcher(input).matches() || VN_PHONE.matcher(input).matches();
+        return isValidEmail(input) || VN_PHONE.matcher(input).matches();
     }
 
     public static boolean isValidEmail(String value) {
-        return value != null && value.trim().length() <= 100 && EMAIL.matcher(value.trim()).matches();
+        if (value == null) return false;
+        String email = value.trim();
+        if (email.length() > 100 || !EMAIL.matcher(email).matches()) return false;
+        int at = email.indexOf('@');
+        String domain = email.substring(at + 1).toLowerCase(Locale.ROOT);
+        if ((domain.startsWith("gmail.") && !"gmail.com".equals(domain)) || TYPO_DOMAINS.contains(domain)) {
+            return false;
+        }
+        return true;
     }
 
     public static Error validateName(String value) {
@@ -32,7 +46,7 @@ public final class AuthValidation {
     public static Error validateEmail(String value) {
         String email = value == null ? "" : value.trim();
         if (email.isEmpty()) return Error.EMAIL_REQUIRED;
-        return email.length() > 100 || !EMAIL.matcher(email).matches() ? Error.EMAIL_INVALID : null;
+        return isValidEmail(email) ? null : Error.EMAIL_INVALID;
     }
 
     public static Error validatePasswordLogin(String value) { return value == null || value.isEmpty() ? Error.PASSWORD_REQUIRED : null; }

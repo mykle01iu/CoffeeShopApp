@@ -76,7 +76,7 @@ public class RegisterActivity extends AppCompatActivity {
 
         SystemInsets.applyTopMargin(findViewById(R.id.registerBackButton));
         SystemInsets.applyTopMargin(findViewById(R.id.lanternOverlay));
-        SystemInsets.applyBottomImeMargin(findViewById(R.id.registerScrollView));
+        SystemInsets.applyScrollImePadding(findViewById(R.id.registerScrollView));
 
         FontUtils.applyInter(findViewById(android.R.id.content));
         ((TextView) findViewById(R.id.registerTitle)).setTypeface(FontUtils.beVietnamPro(this, 700));
@@ -326,6 +326,13 @@ public class RegisterActivity extends AppCompatActivity {
                         com.coffeeshop.client.ui.common.AvatarProvider.saveSalutation(
                                 RegisterActivity.this, phone, selectedSalutation);
                     }
+                    com.coffeeshop.client.data.ProfileRepository.updateProfile(
+                            getApplicationContext(),
+                            name,
+                            phone.isEmpty() ? null : phone,
+                            birthDate,
+                            com.coffeeshop.client.ui.common.AvatarProvider.toBackendGender(selectedSalutation),
+                            null);
                     getSharedPreferences(PREFS_PROFILE_LOCAL, MODE_PRIVATE).edit()
                             .putString("salutation", selectedSalutation)
                             .putString("birth_date", birthDate)
@@ -356,6 +363,10 @@ public class RegisterActivity extends AppCompatActivity {
                             }
                             startActivity(intent);
                         });
+                    } else if ("Số điện thoại đã tồn tại".equals(errorMessage)
+                            || "Số điện thoại Việt Nam không hợp lệ".equals(errorMessage)) {
+                        showError(phoneError, phoneInput, errorMessage);
+                        phoneInput.requestFocus();
                     } else if (getString(R.string.offline_message).equals(errorMessage)
                             || (errorMessage != null && errorMessage.toLowerCase(Locale.ROOT).contains("kết nối"))) {
                         Snack.show(findViewById(android.R.id.content), "Không kết nối được, thử lại", Snackbar.LENGTH_LONG).show();

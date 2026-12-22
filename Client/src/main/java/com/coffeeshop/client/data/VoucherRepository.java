@@ -1,4 +1,4 @@
-// Dữ liệu mẫu tĩnh – giữ trong code, sẽ chuyển sang backend sau.
+// Quản lý voucher của khách hàng – đồng bộ từ Backend/Admin qua DemoLoyaltyRepository.
 package com.coffeeshop.client.data;
 
 import android.content.Context;
@@ -24,39 +24,31 @@ public final class VoucherRepository {
 
     private VoucherRepository() { }
 
-    private static final List<Voucher> MOCK_VOUCHERS = new ArrayList<>();
-
-    static {
-        MOCK_VOUCHERS.add(new Voucher("GIAM20", "Giáng Sinh ấm – giảm 20%", "Tối đa 30.000đ · Cold Brew & Syphon", "HSD 25/12/2026", R.drawable.ic_favorite_border, VoucherStatus.ACTIVE, VoucherType.PERCENT, 20, 0, 30000, false, null));
-        MOCK_VOUCHERS.add(new Voucher("FREESHIP", "Miễn phí giao hàng", "Đơn từ 99.000đ · Giao tận nơi", "HSD 31/12/2026", R.drawable.ic_nav_cup, VoucherStatus.ACTIVE, VoucherType.FREESHIP, 0, 99000, null, false, null));
-        MOCK_VOUCHERS.add(new Voucher("VOUCHER20K", "Giảm 20.000đ", "Đổi từ 50 điểm tích lũy", "Đã dùng 03/11/2026", R.drawable.ic_orders, VoucherStatus.USED, VoucherType.FIXED, 20000, 0, null, false, "03/11/2026"));
-        MOCK_VOUCHERS.add(new Voucher("WELCOME7", "Giảm 7.000đ", "Quà chào mừng thành viên", "Hết hạn 31/10/2026", R.drawable.ic_splash_cup, VoucherStatus.EXPIRED, VoucherType.FIXED, 7000, 0, null, false, null));
-    }
-
     public static List<Voucher> getAllVouchers() {
-        return Collections.unmodifiableList(MOCK_VOUCHERS);
+        List<Voucher> all = new ArrayList<>();
+        all.addAll(getVouchersByStatus(VoucherStatus.ACTIVE));
+        all.addAll(getVouchersByStatus(VoucherStatus.USED));
+        return Collections.unmodifiableList(all);
     }
 
     public static List<Voucher> getVouchersByStatus(VoucherStatus status) {
         List<Voucher> result = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
         if (status == VoucherStatus.ACTIVE) {
-            java.util.Set<String> seen = new java.util.HashSet<>();
             for (DealItem d : DemoLoyaltyRepository.getInstance().getAvailableVouchers()) {
                 Voucher mapped = fromDealItem(d, VoucherStatus.ACTIVE);
                 if (mapped != null && seen.add(mapped.code.toUpperCase(Locale.ROOT))) {
                     result.add(mapped);
                 }
             }
-            for (Voucher v : MOCK_VOUCHERS) {
-                if (v.status == VoucherStatus.ACTIVE && seen.add(v.code.toUpperCase(Locale.ROOT))) {
-                    result.add(v);
-                }
-            }
             return Collections.unmodifiableList(result);
         }
-        for (Voucher v : MOCK_VOUCHERS) {
-            if (v.status == status) {
-                result.add(v);
+        if (status == VoucherStatus.USED) {
+            for (DealItem d : DemoLoyaltyRepository.getInstance().getUsedOrExpiredVouchers()) {
+                Voucher mapped = fromDealItem(d, VoucherStatus.USED);
+                if (mapped != null && seen.add(mapped.code.toUpperCase(Locale.ROOT))) {
+                    result.add(mapped);
+                }
             }
         }
         return Collections.unmodifiableList(result);
@@ -78,9 +70,20 @@ public final class VoucherRepository {
                 return fromDealItem(d, VoucherStatus.ACTIVE);
             }
         }
-        for (Voucher v : MOCK_VOUCHERS) {
-            if (v.code.equalsIgnoreCase(clean)) {
-                return v;
+        for (DealItem d : DemoLoyaltyRepository.getInstance().getUsedOrExpiredVouchers()) {
+            if (d.code != null && d.code.equalsIgnoreCase(clean)) {
+                return fromDealItem(d, VoucherStatus.USED);
+            }
+        }
+        return null;
+    }
+
+    public static Long getUserVoucherId(String code) {
+        if (code == null || code.trim().isEmpty()) return null;
+        String clean = code.trim();
+        for (DealItem d : DemoLoyaltyRepository.getInstance().getAvailableVouchers()) {
+            if (d.code != null && d.code.equalsIgnoreCase(clean) && d.userVoucherId != null && d.userVoucherId > 0) {
+                return d.userVoucherId;
             }
         }
         return null;
@@ -174,29 +177,11 @@ public final class VoucherRepository {
     public static void markUsed(Context context, String code, String date) {
         if (code == null) return;
         DemoLoyaltyRepository.getInstance().markUsed(code, date);
-        for (int i = 0; i < MOCK_VOUCHERS.size(); i++) {
-            Voucher v = MOCK_VOUCHERS.get(i);
-            if (v.code.equalsIgnoreCase(code.trim())) {
-                String note = "Đã dùng " + (date != null ? date : "");
-                Voucher updated = new Voucher(v.code, v.title, v.condition, note, v.iconRes, VoucherStatus.USED, v.type, v.value, v.minOrder, v.maxDiscount, v.firstOrderOnly, date);
-                MOCK_VOUCHERS.set(i, updated);
-                break;
-            }
-        }
         clearSelectedVoucherCode(context);
     }
 
     public static void restore(Context context, String code) {
-        if (code == null) return;
-        for (int i = 0; i < MOCK_VOUCHERS.size(); i++) {
-            Voucher v = MOCK_VOUCHERS.get(i);
-            if (v.code.equalsIgnoreCase(code.trim())) {
-                String note = "HSD 30/11/2026";
-                Voucher updated = new Voucher(v.code, v.title, v.condition, note, v.iconRes, VoucherStatus.ACTIVE, v.type, v.value, v.minOrder, v.maxDiscount, v.firstOrderOnly, null);
-                MOCK_VOUCHERS.set(i, updated);
-                break;
-            }
-        }
+        // Voucher được đồng bộ lại từ Backend/Admin khi tải lại dữ liệu.
     }
 
     public static String getSelectedVoucherCode(Context context) {
