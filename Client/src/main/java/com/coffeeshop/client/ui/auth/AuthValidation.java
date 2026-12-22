@@ -46,9 +46,9 @@ public final class AuthValidation {
 
     public static Error validateConfirmPassword(String password, String confirm) { return password != null && password.equals(confirm) ? null : Error.PASSWORD_MISMATCH; }
     public static Error validatePhone(String value, boolean required) {
-        String phone=value==null?"":value.trim();
+        String phone = value == null ? "" : value.trim().replace(" ", "").replace("-", "");
         if (phone.isEmpty()) return required ? Error.PHONE_INVALID : null;
-        return phone.matches("^0\\d{9}$") ? null : Error.PHONE_INVALID;
+        return VN_PHONE.matcher(phone).matches() ? null : Error.PHONE_INVALID;
     }
     public static Error validateNote(String value, int max) { return value != null && value.length() > max ? Error.NOTE_TOO_LONG : null; }
 
@@ -87,5 +87,12 @@ public final class AuthValidation {
         if (normalized.startsWith("+84")) return "0" + normalized.substring(3);
         if (normalized.startsWith("84") && normalized.length() == 11) return "0" + normalized.substring(2);
         return normalized;
+    }
+
+    /** Chuyển email hoặc SĐT Việt Nam sang định dạng email hợp lệ để gửi lên backend (@Email). */
+    public static String toBackendEmail(String value) {
+        String normalized = normalizeIdentifier(value == null ? "" : value);
+        if (normalized.isEmpty() || normalized.contains("@")) return normalized;
+        return normalized + "@phone.mocmien.vn";
     }
 }

@@ -10,7 +10,7 @@ public final class CartItemPricingTest {
     @Test
     public void lineTotalIsBasePriceTimesQuantity() {
         CartItem item = new CartItem(product(), new SelectedOptions(
-                Size.S, SugarLevel.HUNDRED, IceLevel.NORMAL,
+                Size.M, SugarLevel.HUNDRED, IceLevel.NORMAL,
                 Collections.emptyList(), false, ""), 3);
 
         assertEquals(87000, item.getLineTotal());
@@ -18,13 +18,13 @@ public final class CartItemPricingTest {
 
     @Test
     public void lineTotalIncludesSizeAndToppingSurcharges() {
-        // OptionsConfig uses +6,000 VND for size M and +7,000 VND for pearls.
+        // Size M is default (+0), size L adds +10,000 VND, pearls add +7,000 VND.
         CartItem item = new CartItem(product(), new SelectedOptions(
-                Size.M, SugarLevel.HUNDRED, IceLevel.NORMAL,
+                Size.L, SugarLevel.HUNDRED, IceLevel.NORMAL,
                 Collections.singletonList(new Topping("pearls", "Trân châu", 7000)),
                 false, ""), 2);
 
-        assertEquals(84000, item.getLineTotal());
+        assertEquals(92000, item.getLineTotal());
     }
 
     private static Product product() {

@@ -39,6 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MenuActivity extends Activity {
+    public static final String EXTRA_CATEGORY = "extra_category";
     private boolean offlineNoticeShown;
     private List<DrinkProduct> products = MenuCatalog.getProducts();
     private final Map<String, Boolean> favorites = new LinkedHashMap<>();
@@ -83,6 +84,10 @@ public class MenuActivity extends Activity {
         emptyState = findViewById(R.id.menuEmptyState);
         catalogState = new StateView(findViewById(R.id.menuCatalogState));
         loadState();
+        String initialCategory = getIntent().getStringExtra(EXTRA_CATEGORY);
+        if (initialCategory != null && !initialCategory.trim().isEmpty()) {
+            category = initialCategory.trim().toLowerCase(Locale.ROOT);
+        }
         createCategories();
         setupSearch();
         if (CatalogStore.isLoaded()) { products = MenuCatalog.getProducts(); renderProducts(""); catalogState.showContent(); }
@@ -165,7 +170,7 @@ public class MenuActivity extends Activity {
             container.addView(chip, params);
             String key = keys.get(i);
             chip.setOnClickListener(view -> selectCategory(key, chip));
-            if (i == 0) selectedChip = chip;
+            if (key.equals(category) || (selectedChip == null && i == 0)) selectedChip = chip;
         }
         updateChipStyles();
     }

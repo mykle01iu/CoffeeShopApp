@@ -63,7 +63,7 @@ public class EditProfileActivity extends Activity {
         nameInput = findViewById(R.id.editNameInput);
         phoneInput = findViewById(R.id.editPhoneInput);
         nameInput.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)});
-        phoneInput.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(10)});
+        phoneInput.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(15)});
         emailInput = findViewById(R.id.editEmailInput);
         emailInput.setEnabled(false);
         emailInput.setFocusable(false);
@@ -109,7 +109,7 @@ public class EditProfileActivity extends Activity {
 
         String currentName = loggedIn ? SessionManager.getName(this) : user.name;
         if (currentName.isEmpty()) currentName = user.name;
-        String currentPhone = user.phone;
+        String currentPhone = loggedIn ? SessionManager.getPhone(this) : user.phone;
         if (currentPhone.isEmpty()) currentPhone = user.phone;
 
         nameInput.setText(currentName);
@@ -133,6 +133,26 @@ public class EditProfileActivity extends Activity {
         }
 
         validateForm();
+
+        if (loggedIn && NetworkUtils.isOnline(this)) {
+            ProfileRepository.fetchMe(this, new ProfileRepository.Callback() {
+                @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
+                    if (!UiGuard.isAlive(EditProfileActivity.this) || profile == null) return;
+                    if (profile.name != null && !profile.name.trim().isEmpty()) {
+                        nameInput.setText(profile.name.trim());
+                    }
+                    if (profile.phone != null) {
+                        phoneInput.setText(profile.phone.trim());
+                    }
+                    validateForm();
+                }
+                @Override public void onError(String message, boolean authExpired) {
+                    if (authExpired && UiGuard.isAlive(EditProfileActivity.this)) {
+                        AuthExpiredHelper.handle(EditProfileActivity.this, message, 804);
+                    }
+                }
+            });
+        }
     }
 
     private void pickAvatarImage() {
@@ -214,7 +234,11 @@ public class EditProfileActivity extends Activity {
         if (AuthValidation.validatePhone(phone, false) != null) { phoneError.setText(AuthValidation.messageRes(AuthValidation.Error.PHONE_INVALID)); phoneError.setVisibility(View.VISIBLE); return; }
         phoneError.setVisibility(View.GONE);
         UserProfile updated = new UserProfile(name, phone, email, birthday, gender, currentAvatarUri, oldUser.points, oldUser.tier);
-        if (name.equals(SessionManager.getName(this))) {
+        com.coffeeshop.client.ui.common.AvatarProvider.saveSalutation(this, email, gender);
+        if (currentAvatarUri != null && !currentAvatarUri.isEmpty()) {
+            com.coffeeshop.client.ui.common.AvatarProvider.saveAvatarUrl(this, null, email, currentAvatarUri);
+        }
+        if (name.equals(SessionManager.getName(this)) && phone.equals(SessionManager.getPhone(this))) {
             UserRepository.saveProfile(this, updated);
             LocalAuthRepository.updateUserProfile(this, name, phone, null);
             Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish(); return;
@@ -225,7 +249,7 @@ public class EditProfileActivity extends Activity {
         }
         saveButton.setEnabled(false); saveButton.setText(R.string.profile_saving);
         savingProfile = true;
-        ProfileRepository.updateName(this, name, new ProfileRepository.Callback() {
+        ProfileRepository.updateProfile(this, name, phone, new ProfileRepository.Callback() {
             @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
                 if (!UiGuard.isAlive(EditProfileActivity.this)) return;
                 savingProfile = false;

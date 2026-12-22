@@ -32,39 +32,44 @@ public final class MenuCatalog {
 
     private static List<DrinkProduct> getFallbackProducts() {
         return Collections.unmodifiableList(Arrays.asList(
-                // 1. Nâu đá
-                new DrinkProduct("nau_da", "Nâu đá", "Cà phê phin sữa đá đậm đà, thơm ngon mỗi ngày.", "coffee", 29000, 4.9f, R.drawable.nauda),
-                // 2. Bạc xỉu
-                new DrinkProduct("bac_xiu", "Bạc xỉu", "Sữa thơm hòa cùng cà phê dịu nhẹ.", "coffee", 35000, 4.8f, R.drawable.bacxiu),
-                // 3. Cà phê phin
-                new DrinkProduct("cafe_phin", "Cà phê phin", "Đậm đà, chuẩn vị truyền thống.", "coffee", 25000, 4.9f, R.drawable.caphephin),
+                // Cà phê phin / Ủ lạnh
+                new DrinkProduct("thang", "Thắng", "Cà phê ủ lạnh, trái cây nhiệt đới.", "phin_cold", 65000, 4.9f, R.drawable.mm_thang),
+                new DrinkProduct("truffle", "Truffle", "Kem nấm truffle, Arabica, Robusta.", "phin_cold", 50000, 4.9f, R.drawable.mm_truffle),
+                new DrinkProduct("nau_truffle", "Nâu Truffle", "Nấm truffle, cà phê, sữa đặc.", "phin_cold", 45000, 4.8f, R.drawable.mm_nau_truffle),
+                new DrinkProduct("nau", "Nâu", "Arabica Cầu Đất, Robusta Gia Lai, sữa đặc.", "phin_cold", 39000, 4.9f, R.drawable.mm_nau),
+                new DrinkProduct("den", "Đen", "Arabica Cầu Đất, Robusta Gia Lai.", "phin_cold", 39000, 4.8f, R.drawable.mm_den),
 
-                // 4. Trà xoài chanh leo
-                new DrinkProduct("tra_xoai_chanh_day", "Trà xoài chanh leo", "Xoài thơm kết hợp chanh leo chua ngọt.", "tea", 39000, 4.9f, R.drawable.traxoaichanhday1),
-                // 5. Trà sen vàng
-                new DrinkProduct("tra_sen_vang", "Trà sen vàng", "Trà sen thơm dịu, hạt sen bùi.", "tea", 45000, 4.9f, R.drawable.trasenvang),
-                // 6. Trà cóc xí muội
-                new DrinkProduct("tra_coc_xi_muoi", "Trà cóc xí muội", "Vị chua ngọt đậm đà độc đáo.", "tea", 35000, 4.8f, R.drawable.tracocximuoi),
-                // 7. Trà đào cam sả
-                new DrinkProduct("tra_dao_cam_xa", "Trà đào cam sả", "Trà thanh mát với đào thơm và hương sả.", "tea", 39000, 4.9f, R.drawable.tradaocamxa),
-                // 8. Trà dưa lưới
-                new DrinkProduct("tra_dua_luoi", "Trà dưa lưới", "Hương dưa lưới thơm ngọt thanh.", "tea", 35000, 4.7f, R.drawable.tradualuoi),
-                // 9. Trà thạch đào
-                new DrinkProduct("tra_thach_dao", "Trà thạch đào", "Trà đào thơm với thạch giòn sần sật.", "tea", 39000, 4.8f, R.drawable.trathachdao),
-                // 10. Trà vải
-                new DrinkProduct("tra_vai", "Trà vải", "Trà vải thanh ngọt, mọng nước.", "tea", 39000, 4.8f, R.drawable.travai),
+                // Cà phê máy
+                new DrinkProduct("cappu_latte", "Cappu / Latte", "Cappuccino / Latte thơm béo mịn màng.", "espresso", 55000, 4.9f, R.drawable.mm_cappu_latte),
+                new DrinkProduct("ame_espresso", "Ame / Espresso", "Americano / Espresso đậm vị nguyên bản.", "espresso", 45000, 4.8f, R.drawable.mm_ame_espresso),
+                new DrinkProduct("lan", "Lan", "Vani tự nhiên, cà phê, sữa.", "espresso", 60000, 4.9f, R.drawable.mm_lan),
+                new DrinkProduct("da_lat", "Đà Lạt", "Cà phê, kem tươi.", "espresso", 45000, 4.8f, R.drawable.mm_da_lat),
 
-                // 11. Cacao đá xay
-                new DrinkProduct("cacao_da_xay", "Cacao đá xay", "Cacao đậm vị phủ kem mịn.", "smoothie", 43000, 4.8f, R.drawable.cacaodaxay),
-                // 12. Matcha latte
-                new DrinkProduct("matcha_latte", "Matcha latte", "Matcha thơm dịu cùng sữa tươi.", "latte", 45000, 4.8f, R.drawable.matchalatte),
+                // Syphon
+                new DrinkProduct("o_long_sua", "Ô long sữa", "Sữa, trà ô long.", "syphon", 55000, 4.9f, R.drawable.mm_o_long_sua),
+                new DrinkProduct("o_long_nhai_sua", "Ô long nhài sữa", "Hoa nhài, sữa, trà ô long.", "syphon", 55000, 4.9f, R.drawable.mm_o_long_nhai_sua),
+                new DrinkProduct("phong_lan", "Phong Lan", "Vani tự nhiên, sữa, trà ô long.", "syphon", 55000, 4.8f, R.drawable.mm_phong_lan),
+                new DrinkProduct("phan_xi_pang", "Phan Xi Păng", "Cốt dừa đá xay, trà ô long.", "syphon", 55000, 4.8f, R.drawable.mm_phan_xi_pang),
+                new DrinkProduct("phu_van", "Phù Vân", "Kem tươi, trà ô long.", "syphon", 45000, 4.7f, R.drawable.mm_phu_van),
 
-                // 13. Cheese Cake
-                new DrinkProduct("cheese_cake", "Cheese Cake", "Bánh phô mai béo ngậy, mềm mịn.", "snack", 45000, 4.9f, R.drawable.cheesecake),
-                // 14. Croissant
-                new DrinkProduct("croissant", "Croissant", "Bánh ngàn lớp nướng thơm bơ.", "snack", 32000, 4.9f, R.drawable.croissant),
-                // 15. Tiramisu
-                new DrinkProduct("tiramisu", "Tiramisu", "Bánh mềm vị cacao và cà phê.", "snack", 42000, 4.9f, R.drawable.timarisu)
+                // Moka Pot
+                new DrinkProduct("tam", "Tấm", "Gạo rang, sữa, trà ô long.", "moka_pot", 55000, 4.9f, R.drawable.mm_tam),
+                new DrinkProduct("khoi_blao", "Khói B'Lao", "Khói, hoa ngọc lan, sữa trà ô long.", "moka_pot", 55000, 4.8f, R.drawable.mm_khoi_blao),
+
+                // French Press
+                new DrinkProduct("tra_vo_ca_phe", "Trà vỏ cà phê", "Chanh vàng, vỏ cà phê.", "french_press", 55000, 4.8f, R.drawable.mm_tra_vo_ca_phe),
+                new DrinkProduct("o_long_dao_do", "Ô long đào đỏ", "Đào đỏ, trà ô long.", "french_press", 55000, 4.9f, R.drawable.mm_o_long_dao_do),
+                new DrinkProduct("gam", "Gấm", "Hoa nhài, quả vải, trà ô long.", "french_press", 55000, 4.9f, R.drawable.mm_gam),
+
+                // Ô long Matcha
+                new DrinkProduct("san_may", "Săn Mây", "Ô long matcha, sữa dừa, kem matcha.", "matcha", 85000, 4.9f, R.drawable.mm_san_may),
+                new DrinkProduct("matcha_coco_latte", "Matcha Coco Latte", "Sữa tươi, kem matcha latte.", "matcha", 60000, 4.8f, R.drawable.mm_matcha_coco_latte),
+
+                // Cold Brew
+                new DrinkProduct("si_mo", "Si Mơ", "Mơ má đào, thạch trà vỏ, trà ô long ủ lạnh.", "cold_brew", 65000, 4.9f, R.drawable.mm_si_mo),
+                new DrinkProduct("lang_biang", "Lang Biang", "Mứt hoa nhài, trà ô long ủ lạnh.", "cold_brew", 55000, 4.8f, R.drawable.mm_lang_biang),
+                new DrinkProduct("o_long_nhiet_doi", "Ô long nhiệt đới", "Trái cây nhiệt đới, trà ô long ủ lạnh.", "cold_brew", 55000, 4.9f, R.drawable.mm_o_long_nhiet_doi),
+                new DrinkProduct("bong", "Bông", "Kem phô mai, vani, hoa nhài, ô long ủ lạnh.", "cold_brew", 65000, 4.8f, R.drawable.mm_bong)
         ));
     }
 }

@@ -1,85 +1,124 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/addressRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/coffee_cream"
-    android:fillViewport="true">
+    android:background="@drawable/bg_knit_snow"
+    android:orientation="vertical">
+
+    <!-- Thanh trên -->
     <LinearLayout
+        android:id="@+id/addressTopBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingTop="24dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="32dp">
-        <ImageButton
-            android:id="@+id/addressBackButton"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_filter_button"
-            android:contentDescription="@string/back_button_description"
-            android:padding="12dp"
-            android:src="@drawable/ic_arrow_back"
-            android:tint="@color/coffee_brown" />
-        <TextView
-            android:id="@+id/addressTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="@string/address_title"
-            android:textColor="@color/coffee_brown_dark"
-            android:textSize="30sp" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/address_subtitle"
-            android:textColor="@color/coffee_muted"
-            android:textSize="14sp" />
-        <Spinner
-            android:id="@+id/addressTypeSpinner"
+        android:background="@color/mm_brown_card"
+        android:orientation="vertical">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_input"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp" />
-        <TextView
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="16dp">
+
+            <ImageButton
+                android:id="@+id/addressBackBtn"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/common_back"
+                android:padding="10dp"
+                app:srcCompat="@drawable/ic_back"
+                app:tint="@color/mm_brown_text" />
+
+            <TextView
+                android:id="@+id/addressScreenTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="@string/more_util_addresses"
+                android:textColor="@color/mm_brown_text"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/address_label"
-            android:textColor="@color/coffee_brown_dark"
-            android:textSize="14sp" />
-        <EditText
-            android:id="@+id/addressInput"
-            android:layout_width="match_parent"
-            android:layout_height="112dp"
-            android:background="@drawable/bg_input"
-            android:gravity="top|start"
-            android:hint="@string/address_hint"
-            android:inputType="textPostalAddress|textMultiLine|textCapSentences"
-            android:padding="16dp"
-            android:textColor="@color/coffee_text"
-            android:textColorHint="@color/coffee_muted"
-            android:textSize="14sp" />
-        <TextView
-            android:id="@+id/addressError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/coffee_error"
-            android:textSize="12sp"
-            android:visibility="gone" />
-        <Button
-            android:id="@+id/addressSaveButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_primary_button"
-            android:text="@string/address_save"
-            android:textAllCaps="false"
-            android:textColor="@color/coffee_surface"
-            android:textSize="16sp" />
+            android:layout_height="1dp"
+            android:background="@color/mm_brown_border" />
     </LinearLayout>
-</ScrollView>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/addressScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- Nút + Thêm địa chỉ mới (nét đứt) -->
+            <TextView
+                android:id="@+id/addressAddBtn"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_addr_dashed_btn"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="@string/address_book_add_btn"
+                android:textColor="@color/mm_brown_accent"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/addressListContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+
+            <LinearLayout
+                android:id="@+id/addressEmptyBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingTop="48dp"
+                android:paddingBottom="48dp"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_redeem_circle_soft">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        app:srcCompat="@drawable/ic_addr_pin" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/address_empty_title"
+                    android:textColor="@color/mm_brown_sub"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

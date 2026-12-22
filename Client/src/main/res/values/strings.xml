@@ -6,6 +6,11 @@
     <string name="app_name">Mộc Miên Coffee</string>
     <string name="onboarding_no_account">Chưa có tài khoản?</string>
     <string name="onboarding_register">Đăng ký</string>
+    <string name="onboarding_bg_desc">Các bạn nhỏ thưởng thức đồ uống nóng Mộc Miên ngày tuyết rơi</string>
+    <string name="onboarding_t4_eyebrow">MỘC MIÊN · 2026</string>
+    <string name="onboarding_t4_merry">Merry Christmas</string>
+    <string name="onboarding_t4_title">Đặt món nhanh chóng.</string>
+    <string name="onboarding_t4_desc">Ly ấm cho mùa Giáng sinh, chỉ cách bạn vài chạm.</string>
     <string name="splash_tagline">Chậm một nhịp. Đậm một vị.</string>
     <string name="splash_brand_name">Mộc Miên</string>
     <string name="splash_eyebrow">ĐẬM VỊ TỰ NHIÊN</string>
@@ -212,7 +217,7 @@
 
     <string name="order_success_title">Đặt hàng thành công!</string>
     <string name="order_success_desc">Cảm ơn bạn đã đặt món tại Mộc Miên Coffee.\nĐơn hàng của bạn đang được quán chuẩn bị.</string>
-    <string name="order_success_code_label">Mã đơn hàng</string>
+    <string name="order_success_code_label">Mã đơn</string>
     <string name="order_success_total_label">Tổng tiền thanh toán</string>
     <string name="order_success_view_order">Xem đơn hàng</string>
     <string name="order_success_back_home">Về trang chủ</string>
@@ -431,4 +436,327 @@
     <string name="validation_password_rule">Mật khẩu từ 8 ký tự, gồm cả chữ và số</string>
     <string name="validation_password_mismatch">Mật khẩu xác nhận không trùng khớp</string>
     <string name="validation_phone_invalid">Số điện thoại phải gồm 10 số và bắt đầu bằng 0</string>
+
+    <!-- Lời chào theo giờ Việt Nam -->
+    <string name="greeting_morning">Chào buổi sáng ☀️</string>
+    <string name="greeting_noon">Chào buổi trưa 🌤️</string>
+    <string name="greeting_afternoon">Chào buổi chiều 🍃</string>
+    <string name="greeting_evening">Chào buổi tối 🌙</string>
+    <string name="greeting_night">Khuya rồi, nghỉ ngơi nhé 🌙</string>
+
+    <!-- Trang chủ mới -->
+    <string name="home_guest_name">Bạn</string>
+    <string name="home_season_tag">GIÁNG SINH · MỘC MIÊN</string>
+    <string name="home_voucher_count_default">2</string>
+    <string name="home_delivery_title">Giao hàng tận nơi</string>
+    <string name="home_delivery_placeholder">Chọn địa chỉ giao hàng</string>
+    <string name="home_cat_phin">Cà phê\nphin</string>
+    <string name="home_cat_espresso">Cà phê\nmáy</string>
+    <string name="home_cat_syphon">Syphon</string>
+    <string name="home_cat_moka">Moka pot</string>
+    <string name="home_cat_french">French\npress</string>
+    <string name="home_cat_matcha">Ô long\nMatcha</string>
+    <string name="home_cat_cold_brew">Cold\nBrew</string>
+    <string name="home_section_bestseller">Món bán chạy 🔥</string>
+    <string name="home_section_for_you">Dành cho bạn</string>
+    <string name="home_section_must_try">Món ngon phải thử ✨</string>
+    <string name="home_section_events">Sự kiện</string>
+    <string name="home_section_news">Tuyển dụng</string>
+    <string name="home_see_more">Xem thêm →</string>
+    <string name="home_badge_bestseller">BÁN CHẠY</string>
+    <string name="home_price_from">từ %1$s</string>
+    <string name="home_menu_load_error">Không tải được menu</string>
+    <string name="home_coming_soon">Sắp ra mắt</string>
+    <string name="home_nav_home">Trang chủ</string>
+    <string name="home_nav_order">Đặt hàng</string>
+    <string name="home_nav_voucher">Ưu đãi</string>
+    <string name="home_nav_more">Khác</string>
+
+    <!-- Màn Đặt hàng S4 & Giỏ hàng -->
+    <string name="order_title">Đặt hàng</string>
+    <string name="order_delivery_pill">🛵 Giao hàng</string>
+    <string name="order_search_hint">Tìm theo tên món, thành phần…</string>
+    <string name="order_topping_subtitle">Gọi thêm cho ly của bạn</string>
+    <string name="order_topping_hint">Topping cũng chọn được ngay trong màn chi tiết món</string>
+    <string name="mm_topping_cascara">Thạch trà vỏ</string>
+    <string name="mm_topping_oolong">Trân châu ô long</string>
+    <string name="mm_topping_rice">Trân châu gạo rang</string>
+    <string name="mm_topping_vanilla">Trân châu phong lan</string>
+    <string name="order_cta_button">ĐẶT HÀNG</string>
+    <string name="order_added_toast">Đã thêm vào giỏ</string>
+    <string name="order_topping_pick_drink">Chọn một ly nước để thêm topping nhé</string>
+    <string name="cart_sheet_title">Giỏ hàng</string>
+    <string name="cart_sheet_subtotal">Tạm tính (%1$d món)</string>
+    <string name="cart_sheet_add_more">+ Thêm món khác</string>
+    <string name="cart_remove_confirm_title">Xoá món này khỏi giỏ?</string>
+    <string name="cart_remove_cancel">Huỷ</string>
+    <string name="cart_remove_confirm">Xoá</string>
+
+    <!-- Ưu đãi & Thành viên (Hạt Mộc) -->
+    <string name="deals_title">Ưu đãi của bạn</string>
+    <string name="deals_tab_available">Khả dụng</string>
+    <string name="deals_tab_used">Đã dùng / hết hạn</string>
+    <string name="deals_seg_vouchers">Ưu đãi</string>
+    <string name="deals_seg_beans">Đổi Hạt Mộc</string>
+    <string name="deals_code_hint">Nhập mã ưu đãi…</string>
+    <string name="deals_apply_btn">ÁP DỤNG</string>
+    <string name="deals_code_empty">Vui lòng nhập mã ưu đãi</string>
+    <string name="deals_code_invalid">Mã ưu đãi không hợp lệ</string>
+    <string name="deals_code_added">Đã thêm ưu đãi</string>
+    <string name="deals_group_shipping">Ưu đãi giao hàng</string>
+    <string name="deals_group_drinks">Ưu đãi đồ uống</string>
+    <string name="deals_use_now">Dùng ngay ›</string>
+    <string name="deals_redeem_now">Đổi ngay ›</string>
+    <string name="deals_not_enough_beans">Chưa đủ hạt</string>
+    <string name="deals_beans_available">Hạt Mộc khả dụng</string>
+    <string name="deals_history_btn">Lịch sử</string>
+    <string name="deals_redeem_section_title">Đổi voucher</string>
+    <string name="deals_redeem_section_sub">Dùng khi đặt trên app hoặc tại quầy</string>
+    <string name="deals_redeem_confirm_title">Đổi Hạt Mộc lấy ưu đãi</string>
+    <string name="deals_redeem_confirm_msg">Đổi %1$d Hạt Mộc lấy %2$s?</string>
+    <string name="deals_redeem_confirm_ok">Đổi</string>
+    <string name="deals_redeem_success">Đã đổi %1$s 🎉</string>
+    <string name="deals_empty_used">Chưa có ưu đãi nào đã dùng hoặc hết hạn</string>
+    <string name="deals_empty_available">Hiện chưa có ưu đãi khả dụng</string>
+    <string name="deals_bean_cost_format">%1$d Hạt Mộc</string>
+    <string name="deals_hsd_format">HSD: %1$s</string>
+
+    <string name="tier_hat_mam">Hạt Mầm</string>
+    <string name="tier_choi_non">Chồi Non</string>
+    <string name="tier_la_xanh">Lá Xanh</string>
+    <string name="tier_hoa_gao">Hoa Gạo</string>
+    <string name="more_member_tier_label">HẠNG THÀNH VIÊN</string>
+    <string name="more_redeem_gift_btn">Đổi Hạt Mộc lấy quà</string>
+    <string name="more_redeem_short">Đổi quà</string>
+    <string name="more_m2_progress_format">%1$s / %2$s Hạt Mộc</string>
+    <string name="more_m2_next_format">%1$s →</string>
+    <string name="more_m2_max_points_format">%1$s Hạt Mộc</string>
+    <string name="more_level_up_congrats">Chúc mừng! Bạn đã lên hạng %1$s 🎉</string>
+    <string name="more_tier_benefits_title">Quyền lợi các hạng</string>
+    <string name="more_tier_illustration_desc">Minh hoạ hạng thành viên</string>
+    <string name="more_member_code_btn">Mã thành viên ▦</string>
+    <string name="more_beans_no_expiry">Hạt Mộc tích luỹ không có hạn sử dụng</string>
+    <string name="more_journey_title">Hành trình nở hoa</string>
+    <string name="more_tier_benefits">Quyền lợi các hạng ›</string>
+    <string name="more_points_to_next">Tích thêm %1$d Hạt Mộc để lên hạng %2$s 🌱</string>
+    <string name="more_bloomed_max">Bạn đã nở hoa 🌸</string>
+    <string name="more_gift_level_up">🎁 Quà lên hạng %1$s</string>
+    <string name="more_gift_birthday">🎂 Quà sinh nhật</string>
+    <string name="more_section_utilities">Tiện ích</string>
+    <string name="more_section_account">Tài khoản</string>
+    <string name="more_section_other">Khác</string>
+    <string name="more_util_orders">Lịch sử đặt hàng</string>
+    <string name="more_util_beans">Lịch sử Hạt Mộc</string>
+    <string name="more_util_stores">Cửa hàng</string>
+    <string name="more_util_reviews">Đánh giá đơn</string>
+    <string name="more_util_addresses">Địa chỉ đã lưu</string>
+    <string name="more_util_inbox">Hộp thư</string>
+    <string name="more_acc_profile">Thông tin cá nhân</string>
+    <string name="more_acc_password">Đổi mật khẩu</string>
+    <string name="more_other_about">Về Mộc Miên</string>
+    <string name="more_other_support">Trợ giúp &amp; Liên hệ</string>
+    <string name="more_other_legal">Điều khoản &amp; Chính sách</string>
+    <string name="more_other_language">Ngôn ngữ</string>
+    <string name="more_language_vi">Tiếng Việt</string>
+    <string name="more_language_en">English</string>
+    <string name="more_language_picker_title">Chọn ngôn ngữ</string>
+    <string name="more_language_changed">Đã đổi ngôn ngữ sang %1$s</string>
+    <string name="more_logout">ĐĂNG XUẤT</string>
+    <string name="more_follow_us">Theo dõi Mộc Miên tại</string>
+    <string name="more_version_format">Phiên bản %1$s</string>
+    <string name="more_coming_soon">Sắp ra mắt</string>
+
+    <!-- Sheet Thông tin giao hàng -->
+    <string name="address_sheet_title">Thông tin giao hàng</string>
+    <string name="address_sheet_subtitle">Mộc Miên sẽ giao đến địa chỉ này</string>
+    <string name="address_use_current_location">Dùng vị trí hiện tại</string>
+    <string name="address_section_receiver">NGƯỜI NHẬN</string>
+    <string name="address_section_address">ĐỊA CHỈ</string>
+    <string name="address_label_name">Họ tên (*)</string>
+    <string name="address_label_phone">Số điện thoại (*)</string>
+    <string name="address_label_street">Số nhà, tên đường (*)</string>
+    <string name="address_label_ward">Phường / Xã (*)</string>
+    <string name="address_label_district">Quận / Huyện (*)</string>
+    <string name="address_label_city">Tỉnh / Thành phố</string>
+    <string name="address_hint_name">Nhập họ tên</string>
+    <string name="address_hint_phone">09xx xxx xxx</string>
+    <string name="address_hint_street">VD: 1 Đường Demo</string>
+    <string name="address_hint_choose">Chọn</string>
+    <string name="address_delivery_prefix_formatted">Giao đến: %1$s</string>
+    <string name="address_picker_heading">Giao đến</string>
+    <string name="address_picker_add_inline">+ Thêm mới</string>
+    <string name="address_picker_edit_inline">Sửa</string>
+    <string name="address_picker_empty">Bạn chưa lưu địa chỉ nào</string>
+    <string name="address_picker_add_action">Thêm địa chỉ</string>
+    <string name="address_picker_default_tag">\u0020· MẶC ĐỊNH</string>
+    <string name="address_picker_title_format">%1$s · %2$s</string>
+
+    <!-- Màn Các hạng thành viên -->
+    <string name="tier_screen_title">Các hạng thành viên</string>
+    <string name="common_back">Quay lại</string>
+    <string name="tier_status_current">Hạng hiện tại của bạn</string>
+    <string name="tier_status_remaining">Còn %1$s Hạt Mộc nữa</string>
+    <string name="tier_status_achieved">Đã đạt</string>
+    <string name="tier_benefits_heading">Quyền lợi hạng %1$s</string>
+    <string name="tier_compare_heading">So sánh các hạng</string>
+    <string name="tier_compare_col_benefit">Quyền lợi</string>
+    <string name="tier_rules_heading">Cách xét hạng</string>
+    <string name="tier_plant_tree_title">🌳 Trồng một cây xanh</string>
+    <string name="tier_plant_tree_desc">Lên Hoa Gạo, Mộc Miên trồng 1 cây nhân danh bạn và gửi chứng nhận vào app.</string>
+    <string name="tier_footer_terms">Xem thêm Điều khoản &amp; Chính sách</string>
+
+    <!-- Hộp xác nhận đổi Hạt Mộc -->
+    <string name="redeem_dialog_title">Đổi Hạt Mộc lấy ưu đãi?</string>
+    <string name="redeem_voucher_subtitle">Dùng trên app hoặc tại quầy</string>
+    <string name="redeem_label_current">Hạt Mộc hiện có</string>
+    <string name="redeem_label_cost">Sẽ dùng</string>
+    <string name="redeem_cost_format">− %1$s</string>
+    <string name="redeem_label_remaining">Còn lại</string>
+    <string name="redeem_btn_confirm">Đổi ngay</string>
+    <string name="redeem_btn_loading">Đang đổi…</string>
+    <string name="redeem_error_failed">Không thể đổi ưu đãi, vui lòng thử lại</string>
+
+    <!-- MmToast -->
+    <string name="mm_toast_action_view">Xem</string>
+    <string name="mm_toast_redeem_sub_format">−%1$d Hạt Mộc · còn %2$s hạt</string>
+    <string name="mm_toast_added_to_cart">Đã thêm vào giỏ</string>
+    <string name="mm_toast_cart_sub_format">%1$s · %2$d món trong giỏ</string>
+    <string name="address_saved_toast">Đã lưu địa chỉ giao hàng</string>
+    <string name="address_deleted_toast">Đã xoá địa chỉ</string>
+    <string name="points_beans_header_label">HẠT MỘC TÍCH LUỸ MỘC MIÊN</string>
+    <string name="points_beans_total_format">%1$s Hạt Mộc</string>
+    <string name="points_beans_to_next_format">Còn %1$s Hạt Mộc nữa lên hạng %2$s</string>
+    <string name="points_redeem_beans_btn">Đổi Hạt Mộc</string>
+    <string name="common_close">Đóng</string>
+
+    <!-- Đặt hàng thành công -->
+    <string name="order_success_heading">Đặt hàng thành công!</string>
+    <string name="order_success_subtitle">Mộc Miên đang chuẩn bị món cho bạn</string>
+    <string name="order_success_step_1">Đã\nnhận</string>
+    <string name="order_success_step_2">Pha\nchế</string>
+    <string name="order_success_step_3">Đang\ngiao</string>
+    <string name="order_success_step_4">Hoàn\nthành</string>
+    <string name="order_success_more_items">+%1$d món</string>
+    <string name="order_success_total_method">Tổng · %1$s</string>
+    <string name="order_success_beans_hint">+%1$d Hạt Mộc khi đơn hoàn thành</string>
+    <string name="order_success_track_btn">Theo dõi đơn hàng</string>
+    <string name="order_success_home_btn">Về trang chủ</string>
+
+    <!-- Lịch sử đơn hàng -->
+    <string name="orders_title">Lịch sử đơn hàng</string>
+    <string name="orders_filter_all">Tất cả</string>
+    <string name="orders_filter_preparing">Đang xử lý</string>
+    <string name="orders_filter_completed">Hoàn thành</string>
+    <string name="orders_filter_cancelled">Đã huỷ</string>
+    <string name="orders_load_error">Không tải được đơn hàng</string>
+    <string name="order_history_date_format">%1$s · %2$s</string>
+    <string name="order_history_cancel_btn">Huỷ đơn</string>
+    <string name="order_history_detail_btn">Xem chi tiết</string>
+    <string name="order_history_rate_btn">Đánh giá</string>
+    <string name="order_history_reorder_btn">Đặt lại</string>
+    <string name="order_history_cancel_unavailable">Liên hệ quán hoặc chờ xác nhận để huỷ đơn</string>
+    <string name="order_history_rate_thanks">Cảm ơn bạn đã đánh giá đơn %1$s</string>
+    <string name="order_history_empty_title">Bạn chưa có đơn nào</string>
+    <string name="order_history_empty_cta">Đặt món ngay</string>
+    <string name="order_receive_delivery">Giao tận nơi</string>
+    <string name="order_receive_pickup">Tự đến lấy</string>
+    <string name="order_receive_dinein">Tại quán</string>
+
+    <!-- Sổ địa chỉ -->
+    <string name="address_book_add_btn">+ Thêm địa chỉ mới</string>
+    <string name="address_book_edit_link">Sửa</string>
+    <string name="address_book_default_link">Đặt mặc định</string>
+    <string name="address_book_delete_link">Xoá</string>
+    <string name="address_book_delete_title">Xoá địa chỉ này?</string>
+    <string name="address_save_book_sub">Dùng lại cho lần đặt sau</string>
+    <string name="address_make_default_sub">Tự chọn khi đặt hàng</string>
+    <string name="address_cancel_vi">Huỷ</string>
+    <string name="address_confirm_upper">XÁC NHẬN</string>
+    <string name="address_location_denied">Chưa có quyền vị trí, bạn vui lòng nhập địa chỉ thủ công nhé</string>
+    <string name="address_location_unavailable">Chưa lấy được vị trí hiện tại, bạn thử nhập thủ công nhé</string>
+
+    <!-- Đánh giá đơn -->
+    <string name="review_list_title">Đánh giá đơn</string>
+    <string name="review_tab_pending">Chờ đánh giá (%1$d)</string>
+    <string name="review_tab_done">Đã đánh giá</string>
+    <string name="review_btn_action">Đánh giá</string>
+    <string name="review_beans_hint">Đánh giá để nhận +2 Hạt Mộc</string>
+    <string name="review_empty_pending">Bạn chưa có đơn nào cần đánh giá</string>
+    <string name="review_empty_done">Bạn chưa đánh giá đơn nào</string>
+    <string name="review_sheet_title">Đơn %1$s thế nào?</string>
+    <string name="review_sheet_comment_hint">Góp ý thêm cho Mộc Miên (không bắt buộc)…</string>
+    <string name="review_sheet_counter">%1$d/300</string>
+    <string name="review_sheet_submit">Gửi đánh giá</string>
+    <string name="review_sheet_submitting">Đang gửi…</string>
+    <string name="review_submit_success">Cảm ơn bạn đã đánh giá \uD83C\uDF31</string>
+
+    <!-- Hộp xác nhận đăng xuất -->
+    <string name="logout_dialog_title">Hẹn gặp lại bạn nhé!</string>
+    <string name="logout_dialog_message">Bạn chắc chắn muốn đăng xuất?</string>
+    <string name="logout_dialog_confirm">Đăng xuất</string>
+    <string name="logout_dialog_stay">Ở lại</string>
+    <string name="logout_dialog_loading">Đang đăng xuất…</string>
+    <string name="logout_cup_desc">Ly cà phê vẫy tay</string>
+
+    <!-- Thông báo -->
+    <string name="notif_title">Thông báo</string>
+    <string name="notif_mark_all_read">Đọc tất cả</string>
+    <string name="notif_filter_all">Tất cả</string>
+    <string name="notif_filter_order">Đơn hàng</string>
+    <string name="notif_filter_promo">Ưu đãi</string>
+    <string name="notif_filter_tier">Thành viên</string>
+    <string name="notif_group_today">Hôm nay</string>
+    <string name="notif_group_yesterday">Hôm qua</string>
+    <string name="notif_group_earlier">Trước đó</string>
+    <string name="notif_empty">Chưa có thông báo nào</string>
+    <string name="notif_bell_desc">Thông báo</string>
+
+    <!-- Hộp xác nhận xoá món khỏi giỏ -->
+    <string name="remove_item_title">Xoá \"%1$s\" khỏi giỏ?</string>
+    <string name="remove_item_confirm">Xoá</string>
+    <string name="remove_item_keep">Giữ lại</string>
+    <string name="remove_item_done">Đã xoá \"%1$s\"</string>
+
+    <!-- Đăng nhập Miền Tây (MT5C) -->
+    <string name="mt_login_eyebrow">MÙA NƯỚC NỔI</string>
+    <string name="mt_login_title">Trôi về Mộc Miên</string>
+    <string name="mt_login_identifier_hint">Email hoặc số điện thoại</string>
+    <string name="mt_login_password_hint">Mật khẩu</string>
+    <string name="mt_login_forgot">Quên mật khẩu?</string>
+    <string name="mt_login_cta">ĐĂNG NHẬP</string>
+    <string name="mt_login_loading">Đang đăng nhập…</string>
+    <string name="mt_login_bg_desc">Ba bạn nhỏ uống nước Mộc Miên bên sông nước miền Tây</string>
+    <string name="mt_login_error_credentials">Email/SĐT hoặc mật khẩu chưa đúng</string>
+    <string name="mt_login_error_format">Vui lòng nhập email hoặc số điện thoại 10 số hợp lệ</string>
+    <string name="mt_login_error_network">Không kết nối được, thử lại nhé</string>
+    <string name="mt_forgot_coming_soon">Tính năng Quên mật khẩu sắp ra mắt</string>
+
+    <!-- OTP & Đặt mật khẩu mới (Mùa thu Hà Nội) -->
+    <string name="otp_eyebrow">MÙA THU HÀ NỘI · MỘC MIÊN</string>
+    <string name="otp_title">Nhập mã xác thực</string>
+    <string name="otp_sent_prefix">Mã 6 số đã gửi tới </string>
+    <string name="otp_change_link">Đổi</string>
+    <string name="otp_resend_countdown_prefix">Chưa nhận được mã? </string>
+    <string name="otp_resend_countdown_time">Gửi lại sau 0:%02d</string>
+    <string name="otp_resend_now">Gửi lại mã</string>
+    <string name="otp_confirm_btn">XÁC NHẬN</string>
+    <string name="otp_confirm_loading">Đang xác thực…</string>
+    <string name="otp_error_invalid">Mã chưa đúng, thử lại nhé</string>
+    <string name="otp_error_expired">Mã đã hết hạn, bấm Gửi lại mã</string>
+    <string name="otp_register_backend_todo">Chức năng gửi OTP đăng ký đang chờ backend hỗ trợ</string>
+    <string name="forgot_sheet_title">Quên mật khẩu</string>
+    <string name="forgot_sheet_sub">Nhập email hoặc SĐT để nhận mã OTP 6 số.</string>
+    <string name="forgot_sheet_send">Gửi mã OTP</string>
+    <string name="reset_verified_chip">✓ Đã xác thực email</string>
+    <string name="reset_title">Đặt mật khẩu mới</string>
+    <string name="reset_account_sub">Cho tài khoản %1$s</string>
+    <string name="reset_new_pass_hint">Mật khẩu mới</string>
+    <string name="reset_confirm_pass_hint">Nhập lại mật khẩu</string>
+    <string name="reset_rule_length">Ít nhất 8 ký tự</string>
+    <string name="reset_rule_alnum">Có chữ và số</string>
+    <string name="reset_rule_special">Có chữ hoa hoặc ký tự đặc biệt</string>
+    <string name="reset_mismatch_error">Mật khẩu nhập lại chưa khớp</string>
+    <string name="reset_save_btn">LƯU MẬT KHẨU</string>
+    <string name="reset_saving_btn">Đang lưu…</string>
+    <string name="reset_success_toast">Đổi mật khẩu thành công</string>
 </resources>

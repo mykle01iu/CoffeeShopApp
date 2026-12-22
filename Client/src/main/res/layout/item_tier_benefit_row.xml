@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <FrameLayout
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/bg_home_circle_white">
+
+        <ImageView
+            android:id="@+id/tierRowIcon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            app:tint="@color/mm_brown_accent"
+            tools:srcCompat="@drawable/ic_bean_line" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tierRowTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mm_brown_text"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="Ưu đãi tích hạt" />
+
+        <TextView
+            android:id="@+id/tierRowDesc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/mm_brown_sub"
+            android:textSize="12sp"
+            tools:text="Đổi Hạt Mộc thành E-Voucher, 1 Hạt Mộc = 1.000đ" />
+    </LinearLayout>
+</LinearLayout>

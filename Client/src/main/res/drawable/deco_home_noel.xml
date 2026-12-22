@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="178dp"
+    android:viewportWidth="390"
+    android:viewportHeight="178">
+    <!-- Dây kim tuyến Noel lượn sóng trên đỉnh -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M-8,12 Q45,26 98,12 T204,12 T310,12 T398,12"
+        android:strokeColor="#2E6B3E"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+    <!-- Châu đỏ & vàng dọc dây -->
+    <path android:fillColor="#D23A2E" android:pathData="M24,20 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+    <path android:fillColor="#E8B64A" android:pathData="M78,18 a3.8,3.8 0 1,0 7.6,0 a3.8,3.8 0 1,0 -7.6,0" />
+    <path android:fillColor="#D23A2E" android:pathData="M142,20 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+    <path android:fillColor="#E8B64A" android:pathData="M202,16 a3.8,3.8 0 1,0 7.6,0 a3.8,3.8 0 1,0 -7.6,0" />
+    <path android:fillColor="#D23A2E" android:pathData="M262,19 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+    <path android:fillColor="#E8B64A" android:pathData="M318,17 a3.8,3.8 0 1,0 7.6,0 a3.8,3.8 0 1,0 -7.6,0" />
+    <path android:fillColor="#D23A2E" android:pathData="M362,14 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+    <!-- Cây thông bên phải -->
+    <path android:fillColor="#2E6B3E" android:pathData="M294,76 L274,104 L314,104 Z" />
+    <path android:fillColor="#3A7D49" android:pathData="M294,92 L268,126 L320,126 Z" />
+    <path android:fillColor="#2E6B3E" android:pathData="M294,112 L262,150 L326,150 Z" />
+    <path android:fillColor="#6B3F2A" android:pathData="M288,150 L300,150 L300,162 L288,162 Z" />
+    <path android:fillColor="#E8B64A" android:pathData="M294,68 L296,73 L301,73 L297,76 L298,81 L294,78 L290,81 L291,76 L287,73 L292,73 Z" />
+    <path android:fillColor="#D23A2E" android:pathData="M286,112 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0" />
+    <path android:fillColor="#E8B64A" android:pathData="M301,132 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0" />
+    <!-- Hộp quà bên cạnh cây thông -->
+    <path android:fillColor="#D23A2E" android:pathData="M332,130 L360,130 L360,160 L332,160 Z" />
+    <path android:fillColor="#FFE6A8" android:pathData="M343,130 L349,130 L349,160 L343,160 Z" />
+    <path android:fillColor="#FFE6A8" android:pathData="M332,140 L360,140 L360,145 L332,145 Z" />
+    <!-- Chấm tuyết nhẹ -->
+    <path android:fillColor="#99FFFFFF" android:pathData="M180,46 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+    <path android:fillColor="#80FFFFFF" android:pathData="M220,76 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <path android:fillColor="#80FFFFFF" android:pathData="M250,42 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+    <path android:fillColor="#99FFFFFF" android:pathData="M352,64 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <path android:fillColor="#80FFFFFF" android:pathData="M150,118 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+</vector>

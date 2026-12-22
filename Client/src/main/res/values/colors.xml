@@ -125,4 +125,196 @@
     <color name="status_completed_fg">#2E7D32</color>
     <color name="status_cancelled_bg">#F5F5F5</color>
     <color name="status_cancelled_fg">#757575</color>
+
+    <!-- Trang chủ mới (artboard 6) -->
+    <color name="mm_home_bg_1">@color/mm_knit_bg</color>
+    <color name="mm_home_bg_2">@color/mm_knit_bg</color>
+    <color name="mm_home_bg_3">@color/mm_knit_shade</color>
+    <color name="mm_home_header_top">#FFF4F2</color>
+    <color name="mm_home_header_bottom">#F7D9D3</color>
+    <color name="mm_home_header_scrim">#D9FFF4F2</color>
+    <color name="mm_home_greet">@color/mm_knit_text_sub</color>
+    <color name="mm_home_name">#6E4328</color>
+    <color name="mm_home_tag">#2E6B3E</color>
+    <color name="mm_home_price">#7B4224</color>
+    <color name="mm_home_plus_bg">#F2E3D0</color>
+    <color name="mm_home_card">#FFFFFF</color>
+    <color name="mm_home_img_bg_1">#FFF6EC</color>
+    <color name="mm_home_img_bg_2">#F3E2CF</color>
+    <color name="mm_home_cat_text">@color/mm_knit_text</color>
+    <color name="mm_home_nav_inactive">@color/mm_knit_text_sub</color>
+    <color name="mm_home_dot_inactive">#E3CBBE</color>
+    <color name="mm_home_placeholder">#E9D9C8</color>
+    <color name="mm_home_delivery_icon_bg">#F2E3D0</color>
+    <color name="mm_home_title">@color/mm_knit_text</color>
+    <color name="mm_home_muted">@color/mm_knit_text_sub</color>
+    <color name="mm_home_badge_text">#FFE6A8</color>
+    <color name="mm_home_popup_scrim">#99000000</color>
+    <color name="mm_home_popup_dot_inactive">#80FFFFFF</color>
+
+    <!-- Tone nâu be (dùng chung Bottom Nav, Ưu đãi, Khác, Đặt hàng, Trang chủ) -->
+    <color name="mm_brown_grad_start">#B08463</color>
+    <color name="mm_brown_grad_end">#7A5238</color>
+    <color name="mm_brown_accent">#7A5238</color>
+    <color name="mm_brown_soft_1">#F7EBDD</color>
+    <color name="mm_brown_soft_2">#EAD5BE</color>
+    <color name="mm_brown_text">#491F12</color>
+    <color name="mm_brown_text_dark">#4A2E1E</color>
+    <color name="mm_brown_sub">#8A6A4F</color>
+    <color name="mm_brown_hint">#B3A69C</color>
+    <color name="mm_brown_border">#ECE4D2</color>
+    <color name="mm_brown_shadow">#407A5238</color>
+    <color name="mm_brown_card">#FFFFFF</color>
+    <color name="mm_brown_progress_bg">#F4ECE6</color>
+    <color name="mm_brown_nav_inactive">#5C4B40</color>
+    <color name="mm_brown_qr_icon">#FBEFE2</color>
+    <color name="mm_brown_tier_inactive">#C9B9AC</color>
+    <color name="mm_brown_voucher_used">#C9BFB6</color>
+    <color name="mm_input_border">#E6D6C4</color>
+    <color name="mm_input_icon">#B79C82</color>
+    <color name="mm_address_handle">#E2D4C4</color>
+    <color name="mm_address_chip_text">#6B5A4E</color>
+    <color name="mm_radio_off">#CFC3B9</color>
+    <color name="mm_member_1">#F6E7D3</color>
+    <color name="mm_member_2">#E8CDAA</color>
+    <color name="mm_member_3">#D9B48A</color>
+    <color name="mm_member_pill_bg">#CCFFFFFF</color>
+    <color name="mm_member_track">#99FFFFFF</color>
+    <color name="mm_member_btn_bg">#80FFFFFF</color>
+    <color name="mm_member_flower">#A47A5A</color>
+    <color name="mm_tier_hat_mam_start">#F6E7D3</color>
+    <color name="mm_tier_hat_mam_end">#E8CDAA</color>
+    <color name="mm_tier_choi_non_start">#EEF1DE</color>
+    <color name="mm_tier_choi_non_end">#CFDDB2</color>
+    <color name="mm_tier_la_xanh_start">#E3EDDC</color>
+    <color name="mm_tier_la_xanh_end">#B5CFA3</color>
+    <color name="mm_tier_hoa_gao_start">#F8E3DE</color>
+    <color name="mm_tier_hoa_gao_end">#E7B5A8</color>
+    <color name="mm_tier_card_stroke">#667A5238</color>
+    <color name="mm_tier_benefit_bg">#F7F1E8</color>
+    <color name="mm_tier_tree_bg">#EFE1D5</color>
+    <color name="mm_toast_grad_start">#9C6E4B</color>
+    <color name="mm_toast_grad_end">#5E3D28</color>
+    <color name="mm_toast_error_start">#8E3B30</color>
+    <color name="mm_toast_error_end">#5E2A20</color>
+    <color name="mm_toast_icon_bg">#29FFFFFF</color>
+    <color name="mm_toast_icon_border">#4DFFFFFF</color>
+    <color name="mm_toast_icon_tint">#FBEFE2</color>
+    <color name="mm_toast_sub">#EAD5BE</color>
+    <color name="mm_toast_action_bg">#FBEFE2</color>
+    <color name="mm_toast_action_text">#5E3D28</color>
+    <color name="mm_toast_track_bg">#2EFFFFFF</color>
+    <color name="mm_step_inactive">#E4D8CC</color>
+    <color name="mm_st_wait_bg">#FBF1DC</color>
+    <color name="mm_st_wait">#9C7A45</color>
+    <color name="mm_st_doing_bg">#F7EBDD</color>
+    <color name="mm_st_doing">#7A5238</color>
+    <color name="mm_st_done_bg">#E7EEDD</color>
+    <color name="mm_st_done">#56724A</color>
+    <color name="mm_st_cancel_bg">#F1ECE8</color>
+    <color name="mm_st_cancel">#8A7F78</color>
+
+    <!-- Đánh giá đơn -->
+    <color name="mm_review_star_pending">#D8C3AA</color>
+    <color name="mm_review_star_off">#E4D8CC</color>
+    <color name="mm_review_star_on">#C49A6C</color>
+    <color name="mm_review_bean_hint">#8E6440</color>
+    <color name="mm_review_chip_border">#E6D6C4</color>
+    <color name="mm_review_sheet_handle">#E2D4C4</color>
+    <color name="mm_review_error">#B3261E</color>
+
+    <!-- Hộp xác nhận đăng xuất -->
+    <color name="mm_logout_bg">#FFFBF4</color>
+    <color name="mm_logout_btn_border">#C9B3A3</color>
+    <color name="mm_logout_btn_text">#9A5444</color>
+
+    <!-- Thông báo -->
+    <color name="mm_notif_badge_bg">#B8452F</color>
+    <color name="mm_notif_unread_bg">#FBF3E9</color>
+    <color name="mm_notif_read_icon_bg">#F4EEE8</color>
+
+    <!-- Đăng nhập Miền Tây (MT5C) -->
+    <color name="mm_mt_teal">#2A7F74</color>
+    <color name="mm_mt_title">#18423C</color>
+    <color name="mm_mt_bg_top">#E4F4F3</color>
+    <color name="mm_mt_bg_bottom">#CFE9EC</color>
+    <color name="mm_mt_wave_back">#D3ECEA</color>
+    <color name="mm_mt_input_border">#BFDDD4</color>
+    <color name="mm_mt_input_text">#2E211A</color>
+    <color name="mm_mt_input_hint">#A8998C</color>
+    <color name="mm_mt_lock_icon">#5C4B40</color>
+    <color name="mm_mt_eye_icon">#7A6556</color>
+    <color name="mm_mt_btn_start">#3BA294</color>
+    <color name="mm_mt_btn_end">#7E6BC6</color>
+    <color name="mm_mt_error">#C0504D</color>
+    <color name="mm_mt_back_bg">#E0FFFFFF</color>
+
+    <!-- OTP & Đặt mật khẩu mới (Mùa thu Hà Nội) -->
+    <color name="mm_hanoi_bg">#FBF1E2</color>
+    <color name="mm_hanoi_brown">#B5652A</color>
+    <color name="mm_hanoi_gold">#D98A3D</color>
+    <color name="mm_hanoi_title">#3A2414</color>
+    <color name="mm_hanoi_sub">#6B4E36</color>
+    <color name="mm_hanoi_otp_filled">#FFF8EE</color>
+    <color name="mm_hanoi_otp_border">#4DB5652A</color>
+    <color name="mm_hanoi_otp_halo">#26B5652A</color>
+    <color name="mm_hanoi_verified_bg">#E7EEDD</color>
+    <color name="mm_hanoi_verified_fg">#56724A</color>
+    <color name="mm_hanoi_strength_on">#C49A6C</color>
+    <color name="mm_hanoi_strength_off">#ECE4D2</color>
+    <color name="mm_voucher_caramel_start">#C49A6C</color>
+    <color name="mm_voucher_caramel_end">#8E6440</color>
+    <color name="mm_voucher_caramel_text">#8E6440</color>
+    <color name="mm_voucher_que_start">#C98E64</color>
+    <color name="mm_voucher_que_end">#93593A</color>
+    <color name="mm_voucher_que_text">#93593A</color>
+    <color name="mm_voucher_matong_start">#D2AE76</color>
+    <color name="mm_voucher_matong_end">#9C7A45</color>
+    <color name="mm_voucher_matong_text">#8A6A3A</color>
+    <color name="mm_voucher_mocha_start">#A88A74</color>
+    <color name="mm_voucher_mocha_end">#6E5444</color>
+    <color name="mm_voucher_mocha_text">#6E5444</color>
+
+    <!-- Alias giữ tương thích cho các layout dùng mm_red_* -->
+    <color name="mm_red_grad_start">@color/mm_brown_grad_start</color>
+    <color name="mm_red_grad_end">@color/mm_brown_grad_end</color>
+    <color name="mm_red_accent">@color/mm_brown_accent</color>
+    <color name="mm_red_soft_start">@color/mm_brown_soft_1</color>
+    <color name="mm_red_soft_end">@color/mm_brown_soft_2</color>
+    <color name="mm_red_shadow">@color/mm_brown_shadow</color>
+
+    <!-- Đặt hàng & Giỏ hàng -->
+    <color name="mm_order_price">#7B4224</color>
+    <color name="mm_order_bg_1">@color/mm_knit_bg</color>
+    <color name="mm_order_bg_2">@color/mm_knit_bg</color>
+    <color name="mm_order_bg_3">@color/mm_knit_shade</color>
+    <color name="mm_order_card">#FFFFFF</color>
+    <color name="mm_order_text">@color/mm_knit_text</color>
+    <color name="mm_order_sub">@color/mm_knit_text_sub</color>
+    <color name="mm_order_body">@color/mm_knit_text_sub</color>
+    <color name="mm_order_chip_border">@color/mm_knit_shade</color>
+    <color name="mm_order_section">#4F6B3A</color>
+    <color name="mm_order_hint_bg">#F2E3D0</color>
+    <color name="mm_order_img_bg_1">#FFF6EC</color>
+    <color name="mm_order_img_bg_2">#F3E2CF</color>
+    <color name="mm_order_divider">@color/mm_knit_shade</color>
+    <color name="mm_order_nav_border">@color/mm_knit_shade</color>
+    <color name="mm_order_header_scrim">#F2F7F3E3</color>
+    <color name="mm_order_sheet_handle">#E2D2C2</color>
+    <color name="mm_order_placeholder">#E9D9C8</color>
+
+    <!-- Nền len đan bông tuyết (Knit Snow) -->
+    <color name="mm_knit_bg">#F7F3E3</color>
+    <color name="mm_knit_shade">#ECE4D2</color>
+    <color name="mm_knit_motif">#E8AA8D</color>
+    <color name="mm_knit_text">#491F12</color>
+    <color name="mm_knit_text_sub">#8A6A4F</color>
+
+    <!-- Nền vải bố kem (Linen) -->
+    <color name="mm_linen_bg">#F6E1C3</color>
+    <color name="mm_linen_light">#FDE9CB</color>
+    <color name="mm_linen_thread">#EFDBBC</color>
+    <color name="mm_linen_border">#E2C9A4</color>
+    <color name="mm_linen_text_sub">#8A6A4F</color>
+    <color name="mm_linen_text">#491F12</color>
 </resources>

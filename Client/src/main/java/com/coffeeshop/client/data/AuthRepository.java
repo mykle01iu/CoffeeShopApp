@@ -44,7 +44,10 @@ public final class AuthRepository {
                             return;
                         }
                         String userEmail = body.email == null ? email.trim() : body.email;
-                        String name = body.name == null ? "" : body.name;
+                        String existingName = SessionManager.getName(app);
+                        String name = (body.name != null && !body.name.trim().isEmpty())
+                                ? body.name.trim()
+                                : existingName;
                         SessionManager.save(app, body.token, name, userEmail, body.role);
                         // Giữ cho các màn Profile/EditProfile (vẫn đọc LocalAuthRepository) hiển thị đúng người dùng.
                         LocalAuthRepository.saveRemoteSession(app, name, userEmail);
@@ -60,9 +63,15 @@ public final class AuthRepository {
 
     /** POST /api/auth/register. Backend không trả token nên đăng ký xong sẽ tự đăng nhập. */
     public static void register(Context context, String name, String email, String password, Callback callback) {
+        register(context, name, email, null, password, callback);
+    }
+
+    /** POST /api/auth/register hỗ trợ thêm trường phone tuỳ chọn. */
+    public static void register(Context context, String name, String email, String phone, String password, Callback callback) {
         Context app = context.getApplicationContext();
         if (!NetworkUtils.isOnline(app)) { callback.onError(app.getString(R.string.offline_message)); return; }
-        ApiClient.get(app).register(new RegisterRequestDto(name.trim(), email.trim(), password))
+        String cleanPhone = (phone == null || phone.trim().isEmpty()) ? null : phone.trim();
+        ApiClient.get(app).register(new RegisterRequestDto(name.trim(), email.trim(), cleanPhone, password))
                 .enqueue(new retrofit2.Callback<RegisterResponseDto>() {
                     @Override
                     public void onResponse(Call<RegisterResponseDto> call, Response<RegisterResponseDto> response) {
@@ -70,6 +79,8 @@ public final class AuthRepository {
                             callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.register_error_fallback)));
                             return;
                         }
+                        SessionManager.updateName(app, name.trim());
+                        if (cleanPhone != null) SessionManager.updatePhone(app, cleanPhone);
                         login(app, email, password, callback);
                     }
 

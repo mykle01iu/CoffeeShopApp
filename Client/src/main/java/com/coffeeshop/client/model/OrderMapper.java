@@ -111,7 +111,7 @@ public final class OrderMapper {
     }
 
     public static SelectedOptions optionsFrom(OrderExtras.Line line) {
-        Size size = enumValue(Size.class, line.size, Size.S);
+        Size size = Size.fromName(line.size);
         SugarLevel sugar = enumValue(SugarLevel.class, line.sugar, SugarLevel.HUNDRED);
         IceLevel ice = enumValue(IceLevel.class, line.ice, IceLevel.NORMAL);
         List<Topping> toppings = new ArrayList<>();

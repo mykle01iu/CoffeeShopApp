@@ -1,29 +1,33 @@
 package com.coffeeshop.client.ui.home;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.PointsRepository;
+import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.MemberTier;
 import com.coffeeshop.client.model.PointTransaction;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
 
@@ -49,16 +53,30 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
             titleText.setTypeface(FontUtils.lora(getContext(), 600));
         }
 
-        int totalPoints = PointsRepository.getTotalPoints();
+        int totalBeans = DemoLoyaltyRepository.getInstance().getBeansBalance();
+        MemberTier currentTier = MemberTier.tierOf(totalBeans);
+        MemberTier nextTier = currentTier.nextTier();
+
         TextView pointsTotalText = view.findViewById(R.id.sheetPointsTotalText);
+        TextView tierChip = view.findViewById(R.id.sheetTierChip);
         ProgressBar pointsProgressBar = view.findViewById(R.id.sheetPointsProgressBar);
         TextView tierHintText = view.findViewById(R.id.sheetTierHintText);
 
-        pointsTotalText.setText(getString(R.string.points_total_format, totalPoints));
-        pointsProgressBar.setMax(200);
-        pointsProgressBar.setProgress(totalPoints);
-        int remaining = Math.max(0, 200 - totalPoints);
-        tierHintText.setText(getString(R.string.points_to_gold_format, remaining));
+        pointsTotalText.setText(getString(R.string.points_beans_total_format, formatNumber(totalBeans)));
+        tierChip.setText(currentTier.titleWithEmoji());
+        tierChip.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), TierActivity.class));
+            dismiss();
+        });
+        pointsProgressBar.setMax(100);
+        pointsProgressBar.setProgress(Math.round(MemberTier.progress(totalBeans) * 100));
+        if (nextTier == null) {
+            tierHintText.setText(R.string.more_bloomed_max);
+        } else {
+            int remaining = MemberTier.pointsToNext(totalBeans);
+            tierHintText.setText(getString(R.string.points_beans_to_next_format,
+                    formatNumber(remaining), nextTier.displayName));
+        }
 
         chipAll = view.findViewById(R.id.chipAll);
         chipReceived = view.findViewById(R.id.chipReceived);
@@ -75,13 +93,22 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
         chipReceived.setOnClickListener(v -> selectFilter(1));
         chipUsed.setOnClickListener(v -> selectFilter(2));
 
-        Button btnRedeem = view.findViewById(R.id.btnRedeemGift);
-        Button btnClose = view.findViewById(R.id.btnCloseSheet);
+        View btnRedeem = view.findViewById(R.id.btnRedeemGift);
+        View btnClose = view.findViewById(R.id.btnCloseSheet);
 
-        btnRedeem.setOnClickListener(v -> Toast.makeText(getContext(), R.string.points_voucher_coming_soon, Toast.LENGTH_SHORT).show());
+        btnRedeem.setOnClickListener(v -> {
+            if (getActivity() instanceof HomeActivity) {
+                ((HomeActivity) getActivity()).openDeals(true);
+            }
+            dismiss();
+        });
         btnClose.setOnClickListener(v -> dismiss());
 
         selectFilter(0);
+    }
+
+    private static String formatNumber(int value) {
+        return NumberFormat.getIntegerInstance(new Locale("vi", "VN")).format(Math.max(0, value));
     }
 
     private void selectFilter(int filterType) {
@@ -107,8 +134,9 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
 
     private void updateChip(TextView chip, boolean isSelected) {
         if (chip == null || getContext() == null) return;
-        chip.setBackgroundResource(isSelected ? R.drawable.bg_category_chip_selected : R.drawable.bg_category_chip);
-        chip.setTextColor(getContext().getColor(isSelected ? R.color.coffee_surface : R.color.coffee_muted));
+        chip.setBackgroundResource(isSelected ? R.drawable.bg_brown_grad_round : R.drawable.bg_brown_soft_round);
+        chip.setTextColor(ContextCompat.getColor(requireContext(),
+                isSelected ? R.color.mm_brown_card : R.color.mm_brown_sub));
     }
 
     private static class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.Holder> {

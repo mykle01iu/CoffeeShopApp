@@ -1,65 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_product_card"
+    android:background="@drawable/bg_review_sheet"
     android:orientation="vertical"
     android:paddingStart="20dp"
     android:paddingTop="12dp"
     android:paddingEnd="20dp"
     android:paddingBottom="24dp">
 
-    <!-- Drag Handle -->
     <View
         android:layout_width="40dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/bg_splash_progress_dot" />
+        android:layout_marginBottom="14dp"
+        android:background="@color/mm_review_sheet_handle" />
 
-    <!-- Top Header -->
     <TextView
         android:id="@+id/voucherPickerTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Chọn hoặc nhập mã Voucher"
-        android:textColor="@color/coffee_text"
-        android:textSize="20sp"
+        android:text="@string/voucher_picker_title"
+        android:textColor="@color/mm_brown_text"
+        android:textSize="19sp"
         android:textStyle="bold" />
 
-    <!-- Code Input Box & Apply Button -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="14dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <EditText
             android:id="@+id/pickerVoucherInput"
             android:layout_width="0dp"
-            android:layout_height="50dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_input"
-            android:hint="Nhập mã voucher (ví dụ: GIAM20)"
+            android:background="@drawable/bg_review_comment_box"
+            android:hint="@string/voucher_picker_hint"
+            android:importantForAutofill="no"
             android:inputType="textCapCharacters"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:textColor="@color/coffee_text"
-            android:textColorHint="@color/coffee_muted"
+            android:textColor="@color/mm_brown_text"
+            android:textColorHint="@color/mm_brown_hint"
             android:textSize="14sp" />
 
-        <Button
+        <TextView
             android:id="@+id/btnPickerApply"
             android:layout_width="wrap_content"
-            android:layout_height="50dp"
+            android:layout_height="48dp"
             android:layout_marginStart="10dp"
-            android:background="@drawable/bg_primary_button"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:text="Áp dụng"
-            android:textAllCaps="false"
-            android:textColor="@color/coffee_surface"
+            android:background="@drawable/bg_brown_grad_round"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="@string/voucher_picker_apply"
+            android:textColor="@color/mm_brown_card"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -68,31 +69,32 @@
         android:id="@+id/pickerVoucherError"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textColor="@color/coffee_error"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/mm_review_error"
         android:textSize="12sp"
         android:visibility="gone" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="Danh sách Voucher của bạn"
-        android:textColor="@color/coffee_brown"
-        android:textSize="13sp"
+        android:layout_marginTop="18dp"
+        android:text="@string/voucher_picker_list_title"
+        android:textColor="@color/mm_brown_text"
+        android:textSize="14sp"
         android:textStyle="bold" />
 
-    <!-- Vouchers RecyclerView & Empty State -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="260dp"
-        android:layout_marginTop="8dp">
+        android:layout_height="290dp"
+        android:layout_marginTop="10dp">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/pickerRecyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:overScrollMode="never" />
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingBottom="8dp" />
 
         <LinearLayout
             android:id="@+id/pickerEmptyView"
@@ -102,12 +104,21 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:alpha="0.65"
+                android:contentDescription="@null"
+                app:srcCompat="@drawable/ic_nav_voucher_line"
+                app:tint="@color/mm_brown_sub" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Không có voucher nào phù hợp"
-                android:textColor="@color/coffee_muted"
-                android:textSize="14sp" />
+                android:layout_marginTop="10dp"
+                android:text="@string/voucher_picker_empty"
+                android:textColor="@color/mm_brown_sub"
+                android:textSize="13sp" />
         </LinearLayout>
     </FrameLayout>
 </LinearLayout>

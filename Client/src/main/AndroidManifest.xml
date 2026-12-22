@@ -2,6 +2,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <!-- usesCleartextTraffic chỉ để gọi backend HTTP khi phát triển local; bản thật dùng HTTPS. -->
     <application
@@ -22,6 +24,12 @@
             android:exported="false" />
         <activity
             android:name=".ui.home.OrdersActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.home.ReviewListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.home.NotificationActivity"
             android:exported="false" />
         <activity
             android:name=".ui.home.ProfileActivity"
@@ -58,6 +66,9 @@
             android:name=".ui.home.LegalActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.home.TierActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.home.CartActivity"
             android:exported="false" />
         <activity
@@ -80,6 +91,10 @@
             android:exported="false" />
         <activity
             android:name=".ui.auth.PasswordActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
+        <activity
+            android:name=".ui.auth.SetNewPasswordActivity"
             android:windowSoftInputMode="adjustResize"
             android:exported="false" />
         <activity

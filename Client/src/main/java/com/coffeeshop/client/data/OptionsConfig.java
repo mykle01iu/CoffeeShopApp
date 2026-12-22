@@ -41,7 +41,7 @@ public final class OptionsConfig {
     }
 
     public SelectedOptions defaults(Context context) {
-        return new SelectedOptions(size ? Size.S : null,
+        return new SelectedOptions(size ? Size.M : null,
                 sugar ? SugarLevel.HUNDRED : null,
                 ice ? IceLevel.NORMAL : null,
                 Collections.emptyList(), false, "");
@@ -80,23 +80,10 @@ public final class OptionsConfig {
         }
 
         List<ToppingOption> toppings = new ArrayList<>();
-        if (coffee) {
-            toppings.add(new ToppingOption("espresso", R.string.topping_espresso, 10000));
-            toppings.add(new ToppingOption("cheese", R.string.topping_cheese, 10000));
-            toppings.add(new ToppingOption("coffee_jelly", R.string.topping_coffee_jelly, 5000));
-        } else if (tea) {
-            toppings.add(new ToppingOption("pearls", R.string.topping_pearls, 7000));
-            toppings.add(new ToppingOption("coconut_jelly", R.string.topping_coconut_jelly, 5000));
-            toppings.add(new ToppingOption("fruit_jelly", R.string.topping_fruit_jelly, 5000));
-            toppings.add(new ToppingOption("pudding", R.string.topping_pudding, 8000));
-        } else if (frozen) {
-            toppings.add(new ToppingOption("whipped_cream", R.string.topping_whipped, 5000));
-            toppings.add(new ToppingOption("pearls", R.string.topping_pearls, 7000));
-            toppings.add(new ToppingOption("pudding", R.string.topping_pudding, 8000));
-        } else if (other) {
-            toppings.add(new ToppingOption("pearls", R.string.topping_pearls, 7000));
-            toppings.add(new ToppingOption("cheese", R.string.topping_cheese, 10000));
-        }
+        toppings.add(new ToppingOption("cascara_jelly", R.string.mm_topping_cascara, 15000));
+        toppings.add(new ToppingOption("oolong_boba", R.string.mm_topping_oolong, 10000));
+        toppings.add(new ToppingOption("rice_boba", R.string.mm_topping_rice, 10000));
+        toppings.add(new ToppingOption("vanilla_pearl", R.string.mm_topping_vanilla, 10000));
         return new OptionsConfig(true, true, !frozen, false, toppings);
     }
 

@@ -21,9 +21,14 @@ final class AuthInterceptor implements Interceptor {
     @Override
     public Response intercept(Chain chain) throws IOException {
         Request original = chain.request();
+        String path = original.url().encodedPath();
+        boolean publicAuth = path.contains("/auth/login")
+                || path.contains("/auth/register")
+                || path.contains("/auth/forgot-password")
+                || path.contains("/auth/reset-password");
         String token = SessionManager.getToken(appContext);
         Request authorized = original;
-        if (token != null && !token.isEmpty() && original.header("Authorization") == null) {
+        if (!publicAuth && token != null && !token.isEmpty() && original.header("Authorization") == null) {
             authorized = original.newBuilder().header("Authorization", "Bearer " + token).build();
         }
         return expireIfNeeded(chain.proceed(authorized), authorized);

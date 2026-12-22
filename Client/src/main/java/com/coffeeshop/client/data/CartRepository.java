@@ -275,6 +275,9 @@ public final class CartRepository {
     private static Map<Integer, Product> productsById() {
         Map<Integer, Product> products = new HashMap<>();
         for (Product product : ProductRepository.getProducts()) if (product != null) products.put(product.id, product);
+        for (Product topping : com.coffeeshop.client.ui.home.OrderMenuCatalog.getStandaloneToppingProducts()) {
+            products.put(topping.id, topping);
+        }
         return products;
     }
 
@@ -382,7 +385,7 @@ public final class CartRepository {
                 JSONObject topping = array.getJSONObject(index);
                 toppings.add(new Topping(topping.getString("id"), topping.getString("name"), topping.getInt("price")));
             }
-            return new SelectedOptions(size.isEmpty() ? null : Size.valueOf(size), sugar.isEmpty() ? null : SugarLevel.valueOf(sugar), ice.isEmpty() ? null : IceLevel.valueOf(ice), toppings, json.optBoolean("warm"), json.optString("note"));
+            return new SelectedOptions(size.isEmpty() ? null : Size.fromName(size), sugar.isEmpty() ? null : SugarLevel.valueOf(sugar), ice.isEmpty() ? null : IceLevel.valueOf(ice), toppings, json.optBoolean("warm"), json.optString("note"));
         } catch (Exception exception) { return null; }
     }
 }

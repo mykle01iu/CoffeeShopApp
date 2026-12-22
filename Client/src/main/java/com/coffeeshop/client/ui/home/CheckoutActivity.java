@@ -68,7 +68,7 @@ public class CheckoutActivity extends AppCompatActivity {
             finish();
             return;
         }
-        SystemInsets.apply(this);
+        SystemInsets.applyEdgeToEdge(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
         ((TextView) findViewById(R.id.checkoutTitle)).setTypeface(FontUtils.lora(this, 600));
@@ -79,7 +79,7 @@ public class CheckoutActivity extends AppCompatActivity {
         View card = (View) addressText.getParent().getParent();
         card.setClickable(true);
         card.setOnClickListener(v -> changeDeliveryInfo());
-        deliveryInfo = savedInstanceState == null ? AddressRepository.get(this).getDefault()
+        deliveryInfo = savedInstanceState == null ? AddressRepository.get(this).getSelected()
                 : (Address) savedInstanceState.getSerializable("checkout.delivery");
         addressText.setOnClickListener(v -> changeDeliveryInfo());
         voucherText = findViewById(R.id.checkoutVoucherText);

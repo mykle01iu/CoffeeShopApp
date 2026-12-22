@@ -21,7 +21,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_promo_banner"
+        android:background="@drawable/bg_brown_soft_round"
         android:orientation="vertical"
         android:padding="16dp">
 
@@ -42,8 +42,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.05"
-                    android:text="ĐIỂM TÍCH LŨY MỘC MIÊN"
-                    android:textColor="@color/coffee_brown"
+                    android:text="@string/points_beans_header_label"
+                    android:textColor="@color/mm_brown_sub"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -52,24 +52,26 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="120 điểm"
-                    android:textColor="@color/coffee_text"
+                    android:textColor="@color/mm_brown_text"
                     android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="120 Hạt Mộc" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/sheetTierChip"
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:background="@drawable/bg_filter_button"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_member_pill_m2"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:text="Hạng Thân Thiết"
-                android:textColor="@color/coffee_brown"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/mm_brown_accent"
                 android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:text="Chồi Non 🌿" />
         </LinearLayout>
 
         <ProgressBar
@@ -78,18 +80,18 @@
             android:layout_width="match_parent"
             android:layout_height="8dp"
             android:layout_marginTop="12dp"
-            android:max="200"
-            android:progress="120"
-            android:progressDrawable="@drawable/bg_splash_progress_active" />
+            android:max="100"
+            android:progress="53"
+            android:progressDrawable="@drawable/progress_brown_journey" />
 
         <TextView
             android:id="@+id/sheetTierHintText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Còn 80 điểm nữa lên Hạng Vàng"
-            android:textColor="@color/coffee_muted"
-            android:textSize="12sp" />
+            android:textColor="@color/mm_brown_sub"
+            android:textSize="12sp"
+            tools:text="Còn 80 Hạt Mộc nữa lên hạng Lá Xanh" />
     </LinearLayout>
 
     <!-- Filter Chips Row -->
@@ -193,29 +195,32 @@
         android:layout_marginTop="16dp"
         android:orientation="horizontal">
 
-        <Button
+        <TextView
             android:id="@+id/btnRedeemGift"
             android:layout_width="0dp"
-            android:layout_height="52dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="10dp"
             android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_primary_button"
-            android:text="Đổi quà"
-            android:textAllCaps="false"
-            android:textColor="@color/coffee_surface"
+            android:background="@drawable/bg_brown_grad_round"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/points_redeem_beans_btn"
+            android:textColor="@color/mm_brown_card"
             android:textSize="14sp"
             android:textStyle="bold" />
 
-        <Button
+        <TextView
             android:id="@+id/btnCloseSheet"
             android:layout_width="0dp"
-            android:layout_height="52dp"
+            android:layout_height="46dp"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_filter_button"
-            android:text="Đóng"
-            android:textAllCaps="false"
-            android:textColor="@color/coffee_brown"
+            android:background="@drawable/bg_brown_outline_round"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/common_close"
+            android:textColor="@color/mm_brown_accent"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

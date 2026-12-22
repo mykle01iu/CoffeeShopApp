@@ -1,473 +1,184 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/coffee_cream"
-    android:orientation="vertical">
+    android:background="@drawable/bg_knit_snow"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
-    <ScrollView
-        android:id="@+id/homeScrollView"
+    <FrameLayout
+        android:id="@+id/homeTabContainer"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:isScrollContainer="true"
-        android:overScrollMode="never">
+        android:layout_height="match_parent" />
+
+    <!-- 4. BOTTOM NAV LIỀN KHỐI (S5 Đỏ rượu mềm) -->
+    <FrameLayout
+        android:id="@+id/homeBottomNavContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <LinearLayout
+            android:id="@+id/homeBottomNavBar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="8dp"
-            android:paddingBottom="24dp">
+            android:layout_height="72dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_mm_order_bottom_nav"
+            android:elevation="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:weightSum="5">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="80dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/homeGreetingText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Chào bạn"
-                        android:textColor="@color/coffee_muted"
-                        android:textSize="@dimen/text_body" />
-
-                    <TextView
-                        android:id="@+id/homeBrandName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/home_brand_name"
-                        android:textColor="@color/coffee_text"
-                        android:textSize="32sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <FrameLayout
-                    android:id="@+id/homeCartButton"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackgroundBorderless">
-
-                    <FrameLayout
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/bg_splash_logo_circle">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="@string/home_cart_title"
-                            android:src="@drawable/ic_cart"
-                            android:tint="@color/coffee_text" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:id="@+id/cartBadgeText"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_gravity="top|end"
-                        android:layout_marginTop="2dp"
-                        android:layout_marginEnd="2dp"
-                        android:background="@drawable/bg_add_button"
-                        android:gravity="center"
-                        android:textColor="@color/coffee_surface"
-                        android:textSize="@dimen/text_caption"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-                </FrameLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginEnd="24dp"
-                android:background="@drawable/bg_input"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@string/search_hint"
-                    android:src="@drawable/ic_search"
-                    android:tint="@color/coffee_muted" />
-
-                <EditText
-                    android:id="@+id/searchInput"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="12dp"
-                    android:background="@android:color/transparent"
-                    android:hint="@string/search_hint"
-                    android:inputType="text"
-                    android:singleLine="true"
-                    android:textColor="@color/coffee_text"
-                    android:textColorHint="@color/coffee_muted"
-                    android:textSize="@dimen/text_body" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="172dp"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="20dp"
-                android:layout_marginEnd="24dp"
-                android:background="@drawable/bg_promo_banner"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="20dp"
-                android:paddingTop="14dp"
-                android:paddingEnd="0dp"
-                android:paddingBottom="14dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center_vertical"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.05"
-                        android:text="MÓN QUÀ LÀM QUEN"
-                        android:textColor="@color/coffee_brown"
-                        android:textSize="@dimen/text_caption"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/promoTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:includeFontPadding="false"
-                        android:text="Giảm 20%"
-                        android:textColor="@color/coffee_text"
-                        android:textSize="32sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Cho đơn hàng đầu tiên."
-                        android:textColor="@color/coffee_muted"
-                        android:textSize="@dimen/text_caption" />
-
-                    <Button
-                        android:id="@+id/promoOrderButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_primary_button"
-                        android:gravity="center"
-                        android:minHeight="0dp"
-                        android:minWidth="0dp"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        android:text="Đặt ngay ➔"
-                        android:textAllCaps="false"
-                        android:textColor="@color/coffee_surface"
-                        android:textSize="@dimen/text_body"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <FrameLayout
-                    android:layout_width="124dp"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_promo_image"
-                    android:clipToOutline="true">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@null"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/trang_chu" />
-                </FrameLayout>
-            </LinearLayout>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/categoryRecyclerView"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="20dp"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
-                android:scrollbars="none" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="20dp"
-                android:layout_marginEnd="24dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/popularTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/popular_title"
-                    android:textColor="@color/coffee_text"
-                    android:textSize="@dimen/text_title"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/popularSeeAll"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:text="@string/see_all"
-                    android:textColor="@color/coffee_brown"
-                    android:textSize="@dimen/text_caption"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/productsRecyclerView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
-                android:scrollbars="none" />
-
-            <TextView
-                android:id="@+id/homeEmptyProducts"
-                android:layout_width="match_parent"
-                android:layout_height="72dp"
-                android:layout_marginStart="24dp"
-                android:layout_marginEnd="24dp"
-                android:gravity="center"
-                android:text="@string/home_category_empty"
-                android:textColor="@color/coffee_muted"
-                android:textSize="@dimen/text_body"
-                android:visibility="gone" />
-
-            <include
-                android:id="@+id/homeCatalogState"
-                layout="@layout/view_state"
-                android:layout_width="match_parent"
-                android:layout_height="220dp"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:id="@+id/homeAddressRow"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="20dp"
-                android:layout_marginEnd="24dp"
-                android:background="@drawable/bg_input"
+                android:id="@+id/navHomeItem"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
-                android:foreground="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp">
+                android:gravity="center"
+                android:orientation="vertical">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:id="@+id/navHomeIcon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_location"
-                    android:tint="@color/coffee_brown" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/home_add_address"
-                        android:textColor="@color/coffee_text"
-                        android:textSize="@dimen/text_body"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/homeAddressDescription"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/home_address_description"
-                        android:textColor="@color/coffee_muted"
-                        android:textSize="@dimen/text_caption" />
-                </LinearLayout>
+                    app:srcCompat="@drawable/ic_nav_home_active" />
 
                 <TextView
+                    android:id="@+id/navHomeLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textColor="@color/coffee_muted"
-                    android:textSize="@dimen/text_title" />
+                    android:layout_marginTop="4dp"
+                    android:text="@string/home_nav_home"
+                    android:textColor="@color/mm_brown_accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
-        </LinearLayout>
-    </ScrollView>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:background="@color/coffee_surface"
-        android:elevation="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="4dp">
-
-        <LinearLayout
-            android:id="@+id/navHomeItem"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <FrameLayout
-                android:id="@+id/navHomePill"
-                android:layout_width="60dp"
-                android:layout_height="32dp"
-                android:background="@drawable/bg_nav_tab_selected">
+            <LinearLayout
+                android:id="@+id/navMenuItem"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:id="@+id/navMenuIcon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:contentDescription="@null"
+                    app:srcCompat="@drawable/ic_nav_cup_line" />
+
+                <TextView
+                    android:id="@+id/navMenuLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/home_nav_order"
+                    android:textColor="@color/mm_brown_nav_inactive"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/navOrdersItem"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/navOrdersIcon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:contentDescription="@null"
+                    app:srcCompat="@drawable/ic_nav_voucher_line" />
+
+                <TextView
+                    android:id="@+id/navOrdersLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/home_nav_voucher"
+                    android:textColor="@color/mm_brown_nav_inactive"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navProfileItem"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/navProfileIcon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:contentDescription="@null"
+                    app:srcCompat="@drawable/ic_nav_more_line" />
+
+                <TextView
+                    android:id="@+id/navProfileLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/home_nav_more"
+                    android:textColor="@color/mm_brown_nav_inactive"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/homeCenterAvatarContainer"
+            android:layout_width="66dp"
+            android:layout_height="66dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="36dp"
+            android:background="@drawable/bg_nav_avatar_outer"
+            android:clickable="true"
+            android:elevation="12dp"
+            android:focusable="true">
+
+            <FrameLayout
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:layout_gravity="center">
+
+                <View
+                    android:id="@+id/homeNavAvatarRing"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/homeNavAvatarImage"
+                    android:layout_width="49dp"
+                    android:layout_height="49dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_home"
-                    android:tint="@color/coffee_brown" />
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Mm.Circle"
+                    app:srcCompat="@drawable/avatar_default_male" />
             </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/nav_home"
-                android:textColor="@color/coffee_brown"
-                android:textSize="@dimen/text_caption"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navMenuItem"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_nav_cup"
-                android:tint="@color/coffee_muted" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="@string/nav_menu"
-                android:textColor="@color/coffee_muted"
-                android:textSize="@dimen/text_caption" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navOrdersItem"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_orders"
-                android:tint="@color/coffee_muted" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="@string/nav_orders"
-                android:textColor="@color/coffee_muted"
-                android:textSize="@dimen/text_caption" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navProfileItem"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_profile"
-                android:tint="@color/coffee_muted" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="@string/nav_profile"
-                android:textColor="@color/coffee_muted"
-                android:textSize="@dimen/text_caption" />
-        </LinearLayout>
-    </LinearLayout>
-</LinearLayout>
+        </FrameLayout>
+    </FrameLayout>
+</FrameLayout>

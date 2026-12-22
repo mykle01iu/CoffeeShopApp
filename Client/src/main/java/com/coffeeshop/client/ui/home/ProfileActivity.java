@@ -39,7 +39,7 @@ public class ProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
         profileState = new StateView(findViewById(R.id.profileStateView));
-        SystemInsets.apply(this);
+        SystemInsets.applyEdgeToEdge(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
         ((TextView) findViewById(R.id.profileTitle)).setTypeface(FontUtils.lora(this, 600));
@@ -206,18 +206,7 @@ public class ProfileActivity extends AppCompatActivity {
 
 
     private void showLogoutConfirmationDialog() {
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.profile_logout_title)
-                .setMessage(R.string.profile_logout_message)
-                .setPositiveButton(R.string.profile_logout_confirm, (dialog, which) -> {
-                    AuthRepository.logout(this);
-                    Intent intent = new Intent(this, EmailLoginActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
-                })
-                .setNegativeButton(R.string.common_cancel, null)
-                .show();
+        new LogoutDialog().show(getSupportFragmentManager(), "LogoutDialog");
     }
 
     private void openAccountSignIn() {

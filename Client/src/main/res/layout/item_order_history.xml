@@ -1,26 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/orderCardRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    android:background="@drawable/bg_product_card"
-    android:foreground="?attr/selectableItemBackground"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_order_card_border"
     android:clickable="true"
+    android:elevation="1dp"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="12dp">
 
-    <!-- Top Row: Code & Status Chip -->
+    <!-- Hàng 1: mã đơn + thời gian/hình thức | nhãn trạng thái -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
+        android:gravity="top"
         android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -28,53 +30,37 @@
                 android:id="@+id/orderCardId"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/coffee_text"
-                android:textSize="@dimen/text_body"
+                android:textColor="@color/mm_brown_text"
+                android:textSize="15sp"
                 android:textStyle="bold"
-                tools:text="#082122" />
+                tools:text="#000040" />
 
             <TextView
                 android:id="@+id/orderCardDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="@color/coffee_muted"
-                android:textSize="@dimen/text_caption"
-                tools:text="14:30 09/11/2026" />
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/mm_brown_sub"
+                android:textSize="11sp"
+                tools:text="22:01 · 21/12/2026 · Giao tận nơi" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/orderCardStatusChip"
             android:layout_width="wrap_content"
-            android:layout_height="28dp"
-            android:background="@drawable/bg_category_chip"
-            android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:textSize="@dimen/text_caption"
+            android:layout_height="wrap_content"
+            android:paddingStart="8dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="3dp"
+            android:textSize="11sp"
             android:textStyle="bold"
-            tools:text="ĐANG CHUẨN BỊ" />
+            tools:text="Chờ xác nhận" />
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="12dp"
-        android:background="@color/coffee_border" />
-
-    <!-- Items Summary -->
-    <TextView
-        android:id="@+id/orderCardItemsSummary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:textColor="@color/coffee_text"
-        android:textSize="@dimen/text_caption"
-        tools:text="Nâu đá (x2), Bạc xỉu (x1)" />
-
-    <!-- Total Row -->
+    <!-- Hàng món: tối đa 3 ảnh + tên tóm tắt + tổng tiền -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -82,32 +68,70 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <LinearLayout
+            android:id="@+id/orderCardThumbs"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+
         <TextView
-            android:id="@+id/orderCardItemCount"
+            android:id="@+id/orderCardItemsSummary"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
             android:layout_weight="1"
-            android:textColor="@color/coffee_muted"
-            android:textSize="@dimen/text_caption"
-            tools:text="3 món" />
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/mm_brown_text"
+            android:textSize="13sp"
+            tools:text="Đà Lạt ×1" />
 
         <TextView
             android:id="@+id/orderCardTotal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/coffee_accent"
-            android:textSize="@dimen/text_card_title"
+            android:textColor="@color/mm_brown_accent"
+            android:textSize="15sp"
             android:textStyle="bold"
-            tools:text="93.000đ" />
+            tools:text="60.000đ" />
     </LinearLayout>
-    <TextView
-        android:id="@+id/orderCardLocalTotalsNote"
+
+    <!-- Hàng nút theo trạng thái -->
+    <LinearLayout
+        android:id="@+id/orderCardActionsRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="end"
-        android:text="@string/order_local_totals_note"
-        android:textColor="@color/coffee_muted"
-        android:textSize="@dimen/text_caption"
-        android:visibility="gone" />
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/orderCardBtnLeft"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_order_btn_outline"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:textColor="@color/mm_brown_text"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="Huỷ đơn" />
+
+        <TextView
+            android:id="@+id/orderCardBtnRight"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_order_btn_soft"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:textColor="@color/mm_brown_accent"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="Xem chi tiết" />
+    </LinearLayout>
 </LinearLayout>

@@ -20,25 +20,25 @@ public final class SelectedOptionsTest {
 
     @Test
     public void differentSizeChangesHash() {
-        assertNotEquals(options(Size.S, SugarLevel.HUNDRED, IceLevel.NORMAL,
+        assertNotEquals(options(Size.M, SugarLevel.HUNDRED, IceLevel.NORMAL,
                         Collections.emptyList()).optionsHash(),
-                options(Size.M, SugarLevel.HUNDRED, IceLevel.NORMAL,
+                options(Size.L, SugarLevel.HUNDRED, IceLevel.NORMAL,
                         Collections.emptyList()).optionsHash());
     }
 
     @Test
     public void differentSugarChangesHash() {
-        assertNotEquals(options(Size.S, SugarLevel.ZERO, IceLevel.NORMAL,
+        assertNotEquals(options(Size.M, SugarLevel.ZERO, IceLevel.NORMAL,
                         Collections.emptyList()).optionsHash(),
-                options(Size.S, SugarLevel.FIFTY, IceLevel.NORMAL,
+                options(Size.M, SugarLevel.FIFTY, IceLevel.NORMAL,
                         Collections.emptyList()).optionsHash());
     }
 
     @Test
     public void differentIceChangesHash() {
-        assertNotEquals(options(Size.S, SugarLevel.HUNDRED, IceLevel.NONE,
+        assertNotEquals(options(Size.M, SugarLevel.HUNDRED, IceLevel.NONE,
                         Collections.emptyList()).optionsHash(),
-                options(Size.S, SugarLevel.HUNDRED, IceLevel.MORE,
+                options(Size.M, SugarLevel.HUNDRED, IceLevel.MORE,
                         Collections.emptyList()).optionsHash());
     }
 
@@ -48,9 +48,9 @@ public final class SelectedOptionsTest {
         List<Topping> pearls = Collections.singletonList(
                 new Topping("pearls", "Trân châu", 7000));
 
-        assertNotEquals(options(Size.S, SugarLevel.HUNDRED, IceLevel.NORMAL,
+        assertNotEquals(options(Size.M, SugarLevel.HUNDRED, IceLevel.NORMAL,
                         noToppings).optionsHash(),
-                options(Size.S, SugarLevel.HUNDRED, IceLevel.NORMAL,
+                options(Size.M, SugarLevel.HUNDRED, IceLevel.NORMAL,
                         pearls).optionsHash());
     }
 

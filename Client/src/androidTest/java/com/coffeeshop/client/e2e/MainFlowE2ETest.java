@@ -120,8 +120,8 @@ public final class MainFlowE2ETest {
                 type(R.id.confirmPasswordInput, PASSWORD);
                 onView(withId(R.id.termsCheckBox)).perform(click());
                 onView(withId(R.id.registerButton)).perform(scrollTo(), click());
-                waitForView(R.id.homeBrandName);
-                assertViewDisplayed(R.id.homeBrandName);
+                waitForView(R.id.tvGreeting);
+                assertViewDisplayed(R.id.tvGreeting);
             } finally {
                 capture("E2E-01");
             }
@@ -144,7 +144,7 @@ public final class MainFlowE2ETest {
                 }
                 waitForView(R.id.loginButton);
                 login(EMAIL, PASSWORD);
-                if (viewExists(withId(R.id.homeBrandName))) {
+                if (viewExists(withId(R.id.tvGreeting))) {
                     onView(withId(R.id.navProfileItem)).perform(click());
                 }
                 onView(withId(R.id.profileLogoutButton)).perform(scrollTo(), click());
@@ -157,8 +157,8 @@ public final class MainFlowE2ETest {
                         com.coffeeshop.client.data.session.SessionManager.isLoggedIn(targetContext()));
                 ignored.close();
                 try (ActivityScenario<HomeActivity> home = ActivityScenario.launch(HomeActivity.class)) {
-                    waitForView(R.id.homeBrandName);
-                    assertViewDisplayed(R.id.homeBrandName);
+                    waitForView(R.id.tvGreeting);
+                    assertViewDisplayed(R.id.tvGreeting);
                 }
             } finally {
                 capture("E2E-02");
@@ -425,7 +425,7 @@ public final class MainFlowE2ETest {
     private static void signInTestAccount() {
         try (ActivityScenario<LoginActivity> ignored = ActivityScenario.launch(LoginActivity.class)) {
             login(EMAIL, PASSWORD);
-            waitForView(R.id.homeBrandName);
+            waitForView(R.id.tvGreeting);
         }
     }
 

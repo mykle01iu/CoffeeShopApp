@@ -1,30 +1,173 @@
 package com.coffeeshop.client.ui.home;
 
-import android.app.Activity;
-import android.os.Bundle;
+import android.content.Intent;
 import android.graphics.Color;
+import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.*;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.AddressRepository;
 import com.coffeeshop.client.model.Address;
+import com.coffeeshop.client.model.AddressFormatter;
 import com.coffeeshop.client.ui.common.FontUtils;
-import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.common.MmToast;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public class AddressActivity extends Activity implements AddressRepository.Listener {
-    private LinearLayout list;
+import java.util.List;
+
+/** Sổ địa chỉ đã lưu / Chọn địa chỉ giao hàng (tone nâu be). */
+public class AddressActivity extends AppCompatActivity implements AddressRepository.Listener {
+    public static final String EXTRA_PICK_MODE = "extra_pick_mode";
+    public static final String EXTRA_SELECTED_ADDRESS = "extra_selected_address";
+
     private AddressRepository repo;
-    @Override protected void onCreate(Bundle b){super.onCreate(b); repo=AddressRepository.get(this); LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(20),dp(24),dp(20),dp(20));root.setBackgroundColor(getColor(R.color.coffee_cream));
-        TextView title=new TextView(this);title.setText(R.string.address_picker_title);title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,getResources().getDimension(R.dimen.text_title));title.setTextColor(getColor(R.color.coffee_brown_dark));title.setTypeface(FontUtils.lora(this,600));root.addView(title);
-        Button add=new Button(this);add.setText(R.string.address_add);root.addView(add);add.setOnClickListener(v->AddressDialogs.showForm(this,null,a->render()));
-        ScrollView scroll=new ScrollView(this);list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);scroll.addView(list);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);SystemInsets.apply(this);FontUtils.applyInter(findViewById(android.R.id.content));render(); }
-    @Override protected void onResume(){super.onResume();if(repo!=null)repo.addListener(this);render();}
-    @Override protected void onPause(){if(repo!=null)repo.removeListener(this);super.onPause();}
-    @Override public void onAddressesChanged(java.util.List<Address> ignored){runOnUiThread(this::render);}
-    private void render(){if(list==null)return;list.removeAllViews();if(repo.getAddresses().isEmpty()){TextView empty=new TextView(this);empty.setText("⌖\n"+getString(R.string.address_empty_title));empty.setGravity(17);empty.setTextColor(getColor(R.color.coffee_muted));empty.setPadding(0,dp(48),0,dp(48));list.addView(empty);return;}
-        for(Address a:repo.getAddresses()){LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(14),dp(12),dp(14),dp(12));card.setBackgroundResource(R.drawable.bg_product_card);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.topMargin=dp(10);list.addView(card,cp);
-            TextView text=new TextView(this);text.setText(a.receiverName+" · "+a.phone+"\n"+a.getFullAddress()+"\n"+getString(a.label==Address.AddressLabel.HOME?R.string.address_home_label:a.label==Address.AddressLabel.OFFICE?R.string.address_office_label:R.string.address_other_label)+(a.isDefault?" · "+getString(R.string.address_default_badge):""));text.setTextColor(getColor(R.color.coffee_text));text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,getResources().getDimension(R.dimen.text_body));card.addView(text);
-            LinearLayout actions=new LinearLayout(this);card.addView(actions);Button edit=new Button(this);edit.setText(R.string.address_edit);actions.addView(edit);edit.setOnClickListener(v->AddressDialogs.showForm(this,a,x->{render();}));Button def=new Button(this);def.setText(R.string.address_make_default);actions.addView(def);def.setEnabled(!a.isDefault);def.setOnClickListener(v->{repo.setDefault(a.id);render();});Button del=new Button(this);del.setText(R.string.address_delete);actions.addView(del);del.setOnClickListener(v->new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setMessage(R.string.address_delete_confirm).setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.address_delete,(d,w)->repo.delete(a.id)).show()); }
+    private LinearLayout listContainer;
+    private View emptyBox;
+    private boolean pickMode;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        WindowInsetsControllerCompat ctrl = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        ctrl.setAppearanceLightStatusBars(true);
+
+        setContentView(R.layout.activity_address);
+        FontUtils.applyInter(findViewById(android.R.id.content));
+
+        repo = AddressRepository.get(this);
+        pickMode = getIntent().getBooleanExtra(EXTRA_PICK_MODE, false);
+
+        View topBar = findViewById(R.id.addressTopBar);
+        View scroll = findViewById(R.id.addressScrollView);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.addressRoot), (v, insets) -> {
+            Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            topBar.setPadding(0, sys.top, 0, 0);
+            scroll.setPadding(0, 0, 0, sys.bottom);
+            return insets;
+        });
+
+        TextView title = findViewById(R.id.addressScreenTitle);
+        title.setText(pickMode ? R.string.address_picker_title : R.string.more_util_addresses);
+
+        findViewById(R.id.addressBackBtn).setOnClickListener(v -> finish());
+        findViewById(R.id.addressAddBtn).setOnClickListener(v ->
+                AddressDialogs.showForm(this, null, a -> render()));
+
+        listContainer = findViewById(R.id.addressListContainer);
+        emptyBox = findViewById(R.id.addressEmptyBox);
+        render();
     }
-    private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (repo != null) repo.addListener(this);
+        render();
+    }
+
+    @Override
+    protected void onPause() {
+        if (repo != null) repo.removeListener(this);
+        super.onPause();
+    }
+
+    @Override
+    public void onAddressesChanged(List<Address> ignored) {
+        runOnUiThread(this::render);
+    }
+
+    private void render() {
+        if (listContainer == null) return;
+        listContainer.removeAllViews();
+        List<Address> rows = repo.getAddresses();
+        if (rows.isEmpty()) {
+            listContainer.setVisibility(View.GONE);
+            emptyBox.setVisibility(View.VISIBLE);
+            return;
+        }
+        listContainer.setVisibility(View.VISIBLE);
+        emptyBox.setVisibility(View.GONE);
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (Address a : rows) {
+            View card = inflater.inflate(R.layout.item_address_book, listContainer, false);
+            FontUtils.applyInter(card);
+            card.setBackgroundResource(a.isDefault
+                    ? R.drawable.bg_addr_card_default
+                    : R.drawable.bg_addr_card_normal);
+
+            ((ImageView) card.findViewById(R.id.addrBookIcon)).setImageResource(iconFor(a.label));
+            ((TextView) card.findViewById(R.id.addrBookLabel)).setText(labelFor(a.label));
+            card.findViewById(R.id.addrBookDefaultBadge).setVisibility(a.isDefault ? View.VISIBLE : View.GONE);
+            ((TextView) card.findViewById(R.id.addrBookReceiver)).setText(a.receiverName + " · " + a.phone);
+            ((TextView) card.findViewById(R.id.addrBookAddress)).setText(AddressFormatter.format(a));
+
+            View editLink = card.findViewById(R.id.addrBookEdit);
+            View defaultLink = card.findViewById(R.id.addrBookDefault);
+            View deleteLink = card.findViewById(R.id.addrBookDelete);
+
+            defaultLink.setVisibility(a.isDefault ? View.GONE : View.VISIBLE);
+
+            editLink.setOnClickListener(v ->
+                    AddressDialogs.showForm(this, a, updated -> render()));
+            defaultLink.setOnClickListener(v -> {
+                repo.setDefault(a.id);
+                repo.setSelected(a.id);
+                render();
+                MmToast.show(this, getString(R.string.address_saved_toast),
+                        AddressFormatter.format(a), R.drawable.ic_addr_pin, null, null);
+            });
+            deleteLink.setOnClickListener(v -> confirmDelete(a));
+
+            card.setOnClickListener(v -> {
+                if (pickMode) {
+                    repo.setSelected(a.id);
+                    Intent res = new Intent();
+                    res.putExtra(EXTRA_SELECTED_ADDRESS, a);
+                    setResult(RESULT_OK, res);
+                    finish();
+                }
+            });
+
+            listContainer.addView(card);
+        }
+    }
+
+    private void confirmDelete(Address a) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.address_book_delete_title)
+                .setMessage(AddressFormatter.format(a))
+                .setNegativeButton(R.string.common_cancel, null)
+                .setPositiveButton(R.string.address_delete, (d, w) -> {
+                    repo.delete(a.id);
+                    MmToast.show(this, getString(R.string.address_deleted_toast),
+                            AddressFormatter.format(a), R.drawable.ic_addr_pin, null, null);
+                })
+                .show();
+    }
+
+    private static int iconFor(Address.AddressLabel label) {
+        if (label == Address.AddressLabel.OFFICE) return R.drawable.ic_addr_work;
+        if (label == Address.AddressLabel.OTHER) return R.drawable.ic_addr_other;
+        return R.drawable.ic_addr_home;
+    }
+
+    private String labelFor(Address.AddressLabel label) {
+        if (label == Address.AddressLabel.OFFICE) return getString(R.string.address_office_label);
+        if (label == Address.AddressLabel.OTHER) return getString(R.string.address_other_label);
+        return getString(R.string.address_home_label);
+    }
 }

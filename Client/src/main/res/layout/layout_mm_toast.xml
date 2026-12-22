@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mmToastCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_mm_toast"
+    android:elevation="10dp"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <!-- Ô icon 44dp bo 14dp -->
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_mm_toast_icon_box">
+
+            <ImageView
+                android:id="@+id/mmToastIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                app:srcCompat="@drawable/ic_nav_voucher_line"
+                app:tint="@color/mm_toast_icon_tint" />
+        </FrameLayout>
+
+        <!-- Giữa: tiêu đề + dòng phụ -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/mmToastTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/mm_brown_card"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="Đã đổi Voucher 10.000đ 🎉" />
+
+            <TextView
+                android:id="@+id/mmToastSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/mm_toast_sub"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:text="−10 Hạt Mộc · còn 90 hạt"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <!-- Phải: nút viên Xem -->
+        <TextView
+            android:id="@+id/mmToastAction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_mm_toast_action"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="44dp"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp"
+            android:textColor="@color/mm_toast_action_text"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="Xem"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- Thanh thời gian 3dp ở đáy -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="@color/mm_toast_track_bg">
+
+        <View
+            android:id="@+id/mmToastProgress"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/mm_toast_sub" />
+    </FrameLayout>
+</LinearLayout>

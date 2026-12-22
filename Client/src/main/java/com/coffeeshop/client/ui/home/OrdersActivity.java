@@ -1,45 +1,52 @@
 package com.coffeeshop.client.ui.home;
 
-import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.recyclerview.widget.DiffUtil;
-import com.coffeeshop.client.data.session.SessionManager;
-import com.coffeeshop.client.ui.auth.LoginActivity;
-import com.coffeeshop.client.model.OrderStatusUi;
-import com.coffeeshop.client.ui.common.MoneyFormat;
-import com.coffeeshop.client.ui.common.AuthExpiredHelper;
-import com.coffeeshop.client.ui.common.UiGuard;
-import com.google.android.material.snackbar.Snackbar;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.coffeeshop.client.R;
-import com.coffeeshop.client.catalog.ui.ProductListActivity;
+import com.coffeeshop.client.catalog.data.CatalogStore;
+import com.coffeeshop.client.data.CartRepository;
+import com.coffeeshop.client.data.DemoReviewRepository;
+import com.coffeeshop.client.data.OrderExtrasStore;
 import com.coffeeshop.client.data.OrderRepository;
+import com.coffeeshop.client.data.ReviewRepository;
+import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.model.Order;
-import com.coffeeshop.client.model.OrderTotals;
+import com.coffeeshop.client.model.OrderExtras;
 import com.coffeeshop.client.model.OrderStatus;
+import com.coffeeshop.client.model.OrderStatusUi;
+import com.coffeeshop.client.model.OrderTotals;
+import com.coffeeshop.client.ui.auth.LoginActivity;
+import com.coffeeshop.client.ui.common.AuthExpiredHelper;
 import com.coffeeshop.client.ui.common.FontUtils;
+import com.coffeeshop.client.ui.common.ImageLoader;
+import com.coffeeshop.client.ui.common.MmToast;
+import com.coffeeshop.client.ui.common.MoneyFormat;
 import com.coffeeshop.client.ui.common.SystemInsets;
+import com.coffeeshop.client.ui.common.UiGuard;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
-public class OrdersActivity extends Activity {
+public class OrdersActivity extends AppCompatActivity {
 
     private enum State { NOT_LOGGED_IN, LOADING, CONTENT, EMPTY_ALL, EMPTY_FILTER, ERROR }
 
@@ -58,7 +65,7 @@ public class OrdersActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_orders);
-        SystemInsets.apply(this);
+        SystemInsets.applyEdgeToEdge(this);
         FontUtils.applyInter(findViewById(android.R.id.content));
 
         ((TextView) findViewById(R.id.ordersTitle)).setTypeface(FontUtils.lora(this, 600));
@@ -78,7 +85,7 @@ public class OrdersActivity extends Activity {
         progressView = findViewById(R.id.ordersProgress);
         findViewById(R.id.ordersRetryButton).setOnClickListener(v -> loadOrders());
         swipeRefresh = findViewById(R.id.ordersSwipeRefresh);
-        swipeRefresh.setColorSchemeResources(R.color.coffee_brown);
+        swipeRefresh.setColorSchemeResources(R.color.mm_brown_accent);
         swipeRefresh.setOnRefreshListener(this::loadOrders);
         filterBar = (View) chipAll.getParent().getParent();
         findViewById(R.id.ordersLoginButton).setOnClickListener(v -> {
@@ -88,16 +95,39 @@ public class OrdersActivity extends Activity {
         });
 
         findViewById(R.id.btnOrderNow).setOnClickListener(v -> {
-            startActivity(new Intent(this, ProductListActivity.class));
+            Intent intent = new Intent(this, HomeActivity.class);
+            intent.putExtra(HomeActivity.EXTRA_OPEN_ORDER, true);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
             finish();
         });
 
-        adapter = new OrderHistoryAdapter(order -> {
-            Intent intent = new Intent(this, OrderDetailActivity.class);
-            intent.putExtra("orderId", order.id);
-            intent.putExtra("orderBackendId", OrderRepository.getBackendId(order.id));
-            startActivity(intent);
-        });
+        adapter = new OrderHistoryAdapter(new OrderHistoryAdapter.OnOrderActionListener() {
+            @Override public void onOpenDetail(Order order) { openOrderDetail(order); }
+            @Override public void onCancel(Order order) {
+                OrderRepository.cancelOrderRemote(OrdersActivity.this, order.id, "Khách hàng huỷ đơn",
+                        new OrderRepository.PlaceOrderCallback() {
+                            @Override public void onSuccess(Order updated) {
+                                if (UiGuard.isAlive(OrdersActivity.this)) {
+                                    selectFilter(selectedFilter);
+                                    MmToast.show(OrdersActivity.this, "Đã huỷ đơn " + order.id);
+                                }
+                            }
+                            @Override public void onError(String message, boolean authExpired) {
+                                if (UiGuard.isAlive(OrdersActivity.this)) {
+                                    MmToast.showError(OrdersActivity.this, message, null);
+                                }
+                            }
+                        });
+            }
+            @Override public void onRate(Order order) {
+                ReviewSheet.newInstance(order.id, DemoReviewRepository.formatOrderSummary(order), order.createdAt)
+                        .show(getSupportFragmentManager(), "ReviewSheet");
+            }
+            @Override public void onReorder(Order order) { beginReorder(order); }
+        }, new DemoReviewRepository(this));
+        getSupportFragmentManager().setFragmentResultListener(
+                ReviewSheet.RESULT_KEY, this, (key, bundle) -> selectFilter(selectedFilter));
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
@@ -201,18 +231,80 @@ public class OrdersActivity extends Activity {
         updateChip(chipCancelled, selectedFilter == OrderStatus.CANCELLED);
     }
 
+    private boolean reordering;
+
+    private void openOrderDetail(Order order) {
+        Intent intent = new Intent(this, OrderDetailActivity.class);
+        intent.putExtra("orderId", order.id);
+        intent.putExtra("orderBackendId", OrderRepository.getBackendId(order.id));
+        startActivity(intent);
+    }
+
+    private void beginReorder(Order order) {
+        if (reordering) return;
+        reordering = true;
+        if (!CatalogStore.isLoaded()) {
+            MmToast.show(this, getString(R.string.orders_loading_menu));
+            CatalogStore.load(this, new CatalogStore.LoadCallback() {
+                @Override public void onLoaded() { if (UiGuard.isAlive(OrdersActivity.this)) performReorder(order); }
+                @Override public void onError(String message) {
+                    if (UiGuard.isAlive(OrdersActivity.this)) {
+                        reordering = false;
+                        MmToast.showError(OrdersActivity.this, message, null);
+                    }
+                }
+            });
+        } else {
+            performReorder(order);
+        }
+    }
+
+    private void performReorder(Order order) {
+        reordering = false;
+        long backendId = OrderRepository.getBackendId(order.id);
+        OrderExtras extras = backendId > 0 ? OrderExtrasStore.get(this, SessionManager.getEmail(this), backendId) : null;
+        OrderRepository.ReorderResult result = OrderRepository.reorderFromHistory(this, order, extras);
+        if (result.limit != null) {
+            MmToast.showError(this, getString(result.limit == CartRepository.ChangeResult.LIMIT_PRODUCTS
+                    ? R.string.cart_limit_products : R.string.cart_limit_quantity), null);
+            return;
+        }
+        if (result.added == 0) {
+            MmToast.showError(this, getString(R.string.order_reorder_none_available), null);
+            return;
+        }
+        String msg = getString(R.string.order_reorder_added, result.added)
+                + (result.skipped > 0 ? getString(R.string.order_reorder_skipped, result.skipped) : "");
+        MmToast.show(this, msg);
+        Intent intent = new Intent(this, HomeActivity.class);
+        intent.putExtra(HomeActivity.EXTRA_OPEN_ORDER, true);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
+    }
+
     private void updateChip(TextView chip, boolean isSelected) {
         if (chip == null) return;
-        chip.setBackgroundResource(isSelected ? R.drawable.bg_category_chip_selected : R.drawable.bg_category_chip);
-        chip.setTextColor(getColor(isSelected ? R.color.coffee_surface : R.color.coffee_muted));
+        chip.setBackgroundResource(isSelected ? R.drawable.bg_order_chip_on : R.drawable.bg_order_chip_off);
+        chip.setTextColor(ContextCompat.getColor(this, isSelected ? R.color.mm_brown_card : R.color.mm_brown_nav_inactive));
     }
 
     private static class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapter.Holder> {
-        interface OnOrderClick { void onClick(Order order); }
-        private final List<Order> items = new ArrayList<>();
-        private final OnOrderClick listener;
+        interface OnOrderActionListener {
+            void onOpenDetail(Order order);
+            void onCancel(Order order);
+            void onRate(Order order);
+            void onReorder(Order order);
+        }
 
-        OrderHistoryAdapter(OnOrderClick listener) { this.listener = listener; }
+        private final List<Order> items = new ArrayList<>();
+        private final OnOrderActionListener listener;
+        private final ReviewRepository reviewRepo;
+
+        OrderHistoryAdapter(OnOrderActionListener listener, ReviewRepository reviewRepo) {
+            this.listener = listener;
+            this.reviewRepo = reviewRepo;
+        }
 
         void submit(List<Order> orders) {
             List<Order> next = orders == null ? new ArrayList<>() : new ArrayList<>(orders);
@@ -234,36 +326,108 @@ public class OrdersActivity extends Activity {
 
         @Override
         public void onBindViewHolder(@NonNull Holder h, int position) {
+            Context ctx = h.itemView.getContext();
             Order order = items.get(position);
             h.code.setText(order.id);
-            h.date.setText(order.createdAt);
+            String receiveLabel = ctx.getString(order.address != null && !order.address.trim().isEmpty()
+                    ? R.string.order_receive_delivery : R.string.order_receive_dinein);
+            h.date.setText(ctx.getString(R.string.order_history_date_format, order.createdAt, receiveLabel));
+
             OrderTotals.Result totals = order.hasLocalTotals
                     ? OrderTotals.payable(order.total, order.extrasItemsSubtotal, order.shippingFee, order.discount)
                     : OrderTotals.payable(order.total, (Integer) null, null);
-            h.total.setText(h.itemView.getContext().getString(R.string.order_payable_label) + ": "
-                    + MoneyFormat.format(h.itemView.getContext(), totals.amount));
-            h.localTotalsNote.setVisibility(totals.hasLocalAdjustments ? View.VISIBLE : View.GONE);
+            h.total.setText(MoneyFormat.format(ctx, totals.amount));
 
+            h.thumbsRow.removeAllViews();
             StringBuilder summary = new StringBuilder();
-            int totalCount = 0;
-            if (order.items != null) {
-                for (int i = 0; i < order.items.size(); i++) {
+            if (order.items != null && !order.items.isEmpty()) {
+                int thumbCount = Math.min(3, order.items.size());
+                int thumbSize = dp(ctx, 40);
+                int thumbMargin = dp(ctx, 6);
+                for (int i = 0; i < thumbCount; i++) {
                     CartItem ci = order.items.get(i);
-                    totalCount += ci.quantity;
-                    if (i < 2) {
-                        if (summary.length() > 0) summary.append(", ");
-                        summary.append(ci.product.name).append(" (x").append(ci.quantity).append(")");
-                    }
+                    ImageView img = new ImageView(ctx);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(thumbSize, thumbSize);
+                    if (i < thumbCount - 1) lp.setMarginEnd(thumbMargin);
+                    img.setLayoutParams(lp);
+                    img.setBackgroundResource(R.drawable.bg_order_btn_soft);
+                    img.setClipToOutline(true);
+                    img.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    ImageLoader.load(img, ci.product);
+                    h.thumbsRow.addView(img);
+                }
+                int nameLimit = Math.min(2, order.items.size());
+                for (int i = 0; i < nameLimit; i++) {
+                    if (i > 0) summary.append(", ");
+                    summary.append(order.items.get(i).product.name);
+                }
+                if (order.items.size() > 2) {
+                    summary.append(" +").append(order.items.size() - 2);
+                } else if (order.items.size() == 1) {
+                    summary.append(" \u00d7").append(order.items.get(0).quantity);
                 }
             }
             h.summary.setText(summary.toString());
-            h.itemCount.setText(h.itemView.getContext().getString(R.string.order_item_count_format, totalCount));
 
-            h.statusChip.setText(h.itemView.getContext().getString(OrderStatusUi.labelRes(order.status)));
-            h.statusChip.setBackgroundColor(OrderStatusUi.background(h.itemView.getContext(), order.status));
-            h.statusChip.setTextColor(OrderStatusUi.foreground(h.itemView.getContext(), order.status));
+            h.statusChip.setText(ctx.getString(OrderStatusUi.labelRes(order.status)));
+            GradientDrawable pill = new GradientDrawable();
+            pill.setCornerRadius(dp(ctx, 8));
+            pill.setColor(OrderStatusUi.background(ctx, order.status));
+            h.statusChip.setBackground(pill);
+            h.statusChip.setTextColor(OrderStatusUi.foreground(ctx, order.status));
 
-            h.cardRoot.setOnClickListener(v -> { if (listener != null) listener.onClick(order); });
+            bindActionButtons(h, ctx, order);
+            h.cardRoot.setOnClickListener(v -> { if (listener != null) listener.onOpenDetail(order); });
+        }
+
+        private void bindActionButtons(Holder h, Context ctx, Order order) {
+            if (order.status == OrderStatus.PENDING) {
+                h.btnLeft.setVisibility(View.VISIBLE);
+                h.btnLeft.setText(R.string.order_history_cancel_btn);
+                h.btnLeft.setBackgroundResource(R.drawable.bg_order_btn_outline);
+                h.btnLeft.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_text));
+                h.btnLeft.setOnClickListener(v -> { if (listener != null) listener.onCancel(order); });
+
+                h.btnRight.setText(R.string.order_history_detail_btn);
+                h.btnRight.setBackgroundResource(R.drawable.bg_order_btn_soft);
+                h.btnRight.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_accent));
+                h.btnRight.setOnClickListener(v -> { if (listener != null) listener.onOpenDetail(order); });
+            } else if (order.status == OrderStatus.PREPARING) {
+                h.btnLeft.setVisibility(View.GONE);
+                h.btnRight.setText(R.string.order_history_detail_btn);
+                h.btnRight.setBackgroundResource(R.drawable.bg_order_btn_soft);
+                h.btnRight.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_accent));
+                h.btnRight.setOnClickListener(v -> { if (listener != null) listener.onOpenDetail(order); });
+            } else if (order.status == OrderStatus.COMPLETED) {
+                boolean reviewed = reviewRepo != null && reviewRepo.hasReviewed(order.id);
+                h.btnLeft.setVisibility(View.VISIBLE);
+                if (reviewed) {
+                    h.btnLeft.setText(R.string.order_history_detail_btn);
+                    h.btnLeft.setBackgroundResource(R.drawable.bg_order_btn_outline);
+                    h.btnLeft.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_text));
+                    h.btnLeft.setOnClickListener(v -> { if (listener != null) listener.onOpenDetail(order); });
+                } else {
+                    h.btnLeft.setText(R.string.order_history_rate_btn);
+                    h.btnLeft.setBackgroundResource(R.drawable.bg_order_btn_outline);
+                    h.btnLeft.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_text));
+                    h.btnLeft.setOnClickListener(v -> { if (listener != null) listener.onRate(order); });
+                }
+
+                h.btnRight.setText(R.string.order_history_reorder_btn);
+                h.btnRight.setBackgroundResource(R.drawable.bg_order_btn_accent);
+                h.btnRight.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_card));
+                h.btnRight.setOnClickListener(v -> { if (listener != null) listener.onReorder(order); });
+            } else {
+                h.btnLeft.setVisibility(View.GONE);
+                h.btnRight.setText(R.string.order_history_reorder_btn);
+                h.btnRight.setBackgroundResource(R.drawable.bg_order_btn_accent);
+                h.btnRight.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_card));
+                h.btnRight.setOnClickListener(v -> { if (listener != null) listener.onReorder(order); });
+            }
+        }
+
+        private static int dp(Context ctx, int dp) {
+            return Math.round(dp * ctx.getResources().getDisplayMetrics().density);
         }
 
         @Override
@@ -271,7 +435,8 @@ public class OrdersActivity extends Activity {
 
         static class Holder extends RecyclerView.ViewHolder {
             final View cardRoot;
-            final TextView code, date, statusChip, summary, itemCount, total, localTotalsNote;
+            final TextView code, date, statusChip, summary, total, btnLeft, btnRight;
+            final LinearLayout thumbsRow;
 
             Holder(View v) {
                 super(v);
@@ -279,10 +444,11 @@ public class OrdersActivity extends Activity {
                 code = v.findViewById(R.id.orderCardId);
                 date = v.findViewById(R.id.orderCardDate);
                 statusChip = v.findViewById(R.id.orderCardStatusChip);
+                thumbsRow = v.findViewById(R.id.orderCardThumbs);
                 summary = v.findViewById(R.id.orderCardItemsSummary);
-                itemCount = v.findViewById(R.id.orderCardItemCount);
                 total = v.findViewById(R.id.orderCardTotal);
-                localTotalsNote = v.findViewById(R.id.orderCardLocalTotalsNote);
+                btnLeft = v.findViewById(R.id.orderCardBtnLeft);
+                btnRight = v.findViewById(R.id.orderCardBtnRight);
             }
         }
     }
