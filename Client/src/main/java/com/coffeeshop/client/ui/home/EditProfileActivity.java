@@ -118,11 +118,7 @@ public class EditProfileActivity extends Activity {
         birthdayInput.setText(user.birthday);
 
         currentAvatarUri = user.avatarUri;
-        if (currentAvatarUri != null && !currentAvatarUri.isEmpty()) {
-            try {
-                avatarImage.setImageURI(Uri.parse(currentAvatarUri));
-            } catch (Exception ignored) { }
-        }
+        com.coffeeshop.client.ui.common.AvatarProvider.bindProfileAvatar(this, avatarImage, currentAvatarUri);
 
         if ("Nam".equalsIgnoreCase(user.gender)) {
             radioMale.setChecked(true);
@@ -167,8 +163,14 @@ public class EditProfileActivity extends Activity {
         if (requestCode == 804) { if (resultCode == RESULT_OK) { loadCurrentProfile(); saveProfileChanges(); } else finish(); return; }
         if (requestCode == REQUEST_PICK_AVATAR && resultCode == RESULT_OK && data != null && data.getData() != null) {
             Uri imageUri = data.getData();
-            currentAvatarUri = imageUri.toString();
-            avatarImage.setImageURI(imageUri);
+            String persisted = com.coffeeshop.client.ui.common.AvatarProvider.persistLocalAvatar(
+                    this, imageUri, SessionManager.getEmail(this));
+            if (persisted != null) {
+                currentAvatarUri = persisted;
+                com.coffeeshop.client.ui.common.AvatarProvider.bindProfileAvatar(this, avatarImage, currentAvatarUri);
+            } else {
+                Toast.makeText(this, "Không thể đọc ảnh đã chọn", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 

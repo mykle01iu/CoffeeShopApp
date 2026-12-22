@@ -205,8 +205,8 @@ public class HomeFragment extends Fragment {
         if (getView() == null || !isAdded()) return;
         TextView bellBadge = getView().findViewById(R.id.tvBellBadge);
         if (bellBadge != null) {
-            com.coffeeshop.client.data.DemoNotificationRepository notifRepo =
-                    new com.coffeeshop.client.data.DemoNotificationRepository(requireContext());
+            com.coffeeshop.client.data.RemoteNotificationRepository notifRepo =
+                    new com.coffeeshop.client.data.RemoteNotificationRepository(requireContext());
             int unread = notifRepo.getUnreadCount();
             String badge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(unread);
             bellBadge.setVisibility(badge.isEmpty() ? View.GONE : View.VISIBLE);
@@ -414,14 +414,39 @@ public class HomeFragment extends Fragment {
     private void setupStories(View root) {
         RecyclerView eventsRv = root.findViewById(R.id.homeEventsRecyclerView);
         eventsRv.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
-        eventsRv.setAdapter(new HomeStoryAdapter(HomeStaticContent.getEvents(requireContext()), item -> showComingSoon()));
+        eventsRv.setAdapter(new HomeStoryAdapter(java.util.Collections.emptyList(), item -> showComingSoon()));
 
         RecyclerView newsRv = root.findViewById(R.id.homeNewsRecyclerView);
         newsRv.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
-        newsRv.setAdapter(new HomeStoryAdapter(HomeStaticContent.getNews(requireContext()), item -> showComingSoon()));
+        newsRv.setAdapter(new HomeStoryAdapter(java.util.Collections.emptyList(), item -> showComingSoon()));
 
         root.findViewById(R.id.homeEventsSeeMore).setOnClickListener(v -> showComingSoon());
         root.findViewById(R.id.homeNewsSeeMore).setOnClickListener(v -> showComingSoon());
+
+        if (com.coffeeshop.client.ui.common.NetworkUtils.isOnline(requireContext())) {
+            com.coffeeshop.client.data.remote.ApiClient.get(requireContext())
+                    .getHome()
+                    .enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.HomeDtos.HomeResponseDto>() {
+                        @Override
+                        public void onResponse(
+                                retrofit2.Call<com.coffeeshop.client.data.remote.dto.HomeDtos.HomeResponseDto> call,
+                                retrofit2.Response<com.coffeeshop.client.data.remote.dto.HomeDtos.HomeResponseDto> response) {
+                            if (!isAdded() || getView() == null || !response.isSuccessful() || response.body() == null) {
+                                return;
+                            }
+                            com.coffeeshop.client.data.remote.dto.HomeDtos.HomeResponseDto body = response.body();
+                            eventsRv.setAdapter(new HomeStoryAdapter(
+                                    HomeStaticContent.fromPosts(body.events), item -> showComingSoon()));
+                            newsRv.setAdapter(new HomeStoryAdapter(
+                                    HomeStaticContent.fromPosts(body.news), item -> showComingSoon()));
+                        }
+
+                        @Override
+                        public void onFailure(
+                                retrofit2.Call<com.coffeeshop.client.data.remote.dto.HomeDtos.HomeResponseDto> call,
+                                Throwable t) { }
+                    });
+        }
     }
 
     private void openOrder(@Nullable MenuCategory category) {

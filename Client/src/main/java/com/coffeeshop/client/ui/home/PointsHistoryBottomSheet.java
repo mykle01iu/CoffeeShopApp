@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.PointsRepository;
-import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.LoyaltyStore;
 import com.coffeeshop.client.loyalty.MemberTier;
 import com.coffeeshop.client.model.PointTransaction;
 import com.coffeeshop.client.ui.common.FontUtils;
@@ -53,7 +53,7 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
             titleText.setTypeface(FontUtils.lora(getContext(), 600));
         }
 
-        int totalBeans = DemoLoyaltyRepository.getInstance().getBeansBalance();
+        int totalBeans = LoyaltyStore.getInstance().getBeansBalance();
         MemberTier currentTier = MemberTier.tierOf(totalBeans);
         MemberTier nextTier = currentTier.nextTier();
 

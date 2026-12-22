@@ -61,7 +61,7 @@
                     android:textColor="@color/mm_brown_text"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    tools:text="Nhà · Demo" />
+                    tools:text="Nhà · Nguy?n Van A" />
 
                 <TextView
                     android:id="@+id/rowDefaultBadge"
@@ -83,7 +83,7 @@
                 android:maxLines="1"
                 android:textColor="@color/mm_brown_sub"
                 android:textSize="12sp"
-                tools:text="1 Đường Demo, Phường Hàng Trống, Quận Hoàn Kiếm, Hà Nội" />
+                tools:text="1 Đường Nguy?n Van A, Phường Hàng Trống, Quận Hoàn Kiếm, Hà Nội" />
         </LinearLayout>
 
         <TextView

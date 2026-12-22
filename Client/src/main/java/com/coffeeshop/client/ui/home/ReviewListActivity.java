@@ -24,7 +24,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.coffeeshop.client.R;
-import com.coffeeshop.client.data.DemoReviewRepository;
+import com.coffeeshop.client.data.RemoteReviewRepository;
 import com.coffeeshop.client.data.OrderRepository;
 import com.coffeeshop.client.data.ReviewRepository;
 import com.coffeeshop.client.data.session.SessionManager;
@@ -82,9 +82,9 @@ public class ReviewListActivity extends AppCompatActivity {
 
         findViewById(R.id.reviewBackBtn).setOnClickListener(v -> finish());
 
-        reviewRepo = new DemoReviewRepository(this);
+        reviewRepo = new RemoteReviewRepository(this);
         adapter = new ReviewAdapter(order -> {
-            String summary = DemoReviewRepository.formatOrderSummary(order);
+            String summary = RemoteReviewRepository.formatOrderSummary(order);
             ReviewSheet.newInstance(order.id, summary, order.createdAt)
                     .show(getSupportFragmentManager(), "ReviewSheet");
         });
@@ -198,7 +198,7 @@ public class ReviewListActivity extends AppCompatActivity {
                 h.orderId.setText(order.id);
                 h.date.setText(order.createdAt);
                 bindThumbs(h.thumbs, ctx, order);
-                h.summary.setText(DemoReviewRepository.formatOrderSummary(order));
+                h.summary.setText(RemoteReviewRepository.formatOrderSummary(order));
                 bindStars(h.starsRow, ctx, 0, true);
                 h.selectedTags.setVisibility(View.GONE);
                 h.commentText.setVisibility(View.GONE);
@@ -215,7 +215,7 @@ public class ReviewListActivity extends AppCompatActivity {
                 bindThumbs(h.thumbs, ctx, order);
                 String summary = !review.orderSummary.isEmpty()
                         ? review.orderSummary
-                        : DemoReviewRepository.formatOrderSummary(order);
+                        : RemoteReviewRepository.formatOrderSummary(order);
                 h.summary.setText(summary);
                 bindStars(h.starsRow, ctx, review.rating, false);
                 if (!review.tags.isEmpty()) {

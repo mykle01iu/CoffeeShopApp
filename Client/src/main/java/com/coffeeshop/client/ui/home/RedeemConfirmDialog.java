@@ -40,7 +40,17 @@ public class RedeemConfirmDialog extends DialogFragment {
         boolean onConfirmRedeem();
     }
 
+    public interface ResultCallback {
+        void onSuccess();
+        void onError(String message);
+    }
+
+    public interface OnAsyncRedeemListener {
+        void onConfirmRedeem(ResultCallback callback);
+    }
+
     private OnRedeemConfirmListener listener;
+    private OnAsyncRedeemListener asyncListener;
     private boolean inFlight = false;
     private View cancelBtn;
     private View confirmBtn;
@@ -64,6 +74,10 @@ public class RedeemConfirmDialog extends DialogFragment {
 
     public void setOnRedeemConfirmListener(@Nullable OnRedeemConfirmListener listener) {
         this.listener = listener;
+    }
+
+    public void setOnAsyncRedeemListener(@Nullable OnAsyncRedeemListener listener) {
+        this.asyncListener = listener;
     }
 
     @NonNull
@@ -157,19 +171,40 @@ public class RedeemConfirmDialog extends DialogFragment {
         confirmProgress.setVisibility(View.VISIBLE);
         confirmLabel.setText(R.string.redeem_btn_loading);
 
+        if (asyncListener != null) {
+            asyncListener.onConfirmRedeem(new ResultCallback() {
+                @Override
+                public void onSuccess() {
+                    if (!isAdded()) return;
+                    dismissAllowingStateLoss();
+                }
+
+                @Override
+                public void onError(String message) {
+                    if (!isAdded()) return;
+                    resetConfirmError(message);
+                }
+            });
+            return;
+        }
+
         boolean ok = listener != null && listener.onConfirmRedeem();
         if (ok) {
             dismissAllowingStateLoss();
         } else {
-            inFlight = false;
-            confirmBtn.setEnabled(true);
-            confirmBtn.setAlpha(1f);
-            cancelBtn.setEnabled(true);
-            confirmProgress.setVisibility(View.GONE);
-            confirmLabel.setText(R.string.redeem_btn_confirm);
-            errorText.setText(R.string.redeem_error_failed);
-            errorText.setVisibility(View.VISIBLE);
+            resetConfirmError(getString(R.string.redeem_error_failed));
         }
+    }
+
+    private void resetConfirmError(String message) {
+        inFlight = false;
+        confirmBtn.setEnabled(true);
+        confirmBtn.setAlpha(1f);
+        cancelBtn.setEnabled(true);
+        confirmProgress.setVisibility(View.GONE);
+        confirmLabel.setText(R.string.redeem_btn_confirm);
+        errorText.setText(message != null && !message.isEmpty() ? message : getString(R.string.redeem_error_failed));
+        errorText.setVisibility(View.VISIBLE);
     }
 
     private static String formatNumber(int value) {

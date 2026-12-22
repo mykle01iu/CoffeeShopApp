@@ -261,10 +261,8 @@ public class OrderFragment extends Fragment {
     }
 
     private void handleToppingAdd(OrderMenuCatalog.OrderEntry entry) {
-        if (entry == null || !isAdded()) return;
-        com.coffeeshop.client.catalog.model.Product toppingProduct =
-                OrderMenuCatalog.standaloneToppingProduct(entry);
-        if (toppingProduct == null) return;
+        if (entry == null || entry.product == null || !isAdded()) return;
+        com.coffeeshop.client.catalog.model.Product toppingProduct = entry.product;
         com.coffeeshop.client.model.SelectedOptions none = new com.coffeeshop.client.model.SelectedOptions(
                 null, null, null, java.util.Collections.emptyList(), false, "");
         CartRepository.ChangeResult res = CartRepository.add(requireContext(), toppingProduct, none, 1);

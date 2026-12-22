@@ -2,16 +2,20 @@ package com.coffeeshop.client.loyalty;
 
 import android.content.Context;
 
+import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.remote.ApiClient;
+import com.coffeeshop.client.data.remote.ApiErrors;
 import com.coffeeshop.client.data.remote.dto.MembershipDtos;
 import com.coffeeshop.client.data.remote.dto.NotificationDtos;
 import com.coffeeshop.client.data.remote.dto.VoucherDtos;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.ui.common.NetworkUtils;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -19,7 +23,88 @@ import retrofit2.Response;
 
 /** Đồng bộ dữ liệu Thành viên (Hạt Mộc) và Ví Voucher từ backend khi đã đăng nhập. */
 public final class RemoteLoyaltySync {
+    public interface VoucherActionCallback {
+        void onSuccess(DealItem item);
+        void onError(String message);
+    }
+
     private RemoteLoyaltySync() { }
+
+    public static void claimVoucher(Context context, String code, VoucherActionCallback callback) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        if (!SessionManager.isLoggedIn(app)) {
+            if (callback != null) callback.onError(app.getString(R.string.session_expired_message));
+            return;
+        }
+        if (!NetworkUtils.isOnline(app)) {
+            if (callback != null) callback.onError(app.getString(R.string.offline_message));
+            return;
+        }
+        String clean = code == null ? "" : code.trim().toUpperCase(Locale.ROOT);
+        ApiClient.get(app).claimVoucher(new VoucherDtos.ClaimVoucherRequestDto(clean))
+                .enqueue(new Callback<VoucherDtos.UserVoucherDto>() {
+                    @Override
+                    public void onResponse(Call<VoucherDtos.UserVoucherDto> call,
+                                           Response<VoucherDtos.UserVoucherDto> response) {
+                        if (!response.isSuccessful() || response.body() == null) {
+                            if (callback != null) {
+                                callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.deals_code_invalid)));
+                            }
+                            return;
+                        }
+                        DealItem item = mapUserVoucher(response.body(), false);
+                        syncMembershipAndVouchers(app, () -> {
+                            if (callback != null) callback.onSuccess(item);
+                        });
+                    }
+
+                    @Override
+                    public void onFailure(Call<VoucherDtos.UserVoucherDto> call, Throwable t) {
+                        if (!call.isCanceled() && callback != null) {
+                            callback.onError(ApiErrors.fromFailure(t));
+                        }
+                    }
+                });
+    }
+
+    public static void redeemVoucher(Context context, long voucherId, VoucherActionCallback callback) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        if (!SessionManager.isLoggedIn(app)) {
+            if (callback != null) callback.onError(app.getString(R.string.session_expired_message));
+            return;
+        }
+        if (!NetworkUtils.isOnline(app)) {
+            if (callback != null) callback.onError(app.getString(R.string.offline_message));
+            return;
+        }
+        String key = UUID.randomUUID().toString();
+        ApiClient.get(app).redeemVoucher(key, new VoucherDtos.RedeemVoucherRequestDto(voucherId))
+                .enqueue(new Callback<VoucherDtos.UserVoucherDto>() {
+                    @Override
+                    public void onResponse(Call<VoucherDtos.UserVoucherDto> call,
+                                           Response<VoucherDtos.UserVoucherDto> response) {
+                        if (!response.isSuccessful() || response.body() == null) {
+                            if (callback != null) {
+                                callback.onError(ApiErrors.fromResponse(response, app.getString(R.string.redeem_error_failed)));
+                            }
+                            return;
+                        }
+                        DealItem item = mapUserVoucher(response.body(), false);
+                        syncMembershipAndVouchers(app, () -> {
+                            if (callback != null) callback.onSuccess(item);
+                        });
+                    }
+
+                    @Override
+                    public void onFailure(Call<VoucherDtos.UserVoucherDto> call, Throwable t) {
+                        if (!call.isCanceled() && callback != null) {
+                            callback.onError(ApiErrors.fromFailure(t));
+                        }
+                    }
+                });
+    }
 
     public static void syncMembershipAndVouchers(Context context, Runnable onUpdated) {
         if (context == null) return;
@@ -31,7 +116,7 @@ public final class RemoteLoyaltySync {
             public void onResponse(Call<MembershipDtos.MembershipDto> call,
                                    Response<MembershipDtos.MembershipDto> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().beanBalance != null) {
-                    DemoLoyaltyRepository.getInstance().setBeansBalance(response.body().beanBalance);
+                    LoyaltyStore.getInstance().setBeansBalance(response.body().beanBalance);
                     if (onUpdated != null) onUpdated.run();
                 }
             }
@@ -52,7 +137,7 @@ public final class RemoteLoyaltySync {
                                 DealItem item = mapUserVoucher(dto, false);
                                 if (item != null) mapped.add(item);
                             }
-                            DemoLoyaltyRepository.getInstance().replaceAvailableFromServer(mapped);
+                            LoyaltyStore.getInstance().replaceAvailableFromServer(mapped);
                             if (onUpdated != null) onUpdated.run();
                         }
                     }
@@ -64,25 +149,23 @@ public final class RemoteLoyaltySync {
                 });
 
         ApiClient.get(app).getRedeemableVouchers()
-                .enqueue(new Callback<List<VoucherDtos.RedeemableVoucherDto>>() {
+                .enqueue(new Callback<List<VoucherDtos.UserVoucherDto>>() {
                     @Override
-                    public void onResponse(Call<List<VoucherDtos.RedeemableVoucherDto>> call,
-                                           Response<List<VoucherDtos.RedeemableVoucherDto>> response) {
+                    public void onResponse(Call<List<VoucherDtos.UserVoucherDto>> call,
+                                           Response<List<VoucherDtos.UserVoucherDto>> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<DealItem> mapped = new ArrayList<>();
-                            for (VoucherDtos.RedeemableVoucherDto dto : response.body()) {
-                                DealItem item = mapRedeemable(dto);
+                            for (VoucherDtos.UserVoucherDto dto : response.body()) {
+                                DealItem item = mapUserVoucher(dto, false);
                                 if (item != null) mapped.add(item);
                             }
-                            if (mapped != null) {
-                                DemoLoyaltyRepository.getInstance().replaceRedeemableFromServer(mapped);
-                                if (onUpdated != null) onUpdated.run();
-                            }
+                            LoyaltyStore.getInstance().replaceRedeemableFromServer(mapped);
+                            if (onUpdated != null) onUpdated.run();
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<List<VoucherDtos.RedeemableVoucherDto>> call, Throwable t) { }
+                    public void onFailure(Call<List<VoucherDtos.UserVoucherDto>> call, Throwable t) { }
                 });
 
         ApiClient.get(app).getMyVouchers("USED", 0, 20)
@@ -109,7 +192,7 @@ public final class RemoteLoyaltySync {
                                                     if (item != null) usedList.add(item);
                                                 }
                                             }
-                                            DemoLoyaltyRepository.getInstance().replaceUsedOrExpiredFromServer(usedList);
+                                            LoyaltyStore.getInstance().replaceUsedOrExpiredFromServer(usedList);
                                             if (onUpdated != null) onUpdated.run();
                                         }
 
@@ -117,7 +200,7 @@ public final class RemoteLoyaltySync {
                                         public void onFailure(
                                                 Call<NotificationDtos.SpringPageDto<VoucherDtos.UserVoucherDto>> call2,
                                                 Throwable t) {
-                                            DemoLoyaltyRepository.getInstance().replaceUsedOrExpiredFromServer(usedList);
+                                            LoyaltyStore.getInstance().replaceUsedOrExpiredFromServer(usedList);
                                             if (onUpdated != null) onUpdated.run();
                                         }
                                     });
@@ -138,11 +221,21 @@ public final class RemoteLoyaltySync {
         String leftUnit = leftUnitFrom(kind);
         boolean shippingGroup = kind == VoucherVisual.Kind.FREESHIP;
         String expiry = shortDate(dto.expiresAt);
-        String cond = dto.description != null && !dto.description.isEmpty()
-                ? dto.description
-                : (dto.minOrder != null && dto.minOrder.intValue() > 0
-                    ? "Đơn từ " + dto.minOrder.intValue() + "đ"
-                    : "Áp dụng tại app & quầy");
+        int minOrder = dto.minOrder == null ? 0 : dto.minOrder.intValue();
+        int value = dto.value == null ? 0 : dto.value.intValue();
+        Integer maxDiscount = dto.maxDiscount == null ? null : dto.maxDiscount.intValue();
+        String cond;
+        if (dto.description != null && !dto.description.trim().isEmpty()) {
+            cond = dto.description.trim();
+        } else if (minOrder > 0) {
+            cond = "Đơn tối thiểu " + formatVnd(minOrder);
+            if (maxDiscount != null && maxDiscount > 0) {
+                cond += " · Tối đa " + formatVnd(maxDiscount);
+            }
+        } else {
+            cond = "Áp dụng tại app & quầy";
+        }
+        boolean eligible = dto.eligible == null || Boolean.TRUE.equals(dto.eligible);
         return new DealItem(
                 dto.code,
                 dto.title != null ? dto.title : dto.code,
@@ -155,7 +248,18 @@ public final class RemoteLoyaltySync {
                 shippingGroup,
                 dto.beanCost == null ? 0 : dto.beanCost,
                 usedOrExpired,
-                dto.userVoucherId);
+                dto.userVoucherId,
+                dto.voucherId,
+                dto.type,
+                value,
+                minOrder,
+                maxDiscount,
+                eligible,
+                dto.ineligibleReason);
+    }
+
+    private static String formatVnd(int amount) {
+        return NumberFormat.getIntegerInstance(new Locale("vi", "VN")).format(Math.max(0, amount)) + "đ";
     }
 
     private static DealItem mapRedeemable(VoucherDtos.RedeemableVoucherDto dto) {
@@ -208,10 +312,38 @@ public final class RemoteLoyaltySync {
     }
 
     private static String shortDate(String iso) {
-        if (iso == null || iso.length() < 10) return "31/12/2026";
-        String ymd = iso.substring(0, 10);
-        String[] p = ymd.split("-");
-        if (p.length == 3) return p[2] + "/" + p[1] + "/" + p[0];
-        return ymd;
+        if (iso == null || iso.trim().isEmpty()) return "";
+        String s = iso.trim();
+        java.util.TimeZone vnTz = java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
+        java.text.SimpleDateFormat outFmt = new java.text.SimpleDateFormat("dd/MM/yyyy", Locale.ROOT);
+        outFmt.setTimeZone(vnTz);
+        String[] patterns = {
+                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS",
+                "yyyy-MM-dd'T'HH:mm:ss",
+                "yyyy-MM-dd"
+        };
+        for (String pattern : patterns) {
+            try {
+                java.text.SimpleDateFormat inFmt = new java.text.SimpleDateFormat(pattern, Locale.ROOT);
+                if (pattern.endsWith("'Z'")) {
+                    inFmt.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+                } else {
+                    inFmt.setTimeZone(vnTz);
+                }
+                inFmt.setLenient(false);
+                java.util.Date date = inFmt.parse(s);
+                if (date != null) return outFmt.format(date);
+            } catch (java.text.ParseException ignored) { }
+        }
+        if (s.length() >= 10) {
+            String ymd = s.substring(0, 10);
+            String[] p = ymd.split("-");
+            if (p.length == 3) return p[2] + "/" + p[1] + "/" + p[0];
+        }
+        return s;
     }
 }

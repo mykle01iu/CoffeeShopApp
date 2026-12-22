@@ -133,11 +133,7 @@ public class ProfileActivity extends AppCompatActivity {
             }
         }
 
-        if (user.avatarUri != null && !user.avatarUri.isEmpty()) {
-            try {
-                avatarImage.setImageURI(Uri.parse(user.avatarUri));
-            } catch (Exception ignored) { }
-        }
+        com.coffeeshop.client.ui.common.AvatarProvider.bindProfileAvatar(this, avatarImage, user.avatarUri);
 
         int points = PointsRepository.getTotalPoints();
         String tier = PointsRepository.getTier();

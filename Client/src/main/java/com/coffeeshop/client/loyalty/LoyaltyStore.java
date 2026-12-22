@@ -8,22 +8,20 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dữ liệu mẫu Thành viên & Ưu đãi (120 Hạt Mộc, hạng Hạt Mầm).
- * // TODO(backend): Thay bằng API voucher, điểm thưởng và đổi điểm khi backend bổ sung endpoint.
+ * Kho lưu trạng thái Thành viên & Ưu đãi trong bộ nhớ, đồng bộ từ Backend qua RemoteLoyaltySync.
  */
-public final class DemoLoyaltyRepository implements LoyaltyRepository {
-    private static final DemoLoyaltyRepository INSTANCE = new DemoLoyaltyRepository();
+public final class LoyaltyStore implements LoyaltyRepository {
+    private static final LoyaltyStore INSTANCE = new LoyaltyStore();
 
     private int beansBalance = 0;
     private final List<DealItem> available = new ArrayList<>();
     private final List<DealItem> usedOrExpired = new ArrayList<>();
     private final List<DealItem> redeemable = new ArrayList<>();
 
-    private DemoLoyaltyRepository() {
-        // Bắt đầu rỗng, đồng bộ dữ liệu thật từ Backend qua RemoteLoyaltySync
+    private LoyaltyStore() {
     }
 
-    public static DemoLoyaltyRepository getInstance() {
+    public static LoyaltyStore getInstance() {
         return INSTANCE;
     }
 
@@ -98,26 +96,6 @@ public final class DemoLoyaltyRepository implements LoyaltyRepository {
         if (code == null) return false;
         String clean = code.trim().toUpperCase(Locale.ROOT);
         if (clean.isEmpty()) return false;
-        if ("MOCMIEN10".equals(clean) || "NOEL10".equals(clean)) {
-            for (DealItem existing : available) {
-                if (existing.code.equalsIgnoreCase(clean)) {
-                    return true;
-                }
-            }
-            available.add(0, new DealItem(
-                    clean,
-                    "Giảm 10.000đ đơn từ 50.000đ",
-                    "Mã ưu đãi nhập tay · mọi đồ uống",
-                    "31/12/2026",
-                    VoucherVisual.Kind.FIXED,
-                    "MỚI",
-                    "10K",
-                    "VNĐ",
-                    false,
-                    0,
-                    false));
-            return true;
-        }
         for (DealItem existing : available) {
             if (existing.code.equalsIgnoreCase(clean)) {
                 return true;

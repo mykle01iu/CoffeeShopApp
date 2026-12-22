@@ -10,7 +10,11 @@ public final class OrderActionDtos {
         public BigDecimal subtotal;
         public BigDecimal shippingFee;
         public BigDecimal discountAmount;
+        public BigDecimal tierDiscount;
         public BigDecimal totalAmount;
+        public String fulfillment;
+        public String paymentMethod;
+        public String paymentStatus;
         public Long userVoucherId;
         public String voucherCode;
         public String voucherTitle;

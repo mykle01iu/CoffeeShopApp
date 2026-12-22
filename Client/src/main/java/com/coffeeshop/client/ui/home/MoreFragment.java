@@ -28,7 +28,7 @@ import com.coffeeshop.client.BuildConfig;
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.AuthRepository;
 import com.coffeeshop.client.data.session.SessionManager;
-import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.LoyaltyStore;
 import com.coffeeshop.client.loyalty.LoyaltyRepository;
 import com.coffeeshop.client.loyalty.MemberTier;
 import com.coffeeshop.client.ui.auth.EmailLoginActivity;
@@ -47,7 +47,7 @@ public class MoreFragment extends Fragment {
     private static final String PREFS_LOYALTY = "mm_loyalty_prefs";
     private static final String KEY_LAST_TIER = "last_tier";
 
-    private final LoyaltyRepository repo = DemoLoyaltyRepository.getInstance();
+    private final LoyaltyRepository repo = LoyaltyStore.getInstance();
 
     private View moreScrollView;
     private View moreMemberContent;
@@ -201,7 +201,7 @@ public class MoreFragment extends Fragment {
         if (getView() == null || !isAdded()) return;
         TextView reviewBadge = getView().findViewById(R.id.moreReviewBadge);
         if (reviewBadge != null) {
-            int pendingReviews = new com.coffeeshop.client.data.DemoReviewRepository(requireContext())
+            int pendingReviews = new com.coffeeshop.client.data.RemoteReviewRepository(requireContext())
                     .getPendingReviews().size();
             reviewBadge.setVisibility(pendingReviews > 0 ? View.VISIBLE : View.GONE);
             reviewBadge.setText(String.valueOf(pendingReviews));
