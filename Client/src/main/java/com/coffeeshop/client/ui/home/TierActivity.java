@@ -26,7 +26,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.coffeeshop.client.R;
-import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.LoyaltyStore;
 import com.coffeeshop.client.loyalty.LoyaltyRepository;
 import com.coffeeshop.client.loyalty.MemberTier;
 import com.coffeeshop.client.loyalty.TierContent;
@@ -39,7 +39,7 @@ import java.util.Locale;
 
 /** Màn "Các hạng thành viên" (tone nâu be). */
 public class TierActivity extends AppCompatActivity {
-    private final LoyaltyRepository repo = DemoLoyaltyRepository.getInstance();
+    private final LoyaltyRepository repo = LoyaltyStore.getInstance();
 
     private TabLayout tabLayout;
     private View bannerCard;

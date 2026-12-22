@@ -94,6 +94,16 @@ public class VoucherBottomSheet extends BottomSheetDialogFragment {
         btnClose.setOnClickListener(v -> dismiss());
 
         selectStatus(VoucherStatus.ACTIVE);
+
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(requireContext(), () -> {
+            if (!isAdded()) return;
+            int updatedActive = VoucherRepository.getActiveCount();
+            subtitleText.setText(getString(R.string.voucher_active_count, updatedActive));
+            chipActive.setText(getString(R.string.voucher_filter_available, updatedActive));
+            chipUsed.setText(getString(R.string.voucher_filter_used, VoucherRepository.getVoucherCount(VoucherStatus.USED)));
+            chipExpired.setText(getString(R.string.voucher_filter_expired, VoucherRepository.getVoucherCount(VoucherStatus.EXPIRED)));
+            selectStatus(currentStatus);
+        });
     }
 
     private void selectStatus(VoucherStatus status) {

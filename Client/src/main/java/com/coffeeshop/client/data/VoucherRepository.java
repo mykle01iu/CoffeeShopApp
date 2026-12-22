@@ -1,4 +1,4 @@
-// Quản lý voucher của khách hàng – đồng bộ từ Backend/Admin qua DemoLoyaltyRepository.
+// Quản lý voucher của khách hàng – đồng bộ từ Backend/Admin qua LoyaltyStore.
 package com.coffeeshop.client.data;
 
 import android.content.Context;
@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.loyalty.DealItem;
-import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.LoyaltyStore;
 import com.coffeeshop.client.loyalty.VoucherVisual;
 import com.coffeeshop.client.model.Voucher;
 import com.coffeeshop.client.model.VoucherStatus;
@@ -35,7 +35,7 @@ public final class VoucherRepository {
         List<Voucher> result = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         if (status == VoucherStatus.ACTIVE) {
-            for (DealItem d : DemoLoyaltyRepository.getInstance().getAvailableVouchers()) {
+            for (DealItem d : LoyaltyStore.getInstance().getAvailableVouchers()) {
                 Voucher mapped = fromDealItem(d, VoucherStatus.ACTIVE);
                 if (mapped != null && seen.add(mapped.code.toUpperCase(Locale.ROOT))) {
                     result.add(mapped);
@@ -44,7 +44,7 @@ public final class VoucherRepository {
             return Collections.unmodifiableList(result);
         }
         if (status == VoucherStatus.USED) {
-            for (DealItem d : DemoLoyaltyRepository.getInstance().getUsedOrExpiredVouchers()) {
+            for (DealItem d : LoyaltyStore.getInstance().getUsedOrExpiredVouchers()) {
                 Voucher mapped = fromDealItem(d, VoucherStatus.USED);
                 if (mapped != null && seen.add(mapped.code.toUpperCase(Locale.ROOT))) {
                     result.add(mapped);
@@ -65,12 +65,12 @@ public final class VoucherRepository {
     public static Voucher getVoucherByCode(String code) {
         if (code == null || code.trim().isEmpty()) return null;
         String clean = code.trim();
-        for (DealItem d : DemoLoyaltyRepository.getInstance().getAvailableVouchers()) {
+        for (DealItem d : LoyaltyStore.getInstance().getAvailableVouchers()) {
             if (d.code != null && d.code.equalsIgnoreCase(clean)) {
                 return fromDealItem(d, VoucherStatus.ACTIVE);
             }
         }
-        for (DealItem d : DemoLoyaltyRepository.getInstance().getUsedOrExpiredVouchers()) {
+        for (DealItem d : LoyaltyStore.getInstance().getUsedOrExpiredVouchers()) {
             if (d.code != null && d.code.equalsIgnoreCase(clean)) {
                 return fromDealItem(d, VoucherStatus.USED);
             }
@@ -81,7 +81,7 @@ public final class VoucherRepository {
     public static Long getUserVoucherId(String code) {
         if (code == null || code.trim().isEmpty()) return null;
         String clean = code.trim();
-        for (DealItem d : DemoLoyaltyRepository.getInstance().getAvailableVouchers()) {
+        for (DealItem d : LoyaltyStore.getInstance().getAvailableVouchers()) {
             if (d.code != null && d.code.equalsIgnoreCase(clean) && d.userVoucherId != null && d.userVoucherId > 0) {
                 return d.userVoucherId;
             }
@@ -93,35 +93,16 @@ public final class VoucherRepository {
         if (d == null || d.code == null) return null;
         String code = d.code.trim().toUpperCase(Locale.ROOT);
         VoucherType type = VoucherType.FIXED;
-        int value = 15000;
-        int minOrder = 0;
-        Integer maxDiscount = null;
-        boolean firstOrderOnly = false;
-
-        if ("FREESHIP".equals(code) || d.kind == VoucherVisual.Kind.FREESHIP) {
+        if ("FREESHIP".equalsIgnoreCase(d.voucherType) || d.kind == VoucherVisual.Kind.FREESHIP) {
             type = VoucherType.FREESHIP;
-            value = 0;
-            minOrder = 99000;
-        } else if ("GIAM20".equals(code)) {
+        } else if ("PERCENT".equalsIgnoreCase(d.voucherType) || d.kind == VoucherVisual.Kind.PERCENT) {
             type = VoucherType.PERCENT;
-            value = 20;
-            maxDiscount = 30000;
-        } else if (code.startsWith("BEAN10K")) {
-            type = VoucherType.FIXED;
-            value = 10000;
-            minOrder = 35000;
-        } else if (code.startsWith("BEAN25K")) {
-            type = VoucherType.FIXED;
-            value = 25000;
-            minOrder = 70000;
-        } else if (code.startsWith("BEAN45K")) {
-            type = VoucherType.FIXED;
-            value = 45000;
-            minOrder = 120000;
-        } else if (code.startsWith("BEAN1LY") || "BOGO2".equals(code)) {
-            type = VoucherType.FIXED;
-            value = 39000;
-        } else if (d.leftValue != null) {
+        }
+        int value = d.discountValue;
+        int minOrder = Math.max(0, d.minOrder);
+        Integer maxDiscount = d.maxDiscount;
+
+        if (value <= 0 && type != VoucherType.FREESHIP && d.leftValue != null) {
             String lv = d.leftValue.trim().toUpperCase(Locale.ROOT);
             try {
                 if (lv.endsWith("%")) {
@@ -138,7 +119,7 @@ public final class VoucherRepository {
                 ? "HSD " + d.expiryDate : "";
         return new Voucher(code, d.title, d.condition, note,
                 R.drawable.ic_nav_voucher_line, status, type, value,
-                minOrder, maxDiscount, firstOrderOnly, null);
+                minOrder, maxDiscount, false, null);
     }
 
     public static boolean isFirstOrder(Context context) {
@@ -176,7 +157,7 @@ public final class VoucherRepository {
 
     public static void markUsed(Context context, String code, String date) {
         if (code == null) return;
-        DemoLoyaltyRepository.getInstance().markUsed(code, date);
+        LoyaltyStore.getInstance().markUsed(code, date);
         clearSelectedVoucherCode(context);
     }
 

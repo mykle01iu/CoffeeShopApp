@@ -26,7 +26,7 @@ import retrofit2.Response;
 
 /**
  * Bộ nhớ đệm danh mục + sản phẩm lấy từ backend (GET /api/categories, GET /api/products).
- * Khi đã tải xong, ProductRepository / MenuCatalog / MockData đều đọc dữ liệu từ đây,
+ * Khi đã tải xong, ProductRepository / MenuCatalog đọc dữ liệu từ đây,
  * nên mọi màn hình (Home, Menu, danh sách, chi tiết, giỏ hàng) dùng cùng một nguồn.
  */
 public final class CatalogStore {
@@ -61,6 +61,19 @@ public final class CatalogStore {
     private static volatile List<ProductDto.ToppingDto> serverToppings = Collections.emptyList();
     private static final Map<Integer, String> categoryCodeByProductId = new HashMap<>();
     private static final Map<Integer, ProductDto> dtoByProductId = new HashMap<>();
+
+    public static int sizePriceDelta(int productId, String sizeLabel, int fallbackDelta) {
+        if (sizeLabel == null) return 0;
+        ProductDto dto = dtoByProductId.get(productId);
+        if (dto != null && dto.sizes != null) {
+            for (ProductDto.SizeDto s : dto.sizes) {
+                if (s != null && s.size != null && s.size.equalsIgnoreCase(sizeLabel)) {
+                    return s.priceAddition != null ? s.priceAddition.intValue() : 0;
+                }
+            }
+        }
+        return fallbackDelta;
+    }
     private static boolean loading;
     private static final List<LoadCallback> pending = new ArrayList<>();
 
@@ -143,7 +156,6 @@ public final class CatalogStore {
             newCategories.add(new CategoryItem(code, name));
         }
 
-        Map<String, Product> localByName = localProductsByName();
         List<Product> newProducts = new ArrayList<>();
         categoryCodeByProductId.clear();
         dtoByProductId.clear();
@@ -196,17 +208,5 @@ public final class CatalogStore {
 
     private static void finishCancelled() {
         synchronized (CatalogStore.class) { loading = false; pending.clear(); }
-    }
-
-    private static Map<String, Product> localProductsByName() {
-        Map<String, Product> map = new HashMap<>();
-        for (Product p : ProductRepository.getFallbackProducts()) map.put(normalize(p.name), p);
-        return map;
-    }
-
-    private static String normalize(String value) {
-        String text = value == null ? "" : value.toLowerCase(Locale.ROOT);
-        return Normalizer.normalize(text, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "").replace('đ', 'd').replaceAll("\\s+", " ").trim();
     }
 }

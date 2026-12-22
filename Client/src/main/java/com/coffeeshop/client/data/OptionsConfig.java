@@ -1,4 +1,3 @@
-// Dữ liệu mẫu tĩnh – giữ trong code, sẽ chuyển sang backend sau.
 package com.coffeeshop.client.data;
 
 import android.content.Context;
@@ -6,6 +5,7 @@ import android.content.Context;
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.catalog.model.Product;
+import com.coffeeshop.client.data.remote.dto.ProductDto;
 import com.coffeeshop.client.model.IceLevel;
 import com.coffeeshop.client.model.SelectedOptions;
 import com.coffeeshop.client.model.Size;
@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/** Cấu hình tuỳ chọn món (size, đường, đá, topping) đọc từ dữ liệu Backend qua CatalogStore. */
 public final class OptionsConfig {
     public final boolean size;
     public final boolean sugar;
@@ -48,62 +49,66 @@ public final class OptionsConfig {
     }
 
     public static OptionsConfig forProduct(Product product) {
-        int id = product.id;
+        if (product == null) {
+            return new OptionsConfig(false, false, false, false, Collections.emptyList());
+        }
         String category = normalize(product.category);
         String name = normalize(product.name);
-        boolean remote = CatalogStore.isLoaded();
+        ProductDto dto = CatalogStore.dtoOf(product.id);
 
-        // API products use database IDs. Classify them by category name instead.
+        if (dto != null) {
+            boolean hasSize = dto.sizes != null && !dto.sizes.isEmpty();
+            boolean supportsToppings = dto.customizationOptions == null
+                    || dto.customizationOptions.supportsToppings == null
+                    || Boolean.TRUE.equals(dto.customizationOptions.supportsToppings);
+            List<ToppingOption> toppings = new ArrayList<>();
+            if (supportsToppings && dto.toppings != null) {
+                for (ProductDto.ToppingDto dt : dto.toppings) {
+                    if (dt != null && dt.id != null && dt.id > 0 && dt.name != null && !dt.name.trim().isEmpty()) {
+                        int price = dt.price != null ? dt.price.intValue() : 0;
+                        toppings.add(new ToppingOption(String.valueOf(dt.id), dt.name.trim(), price));
+                    }
+                }
+            }
+            boolean hasSugar = dto.customizationOptions != null && dto.customizationOptions.sugarPercentages != null
+                    ? !dto.customizationOptions.sugarPercentages.isEmpty()
+                    : !containsAny(category, "banh", "cake", "pastry", "topping");
+            boolean hasIce = dto.customizationOptions != null && dto.customizationOptions.iceLevels != null
+                    ? !dto.customizationOptions.iceLevels.isEmpty()
+                    : !containsAny(category, "banh", "cake", "pastry", "topping", "da xay", "sinh to", "smoothie", "frappe");
+            boolean hasWarm = dto.customizationOptions != null && dto.customizationOptions.temperatures != null
+                    ? !dto.customizationOptions.temperatures.isEmpty()
+                    : name.contains("croissant");
+            return new OptionsConfig(hasSize, hasSugar, hasIce, hasWarm, toppings);
+        }
+
         boolean cake = containsAny(category, "banh", "cake", "pastry");
         boolean croissant = name.contains("croissant");
-        if (!remote) {
-            cake = cake || id == 13 || id == 15;
-            croissant = croissant || id == 14;
+        if (cake && !croissant) {
+            return new OptionsConfig(false, false, false, false, Collections.emptyList());
         }
-        if (cake && !croissant) return new OptionsConfig(false, false, false, false,
-                new ArrayList<>());
-        if (croissant) return new OptionsConfig(false, false, false, true,
-                new ArrayList<>());
-
-        boolean coffee = containsAny(category, "ca phe", "coffee");
-        boolean tea = !coffee && containsAny(category, "tra", "tea");
-        boolean frozen = !coffee && !tea
-                && containsAny(category, "da xay", "sinh to", "smoothie", "frappe");
-        boolean other = !coffee && !tea && !frozen
-                && containsAny(category, "khac", "other", "misc");
-
-        if (!remote) {
-            coffee = coffee || (id >= 1 && id <= 3);
-            tea = !coffee && (tea || (id >= 4 && id <= 10));
-            frozen = !coffee && !tea && (frozen || id == 11);
-            other = !coffee && !tea && !frozen && (other || id == 12);
+        if (croissant) {
+            return new OptionsConfig(false, false, false, true, Collections.emptyList());
         }
-
-        List<ToppingOption> toppings = new ArrayList<>();
-        toppings.add(new ToppingOption("cascara_jelly", R.string.mm_topping_cascara, 15000));
-        toppings.add(new ToppingOption("oolong_boba", R.string.mm_topping_oolong, 10000));
-        toppings.add(new ToppingOption("rice_boba", R.string.mm_topping_rice, 10000));
-        toppings.add(new ToppingOption("vanilla_pearl", R.string.mm_topping_vanilla, 10000));
-        return new OptionsConfig(true, true, !frozen, false, toppings);
+        boolean frozen = containsAny(category, "da xay", "sinh to", "smoothie", "frappe");
+        return new OptionsConfig(true, true, !frozen, false, Collections.emptyList());
     }
 
     public static String displayCategory(Context context, Product product) {
-        if (CatalogStore.isLoaded() && product.category != null && !product.category.isEmpty()) {
+        if (product != null && product.category != null && !product.category.isEmpty()) {
             return product.category;
         }
-        int id = product.id;
-        if (id <= 3) return context.getString(R.string.category_coffee_catalog);
-        if (id <= 10) return context.getString(R.string.category_tea_catalog);
-        if (id == 11) return context.getString(R.string.options_frozen);
-        if (id == 12) return context.getString(R.string.options_other);
-        return context.getString(R.string.options_cake);
+        return context.getString(R.string.options_other);
     }
 
     public static List<Topping> toppings(Product product, Set<String> selectedIds, Context context) {
+        if (product == null || selectedIds == null || selectedIds.isEmpty()) {
+            return Collections.emptyList();
+        }
         List<Topping> result = new ArrayList<>();
         for (ToppingOption option : forProduct(product).toppings) {
             if (selectedIds.contains(option.id)) {
-                result.add(new Topping(option.id, context.getString(option.nameRes), option.price));
+                result.add(new Topping(option.id, option.displayName(context), option.price));
             }
         }
         return result;

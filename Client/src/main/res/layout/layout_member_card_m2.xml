@@ -49,7 +49,7 @@
                 android:textColor="@color/mm_brown_text_dark"
                 android:textSize="17sp"
                 android:textStyle="bold"
-                tools:text="Bạn Demo" />
+                tools:text="Bạn Nguy?n Van A" />
 
             <LinearLayout
                 android:layout_width="wrap_content"

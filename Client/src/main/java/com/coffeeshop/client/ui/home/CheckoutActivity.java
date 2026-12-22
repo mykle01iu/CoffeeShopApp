@@ -239,14 +239,14 @@ public class CheckoutActivity extends AppCompatActivity {
             }
         }
 
-        int discount = VoucherRepository.calculateDiscount(selectedVoucher, subtotal, shipping);
+        int discount = 0;
         previewShippingFee = shipping;
         previewDiscount = discount;
         int total = OrderTotals.payable(subtotal, shipping, discount).amount;
 
 
         if (selectedVoucher != null) {
-            voucherText.setText(selectedVoucher.code + " (-" + com.coffeeshop.client.ui.common.MoneyFormat.format(this, discount) + ") ✖");
+            voucherText.setText(selectedVoucher.code + " ✖");
             voucherText.setOnClickListener(v -> {
                 selectedVoucher = null;
                 VoucherRepository.clearSelectedVoucherCode(this);
@@ -285,7 +285,18 @@ public class CheckoutActivity extends AppCompatActivity {
                         }
 
                         @Override
-                        public void onError(String message) { }
+                        public void onError(String message) {
+                            if (!UiGuard.isAlive(CheckoutActivity.this)) return;
+                            if (voucherCode != null) {
+                                String errMsg = (message != null && !message.trim().isEmpty())
+                                        ? message
+                                        : getString(R.string.checkout_voucher_invalid, voucherCode);
+                                Toast.makeText(CheckoutActivity.this, errMsg, Toast.LENGTH_LONG).show();
+                                selectedVoucher = null;
+                                VoucherRepository.clearSelectedVoucherCode(CheckoutActivity.this);
+                                calculateSummary();
+                            }
+                        }
                     });
         }
     }
@@ -369,6 +380,8 @@ public class CheckoutActivity extends AppCompatActivity {
     private void handleOrderSuccess(Order order) {
         if (!UiGuard.isAlive(this)) return;
         OrderRepository.consumeCompletedOrder();
+        VoucherRepository.clearSelectedVoucherCode(this);
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(this, null);
         placing = false;
         restorePlaceOrderButton();
         restoreOrientation();

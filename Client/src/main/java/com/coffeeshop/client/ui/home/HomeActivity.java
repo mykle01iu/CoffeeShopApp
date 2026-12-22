@@ -26,7 +26,7 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.remote.ApiClient;
 import com.coffeeshop.client.data.remote.dto.UserProfileDto;
 import com.coffeeshop.client.data.session.SessionManager;
-import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.LoyaltyStore;
 import com.coffeeshop.client.loyalty.RemoteLoyaltySync;
 import com.coffeeshop.client.ui.auth.EmailLoginActivity;
 import com.coffeeshop.client.ui.common.AvatarProvider;
@@ -258,7 +258,7 @@ public class HomeActivity extends AppCompatActivity {
                         if (p.gender != null) {
                             AvatarProvider.saveSalutationForIdAndEmail(HomeActivity.this, p.id, p.email, p.gender);
                         }
-                        if (p.avatarUrl != null) {
+                        if (p.avatarUrl != null && !p.avatarUrl.trim().isEmpty()) {
                             AvatarProvider.saveAvatarUrl(HomeActivity.this, p.id, p.email, p.avatarUrl);
                         }
                         refreshNavAvatar();
@@ -280,7 +280,7 @@ public class HomeActivity extends AppCompatActivity {
         boolean loggedIn = SessionManager.isLoggedIn(this);
         container.setContentDescription(loggedIn ? "Tài khoản của bạn" : "Đăng nhập");
 
-        int beans = DemoLoyaltyRepository.getInstance().getBeansBalance();
+        int beans = LoyaltyStore.getInstance().getBeansBalance();
         int ringColor = AvatarProvider.tierRingColor(loggedIn, beans);
         GradientDrawable gd = new GradientDrawable();
         gd.setShape(GradientDrawable.OVAL);

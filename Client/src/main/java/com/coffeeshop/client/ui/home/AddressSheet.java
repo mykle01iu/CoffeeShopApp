@@ -58,19 +58,6 @@ public class AddressSheet extends BottomSheetDialogFragment {
     public static final String EXTRA_ADDRESS = "address";
     private static final String ARG_EXISTING = "existing";
 
-    // TODO: Nạp danh sách đầy đủ phường/quận từ res/raw khi bổ sung dữ liệu địa giới hành chính.
-    private static final String[] SAMPLE_DISTRICTS = {
-            "Ba Đình", "Hoàn Kiếm", "Đống Đa", "Hai Bà Trưng", "Cầu Giấy",
-            "Thanh Xuân", "Tây Hồ", "Hoàng Mai", "Long Biên", "Hà Đông", "Nam Từ Liêm", "Bắc Từ Liêm"
-    };
-    private static final String[] SAMPLE_WARDS = {
-            "Phúc Xá", "Trúc Bạch", "Hàng Bạc", "Hàng Bông", "Láng Hạ", "Trung Hòa",
-            "Dịch Vọng", "Nhân Chính", "Thanh Xuân Trung", "Mỹ Đình 1", "Văn Quán"
-    };
-    private static final String[] SAMPLE_CITIES = {
-            "Hà Nội", "TP. Hồ Chí Minh", "Hải Phòng", "Đà Nẵng", "Cần Thơ"
-    };
-
     public interface OnAddressConfirmedListener {
         void onAddressConfirmed(Address address);
     }
@@ -209,13 +196,7 @@ public class AddressSheet extends BottomSheetDialogFragment {
     }
 
     private void setupDropdowns() {
-        Context ctx = requireContext();
-        wardInput.setAdapter(new ArrayAdapter<>(ctx, android.R.layout.simple_dropdown_item_1line, SAMPLE_WARDS));
-        districtInput.setAdapter(new ArrayAdapter<>(ctx, android.R.layout.simple_dropdown_item_1line, SAMPLE_DISTRICTS));
-        cityInput.setAdapter(new ArrayAdapter<>(ctx, android.R.layout.simple_dropdown_item_1line, SAMPLE_CITIES));
-        wardInput.setOnClickListener(v -> wardInput.showDropDown());
-        districtInput.setOnClickListener(v -> districtInput.showDropDown());
-        cityInput.setOnClickListener(v -> cityInput.showDropDown());
+        // Không dùng danh sách mẫu địa giới; người dùng nhập trực tiếp phường/quận/thành phố.
     }
 
     private void populateInitialValues() {

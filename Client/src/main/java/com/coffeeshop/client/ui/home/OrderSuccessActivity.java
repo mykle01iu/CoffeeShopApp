@@ -86,7 +86,7 @@ public class OrderSuccessActivity extends AppCompatActivity {
         if (savedInstanceState == null && !displayCode.isEmpty()) {
             String rawId = displayCode.replace("#", "").replaceFirst("^0+", "");
             if (rawId.isEmpty()) rawId = displayCode.replace("#", "");
-            new com.coffeeshop.client.data.DemoNotificationRepository(this).addLocalNotification(
+            new com.coffeeshop.client.data.RemoteNotificationRepository(this).addLocalNotification(
                     com.coffeeshop.client.model.NotificationType.ORDER,
                     "Đặt đơn " + displayCode + " thành công",
                     "Mộc Miên đang chuẩn bị món cho bạn.",
@@ -113,7 +113,7 @@ public class OrderSuccessActivity extends AppCompatActivity {
                 discountText.setText("-" + MoneyFormat.format(this, order.discount));
             }
 
-            int beansEarned = totals.amount / 10000;
+            int beansEarned = Math.max(0, order.pointsEarned);
             if (beansEarned > 0) {
                 beansBox.setVisibility(View.VISIBLE);
                 beansText.setText(getString(R.string.order_success_beans_hint, beansEarned));

@@ -72,7 +72,7 @@
             android:layout_marginTop="3dp"
             android:textColor="@color/mm_brown_text"
             android:textSize="12sp"
-            tools:text="Demo · 0900 000 000" />
+            tools:text="Nguy?n Van A · 0900 000 000" />
 
         <TextView
             android:id="@+id/addrBookAddress"
@@ -83,7 +83,7 @@
             android:maxLines="2"
             android:textColor="@color/mm_brown_sub"
             android:textSize="12sp"
-            tools:text="1 Đường Demo, Phường Hàng Trống, Quận Hoàn Kiếm, Hà Nội" />
+            tools:text="1 Đường Nguy?n Van A, Phường Hàng Trống, Quận Hoàn Kiếm, Hà Nội" />
 
         <!-- Hàng link chữ: Sửa · Đặt mặc định · Xoá -->
         <LinearLayout

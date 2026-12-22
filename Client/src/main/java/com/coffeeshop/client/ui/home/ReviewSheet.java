@@ -22,7 +22,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.coffeeshop.client.R;
-import com.coffeeshop.client.data.DemoReviewRepository;
+import com.coffeeshop.client.data.RemoteReviewRepository;
 import com.coffeeshop.client.data.ReviewRepository;
 import com.coffeeshop.client.data.ReviewValidator;
 import com.coffeeshop.client.model.OrderReview;
@@ -231,13 +231,13 @@ public class ReviewSheet extends BottomSheetDialogFragment {
         errorView.setVisibility(View.GONE);
 
         String comment = commentInput.getText() != null ? commentInput.getText().toString() : "";
-        ReviewRepository repo = new DemoReviewRepository(requireContext());
+        ReviewRepository repo = new RemoteReviewRepository(requireContext());
         repo.submitReview(orderId, selectedRating, new ArrayList<>(selectedTags), comment,
                 new ReviewRepository.Callback() {
                     @Override
                     public void onSuccess(OrderReview review) {
                         if (!isAdded()) return;
-                        new com.coffeeshop.client.data.DemoNotificationRepository(requireContext())
+                        new com.coffeeshop.client.data.RemoteNotificationRepository(requireContext())
                                 .addLocalNotification(
                                         com.coffeeshop.client.model.NotificationType.TIER,
                                         "Cảm ơn bạn đã đánh giá đơn " + review.orderId,

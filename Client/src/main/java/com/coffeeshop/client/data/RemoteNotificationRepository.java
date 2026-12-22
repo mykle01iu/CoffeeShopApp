@@ -5,9 +5,13 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.Nullable;
 
+import com.coffeeshop.client.data.remote.ApiClient;
+import com.coffeeshop.client.data.remote.ApiErrors;
+import com.coffeeshop.client.data.remote.dto.NotificationDtos;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.AppNotification;
 import com.coffeeshop.client.model.NotificationType;
+import com.coffeeshop.client.ui.common.NetworkUtils;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -15,24 +19,34 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
- * Lưu thông báo mẫu và thông báo cục bộ trong SharedPreferences.
- * TODO(backend): Thay bằng GET /api/me/notifications, /unread-count, PATCH .../{id}/read khi backend hỗ trợ.
+ * Kho thông báo đồng bộ từ Backend API (/api/me/notifications).
  */
-public class DemoNotificationRepository implements NotificationRepository {
+public class RemoteNotificationRepository implements NotificationRepository {
 
     public static final int PAGE_SIZE = 15;
     private static final String PREF_NAME = "mm_notifications";
     private static final String KEY_ITEMS = "items_json";
-    private static final String KEY_SEEDED = "seeded_v1";
+    private static final String KEY_READ_IDS = "read_ids";
+
+    public interface SyncCallback {
+        void onSynced();
+        void onError(String message);
+    }
 
     private final Context appContext;
     private final SharedPreferences prefs;
 
-    public DemoNotificationRepository(Context context) {
+    public RemoteNotificationRepository(Context context) {
         this.appContext = context.getApplicationContext();
         String email = SessionManager.getEmail(appContext);
         String suffix = (email == null || email.trim().isEmpty())
@@ -68,6 +82,10 @@ public class DemoNotificationRepository implements NotificationRepository {
     @Override
     public void markRead(String id) {
         if (id == null || id.isEmpty()) return;
+        Set<String> readIds = new HashSet<>(prefs.getStringSet(KEY_READ_IDS, Collections.emptySet()));
+        if (readIds.add(id)) {
+            prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply();
+        }
         List<AppNotification> list = loadAll();
         boolean changed = false;
         for (int i = 0; i < list.size(); i++) {
@@ -80,14 +98,11 @@ public class DemoNotificationRepository implements NotificationRepository {
         if (changed) saveAll(list);
         try {
             long remoteId = Long.parseLong(id);
-            if (remoteId > 0 && SessionManager.isLoggedIn(appContext)
-                    && com.coffeeshop.client.ui.common.NetworkUtils.isOnline(appContext)) {
-                com.coffeeshop.client.data.remote.ApiClient.get(appContext)
-                        .markNotificationRead(remoteId)
-                        .enqueue(new retrofit2.Callback<Void>() {
-                            @Override public void onResponse(retrofit2.Call<Void> c, retrofit2.Response<Void> r) { }
-                            @Override public void onFailure(retrofit2.Call<Void> c, Throwable t) { }
-                        });
+            if (remoteId > 0 && SessionManager.isLoggedIn(appContext) && NetworkUtils.isOnline(appContext)) {
+                ApiClient.get(appContext).markNotificationRead(remoteId).enqueue(new Callback<Void>() {
+                    @Override public void onResponse(Call<Void> c, Response<Void> r) { }
+                    @Override public void onFailure(Call<Void> c, Throwable t) { }
+                });
             }
         } catch (NumberFormatException ignored) { }
     }
@@ -95,40 +110,62 @@ public class DemoNotificationRepository implements NotificationRepository {
     @Override
     public void markAllRead() {
         List<AppNotification> list = loadAll();
+        Set<String> readIds = new HashSet<>(prefs.getStringSet(KEY_READ_IDS, Collections.emptySet()));
         boolean changed = false;
         for (int i = 0; i < list.size(); i++) {
             AppNotification n = list.get(i);
+            readIds.add(n.id);
             if (!n.read) {
                 list.set(i, n.withRead(true));
                 changed = true;
             }
         }
+        prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply();
         if (changed) saveAll(list);
-        if (SessionManager.isLoggedIn(appContext)
-                && com.coffeeshop.client.ui.common.NetworkUtils.isOnline(appContext)) {
-            com.coffeeshop.client.data.remote.ApiClient.get(appContext)
-                    .markAllNotificationsRead()
-                    .enqueue(new retrofit2.Callback<Void>() {
-                        @Override public void onResponse(retrofit2.Call<Void> c, retrofit2.Response<Void> r) { }
-                        @Override public void onFailure(retrofit2.Call<Void> c, Throwable t) { }
-                    });
+        if (SessionManager.isLoggedIn(appContext) && NetworkUtils.isOnline(appContext)) {
+            ApiClient.get(appContext).markAllNotificationsRead().enqueue(new Callback<Void>() {
+                @Override public void onResponse(Call<Void> c, Response<Void> r) { }
+                @Override public void onFailure(Call<Void> c, Throwable t) { }
+            });
         }
     }
 
     public void syncFromServer(Runnable onSynced) {
-        if (!SessionManager.isLoggedIn(appContext)
-                || !com.coffeeshop.client.ui.common.NetworkUtils.isOnline(appContext)) return;
-        com.coffeeshop.client.data.remote.ApiClient.get(appContext)
+        syncFromServer(new SyncCallback() {
+            @Override public void onSynced() {
+                if (onSynced != null) onSynced.run();
+            }
+            @Override public void onError(String message) { }
+        });
+    }
+
+    public void syncFromServer(SyncCallback callback) {
+        if (!SessionManager.isLoggedIn(appContext)) {
+            if (callback != null) callback.onError("Vui lòng đăng nhập để xem thông báo.");
+            return;
+        }
+        if (!NetworkUtils.isOnline(appContext)) {
+            if (callback != null) callback.onError("Không có kết nối mạng.");
+            return;
+        }
+        ApiClient.get(appContext)
                 .getMyNotifications(0, 20)
-                .enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto>>() {
+                .enqueue(new Callback<NotificationDtos.SpringPageDto<NotificationDtos.NotificationItemDto>>() {
                     @Override
                     public void onResponse(
-                            retrofit2.Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto>> call,
-                            retrofit2.Response<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto>> response) {
-                        if (!response.isSuccessful() || response.body() == null || response.body().content == null) return;
+                            Call<NotificationDtos.SpringPageDto<NotificationDtos.NotificationItemDto>> call,
+                            Response<NotificationDtos.SpringPageDto<NotificationDtos.NotificationItemDto>> response) {
+                        if (!response.isSuccessful() || response.body() == null || response.body().content == null) {
+                            if (callback != null) {
+                                callback.onError(ApiErrors.fromResponse(response, "Không tải được thông báo"));
+                            }
+                            return;
+                        }
+                        Set<String> readIds = new HashSet<>(prefs.getStringSet(KEY_READ_IDS, Collections.emptySet()));
                         List<AppNotification> remote = new ArrayList<>();
-                        for (com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto dto : response.body().content) {
+                        for (NotificationDtos.NotificationItemDto dto : response.body().content) {
                             if (dto == null || dto.id == null) continue;
+                            String idStr = String.valueOf(dto.id);
                             NotificationType t;
                             try {
                                 t = dto.type == null ? NotificationType.NEWS
@@ -136,25 +173,23 @@ public class DemoNotificationRepository implements NotificationRepository {
                             } catch (IllegalArgumentException e) {
                                 t = NotificationType.NEWS;
                             }
+                            boolean isRead = Boolean.TRUE.equals(dto.read) || readIds.contains(idStr);
+                            if (isRead) readIds.add(idStr);
                             remote.add(new AppNotification(
-                                    String.valueOf(dto.id),
-                                    t,
-                                    dto.title,
-                                    dto.body,
-                                    dto.link,
-                                    System.currentTimeMillis(),
-                                    Boolean.TRUE.equals(dto.read)));
+                                    idStr, t, dto.title, dto.body, dto.link,
+                                    System.currentTimeMillis(), isRead));
                         }
-                        if (!remote.isEmpty()) {
-                            saveAll(remote);
-                            if (onSynced != null) onSynced.run();
-                        }
+                        prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply();
+                        saveAll(remote);
+                        if (callback != null) callback.onSynced();
                     }
 
                     @Override
                     public void onFailure(
-                            retrofit2.Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto>> call,
-                            Throwable t) { }
+                            Call<NotificationDtos.SpringPageDto<NotificationDtos.NotificationItemDto>> call,
+                            Throwable t) {
+                        if (callback != null) callback.onError(ApiErrors.fromFailure(t));
+                    }
                 });
     }
 
@@ -166,48 +201,6 @@ public class DemoNotificationRepository implements NotificationRepository {
         saveAll(list);
     }
 
-    private void ensureSeeded() {
-        if (prefs.getBoolean(KEY_SEEDED, false)) return;
-        long now = System.currentTimeMillis();
-        long hour = 60L * 60L * 1000L;
-        long day = 24L * hour;
-
-        List<AppNotification> seed = new ArrayList<>();
-        seed.add(new AppNotification(
-                "seed_1", NotificationType.ORDER,
-                "Đơn #000040 đang giao",
-                "Tài xế sẽ tới trong khoảng 15 phút.",
-                "order/40", now - 30 * 60 * 1000L, false));
-        seed.add(new AppNotification(
-                "seed_2", NotificationType.PROMO,
-                "Bạn nhận được voucher 10.000đ",
-                "Dùng trước 20/01/2027 cho mọi thức uống tại Mộc Miên.",
-                "deals", now - 2 * hour, false));
-        seed.add(new AppNotification(
-                "seed_3", NotificationType.TIER,
-                "Chúc mừng bạn lên hạng Chồi Non!",
-                "Quà lên hạng đã vào ví ưu đãi.",
-                "tiers", now - day - hour, false));
-        seed.add(new AppNotification(
-                "seed_4", NotificationType.NEWS,
-                "Mùa Giáng Sinh tại Mộc Miên",
-                "Thử ngay món Si Mơ và Gấm ấm áp cho ngày se lạnh.",
-                "home", now - 2 * day, true));
-        seed.add(new AppNotification(
-                "seed_5", NotificationType.PROMO,
-                "Freeship đơn từ 99.000đ",
-                "Nhập mã FREESHIP khi đặt giao tận nơi.",
-                "deals", now - 4 * day, true));
-        seed.add(new AppNotification(
-                "seed_6", NotificationType.ORDER,
-                "Đơn #000038 đã hoàn thành",
-                "Cảm ơn bạn đã thưởng thức cùng Mộc Miên.",
-                "order/38", now - 6 * day, true));
-
-        saveAll(seed);
-        prefs.edit().putBoolean(KEY_SEEDED, true).apply();
-    }
-
     private List<AppNotification> loadAll() {
         String raw = prefs.getString(KEY_ITEMS, "[]");
         List<AppNotification> list = new ArrayList<>();
@@ -216,6 +209,7 @@ public class DemoNotificationRepository implements NotificationRepository {
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.optJSONObject(i);
                 if (o == null) continue;
+                String id = o.optString("id", "");
                 NotificationType type;
                 try {
                     type = NotificationType.valueOf(o.optString("type", "NEWS"));
@@ -223,8 +217,7 @@ public class DemoNotificationRepository implements NotificationRepository {
                     type = NotificationType.NEWS;
                 }
                 list.add(new AppNotification(
-                        o.optString("id", ""),
-                        type,
+                        id, type,
                         o.optString("title", ""),
                         o.optString("body", ""),
                         o.optString("link", "home"),
@@ -232,8 +225,7 @@ public class DemoNotificationRepository implements NotificationRepository {
                         o.optBoolean("read", false)
                 ));
             }
-        } catch (JSONException ignored) {
-        }
+        } catch (JSONException ignored) { }
         return list;
     }
 
@@ -250,8 +242,7 @@ public class DemoNotificationRepository implements NotificationRepository {
                 o.put("createdAt", n.createdAt);
                 o.put("read", n.read);
                 arr.put(o);
-            } catch (JSONException ignored) {
-            }
+            } catch (JSONException ignored) { }
         }
         prefs.edit().putString(KEY_ITEMS, arr.toString()).apply();
     }

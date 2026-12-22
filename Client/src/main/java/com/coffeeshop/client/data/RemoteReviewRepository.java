@@ -3,11 +3,15 @@ package com.coffeeshop.client.data;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.coffeeshop.client.data.remote.ApiClient;
+import com.coffeeshop.client.data.remote.ApiErrors;
+import com.coffeeshop.client.data.remote.dto.OrderActionDtos;
 import com.coffeeshop.client.data.session.SessionManager;
 import com.coffeeshop.client.model.CartItem;
 import com.coffeeshop.client.model.Order;
 import com.coffeeshop.client.model.OrderReview;
 import com.coffeeshop.client.model.OrderStatus;
+import com.coffeeshop.client.ui.common.NetworkUtils;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -22,11 +26,14 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TimeZone;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 /**
- * Lưu tạm đánh giá đơn hàng trong SharedPreferences.
- * TODO(backend): Thay bằng API POST /api/me/orders/{id}/review và GET /api/me/reviews khi backend hỗ trợ.
+ * Quản lý đánh giá đơn hàng gửi lên Backend API (POST /api/orders/my/{id}/review).
  */
-public class DemoReviewRepository implements ReviewRepository {
+public class RemoteReviewRepository implements ReviewRepository {
 
     private static final String PREF_NAME = "mm_order_reviews";
     private static final String KEY_REVIEWS = "reviews_json";
@@ -34,7 +41,7 @@ public class DemoReviewRepository implements ReviewRepository {
     private final Context appContext;
     private final SharedPreferences prefs;
 
-    public DemoReviewRepository(Context context) {
+    public RemoteReviewRepository(Context context) {
         this.appContext = context.getApplicationContext();
         String email = SessionManager.getEmail(appContext);
         String suffix = (email == null || email.trim().isEmpty())
@@ -82,8 +89,7 @@ public class DemoReviewRepository implements ReviewRepository {
                         obj.optString("orderSummary", "")
                 ));
             }
-        } catch (JSONException ignored) {
-        }
+        } catch (JSONException ignored) { }
         return list;
     }
 
@@ -107,6 +113,19 @@ public class DemoReviewRepository implements ReviewRepository {
             if (callback != null) callback.onError("Đơn hàng này đã được đánh giá");
             return;
         }
+        if (!SessionManager.isLoggedIn(appContext)) {
+            if (callback != null) callback.onError("Vui lòng đăng nhập để gửi đánh giá");
+            return;
+        }
+        if (!NetworkUtils.isOnline(appContext)) {
+            if (callback != null) callback.onError("Không có kết nối mạng. Vui lòng thử lại.");
+            return;
+        }
+        long backendId = OrderRepository.getBackendId(orderId);
+        if (backendId <= 0) {
+            if (callback != null) callback.onError("Không tìm thấy mã đơn hàng trên hệ thống");
+            return;
+        }
 
         String safeComment = ReviewValidator.sanitizeComment(comment);
         String summary = buildOrderSummary(orderId);
@@ -116,40 +135,27 @@ public class DemoReviewRepository implements ReviewRepository {
 
         OrderReview review = new OrderReview(orderId, rating, tags, safeComment, createdAt, summary);
 
-        long backendId = OrderRepository.getBackendId(orderId);
-        if (backendId > 0 && SessionManager.isLoggedIn(appContext)
-                && com.coffeeshop.client.ui.common.NetworkUtils.isOnline(appContext)) {
-            com.coffeeshop.client.data.remote.ApiClient.get(appContext)
-                    .reviewMyOrder(backendId,
-                            new com.coffeeshop.client.data.remote.dto.OrderActionDtos.ReviewOrderRequestDto(rating, safeComment))
-                    .enqueue(new retrofit2.Callback<Void>() {
-                        @Override
-                        public void onResponse(retrofit2.Call<Void> call, retrofit2.Response<Void> response) {
-                            if (response.isSuccessful()) {
-                                List<OrderReview> current = getMyReviews();
-                                current.add(0, review);
-                                saveAll(current);
-                                if (callback != null) callback.onSuccess(review);
-                            } else {
-                                if (callback != null) callback.onError(
-                                        com.coffeeshop.client.data.remote.ApiErrors.fromResponse(response, "Không gửi được đánh giá"));
-                            }
-                        }
-
-                        @Override
-                        public void onFailure(retrofit2.Call<Void> call, Throwable t) {
+        ApiClient.get(appContext)
+                .reviewMyOrder(backendId, new OrderActionDtos.ReviewOrderRequestDto(rating, safeComment))
+                .enqueue(new retrofit2.Callback<Void>() {
+                    @Override
+                    public void onResponse(Call<Void> call, Response<Void> response) {
+                        if (response.isSuccessful()) {
+                            List<OrderReview> current = getMyReviews();
+                            current.add(0, review);
+                            saveAll(current);
+                            if (callback != null) callback.onSuccess(review);
+                        } else {
                             if (callback != null) callback.onError(
-                                    com.coffeeshop.client.data.remote.ApiErrors.fromFailure(t));
+                                    ApiErrors.fromResponse(response, "Không gửi được đánh giá"));
                         }
-                    });
-            return;
-        }
+                    }
 
-        List<OrderReview> current = getMyReviews();
-        current.add(0, review);
-        saveAll(current);
-
-        if (callback != null) callback.onSuccess(review);
+                    @Override
+                    public void onFailure(Call<Void> call, Throwable t) {
+                        if (callback != null) callback.onError(ApiErrors.fromFailure(t));
+                    }
+                });
     }
 
     private Set<String> reviewedOrderIds() {
@@ -200,8 +206,7 @@ public class DemoReviewRepository implements ReviewRepository {
                 obj.put("createdAt", r.createdAt);
                 obj.put("orderSummary", r.orderSummary);
                 arr.put(obj);
-            } catch (JSONException ignored) {
-            }
+            } catch (JSONException ignored) { }
         }
         prefs.edit().putString(KEY_REVIEWS, arr.toString()).apply();
     }

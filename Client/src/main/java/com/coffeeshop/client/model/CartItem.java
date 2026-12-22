@@ -18,8 +18,11 @@ public final class CartItem {
     }
 
     public int getUnitPrice() {
-        int price=product.price+(options.size==null?0:options.size.priceDelta);
-        for(com.coffeeshop.client.model.Topping topping:options.toppings) price+=topping.price;
+        int sizeDelta = options.size == null ? 0
+                : com.coffeeshop.client.catalog.data.CatalogStore.sizePriceDelta(
+                product.id, options.size.label, options.size.priceDelta);
+        int price = product.price + sizeDelta;
+        for (com.coffeeshop.client.model.Topping topping : options.toppings) price += topping.price;
         return price;
     }
     public int getLineTotal() { return getUnitPrice()*quantity; }

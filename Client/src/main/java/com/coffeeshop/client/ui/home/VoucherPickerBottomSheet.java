@@ -90,6 +90,19 @@ public class VoucherPickerBottomSheet extends BottomSheetDialogFragment {
             recyclerView.setVisibility(View.GONE);
             emptyView.setVisibility(View.VISIBLE);
         }
+
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(requireContext(), () -> {
+            if (!isAdded()) return;
+            List<Voucher> refreshed = VoucherRepository.getVouchersByStatus(VoucherStatus.ACTIVE);
+            adapter.submitList(refreshed);
+            if (refreshed.isEmpty()) {
+                recyclerView.setVisibility(View.GONE);
+                emptyView.setVisibility(View.VISIBLE);
+            } else {
+                recyclerView.setVisibility(View.VISIBLE);
+                emptyView.setVisibility(View.GONE);
+            }
+        });
     }
 
     @Override
@@ -109,16 +122,57 @@ public class VoucherPickerBottomSheet extends BottomSheetDialogFragment {
             return;
         }
 
-        String validationError = VoucherRepository.validate(getContext(), code, subtotal);
-        if (validationError != null) {
-            voucherError.setText(validationError);
-            voucherError.setVisibility(View.VISIBLE);
-        } else {
-            voucherError.setVisibility(View.GONE);
-            Voucher voucher = VoucherRepository.getVoucherByCode(code);
-            if (listener != null) listener.onVoucherSelected(voucher);
-            dismiss();
+        Voucher existing = VoucherRepository.getVoucherByCode(code);
+        if (existing != null && existing.status == VoucherStatus.ACTIVE) {
+            String validationError = VoucherRepository.validate(getContext(), code, subtotal);
+            if (validationError != null) {
+                voucherError.setText(validationError);
+                voucherError.setVisibility(View.VISIBLE);
+            } else {
+                voucherError.setVisibility(View.GONE);
+                if (listener != null) listener.onVoucherSelected(existing);
+                dismiss();
+            }
+            return;
         }
+
+        voucherError.setVisibility(View.GONE);
+        View btnApply = getView() != null ? getView().findViewById(R.id.btnPickerApply) : null;
+        if (btnApply != null) btnApply.setEnabled(false);
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.claimVoucher(
+                requireContext(),
+                code,
+                new com.coffeeshop.client.loyalty.RemoteLoyaltySync.VoucherActionCallback() {
+                    @Override
+                    public void onSuccess(com.coffeeshop.client.loyalty.DealItem item) {
+                        if (!isAdded()) return;
+                        if (btnApply != null) btnApply.setEnabled(true);
+                        Voucher claimed = VoucherRepository.getVoucherByCode(code);
+                        if (claimed == null) {
+                            voucherError.setText(R.string.deals_code_invalid);
+                            voucherError.setVisibility(View.VISIBLE);
+                            return;
+                        }
+                        String validationError = VoucherRepository.validate(getContext(), claimed.code, subtotal);
+                        if (validationError != null) {
+                            voucherError.setText(validationError);
+                            voucherError.setVisibility(View.VISIBLE);
+                            return;
+                        }
+                        voucherError.setVisibility(View.GONE);
+                        if (listener != null) listener.onVoucherSelected(claimed);
+                        dismiss();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (!isAdded()) return;
+                        if (btnApply != null) btnApply.setEnabled(true);
+                        voucherError.setText(message != null && !message.isEmpty()
+                                ? message : getString(R.string.deals_code_invalid));
+                        voucherError.setVisibility(View.VISIBLE);
+                    }
+                });
     }
 
     private static class PickerAdapter extends RecyclerView.Adapter<PickerAdapter.Holder> {
@@ -134,6 +188,12 @@ public class VoucherPickerBottomSheet extends BottomSheetDialogFragment {
             this.subtotal = subtotal;
             this.context = context;
             this.listener = listener;
+        }
+
+        void submitList(List<Voucher> vouchers) {
+            items.clear();
+            if (vouchers != null) items.addAll(vouchers);
+            notifyDataSetChanged();
         }
 
         @NonNull

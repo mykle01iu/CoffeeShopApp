@@ -25,7 +25,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.coffeeshop.client.R;
-import com.coffeeshop.client.data.DemoNotificationRepository;
+import com.coffeeshop.client.data.RemoteNotificationRepository;
 import com.coffeeshop.client.data.NotificationDateHelper;
 import com.coffeeshop.client.data.NotificationRepository;
 import com.coffeeshop.client.data.OrderRepository;
@@ -87,7 +87,7 @@ public class NotificationActivity extends AppCompatActivity {
 
         findViewById(R.id.notifBackBtn).setOnClickListener(v -> finish());
 
-        repo = new DemoNotificationRepository(this);
+        repo = new RemoteNotificationRepository(this);
         adapter = new GroupAdapter(n -> {
             repo.markRead(n.id);
             reloadFirstPage();
@@ -108,11 +108,7 @@ public class NotificationActivity extends AppCompatActivity {
 
         swipeRefresh.setColorSchemeResources(R.color.mm_brown_accent);
         swipeRefresh.setOnRefreshListener(() -> {
-            reloadFirstPage();
-            if (repo instanceof DemoNotificationRepository) {
-                ((DemoNotificationRepository) repo).syncFromServer(() -> runOnUiThread(this::reloadFirstPage));
-            }
-            swipeRefresh.setRefreshing(false);
+            syncNotifications();
         });
 
         markAllBtn.setOnClickListener(v -> {
@@ -126,8 +122,37 @@ public class NotificationActivity extends AppCompatActivity {
         chipTier.setOnClickListener(v -> selectFilter(NotificationType.TIER));
 
         selectFilter(null);
-        if (repo instanceof DemoNotificationRepository) {
-            ((DemoNotificationRepository) repo).syncFromServer(() -> runOnUiThread(this::reloadFirstPage));
+        syncNotifications();
+    }
+
+    private void syncNotifications() {
+        if (repo instanceof RemoteNotificationRepository) {
+            ((RemoteNotificationRepository) repo).syncFromServer(new RemoteNotificationRepository.SyncCallback() {
+                @Override
+                public void onSynced() {
+                    runOnUiThread(() -> {
+                        swipeRefresh.setRefreshing(false);
+                        reloadFirstPage();
+                    });
+                }
+
+                @Override
+                public void onError(String message) {
+                    runOnUiThread(() -> {
+                        swipeRefresh.setRefreshing(false);
+                        reloadFirstPage();
+                        if (message != null && !message.trim().isEmpty()) {
+                            com.coffeeshop.client.ui.common.Snack.show(
+                                    findViewById(android.R.id.content), message,
+                                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                                    .setAction(R.string.state_retry, v -> syncNotifications())
+                                    .show();
+                        }
+                    });
+                }
+            });
+        } else {
+            swipeRefresh.setRefreshing(false);
         }
     }
 
@@ -156,7 +181,7 @@ public class NotificationActivity extends AppCompatActivity {
 
     private void loadNextPage() {
         List<AppNotification> pageItems = repo.getNotifications(currentPage, selectedType);
-        if (pageItems.size() < DemoNotificationRepository.PAGE_SIZE) {
+        if (pageItems.size() < RemoteNotificationRepository.PAGE_SIZE) {
             hasMore = false;
         }
         loadedItems.addAll(pageItems);

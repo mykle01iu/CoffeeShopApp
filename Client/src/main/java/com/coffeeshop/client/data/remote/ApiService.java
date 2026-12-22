@@ -5,6 +5,7 @@ import com.coffeeshop.client.data.remote.dto.AuthResponseDto;
 import com.coffeeshop.client.data.remote.dto.AuthSecurityDtos;
 import com.coffeeshop.client.data.remote.dto.CategoryDto;
 import com.coffeeshop.client.data.remote.dto.CreateOrderRequestDto;
+import com.coffeeshop.client.data.remote.dto.HomeDtos;
 import com.coffeeshop.client.data.remote.dto.LoginRequestDto;
 import com.coffeeshop.client.data.remote.dto.MembershipDtos;
 import com.coffeeshop.client.data.remote.dto.NotificationDtos;
@@ -142,7 +143,7 @@ public interface ApiService {
     Call<VoucherDtos.UserVoucherDto> claimVoucher(@Body VoucherDtos.ClaimVoucherRequestDto body);
 
     @GET("vouchers/redeemable")
-    Call<List<VoucherDtos.RedeemableVoucherDto>> getRedeemableVouchers();
+    Call<List<VoucherDtos.UserVoucherDto>> getRedeemableVouchers();
 
     @POST("me/vouchers/redeem")
     Call<VoucherDtos.UserVoucherDto> redeemVoucher(
@@ -162,4 +163,7 @@ public interface ApiService {
 
     @PATCH("me/notifications/read-all")
     Call<Void> markAllNotificationsRead();
+
+    @GET("home")
+    Call<HomeDtos.HomeResponseDto> getHome();
 }

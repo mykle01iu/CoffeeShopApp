@@ -139,8 +139,9 @@ public final class AvatarProvider {
         if (context == null) return;
         String clean = url == null ? "" : url.trim();
         SharedPreferences.Editor editor = prefs(context).edit();
-        if (userId != null && userId > 0L) {
-            editor.putString(KEY_AVATAR_URL_PREFIX + userId, clean);
+        long resolvedId = (userId != null && userId > 0L) ? userId : prefs(context).getLong(KEY_USER_ID, -1L);
+        if (resolvedId > 0L) {
+            editor.putString(KEY_AVATAR_URL_PREFIX + resolvedId, clean);
         }
         if (email != null && !email.trim().isEmpty()) {
             editor.putString(KEY_AVATAR_URL_PREFIX + email.trim().toLowerCase(Locale.ROOT), clean);
@@ -210,6 +211,84 @@ public final class AvatarProvider {
         } else {
             Glide.with(imageView).clear(imageView);
             imageView.setImageResource(fallbackRes);
+        }
+    }
+
+    /** Hiển thị ảnh đại diện tròn trong màn Hồ sơ / Chỉnh sửa hồ sơ, không bao giờ throw SecurityException. */
+    public static void bindProfileAvatar(
+            Context context,
+            ImageView imageView,
+            @Nullable String overrideUri) {
+        if (context == null || imageView == null) return;
+        imageView.clearColorFilter();
+        boolean loggedIn = SessionManager.isLoggedIn(context);
+        int fallbackRes = loggedIn ? defaultDrawableFor(getSalutation(context)) : R.drawable.avatar_default_male;
+        String source = (overrideUri != null && !overrideUri.trim().isEmpty())
+                ? overrideUri.trim()
+                : getAvatarUrl(context);
+        if (source != null && !source.trim().isEmpty()) {
+            Glide.with(imageView)
+                    .load(source.trim())
+                    .placeholder(fallbackRes)
+                    .error(fallbackRes)
+                    .circleCrop()
+                    .into(imageView);
+        } else {
+            Glide.with(imageView).clear(imageView);
+            imageView.setImageResource(fallbackRes);
+        }
+    }
+
+    /** Sao chép & thu gọn ảnh đã chọn vào bộ nhớ riêng của app để dùng lâu dài, tránh lỗi mất quyền URI. */
+    @Nullable
+    public static String persistLocalAvatar(Context context, android.net.Uri sourceUri, @Nullable String userKey) {
+        if (context == null || sourceUri == null) return null;
+        try {
+            android.content.ContentResolver cr = context.getContentResolver();
+            android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (java.io.InputStream is = cr.openInputStream(sourceUri)) {
+                if (is == null) return null;
+                android.graphics.BitmapFactory.decodeStream(is, null, bounds);
+            }
+            int maxDim = Math.max(bounds.outWidth, bounds.outHeight);
+            int sample = 1;
+            while (maxDim / sample > 1024) sample *= 2;
+            android.graphics.BitmapFactory.Options decodeOpts = new android.graphics.BitmapFactory.Options();
+            decodeOpts.inSampleSize = sample;
+            android.graphics.Bitmap decoded;
+            try (java.io.InputStream is = cr.openInputStream(sourceUri)) {
+                if (is == null) return null;
+                decoded = android.graphics.BitmapFactory.decodeStream(is, null, decodeOpts);
+            }
+            if (decoded == null) return null;
+
+            int w = decoded.getWidth();
+            int h = decoded.getHeight();
+            int side = Math.min(w, h);
+            int x = (w - side) / 2;
+            int y = (h - side) / 2;
+            android.graphics.Bitmap square = android.graphics.Bitmap.createBitmap(decoded, x, y, side, side);
+            if (square != decoded) decoded.recycle();
+            int target = Math.min(512, side);
+            android.graphics.Bitmap scaled = side == target
+                    ? square
+                    : android.graphics.Bitmap.createScaledBitmap(square, target, target, true);
+            if (scaled != square) square.recycle();
+
+            java.io.File dir = new java.io.File(context.getFilesDir(), "avatars");
+            if (!dir.exists()) dir.mkdirs();
+            String safeKey = (userKey == null || userKey.trim().isEmpty())
+                    ? "user"
+                    : userKey.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
+            java.io.File outFile = new java.io.File(dir, "avatar_" + safeKey + "_" + System.currentTimeMillis() + ".jpg");
+            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile)) {
+                scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, fos);
+            }
+            scaled.recycle();
+            return android.net.Uri.fromFile(outFile).toString();
+        } catch (Exception | OutOfMemoryError ignored) {
+            return null;
         }
     }
 }

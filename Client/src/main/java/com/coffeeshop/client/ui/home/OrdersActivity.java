@@ -23,7 +23,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.coffeeshop.client.R;
 import com.coffeeshop.client.catalog.data.CatalogStore;
 import com.coffeeshop.client.data.CartRepository;
-import com.coffeeshop.client.data.DemoReviewRepository;
+import com.coffeeshop.client.data.RemoteReviewRepository;
 import com.coffeeshop.client.data.OrderExtrasStore;
 import com.coffeeshop.client.data.OrderRepository;
 import com.coffeeshop.client.data.ReviewRepository;
@@ -121,11 +121,11 @@ public class OrdersActivity extends AppCompatActivity {
                         });
             }
             @Override public void onRate(Order order) {
-                ReviewSheet.newInstance(order.id, DemoReviewRepository.formatOrderSummary(order), order.createdAt)
+                ReviewSheet.newInstance(order.id, RemoteReviewRepository.formatOrderSummary(order), order.createdAt)
                         .show(getSupportFragmentManager(), "ReviewSheet");
             }
             @Override public void onReorder(Order order) { beginReorder(order); }
-        }, new DemoReviewRepository(this));
+        }, new RemoteReviewRepository(this));
         getSupportFragmentManager().setFragmentResultListener(
                 ReviewSheet.RESULT_KEY, this, (key, bundle) -> selectFilter(selectedFilter));
 

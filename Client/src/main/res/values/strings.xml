@@ -580,7 +580,7 @@
     <string name="address_label_city">Tỉnh / Thành phố</string>
     <string name="address_hint_name">Nhập họ tên</string>
     <string name="address_hint_phone">09xx xxx xxx</string>
-    <string name="address_hint_street">VD: 1 Đường Demo</string>
+    <string name="address_hint_street">VD: 22 Phố Cửa Nam</string>
     <string name="address_hint_choose">Chọn</string>
     <string name="address_delivery_prefix_formatted">Giao đến: %1$s</string>
     <string name="address_picker_heading">Giao đến</string>

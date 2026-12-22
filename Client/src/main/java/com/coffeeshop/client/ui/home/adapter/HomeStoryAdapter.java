@@ -42,7 +42,20 @@ public class HomeStoryAdapter extends RecyclerView.Adapter<HomeStoryAdapter.View
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         HomeStaticContent.StoryItem item = items.get(position);
         Context context = holder.itemView.getContext();
-        holder.image.setImageResource(item.imageRes);
+        if (item.imageUrl != null && !item.imageUrl.trim().isEmpty()) {
+            com.bumptech.glide.Glide.with(holder.image)
+                    .load(item.imageUrl)
+                    .placeholder(R.drawable.ic_menu)
+                    .error(R.drawable.ic_menu)
+                    .centerCrop()
+                    .into(holder.image);
+        } else if (item.imageRes != 0) {
+            com.bumptech.glide.Glide.with(holder.image).clear(holder.image);
+            holder.image.setImageResource(item.imageRes);
+        } else {
+            com.bumptech.glide.Glide.with(holder.image).clear(holder.image);
+            holder.image.setImageResource(R.drawable.ic_menu);
+        }
         holder.title.setText(item.title);
         holder.title.setTypeface(FontUtils.beVietnamPro(context, 600));
         holder.title.setVisibility(item.title == null || item.title.isEmpty() ? View.GONE : View.VISIBLE);

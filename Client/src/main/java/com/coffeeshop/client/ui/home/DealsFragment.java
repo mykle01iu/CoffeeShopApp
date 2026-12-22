@@ -22,7 +22,7 @@ import com.coffeeshop.client.R;
 import com.coffeeshop.client.data.CartRepository;
 import com.coffeeshop.client.data.VoucherRepository;
 import com.coffeeshop.client.loyalty.DealItem;
-import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.LoyaltyStore;
 import com.coffeeshop.client.loyalty.LoyaltyRepository;
 import com.coffeeshop.client.loyalty.VoucherVisual;
 import com.coffeeshop.client.ui.common.FontUtils;
@@ -34,7 +34,7 @@ import java.util.Locale;
 
 /** Màn Ưu đãi: 2 tab (Khả dụng / Đã dùng-hết hạn) + 2 segment (Ưu đãi / Đổi Hạt Mộc). */
 public class DealsFragment extends Fragment {
-    private final LoyaltyRepository repo = DemoLoyaltyRepository.getInstance();
+    private final LoyaltyRepository repo = LoyaltyStore.getInstance();
 
     private boolean showingAvailableTab = true;
     private boolean showingBeansSegment = false;
@@ -199,20 +199,38 @@ public class DealsFragment extends Fragment {
             codeError.setVisibility(View.VISIBLE);
             return;
         }
-        if (repo.applyPromoCode(code)) {
-            codeError.setVisibility(View.GONE);
-            codeInput.setText("");
-            render();
-            MmToast.show(getActivity(),
-                    getString(R.string.deals_code_added),
-                    code,
-                    R.drawable.ic_nav_voucher_line,
-                    null,
-                    null);
-        } else {
-            codeError.setText(R.string.deals_code_invalid);
-            codeError.setVisibility(View.VISIBLE);
-        }
+        codeError.setVisibility(View.GONE);
+        View applyBtn = getView() != null ? getView().findViewById(R.id.dealsApplyBtn) : null;
+        if (applyBtn != null) applyBtn.setEnabled(false);
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.claimVoucher(
+                requireContext(),
+                code,
+                new com.coffeeshop.client.loyalty.RemoteLoyaltySync.VoucherActionCallback() {
+                    @Override
+                    public void onSuccess(DealItem item) {
+                        if (!isAdded()) return;
+                        if (applyBtn != null) applyBtn.setEnabled(true);
+                        codeError.setVisibility(View.GONE);
+                        codeInput.setText("");
+                        render();
+                        String title = item != null ? item.title : code;
+                        MmToast.show(getActivity(),
+                                getString(R.string.deals_code_added),
+                                title,
+                                R.drawable.ic_nav_voucher_line,
+                                null,
+                                null);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (!isAdded()) return;
+                        if (applyBtn != null) applyBtn.setEnabled(true);
+                        codeError.setText(message != null && !message.isEmpty()
+                                ? message : getString(R.string.deals_code_invalid));
+                        codeError.setVisibility(View.VISIBLE);
+                    }
+                });
     }
 
     private void render() {
@@ -285,6 +303,10 @@ public class DealsFragment extends Fragment {
         shippingList.setVisibility(shippingCount > 0 ? View.VISIBLE : View.GONE);
         drinksTitle.setVisibility(drinksCount > 0 ? View.VISIBLE : View.GONE);
         drinksList.setVisibility(drinksCount > 0 ? View.VISIBLE : View.GONE);
+        if (items.isEmpty()) {
+            drinksList.setVisibility(View.VISIBLE);
+            drinksList.addView(buildEmptyMessage("Bạn chưa có voucher nào. Nhập mã hoặc đổi Hạt Mộc để nhận ưu đãi."));
+        }
     }
 
     private void renderBeansSegment() {
@@ -293,9 +315,24 @@ public class DealsFragment extends Fragment {
         redeemList.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         List<DealItem> items = repo.getRedeemableVouchers();
+        if (items.isEmpty()) {
+            redeemList.addView(buildEmptyMessage("Hiện chưa có voucher đổi Hạt Mộc nào."));
+            return;
+        }
         for (int i = 0; i < items.size(); i++) {
             redeemList.addView(buildVoucherCard(inflater, items.get(i), i, true, balance));
         }
+    }
+
+    private TextView buildEmptyMessage(String text) {
+        TextView tv = new TextView(requireContext());
+        tv.setText(text);
+        tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_hint));
+        tv.setTextSize(13f);
+        tv.setGravity(android.view.Gravity.CENTER);
+        tv.setPadding(dp(16), dp(24), dp(16), dp(24));
+        tv.setTypeface(FontUtils.beVietnamPro(requireContext(), 400));
+        return tv;
     }
 
     private void renderUsedVouchers() {
@@ -343,9 +380,14 @@ public class DealsFragment extends Fragment {
         leftUnit.setText(item.leftUnit);
 
         titleView.setText(item.title);
-        conditionView.setText(item.condition);
+        String cond = item.condition == null ? "" : item.condition.trim();
+        if (redeemMode && item.expiryDate != null && !item.expiryDate.trim().isEmpty()) {
+            cond = cond.isEmpty() ? ("HSD " + item.expiryDate.trim()) : (cond + " · HSD " + item.expiryDate.trim());
+        }
+        conditionView.setText(cond);
+        conditionView.setVisibility(cond.isEmpty() ? View.GONE : View.VISIBLE);
 
-        if (item.badge != null && !item.badge.isEmpty() && !item.usedOrExpired) {
+        if (item.badge != null && !item.badge.isEmpty()) {
             badgeView.setVisibility(View.VISIBLE);
             badgeView.setText(item.badge);
         } else {
@@ -368,11 +410,17 @@ public class DealsFragment extends Fragment {
             metaText.setTypeface(FontUtils.beVietnamPro(requireContext(), 700));
 
             boolean enough = currentBalance >= item.beanCost;
-            if (enough) {
+            if (item.eligible && enough) {
                 actionBtn.setText(R.string.deals_redeem_now);
                 actionBtn.setTextColor(voucherAccent);
                 actionBtn.setEnabled(true);
+                actionBtn.setClickable(true);
                 actionBtn.setOnClickListener(v -> confirmRedeem(item, index));
+            } else if (!item.eligible && item.ineligibleReason != null && !item.ineligibleReason.trim().isEmpty()) {
+                actionBtn.setText(item.ineligibleReason.trim());
+                actionBtn.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_hint));
+                actionBtn.setEnabled(false);
+                actionBtn.setClickable(false);
             } else {
                 actionBtn.setText(R.string.deals_not_enough_beans);
                 actionBtn.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_hint));
@@ -381,7 +429,10 @@ public class DealsFragment extends Fragment {
             }
         } else {
             beanIcon.setVisibility(View.GONE);
-            metaText.setText(getString(R.string.deals_hsd_format, item.expiryDate));
+            String hsd = (item.expiryDate == null || item.expiryDate.trim().isEmpty())
+                    ? "Không giới hạn"
+                    : getString(R.string.deals_hsd_format, item.expiryDate);
+            metaText.setText(hsd);
             metaText.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_hint));
             actionBtn.setVisibility(View.VISIBLE);
             actionBtn.setText(R.string.deals_use_now);
@@ -394,33 +445,46 @@ public class DealsFragment extends Fragment {
     private void confirmRedeem(DealItem item, int positionIndex) {
         int balance = repo.getBeansBalance();
         RedeemConfirmDialog dialog = RedeemConfirmDialog.newInstance(item, positionIndex, balance);
-        dialog.setOnRedeemConfirmListener(() -> {
-            if (!repo.redeemVoucher(item)) {
-                return false;
+        dialog.setOnAsyncRedeemListener(callback -> {
+            if (item.voucherId == null || item.voucherId <= 0) {
+                callback.onError(getString(R.string.redeem_error_failed));
+                return;
             }
-            render();
-            if (isAdded()) {
-                new com.coffeeshop.client.data.DemoNotificationRepository(requireContext()).addLocalNotification(
-                        com.coffeeshop.client.model.NotificationType.PROMO,
-                        "Đã đổi " + item.title,
-                        "Voucher đã sẵn sàng trong ví ưu đãi của bạn.",
-                        "deals");
-            }
-            int remaining = repo.getBeansBalance();
-            String sub = getString(R.string.mm_toast_redeem_sub_format,
-                    item.beanCost, formatNumber(remaining));
-            MmToast.show(getActivity(),
-                    getString(R.string.deals_redeem_success, item.title),
-                    sub,
-                    R.drawable.ic_nav_voucher_line,
-                    getString(R.string.mm_toast_action_view),
-                    () -> {
-                        if (getActivity() instanceof HomeActivity) {
-                            ((HomeActivity) getActivity()).openDeals(false);
+            com.coffeeshop.client.loyalty.RemoteLoyaltySync.redeemVoucher(
+                    requireContext(),
+                    item.voucherId,
+                    new com.coffeeshop.client.loyalty.RemoteLoyaltySync.VoucherActionCallback() {
+                        @Override
+                        public void onSuccess(DealItem redeemed) {
+                            if (!isAdded()) return;
+                            callback.onSuccess();
+                            render();
+                            new com.coffeeshop.client.data.RemoteNotificationRepository(requireContext()).addLocalNotification(
+                                    com.coffeeshop.client.model.NotificationType.PROMO,
+                                    "Đã đổi " + item.title,
+                                    "Voucher đã sẵn sàng trong ví ưu đãi của bạn.",
+                                    "deals");
+                            int remaining = repo.getBeansBalance();
+                            String sub = getString(R.string.mm_toast_redeem_sub_format,
+                                    item.beanCost, formatNumber(remaining));
+                            MmToast.show(getActivity(),
+                                    getString(R.string.deals_redeem_success, item.title),
+                                    sub,
+                                    R.drawable.ic_nav_voucher_line,
+                                    getString(R.string.mm_toast_action_view),
+                                    () -> {
+                                        if (getActivity() instanceof HomeActivity) {
+                                            ((HomeActivity) getActivity()).openDeals(false);
+                                        }
+                                        openVouchersAndScrollTo(redeemed != null ? redeemed.code : item.code);
+                                    });
                         }
-                        openVouchersAndScrollTo(item.code);
+
+                        @Override
+                        public void onError(String message) {
+                            callback.onError(message);
+                        }
                     });
-            return true;
         });
         dialog.show(getParentFragmentManager(), "RedeemConfirmDialog");
     }
