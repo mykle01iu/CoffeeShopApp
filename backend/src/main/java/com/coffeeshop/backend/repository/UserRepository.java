@@ -21,6 +21,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByPhone(String phone);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
+    Optional<User> findByEmailForOtpUpdate(@Param("email") String email);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.phone = :phone")
+    Optional<User> findByPhoneForOtpUpdate(@Param("phone") String phone);
+
     boolean existsByEmail(String email);
 
     boolean existsByPhone(String phone);
@@ -50,6 +58,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT u FROM User u WHERE u.id = :id")
     Optional<User> findByIdForOrderUpdate(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.id = :id")
+    Optional<User> findByIdForOtpUpdate(@Param("id") Long id);
 
     @Query("SELECT u FROM User u WHERE "
             + "(:search IS NULL OR LOWER(u.name) LIKE LOWER(CONCAT('%', :search, '%')) "

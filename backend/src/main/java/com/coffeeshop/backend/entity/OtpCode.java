@@ -21,7 +21,7 @@ public class OtpCode {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "purpose", nullable = false, length = 30)
+    @Column(name = "purpose", nullable = false, length = 320)
     private String purpose;
 
     @Column(name = "otp_hash", nullable = false, length = 64)

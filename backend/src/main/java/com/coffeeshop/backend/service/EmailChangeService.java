@@ -13,6 +13,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import javax.crypto.Mac;
@@ -31,6 +33,8 @@ public class EmailChangeService {
     private final EmailSender emailSender;
     private final SecurityTokenService securityTokens;
     private final SecurityAuditService audit;
+    private final OtpAttemptService otpAttempts;
+    private final TransactionTemplate transactions;
     private final SecureRandom random = new SecureRandom();
 
     @Value("${mocmien.security.otp-hmac-key:}")
@@ -42,18 +46,23 @@ public class EmailChangeService {
 
     public EmailChangeService(UserRepository users, OtpCodeRepository otpCodes,
                               PasswordEncoder passwordEncoder, EmailSender emailSender,
-                              SecurityTokenService securityTokens, SecurityAuditService audit) {
+                              SecurityTokenService securityTokens, SecurityAuditService audit,
+                              OtpAttemptService otpAttempts, PlatformTransactionManager transactionManager) {
         this.users = users;
         this.otpCodes = otpCodes;
         this.passwordEncoder = passwordEncoder;
         this.emailSender = emailSender;
         this.securityTokens = securityTokens;
         this.audit = audit;
+        this.otpAttempts = otpAttempts;
+        this.transactions = new TransactionTemplate(transactionManager);
     }
 
     @Transactional
     public void request(Authentication authentication, RequestEmailChangeRequest request) {
-        User user = current(authentication);
+        if (authentication == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+        User user = users.findByEmailForOtpUpdate(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required"));
         if (!passwordEncoder.matches(request.currentPassword(), user.getPassword()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
         String email = request.newEmail().trim().toLowerCase(Locale.ROOT);
@@ -70,6 +79,12 @@ public class EmailChangeService {
                                 "Please wait before requesting another OTP");
                     }
                 });
+        java.util.List<OtpCode> unusedCodes =
+                otpCodes.findAllByUser_IdAndPurposeAndUsedAtIsNull(user.getId(), purpose);
+        for (OtpCode unused : unusedCodes) {
+            unused.setUsedAt(now);
+        }
+        otpCodes.saveAllAndFlush(unusedCodes);
         String otp = String.format("%06d", random.nextInt(1_000_000));
         OtpCode code = new OtpCode();
         code.setUser(user);
@@ -82,7 +97,6 @@ public class EmailChangeService {
         emailSender.sendEmailChangeOtp(email, otp);
     }
 
-    @Transactional
     public void confirm(Authentication authentication, ConfirmEmailChangeRequest request) {
         User user = current(authentication);
         String email = request.newEmail().trim().toLowerCase(Locale.ROOT);
@@ -93,23 +107,33 @@ public class EmailChangeService {
         if (code.getAttemptCount() >= 5)
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many OTP attempts");
         if (!hmac(request.otp()).equals(code.getOtpHash())) {
-            code.setAttemptCount(code.getAttemptCount() + 1);
-            otpCodes.save(code);
+            otpAttempts.incrementFailedAttempt(code.getId());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
         }
-        if (users.existsByEmail(email))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already in use");
-        code.setUsedAt(LocalDateTime.now());
-        otpCodes.save(code);
-        user.setEmail(email);
-        user.setSecurityVersion((user.getSecurityVersion() == null ? 0 : user.getSecurityVersion()) + 1);
-        try {
-            users.saveAndFlush(user);
-        } catch (DataIntegrityViolationException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already in use");
-        }
-        securityTokens.revokeUserSessions(user.getId());
-        audit.record(user.getId(), "EMAIL_CHANGE", "Email changed");
+        transactions.executeWithoutResult(status -> {
+            User lockedUser = users.findByEmailForOtpUpdate(authentication.getName())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required"));
+            OtpCode lockedCode = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(
+                            lockedUser.getId(), "EMAIL_CHANGE:" + email)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP"));
+            if (lockedCode.getExpiresAt().isBefore(LocalDateTime.now())
+                    || lockedCode.getAttemptCount() >= 5
+                    || !hmac(request.otp()).equals(lockedCode.getOtpHash()))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
+            if (users.existsByEmail(email))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already in use");
+            if (otpCodes.claimForUse(lockedCode.getId(), LocalDateTime.now(), LocalDateTime.now()) != 1)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
+            lockedUser.setEmail(email);
+            lockedUser.setSecurityVersion((lockedUser.getSecurityVersion() == null ? 0 : lockedUser.getSecurityVersion()) + 1);
+            try {
+                users.saveAndFlush(lockedUser);
+            } catch (DataIntegrityViolationException ex) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already in use");
+            }
+            securityTokens.revokeUserSessions(lockedUser.getId());
+            audit.record(lockedUser.getId(), "EMAIL_CHANGE", "Email changed");
+        });
     }
 
     private User current(Authentication authentication) {
