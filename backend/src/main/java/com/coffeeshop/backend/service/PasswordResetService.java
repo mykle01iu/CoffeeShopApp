@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import javax.crypto.Mac;
@@ -29,6 +31,7 @@ public class PasswordResetService {
     private final SecurityTokenService securityTokens;
     private final SecurityAuditService audit;
     private final OtpAttemptService otpAttempts;
+    private final TransactionTemplate transactions;
     private final SecureRandom random = new SecureRandom();
 
     @Value("${mocmien.security.otp-hmac-key:}")
@@ -41,7 +44,7 @@ public class PasswordResetService {
     public PasswordResetService(UserRepository users, OtpCodeRepository otpCodes,
                                 PasswordEncoder passwordEncoder, EmailSender emailSender,
                                 SecurityTokenService securityTokens, SecurityAuditService audit,
-                                OtpAttemptService otpAttempts) {
+                                OtpAttemptService otpAttempts, PlatformTransactionManager transactionManager) {
         this.users = users;
         this.otpCodes = otpCodes;
         this.passwordEncoder = passwordEncoder;
@@ -49,11 +52,12 @@ public class PasswordResetService {
         this.securityTokens = securityTokens;
         this.audit = audit;
         this.otpAttempts = otpAttempts;
+        this.transactions = new TransactionTemplate(transactionManager);
     }
 
     @Transactional
     public void request(String identifier) {
-        User user = findForReset(identifier);
+        User user = findForResetForOtpUpdate(identifier);
         if (user == null || !Boolean.TRUE.equals(user.getEnabled())) return;
         LocalDateTime now = LocalDateTime.now();
         otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(user.getId(), "PASSWORD_RESET")
@@ -63,6 +67,12 @@ public class PasswordResetService {
                                 "Please wait before requesting another OTP");
                     }
                 });
+        java.util.List<OtpCode> unusedCodes =
+                otpCodes.findAllByUser_IdAndPurposeAndUsedAtIsNull(user.getId(), "PASSWORD_RESET");
+        for (OtpCode unused : unusedCodes) {
+            unused.setUsedAt(now);
+        }
+        otpCodes.saveAllAndFlush(unusedCodes);
         String otp = String.format("%06d", random.nextInt(1_000_000));
         OtpCode code = new OtpCode();
         code.setUser(user);
@@ -75,7 +85,6 @@ public class PasswordResetService {
         emailSender.sendPasswordResetOtp(user.getEmail(), otp);
     }
 
-    @Transactional
     public void reset(ResetPasswordRequest request) {
         User user = findForReset(request.identifier());
         if (user == null || !Boolean.TRUE.equals(user.getEnabled()))
@@ -90,14 +99,27 @@ public class PasswordResetService {
             otpAttempts.incrementFailedAttempt(code.getId());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
         }
-        if (otpCodes.claimForUse(code.getId(), LocalDateTime.now(), LocalDateTime.now()) != 1)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
-        user.setPassword(passwordEncoder.encode(request.newPassword()));
-        user.setPasswordChangedAt(LocalDateTime.now());
-        user.setSecurityVersion((user.getSecurityVersion() == null ? 0 : user.getSecurityVersion()) + 1);
-        users.saveAndFlush(user);
-        securityTokens.revokeUserSessions(user.getId());
-        audit.record(user.getId(), "PASSWORD_RESET", "Password reset completed");
+        transactions.executeWithoutResult(status -> {
+            User lockedUser = findForResetForOtpUpdate(request.identifier());
+            if (lockedUser == null || !Boolean.TRUE.equals(lockedUser.getEnabled()))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
+            OtpCode lockedCode = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(
+                            lockedUser.getId(), "PASSWORD_RESET")
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP"));
+            if (lockedCode.getExpiresAt().isBefore(LocalDateTime.now())
+                    || lockedCode.getUsedAt() != null
+                    || lockedCode.getAttemptCount() >= 5
+                    || !hmac(request.otp()).equals(lockedCode.getOtpHash()))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
+            if (otpCodes.claimForUse(lockedCode.getId(), LocalDateTime.now(), LocalDateTime.now()) != 1)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
+            lockedUser.setPassword(passwordEncoder.encode(request.newPassword()));
+            lockedUser.setPasswordChangedAt(LocalDateTime.now());
+            lockedUser.setSecurityVersion((lockedUser.getSecurityVersion() == null ? 0 : lockedUser.getSecurityVersion()) + 1);
+            users.saveAndFlush(lockedUser);
+            securityTokens.revokeUserSessions(lockedUser.getId());
+            audit.record(lockedUser.getId(), "PASSWORD_RESET", "Password reset completed");
+        });
     }
 
     private User findForReset(String identifier) {
@@ -105,6 +127,17 @@ public class PasswordResetService {
         if (identifier.contains("@")) return users.findByEmail(identifier.trim().toLowerCase(java.util.Locale.ROOT)).orElse(null);
         try {
             return users.findByPhone(VietnamPhoneNumber.normalize(identifier)).orElse(null);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private User findForResetForOtpUpdate(String identifier) {
+        if (identifier == null) return null;
+        if (identifier.contains("@"))
+            return users.findByEmailForOtpUpdate(identifier.trim().toLowerCase(java.util.Locale.ROOT)).orElse(null);
+        try {
+            return users.findByPhoneForOtpUpdate(VietnamPhoneNumber.normalize(identifier)).orElse(null);
         } catch (IllegalArgumentException ex) {
             return null;
         }
