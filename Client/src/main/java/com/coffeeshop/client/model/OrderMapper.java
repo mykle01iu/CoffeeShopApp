@@ -79,35 +79,93 @@ public final class OrderMapper {
             int lineTotal = item.lineTotal == null ? unitPrice * quantity : item.lineTotal.intValue();
             Product product = lookup == null ? null : lookup.find(productId);
             if (product == null) product = new Product(productId, item.productName == null ? "" : item.productName, "", unitPrice, 0f, 0, "", fallbackImageRes);
-            List<OrderExtras.Line> matches = new ArrayList<>();
-            if (extras != null && extras.lines != null) for (OrderExtras.Line line : extras.lines) if (line.productId == productId) matches.add(line);
-            SelectedOptions options = matches.size() == 1 ? optionsFrom(matches.get(0)) : SelectedOptions.defaults();
+            SelectedOptions options = SelectedOptions.defaults();
             String optionText = "";
-            if (matches.size() == 1) {
+            if (hasRemoteOptions(item)) {
+                options = optionsFromRemote(item);
                 optionText = options.summary();
-                if (matches.get(0).note != null && !matches.get(0).note.trim().isEmpty()) optionText += " · Ghi chú: " + matches.get(0).note.trim();
-            } else if (matches.size() > 1) {
-                StringBuilder summary = new StringBuilder();
-                for (OrderExtras.Line line : matches) {
-                    if (summary.length() > 0) summary.append(" | ");
-                    summary.append(line.quantity).append(" ly: ").append(optionsFrom(line).summary());
-                    if (line.note != null && !line.note.trim().isEmpty()) summary.append(" · Ghi chú: ").append(line.note.trim());
+                if (item.note != null && !item.note.trim().isEmpty()) {
+                    optionText = optionText.isEmpty()
+                            ? "Ghi chú: " + item.note.trim()
+                            : optionText + " · Ghi chú: " + item.note.trim();
                 }
-                optionText = summary.toString();
+            } else if (extras != null && extras.lines != null) {
+                List<OrderExtras.Line> matches = new ArrayList<>();
+                for (OrderExtras.Line line : extras.lines) if (line.productId == productId) matches.add(line);
+                if (matches.size() == 1) {
+                    options = optionsFrom(matches.get(0));
+                    optionText = options.summary();
+                    if (matches.get(0).note != null && !matches.get(0).note.trim().isEmpty()) {
+                        optionText += " · Ghi chú: " + matches.get(0).note.trim();
+                    }
+                } else if (matches.size() > 1) {
+                    StringBuilder summary = new StringBuilder();
+                    for (OrderExtras.Line line : matches) {
+                        if (summary.length() > 0) summary.append(" | ");
+                        summary.append(line.quantity).append(" ly: ").append(optionsFrom(line).summary());
+                        if (line.note != null && !line.note.trim().isEmpty()) summary.append(" · Ghi chú: ").append(line.note.trim());
+                    }
+                    optionText = summary.toString();
+                }
             }
             mappedItems.add(new CartItem(product, options, Math.max(0, quantity)));
             views.add(new OrderItemView(product.name, quantity, lineTotal, optionText, product.imageRes, productId, options));
         }
-        String receiver = extras == null ? "" : extras.receiverName;
-        String phone = extras == null ? "" : extras.phone;
-        String address = extras == null ? "" : extras.address;
-        String note = extras == null ? "" : extras.note;
-        int extrasItemsSubtotal = extras == null ? 0 : extras.itemsSubtotal;
-        int itemsSubtotal = extrasItemsSubtotal > 0 ? extrasItemsSubtotal : base.subtotal;
-        return new Order(base.id, mappedItems, views, itemsSubtotal, extras == null ? 0 : extras.shippingFee,
-                extras == null ? 0 : extras.discount, base.total, extras == null ? null : extras.voucherCode,
-                method, receiver, phone, address, note, base.createdAt, base.status, 0, extras != null,
-                extrasItemsSubtotal);
+        String receiver = nonEmpty(dto.shipName, nonEmpty(dto.receiverName, extras == null ? "" : extras.receiverName));
+        String phone = nonEmpty(dto.shipPhone, nonEmpty(dto.receiverPhone, extras == null ? "" : extras.phone));
+        String address = nonEmpty(dto.shipAddress, nonEmpty(dto.addressSnapshot, extras == null ? "" : extras.address));
+        String note = nonEmpty(dto.shipNote, nonEmpty(dto.note, extras == null ? "" : extras.note));
+        int itemsSubtotal = dto.subtotal != null ? dto.subtotal.setScale(0, BigDecimal.ROUND_HALF_UP).intValue() : base.subtotal;
+        int shippingFee = dto.shippingFee != null ? dto.shippingFee.setScale(0, BigDecimal.ROUND_HALF_UP).intValue() : (extras == null ? 0 : extras.shippingFee);
+        int discount = dto.discountAmount != null ? dto.discountAmount.setScale(0, BigDecimal.ROUND_HALF_UP).intValue() : (extras == null ? 0 : extras.discount);
+        String voucherCode = nonEmpty(dto.voucherCode, extras == null ? null : extras.voucherCode);
+        boolean hasTotals = dto.subtotal != null || extras != null;
+        return new Order(base.id, mappedItems, views, itemsSubtotal, shippingFee,
+                discount, base.total, voucherCode,
+                method, receiver, phone, address, note, base.createdAt, base.status, 0, hasTotals,
+                itemsSubtotal);
+    }
+
+    private static String nonEmpty(String primary, String fallback) {
+        return primary != null && !primary.trim().isEmpty() ? primary.trim() : fallback;
+    }
+
+    private static boolean hasRemoteOptions(OrderResponseDto.Item item) {
+        return (item.size != null && !item.size.trim().isEmpty())
+                || item.sugarLevel != null
+                || (item.iceLevel != null && !item.iceLevel.trim().isEmpty())
+                || (item.toppings != null && !item.toppings.isEmpty())
+                || Boolean.TRUE.equals(item.warmUp)
+                || (item.note != null && !item.note.trim().isEmpty());
+    }
+
+    private static SelectedOptions optionsFromRemote(OrderResponseDto.Item item) {
+        Size size = Size.fromName(item.size);
+        SugarLevel sugar = item.sugarLevel != null ? sugarFromPercent(item.sugarLevel) : null;
+        IceLevel ice = (item.iceLevel != null && !item.iceLevel.trim().isEmpty())
+                ? enumValue(IceLevel.class, item.iceLevel, IceLevel.NORMAL)
+                : null;
+        List<Topping> toppings = new ArrayList<>();
+        if (item.toppings != null) {
+            for (OrderResponseDto.ToppingDto t : item.toppings) {
+                if (t == null) continue;
+                String id = t.id != null ? String.valueOf(t.id) : (t.name == null ? "" : t.name);
+                String name = t.name != null ? t.name : id;
+                int price = t.unitPrice != null ? t.unitPrice.intValue() : 0;
+                toppings.add(new Topping(id, name, price));
+            }
+        }
+        boolean warm = Boolean.TRUE.equals(item.warmUp);
+        return new SelectedOptions(size, sugar, ice, toppings, warm, item.note == null ? "" : item.note);
+    }
+
+    private static SugarLevel sugarFromPercent(Integer pct) {
+        if (pct == null) return SugarLevel.HUNDRED;
+        String target = pct + "%";
+        for (SugarLevel s : SugarLevel.values()) {
+            if (target.equals(s.label)) return s;
+        }
+        return SugarLevel.HUNDRED;
     }
 
     public static SelectedOptions optionsFrom(OrderExtras.Line line) {

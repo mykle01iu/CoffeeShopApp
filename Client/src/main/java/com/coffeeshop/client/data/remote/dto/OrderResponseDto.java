@@ -55,5 +55,14 @@ public final class OrderResponseDto {
         public String iceLevel;
         public String temperature;
         public Boolean warmUp;
+        public BigDecimal toppingPrice;
+        public String note;
+        public List<ToppingDto> toppings;
+    }
+
+    public static final class ToppingDto {
+        public Long id;
+        public String name;
+        public BigDecimal unitPrice;
     }
 }
