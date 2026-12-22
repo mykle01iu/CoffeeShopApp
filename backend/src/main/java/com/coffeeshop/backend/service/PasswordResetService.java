@@ -32,6 +32,10 @@ public class PasswordResetService {
 
     @Value("${mocmien.security.otp-hmac-key:}")
     private String otpHmacKey;
+    @Value("${mocmien.security.otp-expiration-minutes:5}")
+    private int otpExpirationMinutes;
+    @Value("${mocmien.security.otp-resend-cooldown-seconds:60}")
+    private int otpResendCooldownSeconds;
 
     public PasswordResetService(UserRepository users, OtpCodeRepository otpCodes,
                                 PasswordEncoder passwordEncoder, EmailSender emailSender,
@@ -48,13 +52,21 @@ public class PasswordResetService {
     public void request(String identifier) {
         User user = findForReset(identifier);
         if (user == null || !Boolean.TRUE.equals(user.getEnabled())) return;
+        LocalDateTime now = LocalDateTime.now();
+        otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(user.getId(), "PASSWORD_RESET")
+                .ifPresent(latest -> {
+                    if (latest.getCreatedAt().isAfter(now.minusSeconds(otpResendCooldownSeconds))) {
+                        throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                                "Please wait before requesting another OTP");
+                    }
+                });
         String otp = String.format("%06d", random.nextInt(1_000_000));
         OtpCode code = new OtpCode();
         code.setUser(user);
         code.setPurpose("PASSWORD_RESET");
         code.setOtpHash(hmac(otp));
-        code.setCreatedAt(LocalDateTime.now());
-        code.setExpiresAt(LocalDateTime.now().plusMinutes(5));
+        code.setCreatedAt(now);
+        code.setExpiresAt(now.plusMinutes(otpExpirationMinutes));
         code.setAttemptCount(0);
         otpCodes.save(code);
         emailSender.sendPasswordResetOtp(user.getEmail(), otp);
