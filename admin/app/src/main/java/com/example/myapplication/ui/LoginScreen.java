@@ -51,6 +51,7 @@ public class LoginScreen {
     private void showForm(boolean isLogin) {
         showingChoice = false;
         activity.setContentView(R.layout.login);
+        OrderUi.applyBackground(activity.findViewById(R.id.login_screen));
 
         authSwitchLink = activity.findViewById(R.id.auth_switch_link);
         loginContainer = activity.findViewById(R.id.login_container);
@@ -110,7 +111,7 @@ public class LoginScreen {
                                     "Tài khoản đăng nhập được nhưng chưa được cấp quyền ADMIN.");
                             return;
                         }
-                        session.createBackendSession(result.token, result.email, result.role);
+                        session.createBackendSession(result.token, result.name, result.email, result.role);
                         navigator.showDashboard();
                     }
 

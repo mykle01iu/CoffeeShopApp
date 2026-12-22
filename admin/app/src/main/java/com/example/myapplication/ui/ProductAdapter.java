@@ -42,8 +42,10 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     @Override public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         Product product = products.get(position);
         holder.name.setText(product.name);
-        holder.price.setText(NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(product.price) + " đ");
-        holder.description.setText(product.description.isEmpty() ? "Chưa có mô tả" : product.description);
+        holder.price.setText(product.formatPriceSummary());
+        String description = product.description == null ? "" : product.description.trim();
+        holder.description.setText(description);
+        holder.description.setVisibility(description.isEmpty() ? View.GONE : View.VISIBLE);
         ProductImageLoader.load(holder.image, product.imageUri);
         holder.edit.setOnClickListener(v -> listener.onEdit(product));
         holder.delete.setOnClickListener(v -> listener.onDelete(product));

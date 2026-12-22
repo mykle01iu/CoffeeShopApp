@@ -8,6 +8,7 @@ public class SessionManager {
 
     private static final String PREFS_NAME = "auth_session";
     private static final String KEY_TOKEN = "token";
+    private static final String KEY_NAME = "name";
     private static final String KEY_EMAIL = "email";
     private static final String KEY_ROLE = "role";
     private static final String KEY_BACKEND_SESSION = "backend_session";
@@ -30,8 +31,13 @@ public class SessionManager {
     }
 
     public void createBackendSession(String token, String email, String role) {
+        createBackendSession(token, null, email, role);
+    }
+
+    public void createBackendSession(String token, String name, String email, String role) {
         prefs.edit()
                 .putString(KEY_TOKEN, token)
+                .putString(KEY_NAME, name)
                 .putString(KEY_EMAIL, email)
                 .putString(KEY_ROLE, role)
                 .putBoolean(KEY_BACKEND_SESSION, true)
@@ -48,6 +54,10 @@ public class SessionManager {
 
     public String getToken() {
         return prefs.getString(KEY_TOKEN, null);
+    }
+
+    public String getName() {
+        return prefs.getString(KEY_NAME, null);
     }
 
     public String getEmail() {

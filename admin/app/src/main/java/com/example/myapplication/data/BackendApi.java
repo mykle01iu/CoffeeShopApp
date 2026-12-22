@@ -22,7 +22,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -72,14 +74,49 @@ public final class BackendApi {
         public final long totalUsers;
         public final long totalProducts;
         public final List<DailyStatistics> dailyStatistics;
+        public final double revenueToday;
+        public final double revenueYesterday;
+        public final double revenueWeek;
+        public final double revenueMonth;
+        public final long pendingOrders;
+        public final long preparingOrders;
+        public final long deliveringOrders;
+        public final long completedOrders;
+        public final long cancelledOrders;
+        public final Map<String, Long> membersByTier;
 
         AdminStatistics(long totalOrders, double totalRevenue, long totalUsers,
-                        long totalProducts, List<DailyStatistics> dailyStatistics) {
+                        long totalProducts, List<DailyStatistics> dailyStatistics,
+                        double revenueToday, double revenueYesterday,
+                        double revenueWeek, double revenueMonth,
+                        long pendingOrders, long preparingOrders,
+                        long deliveringOrders, long completedOrders,
+                        long cancelledOrders, Map<String, Long> membersByTier) {
             this.totalOrders = totalOrders;
             this.totalRevenue = totalRevenue;
             this.totalUsers = totalUsers;
             this.totalProducts = totalProducts;
             this.dailyStatistics = dailyStatistics;
+            this.revenueToday = revenueToday;
+            this.revenueYesterday = revenueYesterday;
+            this.revenueWeek = revenueWeek;
+            this.revenueMonth = revenueMonth;
+            this.pendingOrders = pendingOrders;
+            this.preparingOrders = preparingOrders;
+            this.deliveringOrders = deliveringOrders;
+            this.completedOrders = completedOrders;
+            this.cancelledOrders = cancelledOrders;
+            this.membersByTier = membersByTier;
+        }
+    }
+
+    public static final class TopSellingProduct {
+        public final int productId;
+        public final long quantity;
+
+        TopSellingProduct(int productId, long quantity) {
+            this.productId = productId;
+            this.quantity = quantity;
         }
     }
 
@@ -120,11 +157,7 @@ public final class BackendApi {
             JSONArray array = new JSONArray(body);
             List<Product> products = new ArrayList<>();
             for (int i = 0; i < array.length(); i++) {
-                JSONObject item = array.getJSONObject(i);
-                products.add(new Product((int) item.optLong("id"), item.optString("category", ""),
-                        item.optString("name"), item.optDouble("price"),
-                        nullableString(item, "description"), nullableString(item, "imageUrl"),
-                        item.optBoolean("available", true)));
+                products.add(parseProductObject(array.getJSONObject(i)));
             }
             return products;
         }, callback);
@@ -150,10 +183,7 @@ public final class BackendApi {
             if (rows != null) for (int i = 0; i < rows.length(); i++) {
                 JSONObject item = rows.optJSONObject(i);
                 if (item == null) continue;
-                products.add(new Product((int) item.optLong("id"), item.optString("category", ""),
-                        item.optString("name"), item.optDouble("price"),
-                        nullableString(item, "description"), nullableString(item, "imageUrl"),
-                        item.optBoolean("available", true)));
+                products.add(parseProductObject(item));
             }
             return new ProductSearchPage(products, response.optLong("totalElements"),
                     response.optInt("totalPages"), response.optInt("number", page));
@@ -167,9 +197,11 @@ public final class BackendApi {
             List<UserProfile> users = new ArrayList<>();
             for (int i = 0; i < array.length(); i++) {
                 JSONObject item = array.getJSONObject(i);
+                String phone = nullableString(item, "phone");
+                if (phone.isEmpty()) phone = nullableString(item, "phoneNumber");
                 users.add(new UserProfile((int) item.optLong("id"),
                         item.optString("name", ""), item.optString("email", ""),
-                        item.optString("role", ""), nullableString(item, "createdAt")));
+                        phone, item.optString("role", ""), nullableString(item, "createdAt")));
             }
             return users;
         }, callback);
@@ -194,9 +226,12 @@ public final class BackendApi {
                 }
                 int total = (int) Math.round(item.optDouble("totalAmount"));
                 String status = displayOrderStatus(item.optString("status", "PENDING"));
+                String customerPhone = nullableString(item, "customerPhone");
+                if (customerPhone.isEmpty()) customerPhone = nullableString(item, "phone");
                 orders.add(new Order("#" + item.optLong("id"),
                         item.optString("customerName", "Khách hàng"),
-                        item.optString("customerEmail", ""), item.optString("createdAt", ""),
+                        item.optString("customerEmail", ""), customerPhone,
+                        item.optString("createdAt", ""),
                         status, total,
                         orderItems.toArray(new Order.Item[0])));
             }
@@ -216,9 +251,45 @@ public final class BackendApi {
                 daily.add(new DailyStatistics(row.optString("date", ""),
                         row.optLong("orderCount"), row.optDouble("revenue")));
             }
+            JSONObject tiersJson = response.optJSONObject("membersByTier");
+            Map<String, Long> membersByTier = new LinkedHashMap<>();
+            if (tiersJson != null) {
+                java.util.Iterator<String> keys = tiersJson.keys();
+                while (keys.hasNext()) {
+                    String key = keys.next();
+                    membersByTier.put(key, tiersJson.optLong(key));
+                }
+            }
             return new AdminStatistics(response.optLong("totalOrders"),
                     response.optDouble("totalRevenue"), response.optLong("totalUsers"),
-                    response.optLong("totalProducts"), daily);
+                    response.optLong("totalProducts"), daily,
+                    response.optDouble("revenueToday"),
+                    response.optDouble("revenueYesterday"),
+                    response.optDouble("revenueWeek"),
+                    response.optDouble("revenueMonth"),
+                    response.optLong("pendingOrders"),
+                    response.optLong("preparingOrders"),
+                    response.optLong("deliveringOrders"),
+                    response.optLong("completedOrders"),
+                    response.optLong("cancelledOrders"),
+                    membersByTier);
+        }, callback);
+    }
+
+    /** Loads top selling products in the last 30 days from backend statistics. */
+    public void getTopSellingProducts(Callback<List<TopSellingProduct>> callback) {
+        request("GET", "admin/statistics/products", null, body -> {
+            JSONObject response = new JSONObject(body);
+            JSONArray top = response.optJSONArray("topSelling");
+            List<TopSellingProduct> list = new ArrayList<>();
+            if (top != null) {
+                for (int i = 0; i < top.length(); i++) {
+                    JSONArray pair = top.optJSONArray(i);
+                    if (pair == null || pair.length() < 2) continue;
+                    list.add(new TopSellingProduct(pair.optInt(0), pair.optLong(1)));
+                }
+            }
+            return list;
         }, callback);
     }
 
@@ -324,6 +395,54 @@ public final class BackendApi {
         request("DELETE", "products/" + id, null, body -> null, callback);
     }
 
+    public void getProductSizes(int productId, Callback<List<Product.SizeOption>> callback) {
+        request("GET", "admin/products/" + productId + "/sizes", null, body -> {
+            JSONArray array = new JSONArray(body);
+            List<Product.SizeOption> list = new ArrayList<>();
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject item = array.optJSONObject(i);
+                if (item == null) continue;
+                list.add(new Product.SizeOption(
+                        item.optLong("id"),
+                        item.optString("size", ""),
+                        item.optDouble("priceAddition", 0)));
+            }
+            return list;
+        }, callback);
+    }
+
+    public void addProductSize(int productId, String size, double priceAddition,
+                               Callback<Product.SizeOption> callback) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("size", size);
+            body.put("priceAddition", priceAddition);
+        } catch (Exception exception) {
+            callback.onError(new ApiError(0, exception.getMessage()));
+            return;
+        }
+        request("POST", "admin/products/" + productId + "/sizes", body,
+                BackendApi::parseSizeOption, callback);
+    }
+
+    public void updateProductSize(long sizeId, String size, double priceAddition,
+                                  Callback<Product.SizeOption> callback) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("size", size);
+            body.put("priceAddition", priceAddition);
+        } catch (Exception exception) {
+            callback.onError(new ApiError(0, exception.getMessage()));
+            return;
+        }
+        request("PUT", "admin/products/sizes/" + sizeId, body,
+                BackendApi::parseSizeOption, callback);
+    }
+
+    public void deleteProductSize(long sizeId, Callback<Void> callback) {
+        request("DELETE", "admin/products/sizes/" + sizeId, null, body -> null, callback);
+    }
+
     private static JSONObject productBody(String categoryCode, String name, double price,
                                           String description, String imageUrl, boolean available) {
         try {
@@ -396,11 +515,34 @@ public final class BackendApi {
     }
 
     private static Product parseProduct(String body) throws Exception {
-        JSONObject item = new JSONObject(body);
+        return parseProductObject(new JSONObject(body));
+    }
+
+    private static Product parseProductObject(JSONObject item) {
+        JSONArray sizesArray = item.optJSONArray("sizes");
+        List<Product.SizeOption> sizes = new ArrayList<>();
+        if (sizesArray != null) {
+            for (int i = 0; i < sizesArray.length(); i++) {
+                JSONObject s = sizesArray.optJSONObject(i);
+                if (s == null) continue;
+                sizes.add(new Product.SizeOption(
+                        s.optLong("id"),
+                        s.optString("size", ""),
+                        s.optDouble("priceAddition", 0)));
+            }
+        }
         return new Product((int) item.optLong("id"), item.optString("category", ""),
                 item.optString("name"), item.optDouble("price"),
                 nullableString(item, "description"), nullableString(item, "imageUrl"),
-                item.optBoolean("available", true));
+                item.optBoolean("available", true), sizes);
+    }
+
+    private static Product.SizeOption parseSizeOption(String body) throws Exception {
+        JSONObject s = new JSONObject(body);
+        return new Product.SizeOption(
+                s.optLong("id"),
+                s.optString("size", ""),
+                s.optDouble("priceAddition", 0));
     }
 
     private static String nullableString(JSONObject item, String key) {
