@@ -44,13 +44,19 @@ public class Order {
                 totalAmount, items);
     }
 
+    public Order(String id, String customer, String customerEmail, String phone,
+                 String dateTime, String status, int totalAmount, Item... items) {
+        this(id, customer, customerEmail, phone, dateTime, status, "", "", "", "", 0,
+                totalAmount, items);
+    }
+
     private Order(String id, String customer, String customerEmail, String phone, String dateTime,
                   String status, String fulfillment, String address, String payment, String note,
                   int deliveryFee, int totalAmount, Item... items) {
         this.id = id;
         this.customer = customer;
         this.customerEmail = customerEmail == null ? "" : customerEmail;
-        this.phone = phone;
+        this.phone = phone == null ? "" : phone;
         this.dateTime = dateTime;
         this.status = status;
         this.fulfillment = fulfillment;

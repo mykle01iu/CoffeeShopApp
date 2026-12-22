@@ -17,7 +17,9 @@ adb install -r artifacts/MocMienAdmin-debug.apk
 
 ## Backend và đăng nhập
 
-Admin cần kết nối Backend Spring Boot đang chạy ở cổng `8080` và MySQL database `coffee_shop`. Cấu hình `DB_PASSWORD` và `JWT_SECRET` theo hướng dẫn trong README gốc, sau đó chạy Backend:
+Admin mặc định kết nối Backend Spring Boot production trên Railway qua HTTPS tại `https://backend-production-25e0f37a.up.railway.app`. Health check: `https://backend-production-25e0f37a.up.railway.app/api/health`. Có thể override URL lúc build bằng `-PadminBackendBaseUrl=...`.
+
+Để phát triển local, cấu hình `DB_PASSWORD` và `JWT_SECRET` theo hướng dẫn trong README gốc, sau đó chạy Backend:
 
 ```powershell
 cd backend
@@ -26,7 +28,14 @@ cd backend
 
 Kiểm tra Backend tại `http://localhost:8080/api/health`.
 
-- **Android Emulator:** APK mặc định dùng `http://10.0.2.2:8080`, địa chỉ host của emulator.
+- **Android Emulator:** APK mặc định dùng Backend Railway qua HTTPS.
+- **Backend local trên emulator:**
+
+```powershell
+cd admin
+.\gradlew.bat assembleDebug -PadminBackendBaseUrl=http://10.0.2.2:8080
+```
+
 - **Điện thoại thật:** build lại với địa chỉ LAN của máy chạy Backend, ví dụ:
 
 ```powershell

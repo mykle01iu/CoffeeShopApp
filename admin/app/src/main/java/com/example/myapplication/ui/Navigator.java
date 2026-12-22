@@ -8,10 +8,15 @@ public interface Navigator {
     void showDashboard();
     void showRevenue();
     void showCategories();
+    void showCategoryManagement();
     void showUsers();
+    void showMore();
     void showOrders();
+    void showOrders(String status);
     void showTodayOrders();
     void showOrderDetail(Order order);
+    default void showOrderDetail(Order order, Runnable onBack) { showOrderDetail(order); }
+    void showCustomerOrderDetail(int customerId, Order order);
     void showProducts(Category category);
     void logout();
 }

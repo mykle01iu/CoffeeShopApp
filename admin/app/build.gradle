@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-def adminBackendBaseUrl = (project.findProperty('adminBackendBaseUrl') ?: 'http://10.0.2.2:8080')
+def adminBackendBaseUrl = (project.findProperty('adminBackendBaseUrl') ?: 'https://backend-production-25e0f37a.up.railway.app')
         .toString().replaceAll('/+$', '')
 
 android {

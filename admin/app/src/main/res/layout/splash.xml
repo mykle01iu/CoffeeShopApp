@@ -8,5 +8,5 @@
         android:layout_height="match_parent"
         android:contentDescription="Ảnh màn hình chào"
         android:scaleType="centerCrop"
-        android:src="@drawable/splash" />
+        android:src="@drawable/background" />
 </FrameLayout>

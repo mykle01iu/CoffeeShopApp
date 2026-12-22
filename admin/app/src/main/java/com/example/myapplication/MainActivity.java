@@ -18,6 +18,7 @@ import com.example.myapplication.data.BackendApi;
 import com.example.myapplication.model.Category;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.ui.DashboardScreen;
+import com.example.myapplication.ui.AdminTabBar;
 import com.example.myapplication.ui.LoginScreen;
 import com.example.myapplication.ui.CategoryScreen;
 import com.example.myapplication.ui.Navigator;
@@ -43,6 +44,9 @@ public class MainActivity extends AppCompatActivity
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable openLogin;
     private boolean showingOrderDetail;
+    private Runnable orderDetailBackAction = this::showOrders;
+    private Runnable currentBackAction = this::showDashboard;
+    private int orderDetailTab = AdminTabBar.ORDERS;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -62,8 +66,12 @@ public class MainActivity extends AppCompatActivity
         backCallback = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
-                if (showingOrderDetail) showOrders();
-                else showDashboard();
+                if (showingOrderDetail) {
+                    showingOrderDetail = false;
+                    orderDetailBackAction.run();
+                } else {
+                    currentBackAction.run();
+                }
             }
         };
         getOnBackPressedDispatcher().addCallback(this, backCallback);
@@ -122,63 +130,153 @@ public class MainActivity extends AppCompatActivity
         if (!requireLogin()) return;
         backCallback.setEnabled(false);
         showingOrderDetail = false;
+        currentBackAction = this::showDashboard;
+        orderDetailBackAction = this::showDashboard;
+        orderDetailTab = AdminTabBar.OVERVIEW;
         new DashboardScreen(this, this, accounts, backendApi).show();
+        AdminTabBar.install(this, this, AdminTabBar.OVERVIEW);
     }
 
     @Override
     public void showOrders() {
         if (!requireLogin()) return;
         showingOrderDetail = false;
+        currentBackAction = this::showDashboard;
+        orderDetailBackAction = this::showOrders;
+        orderDetailTab = AdminTabBar.ORDERS;
         backCallback.setEnabled(true);
         new OrderScreen(this, this, backendApi).show();
+        AdminTabBar.install(this, this, AdminTabBar.ORDERS);
+    }
+
+    @Override
+    public void showOrders(String status) {
+        if (!requireLogin()) return;
+        showingOrderDetail = false;
+        currentBackAction = this::showDashboard;
+        orderDetailBackAction = () -> showOrders(status);
+        orderDetailTab = AdminTabBar.ORDERS;
+        backCallback.setEnabled(true);
+        new OrderScreen(this, this, backendApi, status).show();
+        AdminTabBar.install(this, this, AdminTabBar.ORDERS);
     }
 
     @Override
     public void showTodayOrders() {
         if (!requireLogin()) return;
         showingOrderDetail = false;
+        currentBackAction = this::showDashboard;
+        orderDetailBackAction = this::showTodayOrders;
+        orderDetailTab = AdminTabBar.ORDERS;
         backCallback.setEnabled(true);
         new OrderScreen(this, this, backendApi, true).show();
+        AdminTabBar.install(this, this, AdminTabBar.ORDERS);
     }
 
     @Override
     public void showOrderDetail(Order order) {
+        showOrderDetail(order, null);
+    }
+
+    @Override
+    public void showOrderDetail(Order order, Runnable onBack) {
         if (!requireLogin()) return;
         showingOrderDetail = true;
         backCallback.setEnabled(true);
-        new OrderDetailScreen(this, this, order, backendApi).show();
+        Runnable backTarget = onBack == null ? orderDetailBackAction : onBack;
+        orderDetailBackAction = backTarget;
+        new OrderDetailScreen(this, this, order, backendApi, () -> {
+            showingOrderDetail = false;
+            backTarget.run();
+        }).show();
+        AdminTabBar.install(this, this, orderDetailTab);
+    }
+
+    @Override
+    public void showCustomerOrderDetail(int customerId, Order order) {
+        if (!requireLogin()) return;
+        showingOrderDetail = true;
+        backCallback.setEnabled(true);
+        Runnable backTarget = () -> showUsersWithCustomer(customerId);
+        orderDetailBackAction = backTarget;
+        orderDetailTab = AdminTabBar.MORE;
+        new OrderDetailScreen(this, this, order, backendApi, () -> {
+            showingOrderDetail = false;
+            backTarget.run();
+        }).show();
+        AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
 
     @Override
     public void showRevenue() {
         if (!requireLogin()) return;
+        currentBackAction = this::showDashboard;
         backCallback.setEnabled(true);
         new RevenueScreen(this, this, backendApi).show();
+        AdminTabBar.install(this, this, AdminTabBar.OVERVIEW);
     }
 
     @Override
     public void showCategories() {
         if (!requireLogin()) return;
+        showingOrderDetail = false;
+        currentBackAction = this::showDashboard;
+        backCallback.setEnabled(true);
+        new ProductScreen(this, this, backendApi, session, null).show();
+        AdminTabBar.install(this, this, AdminTabBar.MENU);
+    }
+
+    @Override
+    public void showCategoryManagement() {
+        if (!requireLogin()) return;
+        showingOrderDetail = false;
+        currentBackAction = this::showMore;
         backCallback.setEnabled(true);
         new CategoryScreen(this, this, backendApi, session).show();
+        AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
 
     @Override
     public void showUsers() {
+        showUsersWithCustomer(-1);
+    }
+
+    private void showUsersWithCustomer(int customerId) {
         if (!requireLogin()) return;
         if (!accounts.isAdmin()) {
             Toast.makeText(this, "Chức năng chỉ dành cho ADMIN.", Toast.LENGTH_SHORT).show();
             return;
         }
+        showingOrderDetail = false;
+        currentBackAction = this::showMore;
+        orderDetailBackAction = this::showUsers;
+        orderDetailTab = AdminTabBar.MORE;
         backCallback.setEnabled(true);
-        new UserDirectoryScreen(this, this, backendApi).show();
+        new UserDirectoryScreen(this, this, backendApi, customerId).show();
+        AdminTabBar.install(this, this, AdminTabBar.MORE);
+    }
+
+    @Override
+    public void showMore() {
+        if (!requireLogin()) return;
+        showingOrderDetail = false;
+        currentBackAction = this::showDashboard;
+        orderDetailBackAction = this::showMore;
+        orderDetailTab = AdminTabBar.MORE;
+        backCallback.setEnabled(true);
+        new com.example.myapplication.ui.MoreScreen(this, this, accounts).show();
+        AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
 
     @Override
     public void showProducts(Category category) {
         if (!requireLogin()) return;
+        showingOrderDetail = false;
+        currentBackAction = this::showCategoryManagement;
         backCallback.setEnabled(true);
-        new ProductScreen(this, this, backendApi, session, category).show();
+        new ProductScreen(this, this, backendApi, session, category,
+                this::showCategoryManagement).show();
+        AdminTabBar.install(this, this, AdminTabBar.MENU);
     }
 
     // Chặn mọi màn hình nội bộ khi chưa có session
