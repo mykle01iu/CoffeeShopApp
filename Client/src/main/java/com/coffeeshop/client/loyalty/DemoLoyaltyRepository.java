@@ -14,7 +14,7 @@ import java.util.Locale;
 public final class DemoLoyaltyRepository implements LoyaltyRepository {
     private static final DemoLoyaltyRepository INSTANCE = new DemoLoyaltyRepository();
 
-    private int beansBalance = 120;
+    private int beansBalance = 0;
     private final List<DealItem> available = new ArrayList<>();
     private final List<DealItem> usedOrExpired = new ArrayList<>();
     private final List<DealItem> redeemable = new ArrayList<>();
@@ -127,6 +127,22 @@ public final class DemoLoyaltyRepository implements LoyaltyRepository {
     @Override
     public synchronized int getBeansBalance() {
         return beansBalance;
+    }
+
+    public synchronized void setBeansBalance(int balance) {
+        this.beansBalance = Math.max(0, balance);
+    }
+
+    public synchronized void replaceAvailableFromServer(List<DealItem> serverList) {
+        if (serverList == null) return;
+        available.clear();
+        available.addAll(serverList);
+    }
+
+    public synchronized void replaceRedeemableFromServer(List<DealItem> serverList) {
+        if (serverList == null || serverList.isEmpty()) return;
+        redeemable.clear();
+        redeemable.addAll(serverList);
     }
 
     @Override

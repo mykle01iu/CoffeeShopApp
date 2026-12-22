@@ -50,11 +50,12 @@ public final class OrderMenuCatalog {
         public final int priceL;
         public final String singleSizeLabel;
         public final int imageRes;
+        public final String imageUrl;
         public final boolean isTopping;
 
         public OrderEntry(MenuCategory category, Product product, String name, String englishName,
                           String ingredients, int priceM, int priceL, String singleSizeLabel,
-                          int imageRes, boolean isTopping) {
+                          int imageRes, String imageUrl, boolean isTopping) {
             this.category = category;
             this.product = product;
             this.name = name;
@@ -64,7 +65,14 @@ public final class OrderMenuCatalog {
             this.priceL = priceL;
             this.singleSizeLabel = singleSizeLabel;
             this.imageRes = imageRes;
+            this.imageUrl = imageUrl;
             this.isTopping = isTopping;
+        }
+
+        public OrderEntry(MenuCategory category, Product product, String name, String englishName,
+                          String ingredients, int priceM, int priceL, String singleSizeLabel,
+                          int imageRes, boolean isTopping) {
+            this(category, product, name, englishName, ingredients, priceM, priceL, singleSizeLabel, imageRes, null, isTopping);
         }
     }
 
@@ -167,8 +175,26 @@ public final class OrderMenuCatalog {
         Map<MenuCategory, List<OrderEntry>> buckets = new LinkedHashMap<>();
         for (MenuCategory c : MenuCategory.values()) buckets.put(c, new ArrayList<>());
 
+        boolean fromBackend = com.coffeeshop.client.catalog.data.CatalogStore.isLoaded();
         if (products != null) {
             for (Product p : products) {
+                if (fromBackend) {
+                    MenuCategory cat = MenuCategory.fromKey(p.category);
+                    if (cat == null) {
+                        cat = MenuCategory.fromKey(com.coffeeshop.client.catalog.data.CatalogStore.categoryKeyOf(p.id));
+                    }
+                    if (cat == null) {
+                        Log.w(TAG, "Skipping backend product with unknown category: " + p.name + " (" + p.category + ")");
+                        continue;
+                    }
+                    com.coffeeshop.client.data.remote.dto.ProductDto dto =
+                            com.coffeeshop.client.catalog.data.CatalogStore.dtoOf(p.id);
+                    String desc = p.description != null ? p.description.trim() : "";
+                    String url = dto != null ? dto.imageUrl : null;
+                    buckets.get(cat).add(new OrderEntry(
+                            cat, p, p.name, "", desc, p.price, 0, null, 0, url, cat == MenuCategory.TOPPING));
+                    continue;
+                }
                 MenuCategory cat = mapCategory(p.name, p.category);
                 if (cat == null) continue;
                 Meta meta = getMeta(p.name);
@@ -182,8 +208,8 @@ public final class OrderMenuCatalog {
             }
         }
 
-        // Bổ sung 4 topping tĩnh nếu backend chưa có danh mục TOPPING
-        if (buckets.get(MenuCategory.TOPPING).isEmpty()) {
+        // Chỉ bổ sung 4 topping tĩnh khi chưa kết nối được backend
+        if (!fromBackend && buckets.get(MenuCategory.TOPPING).isEmpty()) {
             for (String topName : Arrays.asList("Thạch trà vỏ", "Trân châu ô long", "Trân châu gạo rang", "Trân châu phong lan")) {
                 Meta m = getMeta(topName);
                 if (m != null) {

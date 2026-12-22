@@ -231,7 +231,6 @@ public final class MmToast {
         if (rootH > 0) {
             int[] barIds = new int[]{
                     R.id.homeBottomNavBar,
-                    R.id.homeQrButton,
                     R.id.orderCartBar
             };
             for (int id : barIds) {

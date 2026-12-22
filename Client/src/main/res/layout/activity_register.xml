@@ -1,11 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_tet_gradient">
 
     <ImageView
         android:layout_width="match_parent"
-        android:layout_height="335dp"
+        android:layout_height="275dp"
         android:layout_gravity="top"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
@@ -13,70 +15,156 @@
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="140dp"
+        android:layout_height="100dp"
         android:layout_gravity="top"
-        android:background="@drawable/bg_register_top_fade"
-        android:visibility="gone" />
+        android:alpha="0.25"
+        android:background="@drawable/bg_register_top_fade" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="100dp"
         android:layout_gravity="top"
-        android:layout_marginTop="260dp"
+        android:layout_marginTop="200dp"
         android:background="@drawable/bg_register_bottom_fade" />
 
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="115dp"
         android:layout_gravity="top"
-        android:layout_marginTop="235dp"
+        android:layout_marginTop="175dp"
         android:contentDescription="@null"
+        android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/deco_tet_branch" />
 
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="330dp"
+        android:layout_marginTop="270dp"
         android:contentDescription="@null"
+        android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/deco_tet_petals" />
+
+    <com.coffeeshop.client.ui.auth.FireworksView
+        android:id="@+id/registerFireworks"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:layout_gravity="top"
+        android:clickable="false"
+        android:importantForAccessibility="no" />
+
+    <!-- 3 đèn lồng góc phải trên -->
+    <FrameLayout
+        android:id="@+id/lanternOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="140dp"
+        android:layout_gravity="top"
+        android:clickable="false"
+        android:importantForAccessibility="no">
+
+        <FrameLayout
+            android:id="@+id/lantern1"
+            android:layout_width="44dp"
+            android:layout_height="68dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="66dp"
+            android:scaleX="0.8"
+            android:scaleY="0.8">
+
+            <View
+                android:id="@+id/lanternGlow1"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center_horizontal|top"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_tet_lantern_glow" />
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="46dp"
+                android:layout_gravity="center_horizontal|top"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_tet_lantern" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/lantern2"
+            android:layout_width="44dp"
+            android:layout_height="84dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="22dp"
+            android:layout_marginEnd="36dp">
+
+            <View
+                android:id="@+id/lanternGlow2"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center_horizontal|top"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_tet_lantern_glow" />
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="46dp"
+                android:layout_gravity="center_horizontal|top"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_tet_lantern" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/lantern3"
+            android:layout_width="44dp"
+            android:layout_height="68dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="10dp"
+            android:scaleX="0.7"
+            android:scaleY="0.7">
+
+            <View
+                android:id="@+id/lanternGlow3"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center_horizontal|top"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_tet_lantern_glow" />
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="46dp"
+                android:layout_gravity="center_horizontal|top"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_tet_lantern" />
+        </FrameLayout>
+    </FrameLayout>
 
     <ImageButton
         android:id="@+id/registerBackButton"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_gravity="top|start"
-        android:layout_marginStart="20dp"
+        android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
         android:background="@drawable/bg_back_circle"
         android:contentDescription="@string/back_button_description"
+        android:elevation="3dp"
         android:padding="10dp"
         android:src="@drawable/ic_arrow_back"
-        android:tint="@color/mm_text"
-        android:visibility="gone" />
+        app:tint="@color/mm_text" />
 
     <TextView
         android:id="@+id/registerBrandText"
-        style="@style/TextAppearance.Mm.Logo.Header"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|start"
-        android:layout_marginStart="22dp"
-        android:layout_marginTop="14dp"
-        android:shadowColor="@color/mm_tet_logo_shadow"
-        android:shadowDx="0"
-        android:shadowDy="2"
-        android:shadowRadius="10"
-        android:text="Mộc Miên"
-        android:textColor="@color/mm_tet_logo"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:visibility="gone" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/registerScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="328dp"
+        android:layout_marginTop="260dp"
         android:clipToPadding="false"
         android:fillViewport="true"
         android:overScrollMode="never">
@@ -85,8 +173,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
+            android:paddingHorizontal="20dp"
             android:paddingBottom="16dp">
 
             <TextView
@@ -95,10 +182,8 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_tet_tag"
                 android:letterSpacing="0.07"
-                android:paddingStart="10dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="3dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="3dp"
                 android:text="XUÂN MỘC MIÊN"
                 android:textColor="@color/mm_tet_tag_text"
                 android:textSize="11sp"
@@ -108,222 +193,328 @@
                 android:id="@+id/registerHeading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:lineSpacingMultiplier="1.45"
+                android:layout_marginTop="4dp"
+                android:lineSpacingMultiplier="1.25"
                 android:text="Chào mừng bạn, hãy cho Mộc Miên biết thêm về bạn nhé"
                 android:textColor="@color/mm_tet_heading"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/salutationLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
+                android:layout_marginTop="8dp"
                 android:text="Xưng hô"
-                android:textColor="@color/mm_tet_label"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="#9A3F2C"
+                android:textSize="13sp" />
 
-            <RadioGroup
-                android:id="@+id/salutationGroup"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="34dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="4dp"
                 android:orientation="horizontal">
 
-                <RadioButton
-                    android:id="@+id/salutationAnh"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/salutationAnhBtn"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:buttonTint="@color/mm_tet_radio"
-                    android:checked="true"
-                    android:text="Anh"
-                    android:textColor="@color/mm_text"
-                    android:textSize="15sp" />
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tet_pill_selected"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="✓ Anh"
+                    android:textColor="#FFE6A8"
+                    android:textSize="14sp" />
 
-                <RadioButton
-                    android:id="@+id/salutationChi"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/salutationChiBtn"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="40dp"
-                    android:buttonTint="@color/mm_tet_radio"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tet_pill_unselected"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
                     android:text="Chị"
-                    android:textColor="@color/mm_text"
-                    android:textSize="15sp" />
-            </RadioGroup>
+                    android:textColor="#9A3F2C"
+                    android:textSize="14sp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/nameLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Họ tên (*)"
-                android:textColor="@color/mm_tet_label"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="7dp"
+                android:text="Họ tên *"
+                android:textColor="#9A3F2C"
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/nameInput"
-                style="@style/Widget.Mm.Input"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
+                android:layout_height="40dp"
                 android:layout_marginTop="4dp"
-                android:background="@drawable/bg_input_tet"
+                android:background="@drawable/bg_tet_input_normal"
                 android:hint="Nhập họ tên"
+                android:imeOptions="actionNext"
                 android:inputType="textPersonName"
                 android:maxLength="100"
+                android:paddingHorizontal="14dp"
                 android:singleLine="true"
-                android:textColor="@color/mm_text"
-                android:textColorHint="@color/mm_hint"
+                android:textColor="#2E211A"
+                android:textColorHint="#A8998C"
                 android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/nameErrorText"
-                style="@style/TextAppearance.Mm.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/mm_error"
+                android:layout_marginTop="3dp"
+                android:textColor="#D4363A"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/birthDateLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:text="Ngày sinh của bạn (*)"
-                android:textColor="@color/mm_tet_label"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="7dp"
+                android:text="Ngày sinh *"
+                android:textColor="#9A3F2C"
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/birthDateInput"
-                style="@style/Widget.Mm.Input"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
+                android:layout_height="40dp"
                 android:layout_marginTop="4dp"
-                android:background="@drawable/bg_input_tet"
+                android:background="@drawable/bg_tet_input_normal"
                 android:clickable="true"
                 android:focusable="false"
                 android:hint="DD/MM/YYYY"
                 android:inputType="none"
+                android:paddingHorizontal="14dp"
                 android:singleLine="true"
-                android:textColor="@color/mm_text"
-                android:textColorHint="@color/mm_hint"
+                android:textColor="#2E211A"
+                android:textColorHint="#A8998C"
                 android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/birthDateZodiacRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/birthDateZodiacChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tet_zodiac_chip"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="#9A3F2C"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/birthDateGiftHint"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Mộc Miên sẽ gửi quà vào ngày sinh nhật bạn"
+                    android:textColor="#9A3F2C"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/birthDateErrorText"
-                style="@style/TextAppearance.Mm.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/mm_error"
+                android:layout_marginTop="3dp"
+                android:textColor="#D4363A"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/emailLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:text="Email (*)"
-                android:textColor="@color/mm_tet_label"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="7dp"
+                android:text="Email *"
+                android:textColor="#9A3F2C"
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/registerEmailInput"
-                style="@style/Widget.Mm.Input"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
+                android:layout_height="40dp"
                 android:layout_marginTop="4dp"
-                android:background="@drawable/bg_input_tet"
+                android:background="@drawable/bg_tet_input_normal"
                 android:hint="Nhập email"
+                android:imeOptions="actionNext"
                 android:inputType="textEmailAddress"
                 android:maxLength="100"
+                android:paddingHorizontal="14dp"
                 android:singleLine="true"
-                android:textColor="@color/mm_text"
-                android:textColorHint="@color/mm_hint"
+                android:textColor="#2E211A"
+                android:textColorHint="#A8998C"
                 android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/emailSuggestRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/emailSuggestGmail"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_tet_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="@gmail.com"
+                    android:textColor="#9A3F2C"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/emailSuggestYahoo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_tet_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="@yahoo.com"
+                    android:textColor="#9A3F2C"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/emailSuggestOutlook"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tet_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="@outlook.com"
+                    android:textColor="#9A3F2C"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/emailErrorText"
-                style="@style/TextAppearance.Mm.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/mm_error"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/registerPhoneLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:text="Số điện thoại"
-                android:textColor="@color/mm_tet_label"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/registerPhoneInput"
-                style="@style/Widget.Mm.Input"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="4dp"
-                android:background="@drawable/bg_input_tet"
-                android:hint="Nhập số điện thoại (tuỳ chọn)"
-                android:inputType="phone"
-                android:maxLength="15"
-                android:singleLine="true"
-                android:textColor="@color/mm_text"
-                android:textColorHint="@color/mm_hint"
-                android:textSize="15sp" />
-
-            <TextView
-                android:id="@+id/registerPhoneErrorText"
-                style="@style/TextAppearance.Mm.Caption"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/mm_error"
+                android:layout_marginTop="3dp"
+                android:textColor="#D4363A"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/existingEmailAction"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingTop="3dp"
-                android:paddingBottom="3dp"
+                android:paddingVertical="4dp"
                 android:text="Đăng nhập"
-                android:textColor="@color/mm_tet_label"
+                android:textColor="#C8402F"
                 android:textSize="12sp"
                 android:textStyle="bold"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/registerPhoneLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Số điện thoại"
+                    android:textColor="#9A3F2C"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tuỳ chọn"
+                    android:textColor="#B39486"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/registerPhoneInput"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_tet_input_normal"
+                android:hint="Nhập số điện thoại"
+                android:imeOptions="actionNext"
+                android:inputType="phone"
+                android:maxLength="15"
+                android:paddingHorizontal="14dp"
+                android:singleLine="true"
+                android:textColor="#2E211A"
+                android:textColorHint="#A8998C"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/registerPhoneErrorText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textColor="#D4363A"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/passwordLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:text="Mật khẩu (*)"
-                android:textColor="@color/mm_tet_label"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="7dp"
+                android:text="Mật khẩu *"
+                android:textColor="#9A3F2C"
+                android:textSize="13sp" />
 
             <FrameLayout
+                android:id="@+id/registerPasswordBox"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="4dp">
+                android:layout_height="40dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_tet_input_normal">
 
                 <EditText
                     android:id="@+id/registerPasswordInput"
-                    style="@style/Widget.Mm.Input"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/bg_input_tet"
+                    android:background="@null"
                     android:hint="Nhập mật khẩu"
+                    android:imeOptions="actionDone"
                     android:inputType="textPassword"
+                    android:paddingStart="14dp"
                     android:paddingEnd="48dp"
                     android:singleLine="true"
-                    android:textColor="@color/mm_text"
-                    android:textColorHint="@color/mm_hint"
+                    android:textColor="#2E211A"
+                    android:textColorHint="#A8998C"
                     android:textSize="15sp" />
 
                 <ImageButton
@@ -337,14 +528,72 @@
                     android:src="@drawable/ic_visibility" />
             </FrameLayout>
 
-            <TextView
-                android:id="@+id/passwordErrorText"
-                style="@style/TextAppearance.Mm.Caption"
+            <LinearLayout
+                android:id="@+id/tetStrengthRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/mm_error"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="4dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/tetSeg1"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="#F0DCD2" />
+
+                    <View
+                        android:id="@+id/tetSeg2"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="#F0DCD2" />
+
+                    <View
+                        android:id="@+id/tetSeg3"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="#F0DCD2" />
+
+                    <View
+                        android:id="@+id/tetSeg4"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#F0DCD2" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tetStrengthLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:textColor="#9A6A2A"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/passwordErrorText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textColor="#D4363A"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
+            <!-- Giữ ID tương thích ẩn -->
             <EditText
                 android:id="@+id/confirmPasswordInput"
                 android:layout_width="1dp"
@@ -372,22 +621,41 @@
 
             <TextView
                 android:id="@+id/registerGeneralErrorText"
-                style="@style/TextAppearance.Mm.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/mm_error"
+                android:layout_marginTop="4dp"
+                android:textColor="#D4363A"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
-            <Button
-                android:id="@+id/registerButton"
-                style="@style/Widget.Mm.Button.Primary"
+            <FrameLayout
+                android:id="@+id/registerButtonWrapper"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="26dp"
                 android:background="@drawable/bg_btn_tet"
+                android:clickable="true"
                 android:elevation="4dp"
-                android:text="TIẾP TỤC"
-                android:textColor="@color/mm_tet_btn_text" />
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/registerBtnShimmer"
+                    android:layout_width="56dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_tet_btn_shimmer"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/registerButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:letterSpacing="0.06"
+                    android:text="TIẾP TỤC"
+                    android:textColor="@color/mm_tet_btn_text"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
 
             <ImageView
                 android:id="@+id/registerArrowIcon"
@@ -414,4 +682,11 @@
                 android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <com.coffeeshop.client.ui.auth.PetalsView
+        android:id="@+id/registerPetals"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:importantForAccessibility="no" />
 </FrameLayout>

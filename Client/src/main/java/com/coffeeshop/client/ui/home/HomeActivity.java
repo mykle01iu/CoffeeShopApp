@@ -2,7 +2,9 @@ package com.coffeeshop.client.ui.home;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -21,8 +23,19 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.coffeeshop.client.R;
+import com.coffeeshop.client.data.remote.ApiClient;
+import com.coffeeshop.client.data.remote.dto.UserProfileDto;
+import com.coffeeshop.client.data.session.SessionManager;
+import com.coffeeshop.client.loyalty.DemoLoyaltyRepository;
+import com.coffeeshop.client.loyalty.RemoteLoyaltySync;
+import com.coffeeshop.client.ui.auth.EmailLoginActivity;
+import com.coffeeshop.client.ui.common.AvatarProvider;
 import com.coffeeshop.client.ui.common.FontUtils;
 import com.coffeeshop.client.ui.common.LocaleHelper;
+import com.coffeeshop.client.ui.common.NetworkUtils;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /** Màn hình chính chứa 4 tab (Trang chủ, Đặt hàng, Ưu đãi, Khác) dùng chung Bottom Nav tone nâu be. */
 public class HomeActivity extends AppCompatActivity {
@@ -174,9 +187,9 @@ public class HomeActivity extends AppCompatActivity {
 
     private void applyBottomNavInsets() {
         View bottomNavBar = findViewById(R.id.homeBottomNavBar);
-        View qrBtn = findViewById(R.id.homeQrButton);
+        View avatarBtn = findViewById(R.id.homeCenterAvatarContainer);
         final int baseNavHeight = dp(72);
-        final int baseQrBottom = dp(38);
+        final int baseAvatarBottom = dp(36);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -186,9 +199,11 @@ public class HomeActivity extends AppCompatActivity {
             bottomNavBar.setLayoutParams(nlp);
             bottomNavBar.setPadding(0, 0, 0, sys.bottom);
 
-            ViewGroup.MarginLayoutParams qlp = (ViewGroup.MarginLayoutParams) qrBtn.getLayoutParams();
-            qlp.bottomMargin = baseQrBottom + sys.bottom;
-            qrBtn.setLayoutParams(qlp);
+            if (avatarBtn != null) {
+                ViewGroup.MarginLayoutParams alp = (ViewGroup.MarginLayoutParams) avatarBtn.getLayoutParams();
+                alp.bottomMargin = baseAvatarBottom + sys.bottom;
+                avatarBtn.setLayoutParams(alp);
+            }
 
             if (orderFragment != null) orderFragment.setBottomNavInsetHeight(bottomNavFullHeightPx);
             if (dealsFragment != null) dealsFragment.setBottomNavInsetHeight(bottomNavFullHeightPx);
@@ -203,10 +218,85 @@ public class HomeActivity extends AppCompatActivity {
             else showHome();
         });
         findViewById(R.id.navMenuItem).setOnClickListener(v -> openOrder(null));
-        findViewById(R.id.homeQrButton).setOnClickListener(v ->
-                Toast.makeText(this, R.string.home_coming_soon, Toast.LENGTH_SHORT).show());
         findViewById(R.id.navOrdersItem).setOnClickListener(v -> openDeals(false));
         findViewById(R.id.navProfileItem).setOnClickListener(v -> openMore());
+
+        View avatarContainer = findViewById(R.id.homeCenterAvatarContainer);
+        if (avatarContainer != null) {
+            avatarContainer.setOnTouchListener((v, event) -> {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    v.animate().scaleX(0.94f).scaleY(0.94f).setDuration(120L).start();
+                } else if (event.getAction() == MotionEvent.ACTION_UP
+                        || event.getAction() == MotionEvent.ACTION_CANCEL) {
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(120L).start();
+                }
+                return false;
+            });
+            avatarContainer.setOnClickListener(v -> {
+                if (SessionManager.isLoggedIn(this)) {
+                    openMore();
+                } else {
+                    startActivity(new Intent(this, EmailLoginActivity.class));
+                }
+            });
+        }
+        refreshNavAvatar();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshNavAvatar();
+        if (SessionManager.isLoggedIn(this) && NetworkUtils.isOnline(this)) {
+            RemoteLoyaltySync.syncMembershipAndVouchers(this, this::refreshNavAvatar);
+            ApiClient.get(this).getMe().enqueue(new Callback<UserProfileDto>() {
+                @Override
+                public void onResponse(Call<UserProfileDto> call, Response<UserProfileDto> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        UserProfileDto p = response.body();
+                        AvatarProvider.saveCurrentUserId(HomeActivity.this, p.id);
+                        if (p.gender != null) {
+                            AvatarProvider.saveSalutationForIdAndEmail(HomeActivity.this, p.id, p.email, p.gender);
+                        }
+                        if (p.avatarUrl != null) {
+                            AvatarProvider.saveAvatarUrl(HomeActivity.this, p.id, p.email, p.avatarUrl);
+                        }
+                        refreshNavAvatar();
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<UserProfileDto> call, Throwable t) { }
+            });
+        }
+    }
+
+    public void refreshNavAvatar() {
+        View container = findViewById(R.id.homeCenterAvatarContainer);
+        View ring = findViewById(R.id.homeNavAvatarRing);
+        ImageView image = findViewById(R.id.homeNavAvatarImage);
+        if (container == null || ring == null || image == null) return;
+
+        boolean loggedIn = SessionManager.isLoggedIn(this);
+        container.setContentDescription(loggedIn ? "Tài khoản của bạn" : "Đăng nhập");
+
+        int beans = DemoLoyaltyRepository.getInstance().getBeansBalance();
+        int ringColor = AvatarProvider.tierRingColor(loggedIn, beans);
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.OVAL);
+        gd.setColor(Color.TRANSPARENT);
+        gd.setStroke(Math.round(2.5f * getResources().getDisplayMetrics().density), ringColor);
+        ring.setBackground(gd);
+
+        AvatarProvider.bindNavAvatar(
+                this,
+                image,
+                loggedIn,
+                AvatarProvider.getAvatarUrl(this),
+                AvatarProvider.getSalutation(this));
+    }
+
+    public void refreshCenterCartBadge() {
     }
 
     private void updateNavSelection(int tab) {

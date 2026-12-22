@@ -117,7 +117,7 @@ public class OrderListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         } else if (holder instanceof DrinkHolder) {
             DrinkHolder h = (DrinkHolder) holder;
             OrderMenuCatalog.OrderEntry e = row.entry;
-            h.image.setImageResource(e.imageRes);
+            bindEntryImage(h.image, e.imageUrl, e.imageRes);
             h.name.setText(e.name);
             h.name.setTypeface(FontUtils.beVietnamPro(ctx, 700));
             h.english.setText(e.englishName);
@@ -131,7 +131,7 @@ public class OrderListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         } else if (holder instanceof ToppingHolder) {
             ToppingHolder h = (ToppingHolder) holder;
             OrderMenuCatalog.OrderEntry e = row.entry;
-            h.image.setImageResource(e.imageRes);
+            bindEntryImage(h.image, e.imageUrl, e.imageRes);
             h.name.setText(e.name);
             h.name.setTypeface(FontUtils.beVietnamPro(ctx, 700));
             h.english.setText(e.englishName);
@@ -140,6 +140,22 @@ public class OrderListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             h.price.setTypeface(FontUtils.beVietnamPro(ctx, 700));
             h.itemView.setOnClickListener(v -> { if (listener != null) listener.onEntryClick(e); });
             h.addBtn.setOnClickListener(v -> { if (listener != null) listener.onEntryAddClick(e); });
+        }
+    }
+
+    private static void bindEntryImage(ImageView image, String imageUrl, int imageRes) {
+        if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+            com.bumptech.glide.Glide.with(image)
+                    .load(imageUrl.trim())
+                    .centerCrop()
+                    .into(image);
+        } else {
+            com.bumptech.glide.Glide.with(image).clear(image);
+            if (imageRes != 0) {
+                image.setImageResource(imageRes);
+            } else {
+                image.setImageDrawable(null);
+            }
         }
     }
 

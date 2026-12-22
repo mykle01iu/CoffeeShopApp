@@ -1,0 +1,50 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="70dp"
+    android:height="60dp"
+    android:viewportWidth="70"
+    android:viewportHeight="60">
+
+    <!-- 3 lá xanh -->
+    <path
+        android:fillColor="#4E9A4C"
+        android:pathData="M10,48 C10,36 22,32 30,44 C26,52 14,54 10,48 Z" />
+    <path
+        android:fillColor="#5FAE57"
+        android:pathData="M38,44 C46,32 58,36 60,48 C54,54 42,52 38,44 Z" />
+    <path
+        android:fillColor="#3F8A43"
+        android:pathData="M22,50 C25,40 45,40 48,50 C42,56 28,56 22,50 Z" />
+
+    <!-- Cuống hoa -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#3F8A43"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M35,48 L35,22" />
+
+    <!-- 6 cánh hoa tím -->
+    <path
+        android:fillColor="#B48AD8"
+        android:pathData="M35,6 C38,6 40,11 35,17 C30,11 32,6 35,6 Z" />
+    <path
+        android:fillColor="#B48AD8"
+        android:pathData="M25,11 C28,9 32,12 33,17 C27,18 24,14 25,11 Z" />
+    <path
+        android:fillColor="#B48AD8"
+        android:pathData="M45,11 C46,14 43,18 37,17 C38,12 42,9 45,11 Z" />
+    <path
+        android:fillColor="#B48AD8"
+        android:pathData="M24,22 C24,18 29,17 33,20 C30,25 25,25 24,22 Z" />
+    <path
+        android:fillColor="#B48AD8"
+        android:pathData="M46,22 C45,25 40,25 37,20 C41,17 46,18 46,22 Z" />
+    <path
+        android:fillColor="#B48AD8"
+        android:pathData="M35,28 C31,26 32,20 35,20 C38,20 39,26 35,28 Z" />
+
+    <!-- Nhuỵ vàng -->
+    <path
+        android:fillColor="#F4D35E"
+        android:pathData="M35,16 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+</vector>

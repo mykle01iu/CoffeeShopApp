@@ -109,6 +109,9 @@ public class NotificationActivity extends AppCompatActivity {
         swipeRefresh.setColorSchemeResources(R.color.mm_brown_accent);
         swipeRefresh.setOnRefreshListener(() -> {
             reloadFirstPage();
+            if (repo instanceof DemoNotificationRepository) {
+                ((DemoNotificationRepository) repo).syncFromServer(() -> runOnUiThread(this::reloadFirstPage));
+            }
             swipeRefresh.setRefreshing(false);
         });
 
@@ -123,6 +126,9 @@ public class NotificationActivity extends AppCompatActivity {
         chipTier.setOnClickListener(v -> selectFilter(NotificationType.TIER));
 
         selectFilter(null);
+        if (repo instanceof DemoNotificationRepository) {
+            ((DemoNotificationRepository) repo).syncFromServer(() -> runOnUiThread(this::reloadFirstPage));
+        }
     }
 
     private void selectFilter(@Nullable NotificationType type) {

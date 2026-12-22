@@ -232,6 +232,36 @@
     <color name="mm_notif_badge_bg">#B8452F</color>
     <color name="mm_notif_unread_bg">#FBF3E9</color>
     <color name="mm_notif_read_icon_bg">#F4EEE8</color>
+
+    <!-- Đăng nhập Miền Tây (MT5C) -->
+    <color name="mm_mt_teal">#2A7F74</color>
+    <color name="mm_mt_title">#18423C</color>
+    <color name="mm_mt_bg_top">#E4F4F3</color>
+    <color name="mm_mt_bg_bottom">#CFE9EC</color>
+    <color name="mm_mt_wave_back">#D3ECEA</color>
+    <color name="mm_mt_input_border">#BFDDD4</color>
+    <color name="mm_mt_input_text">#2E211A</color>
+    <color name="mm_mt_input_hint">#A8998C</color>
+    <color name="mm_mt_lock_icon">#5C4B40</color>
+    <color name="mm_mt_eye_icon">#7A6556</color>
+    <color name="mm_mt_btn_start">#3BA294</color>
+    <color name="mm_mt_btn_end">#7E6BC6</color>
+    <color name="mm_mt_error">#C0504D</color>
+    <color name="mm_mt_back_bg">#E0FFFFFF</color>
+
+    <!-- OTP & Đặt mật khẩu mới (Mùa thu Hà Nội) -->
+    <color name="mm_hanoi_bg">#FBF1E2</color>
+    <color name="mm_hanoi_brown">#B5652A</color>
+    <color name="mm_hanoi_gold">#D98A3D</color>
+    <color name="mm_hanoi_title">#3A2414</color>
+    <color name="mm_hanoi_sub">#6B4E36</color>
+    <color name="mm_hanoi_otp_filled">#FFF8EE</color>
+    <color name="mm_hanoi_otp_border">#4DB5652A</color>
+    <color name="mm_hanoi_otp_halo">#26B5652A</color>
+    <color name="mm_hanoi_verified_bg">#E7EEDD</color>
+    <color name="mm_hanoi_verified_fg">#56724A</color>
+    <color name="mm_hanoi_strength_on">#C49A6C</color>
+    <color name="mm_hanoi_strength_off">#ECE4D2</color>
     <color name="mm_voucher_caramel_start">#C49A6C</color>
     <color name="mm_voucher_caramel_end">#8E6440</color>
     <color name="mm_voucher_caramel_text">#8E6440</color>

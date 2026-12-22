@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -160,8 +161,29 @@ public final class OrderRepository {
         List<CartItem> cartItems = new ArrayList<>(CartRepository.getSelectedItems(app));
         String accountEmail = SessionManager.getEmail(app);
         List<CreateOrderRequestDto.Item> requestItems = new ArrayList<>();
-        for (OrderLine line : lines) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
-        ApiClient.get(app).createOrder(new CreateOrderRequestDto(requestItems)).enqueue(new retrofit2.Callback<OrderResponseDto>() {
+        for (CartItem ci : cartItems) {
+            if (ci.product == null || ci.product.id <= 0) continue;
+            CreateOrderRequestDto.Item reqItem = new CreateOrderRequestDto.Item(
+                    (long) ci.product.id, ci.quantity);
+            if (ci.options != null) {
+                if (ci.options.size != null) reqItem.size = ci.options.size.name();
+                if (ci.options.sugar != null) reqItem.sugarLevel = mapSugar(ci.options.sugar);
+                if (ci.options.ice != null) reqItem.iceLevel = mapIce(ci.options.ice);
+                reqItem.warmUp = ci.options.warmUp;
+                reqItem.temperature = ci.options.warmUp ? "HOT" : "COLD";
+            }
+            requestItems.add(reqItem);
+        }
+        if (requestItems.isEmpty()) {
+            for (OrderLine line : lines) {
+                if (line.productId > 0) requestItems.add(new CreateOrderRequestDto.Item(line.productId, line.quantity));
+            }
+        }
+        CreateOrderRequestDto body = new CreateOrderRequestDto(requestItems);
+        body.paymentMethod = method == PaymentMethod.CASH ? "COD" : "VIETQR";
+        body.note = note == null ? "" : note;
+        String idempotencyKey = UUID.randomUUID().toString();
+        ApiClient.get(app).createOrder(idempotencyKey, body).enqueue(new retrofit2.Callback<OrderResponseDto>() {
             @Override public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
                 if (response.code() == 401) { notifyPlaceOrderError(callback, app.getString(R.string.session_expired_message), true); return; }
                 OrderResponseDto dto = response.body();
@@ -188,6 +210,71 @@ public final class OrderRepository {
                 else notifyPlaceOrderError(callback, ApiErrors.fromFailure(t), false);
             }
         });
+    }
+
+    private static int mapSugar(com.coffeeshop.client.model.SugarLevel s) {
+        switch (s) {
+            case ZERO: return 0;
+            case THIRTY: return 25;
+            case FIFTY: return 50;
+            case SEVENTY: return 75;
+            default: return 100;
+        }
+    }
+
+    private static String mapIce(com.coffeeshop.client.model.IceLevel ice) {
+        switch (ice) {
+            case NONE: return "NONE";
+            case LESS: return "LESS";
+            default: return "NORMAL";
+        }
+    }
+
+    public static void cancelOrderRemote(Context context, String displayId, String reason,
+                                         PlaceOrderCallback callback) {
+        Context app = context.getApplicationContext();
+        long backendId = getBackendId(displayId);
+        if (backendId <= 0) {
+            if (callback != null) callback.onError(app.getString(R.string.order_history_cancel_unavailable), false);
+            return;
+        }
+        if (!NetworkUtils.isOnline(app)) {
+            if (callback != null) callback.onError(app.getString(R.string.offline_message), false);
+            return;
+        }
+        ApiClient.get(app).cancelMyOrder(backendId,
+                new com.coffeeshop.client.data.remote.dto.OrderActionDtos.CancelOrderRequestDto(reason))
+                .enqueue(new retrofit2.Callback<OrderResponseDto>() {
+                    @Override
+                    public void onResponse(Call<OrderResponseDto> call, Response<OrderResponseDto> response) {
+                        if (response.code() == 401) {
+                            if (callback != null) callback.onError(app.getString(R.string.session_expired_message), true);
+                            return;
+                        }
+                        if (!response.isSuccessful() || response.body() == null) {
+                            if (callback != null) callback.onError(
+                                    ApiErrors.fromResponse(response, app.getString(R.string.order_history_cancel_unavailable)), false);
+                            return;
+                        }
+                        Order updated = OrderMapper.toOrder(response.body(), OrderRepository::findProduct,
+                                OrderExtrasStore.get(app, SessionManager.getEmail(app), backendId),
+                                R.drawable.logo_moc_mien_icon);
+                        synchronized (OrderRepository.class) {
+                            for (int i = 0; i < ORDERS.size(); i++) {
+                                if (ORDERS.get(i).id.equals(displayId)) {
+                                    ORDERS.set(i, updated);
+                                    break;
+                                }
+                            }
+                        }
+                        if (callback != null) callback.onSuccess(updated);
+                    }
+
+                    @Override
+                    public void onFailure(Call<OrderResponseDto> call, Throwable t) {
+                        if (!call.isCanceled() && callback != null) callback.onError(ApiErrors.fromFailure(t), false);
+                    }
+                });
     }
 
     private static synchronized void endPlaceOrder() { placeOrderInFlight = false; }

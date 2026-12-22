@@ -6,6 +6,11 @@
     <string name="app_name">Mộc Miên Coffee</string>
     <string name="onboarding_no_account">Chưa có tài khoản?</string>
     <string name="onboarding_register">Đăng ký</string>
+    <string name="onboarding_bg_desc">Các bạn nhỏ thưởng thức đồ uống nóng Mộc Miên ngày tuyết rơi</string>
+    <string name="onboarding_t4_eyebrow">MỘC MIÊN · 2026</string>
+    <string name="onboarding_t4_merry">Merry Christmas</string>
+    <string name="onboarding_t4_title">Đặt món nhanh chóng.</string>
+    <string name="onboarding_t4_desc">Ly ấm cho mùa Giáng sinh, chỉ cách bạn vài chạm.</string>
     <string name="splash_tagline">Chậm một nhịp. Đậm một vị.</string>
     <string name="splash_brand_name">Mộc Miên</string>
     <string name="splash_eyebrow">ĐẬM VỊ TỰ NHIÊN</string>
@@ -711,4 +716,47 @@
     <string name="remove_item_confirm">Xoá</string>
     <string name="remove_item_keep">Giữ lại</string>
     <string name="remove_item_done">Đã xoá \"%1$s\"</string>
+
+    <!-- Đăng nhập Miền Tây (MT5C) -->
+    <string name="mt_login_eyebrow">MÙA NƯỚC NỔI</string>
+    <string name="mt_login_title">Trôi về Mộc Miên</string>
+    <string name="mt_login_identifier_hint">Email hoặc số điện thoại</string>
+    <string name="mt_login_password_hint">Mật khẩu</string>
+    <string name="mt_login_forgot">Quên mật khẩu?</string>
+    <string name="mt_login_cta">ĐĂNG NHẬP</string>
+    <string name="mt_login_loading">Đang đăng nhập…</string>
+    <string name="mt_login_bg_desc">Ba bạn nhỏ uống nước Mộc Miên bên sông nước miền Tây</string>
+    <string name="mt_login_error_credentials">Email/SĐT hoặc mật khẩu chưa đúng</string>
+    <string name="mt_login_error_format">Vui lòng nhập email hoặc số điện thoại 10 số hợp lệ</string>
+    <string name="mt_login_error_network">Không kết nối được, thử lại nhé</string>
+    <string name="mt_forgot_coming_soon">Tính năng Quên mật khẩu sắp ra mắt</string>
+
+    <!-- OTP & Đặt mật khẩu mới (Mùa thu Hà Nội) -->
+    <string name="otp_eyebrow">MÙA THU HÀ NỘI · MỘC MIÊN</string>
+    <string name="otp_title">Nhập mã xác thực</string>
+    <string name="otp_sent_prefix">Mã 6 số đã gửi tới </string>
+    <string name="otp_change_link">Đổi</string>
+    <string name="otp_resend_countdown_prefix">Chưa nhận được mã? </string>
+    <string name="otp_resend_countdown_time">Gửi lại sau 0:%02d</string>
+    <string name="otp_resend_now">Gửi lại mã</string>
+    <string name="otp_confirm_btn">XÁC NHẬN</string>
+    <string name="otp_confirm_loading">Đang xác thực…</string>
+    <string name="otp_error_invalid">Mã chưa đúng, thử lại nhé</string>
+    <string name="otp_error_expired">Mã đã hết hạn, bấm Gửi lại mã</string>
+    <string name="otp_register_backend_todo">Chức năng gửi OTP đăng ký đang chờ backend hỗ trợ</string>
+    <string name="forgot_sheet_title">Quên mật khẩu</string>
+    <string name="forgot_sheet_sub">Nhập email hoặc SĐT để nhận mã OTP 6 số.</string>
+    <string name="forgot_sheet_send">Gửi mã OTP</string>
+    <string name="reset_verified_chip">✓ Đã xác thực email</string>
+    <string name="reset_title">Đặt mật khẩu mới</string>
+    <string name="reset_account_sub">Cho tài khoản %1$s</string>
+    <string name="reset_new_pass_hint">Mật khẩu mới</string>
+    <string name="reset_confirm_pass_hint">Nhập lại mật khẩu</string>
+    <string name="reset_rule_length">Ít nhất 8 ký tự</string>
+    <string name="reset_rule_alnum">Có chữ và số</string>
+    <string name="reset_rule_special">Có chữ hoa hoặc ký tự đặc biệt</string>
+    <string name="reset_mismatch_error">Mật khẩu nhập lại chưa khớp</string>
+    <string name="reset_save_btn">LƯU MẬT KHẨU</string>
+    <string name="reset_saving_btn">Đang lưu…</string>
+    <string name="reset_success_toast">Đổi mật khẩu thành công</string>
 </resources>

@@ -52,7 +52,8 @@
                         android:background="@drawable/bg_red_soft_oval"
                         android:contentDescription="@string/home_cart_title"
                         android:padding="10dp"
-                        app:srcCompat="@drawable/ic_cart_line" />
+                        app:srcCompat="@drawable/ic_cart_line"
+                        app:tint="@color/mm_brown_accent" />
 
                     <TextView
                         android:id="@+id/orderTopCartBadge"
@@ -64,7 +65,7 @@
                         android:minWidth="18dp"
                         android:paddingStart="4dp"
                         android:paddingEnd="4dp"
-                        android:textColor="@color/mm_order_card"
+                        android:textColor="@android:color/white"
                         android:textSize="10sp"
                         android:textStyle="bold"
                         android:visibility="gone" />

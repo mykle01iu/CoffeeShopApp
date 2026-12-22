@@ -32,10 +32,20 @@ public enum MenuCategory {
         if (key == null) return null;
         String lower = key.trim().toLowerCase(Locale.ROOT);
         for (MenuCategory c : values()) {
-            if (c.apiKey.equals(lower) || c.name().toLowerCase(Locale.ROOT).equals(lower)) {
+            if (c.apiKey.equals(lower)
+                    || c.name().toLowerCase(Locale.ROOT).equals(lower)
+                    || c.displayName.toLowerCase(Locale.ROOT).equals(lower)) {
                 return c;
             }
         }
+        if (lower.contains("phin") || lower.equals("coffee")) return PHIN;
+        if (lower.contains("may") || lower.contains("máy") || lower.contains("machine") || lower.contains("espresso")) return MAY;
+        if (lower.contains("syphon")) return SYPHON;
+        if (lower.contains("moka")) return MOKA;
+        if (lower.contains("french")) return FRENCH;
+        if (lower.contains("matcha")) return MATCHA;
+        if (lower.contains("cold")) return COLD_BREW;
+        if (lower.contains("topping")) return TOPPING;
         return null;
     }
 }

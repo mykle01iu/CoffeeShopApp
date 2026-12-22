@@ -234,6 +234,10 @@ public class EditProfileActivity extends Activity {
         if (AuthValidation.validatePhone(phone, false) != null) { phoneError.setText(AuthValidation.messageRes(AuthValidation.Error.PHONE_INVALID)); phoneError.setVisibility(View.VISIBLE); return; }
         phoneError.setVisibility(View.GONE);
         UserProfile updated = new UserProfile(name, phone, email, birthday, gender, currentAvatarUri, oldUser.points, oldUser.tier);
+        com.coffeeshop.client.ui.common.AvatarProvider.saveSalutation(this, email, gender);
+        if (currentAvatarUri != null && !currentAvatarUri.isEmpty()) {
+            com.coffeeshop.client.ui.common.AvatarProvider.saveAvatarUrl(this, null, email, currentAvatarUri);
+        }
         if (name.equals(SessionManager.getName(this)) && phone.equals(SessionManager.getPhone(this))) {
             UserRepository.saveProfile(this, updated);
             LocalAuthRepository.updateUserProfile(this, name, phone, null);

@@ -116,6 +116,35 @@ public class DemoReviewRepository implements ReviewRepository {
 
         OrderReview review = new OrderReview(orderId, rating, tags, safeComment, createdAt, summary);
 
+        long backendId = OrderRepository.getBackendId(orderId);
+        if (backendId > 0 && SessionManager.isLoggedIn(appContext)
+                && com.coffeeshop.client.ui.common.NetworkUtils.isOnline(appContext)) {
+            com.coffeeshop.client.data.remote.ApiClient.get(appContext)
+                    .reviewMyOrder(backendId,
+                            new com.coffeeshop.client.data.remote.dto.OrderActionDtos.ReviewOrderRequestDto(rating, safeComment))
+                    .enqueue(new retrofit2.Callback<Void>() {
+                        @Override
+                        public void onResponse(retrofit2.Call<Void> call, retrofit2.Response<Void> response) {
+                            if (response.isSuccessful()) {
+                                List<OrderReview> current = getMyReviews();
+                                current.add(0, review);
+                                saveAll(current);
+                                if (callback != null) callback.onSuccess(review);
+                            } else {
+                                if (callback != null) callback.onError(
+                                        com.coffeeshop.client.data.remote.ApiErrors.fromResponse(response, "Không gửi được đánh giá"));
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(retrofit2.Call<Void> call, Throwable t) {
+                            if (callback != null) callback.onError(
+                                    com.coffeeshop.client.data.remote.ApiErrors.fromFailure(t));
+                        }
+                    });
+            return;
+        }
+
         List<OrderReview> current = getMyReviews();
         current.add(0, review);
         saveAll(current);

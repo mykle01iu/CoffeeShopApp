@@ -147,16 +147,38 @@
             </LinearLayout>
         </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/homeQrButton"
-            android:layout_width="62dp"
-            android:layout_height="62dp"
+        <FrameLayout
+            android:id="@+id/homeCenterAvatarContainer"
+            android:layout_width="66dp"
+            android:layout_height="66dp"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="38dp"
-            android:background="@drawable/bg_mm_qr_btn"
-            android:contentDescription="@string/home_coming_soon"
-            android:elevation="10dp"
-            android:padding="16dp"
-            app:srcCompat="@drawable/ic_qr_code" />
+            android:layout_marginBottom="36dp"
+            android:background="@drawable/bg_nav_avatar_outer"
+            android:clickable="true"
+            android:elevation="12dp"
+            android:focusable="true">
+
+            <FrameLayout
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:layout_gravity="center">
+
+                <View
+                    android:id="@+id/homeNavAvatarRing"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/homeNavAvatarImage"
+                    android:layout_width="49dp"
+                    android:layout_height="49dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Mm.Circle"
+                    app:srcCompat="@drawable/avatar_default_male" />
+            </FrameLayout>
+        </FrameLayout>
     </FrameLayout>
 </FrameLayout>

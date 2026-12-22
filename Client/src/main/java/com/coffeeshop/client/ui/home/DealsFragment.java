@@ -127,6 +127,12 @@ public class DealsFragment extends Fragment {
     public void onResume() {
         super.onResume();
         render();
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(
+                requireContext(), () -> {
+                    if (isAdded() && getActivity() != null) {
+                        getActivity().runOnUiThread(this::render);
+                    }
+                });
     }
 
     public void openBeansSegment() {

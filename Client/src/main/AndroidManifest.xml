@@ -94,6 +94,10 @@
             android:windowSoftInputMode="adjustResize"
             android:exported="false" />
         <activity
+            android:name=".ui.auth.SetNewPasswordActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
+        <activity
             android:name=".ui.auth.OnboardingActivity"
             android:exported="false" />
         <activity

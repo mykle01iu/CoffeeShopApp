@@ -7,10 +7,29 @@ import java.util.List;
 public final class OrderResponseDto {
     public Long id;
     public Long userId;
+    public String orderCode;
     public String customerName;
     public String customerEmail;
+    public String customerPhone;
     public String status;
+    public String fulfillment;
+    public String paymentMethod;
+    public String paymentStatus;
+    public String vietQrUrl;
+    public BigDecimal subtotal;
+    public BigDecimal shippingFee;
+    public BigDecimal discountAmount;
     public BigDecimal totalAmount;
+    public Long userVoucherId;
+    public String voucherCode;
+    public String voucherTitle;
+    public String receiverName;
+    public String receiverPhone;
+    public String addressSnapshot;
+    public String storeName;
+    public String tableNo;
+    public String shipNote;
+    public String note;
     public String createdAt;
     public List<Item> items;
 
@@ -21,5 +40,10 @@ public final class OrderResponseDto {
         public BigDecimal unitPrice;
         public Integer quantity;
         public BigDecimal lineTotal;
+        public String size;
+        public Integer sugarLevel;
+        public String iceLevel;
+        public String temperature;
+        public Boolean warmUp;
     }
 }

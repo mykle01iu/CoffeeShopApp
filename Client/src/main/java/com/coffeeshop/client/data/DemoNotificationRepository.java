@@ -29,15 +29,16 @@ public class DemoNotificationRepository implements NotificationRepository {
     private static final String KEY_ITEMS = "items_json";
     private static final String KEY_SEEDED = "seeded_v1";
 
+    private final Context appContext;
     private final SharedPreferences prefs;
 
     public DemoNotificationRepository(Context context) {
-        Context appCtx = context.getApplicationContext();
-        String email = SessionManager.getEmail(appCtx);
+        this.appContext = context.getApplicationContext();
+        String email = SessionManager.getEmail(appContext);
         String suffix = (email == null || email.trim().isEmpty())
                 ? "guest"
                 : email.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
-        this.prefs = appCtx.getSharedPreferences(PREF_NAME + "_" + suffix, Context.MODE_PRIVATE);
+        this.prefs = appContext.getSharedPreferences(PREF_NAME + "_" + suffix, Context.MODE_PRIVATE);
         ensureSeeded();
     }
 
@@ -78,6 +79,18 @@ public class DemoNotificationRepository implements NotificationRepository {
             }
         }
         if (changed) saveAll(list);
+        try {
+            long remoteId = Long.parseLong(id);
+            if (remoteId > 0 && SessionManager.isLoggedIn(appContext)
+                    && com.coffeeshop.client.ui.common.NetworkUtils.isOnline(appContext)) {
+                com.coffeeshop.client.data.remote.ApiClient.get(appContext)
+                        .markNotificationRead(remoteId)
+                        .enqueue(new retrofit2.Callback<Void>() {
+                            @Override public void onResponse(retrofit2.Call<Void> c, retrofit2.Response<Void> r) { }
+                            @Override public void onFailure(retrofit2.Call<Void> c, Throwable t) { }
+                        });
+            }
+        } catch (NumberFormatException ignored) { }
     }
 
     @Override
@@ -92,6 +105,58 @@ public class DemoNotificationRepository implements NotificationRepository {
             }
         }
         if (changed) saveAll(list);
+        if (SessionManager.isLoggedIn(appContext)
+                && com.coffeeshop.client.ui.common.NetworkUtils.isOnline(appContext)) {
+            com.coffeeshop.client.data.remote.ApiClient.get(appContext)
+                    .markAllNotificationsRead()
+                    .enqueue(new retrofit2.Callback<Void>() {
+                        @Override public void onResponse(retrofit2.Call<Void> c, retrofit2.Response<Void> r) { }
+                        @Override public void onFailure(retrofit2.Call<Void> c, Throwable t) { }
+                    });
+        }
+    }
+
+    public void syncFromServer(Runnable onSynced) {
+        if (!SessionManager.isLoggedIn(appContext)
+                || !com.coffeeshop.client.ui.common.NetworkUtils.isOnline(appContext)) return;
+        com.coffeeshop.client.data.remote.ApiClient.get(appContext)
+                .getMyNotifications(0, 20)
+                .enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto>>() {
+                    @Override
+                    public void onResponse(
+                            retrofit2.Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto>> call,
+                            retrofit2.Response<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto>> response) {
+                        if (!response.isSuccessful() || response.body() == null || response.body().content == null) return;
+                        List<AppNotification> remote = new ArrayList<>();
+                        for (com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto dto : response.body().content) {
+                            if (dto == null || dto.id == null) continue;
+                            NotificationType t;
+                            try {
+                                t = dto.type == null ? NotificationType.NEWS
+                                        : NotificationType.valueOf(dto.type.trim().toUpperCase(Locale.ROOT));
+                            } catch (IllegalArgumentException e) {
+                                t = NotificationType.NEWS;
+                            }
+                            remote.add(new AppNotification(
+                                    String.valueOf(dto.id),
+                                    t,
+                                    dto.title,
+                                    dto.body,
+                                    dto.link,
+                                    System.currentTimeMillis(),
+                                    Boolean.TRUE.equals(dto.read)));
+                        }
+                        if (!remote.isEmpty()) {
+                            saveAll(remote);
+                            if (onSynced != null) onSynced.run();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            retrofit2.Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.NotificationDtos.NotificationItemDto>> call,
+                            Throwable t) { }
+                });
     }
 
     @Override

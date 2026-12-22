@@ -21,9 +21,9 @@ public final class ApiClient {
             synchronized (ApiClient.class) {
                 if (service == null) {
                     OkHttpClient http = new OkHttpClient.Builder()
-                            .connectTimeout(15, TimeUnit.SECONDS)
-                            .readTimeout(20, TimeUnit.SECONDS)
-                            .writeTimeout(20, TimeUnit.SECONDS)
+                            .connectTimeout(25, TimeUnit.SECONDS)
+                            .readTimeout(35, TimeUnit.SECONDS)
+                            .writeTimeout(35, TimeUnit.SECONDS)
                             .addInterceptor(new AuthInterceptor(context))
                             .build();
                     service = new Retrofit.Builder()

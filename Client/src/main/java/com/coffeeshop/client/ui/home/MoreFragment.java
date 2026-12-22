@@ -154,16 +154,12 @@ public class MoreFragment extends Fragment {
             }
         });
         view.findViewById(R.id.moreMemberCodeBtn).setOnClickListener(v ->
-                Toast.makeText(requireContext(), R.string.home_coming_soon, Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(requireContext(), TierActivity.class)));
         View.OnClickListener openBenefits = v -> showTierBenefitsSheet();
         tierIllustration.setOnClickListener(openBenefits);
         tierTitleText.setOnClickListener(openBenefits);
         view.findViewById(R.id.moreTierBenefitsBtn).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), TierActivity.class)));
-        levelUpGiftBtn.setOnClickListener(v ->
-                Toast.makeText(requireContext(), R.string.more_coming_soon, Toast.LENGTH_SHORT).show());
-        view.findViewById(R.id.moreBirthdayGiftBtn).setOnClickListener(v ->
-                Toast.makeText(requireContext(), R.string.more_coming_soon, Toast.LENGTH_SHORT).show());
 
         // 4c. Tiện ích
         view.findViewById(R.id.moreUtilOrders).setOnClickListener(v ->
@@ -442,6 +438,79 @@ public class MoreFragment extends Fragment {
             }
         });
         parent.addView(row, lp);
+    }
+
+    private void showMemberQrDialog() {
+        if (!isAdded()) return;
+        String email = SessionManager.getEmail(requireContext());
+        String payload = (email != null && !email.trim().isEmpty())
+                ? "MOCMIEN:" + email.trim()
+                : "MOCMIEN:GUEST";
+
+        android.app.Dialog dialog = new android.app.Dialog(requireContext());
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout card = new LinearLayout(requireContext());
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        card.setPadding(dp(24), dp(22), dp(24), dp(20));
+        card.setBackgroundResource(R.drawable.bg_brown_card);
+
+        TextView title = new TextView(requireContext());
+        title.setText("Mã thành viên");
+        title.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_text));
+        title.setTextSize(17f);
+        title.setTypeface(FontUtils.beVietnamPro(requireContext(), 700));
+        card.addView(title);
+
+        TextView sub = new TextView(requireContext());
+        sub.setText("Đưa mã này cho nhân viên tại quầy để tích Hạt Mộc");
+        sub.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_sub));
+        sub.setTextSize(12.5f);
+        sub.setGravity(android.view.Gravity.CENTER);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = dp(4);
+        card.addView(sub, subLp);
+
+        ImageView qrImg = new ImageView(requireContext());
+        int sizePx = dp(190);
+        LinearLayout.LayoutParams qrLp = new LinearLayout.LayoutParams(sizePx, sizePx);
+        qrLp.topMargin = dp(16);
+        try {
+            com.google.zxing.common.BitMatrix matrix = new com.google.zxing.qrcode.QRCodeWriter().encode(
+                    payload, com.google.zxing.BarcodeFormat.QR_CODE, sizePx, sizePx);
+            android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(
+                    sizePx, sizePx, android.graphics.Bitmap.Config.RGB_565);
+            for (int x = 0; x < sizePx; x++) {
+                for (int y = 0; y < sizePx; y++) {
+                    bmp.setPixel(x, y, matrix.get(x, y) ? 0xFF491F12 : 0xFFFFFFFF);
+                }
+            }
+            qrImg.setImageBitmap(bmp);
+        } catch (Exception ignored) { }
+        card.addView(qrImg, qrLp);
+
+        TextView closeBtn = new TextView(requireContext());
+        closeBtn.setText("Đóng");
+        closeBtn.setTextColor(android.graphics.Color.WHITE);
+        closeBtn.setTextSize(14f);
+        closeBtn.setTypeface(FontUtils.beVietnamPro(requireContext(), 700));
+        closeBtn.setGravity(android.view.Gravity.CENTER);
+        closeBtn.setBackgroundResource(R.drawable.bg_brown_grad_round);
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+        btnLp.topMargin = dp(18);
+        closeBtn.setOnClickListener(v -> dialog.dismiss());
+        card.addView(closeBtn, btnLp);
+
+        dialog.setContentView(card);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(
+                    new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            int width = Math.min(dp(320), getResources().getDisplayMetrics().widthPixels - dp(48));
+            dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
     }
 
     private void showComingSoon() {

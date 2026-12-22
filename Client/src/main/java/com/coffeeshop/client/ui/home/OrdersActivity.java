@@ -105,7 +105,20 @@ public class OrdersActivity extends AppCompatActivity {
         adapter = new OrderHistoryAdapter(new OrderHistoryAdapter.OnOrderActionListener() {
             @Override public void onOpenDetail(Order order) { openOrderDetail(order); }
             @Override public void onCancel(Order order) {
-                MmToast.show(OrdersActivity.this, getString(R.string.order_history_cancel_unavailable));
+                OrderRepository.cancelOrderRemote(OrdersActivity.this, order.id, "Khách hàng huỷ đơn",
+                        new OrderRepository.PlaceOrderCallback() {
+                            @Override public void onSuccess(Order updated) {
+                                if (UiGuard.isAlive(OrdersActivity.this)) {
+                                    selectFilter(selectedFilter);
+                                    MmToast.show(OrdersActivity.this, "Đã huỷ đơn " + order.id);
+                                }
+                            }
+                            @Override public void onError(String message, boolean authExpired) {
+                                if (UiGuard.isAlive(OrdersActivity.this)) {
+                                    MmToast.showError(OrdersActivity.this, message, null);
+                                }
+                            }
+                        });
             }
             @Override public void onRate(Order order) {
                 ReviewSheet.newInstance(order.id, DemoReviewRepository.formatOrderSummary(order), order.createdAt)

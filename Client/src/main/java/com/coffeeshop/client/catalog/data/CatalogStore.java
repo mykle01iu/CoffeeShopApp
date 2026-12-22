@@ -58,7 +58,9 @@ public final class CatalogStore {
     private static volatile boolean loaded;
     private static volatile List<Product> products = Collections.emptyList();
     private static volatile List<CategoryItem> categories = Collections.emptyList();
+    private static volatile List<ProductDto.ToppingDto> serverToppings = Collections.emptyList();
     private static final Map<Integer, String> categoryCodeByProductId = new HashMap<>();
+    private static final Map<Integer, ProductDto> dtoByProductId = new HashMap<>();
     private static boolean loading;
     private static final List<LoadCallback> pending = new ArrayList<>();
 
@@ -67,6 +69,11 @@ public final class CatalogStore {
     public static boolean isLoaded() { return loaded; }
     public static List<Product> getProducts() { return products; }
     public static List<CategoryItem> getCategories() { return categories; }
+    public static List<ProductDto.ToppingDto> getServerToppings() { return serverToppings; }
+
+    public static synchronized ProductDto dtoOf(int productId) {
+        return dtoByProductId.get(productId);
+    }
 
     /** Mã danh mục (chữ thường) của sản phẩm, ví dụ "tea". */
     public static synchronized String categoryKeyOf(int productId) {
@@ -139,6 +146,7 @@ public final class CatalogStore {
         Map<String, Product> localByName = localProductsByName();
         List<Product> newProducts = new ArrayList<>();
         categoryCodeByProductId.clear();
+        dtoByProductId.clear();
         for (ProductDto dto : productDtos) {
             if (dto == null || dto.id == null || dto.name == null) continue;
             // Chỉ hiển thị món đang được bật trong trang quản trị.
@@ -162,6 +170,7 @@ public final class CatalogStore {
             newProducts.add(new Product(id, dto.name.trim(), categoryName, price, rating, reviewCount,
                     dto.description == null ? "" : dto.description.trim(), imageRes, imageUrl));
             categoryCodeByProductId.put(id, code);
+            dtoByProductId.put(id, dto);
         }
 
         categories = Collections.unmodifiableList(newCategories);
