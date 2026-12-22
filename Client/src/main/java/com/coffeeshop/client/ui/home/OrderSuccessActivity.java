@@ -113,7 +113,7 @@ public class OrderSuccessActivity extends AppCompatActivity {
                 discountText.setText("-" + MoneyFormat.format(this, order.discount));
             }
 
-            int beansEarned = totals.amount / 10000;
+            int beansEarned = Math.max(0, order.pointsEarned);
             if (beansEarned > 0) {
                 beansBox.setVisibility(View.VISIBLE);
                 beansText.setText(getString(R.string.order_success_beans_hint, beansEarned));

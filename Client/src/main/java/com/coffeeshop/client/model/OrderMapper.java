@@ -120,9 +120,10 @@ public final class OrderMapper {
         int discount = dto.discountAmount != null ? dto.discountAmount.setScale(0, BigDecimal.ROUND_HALF_UP).intValue() : (extras == null ? 0 : extras.discount);
         String voucherCode = nonEmpty(dto.voucherCode, extras == null ? null : extras.voucherCode);
         boolean hasTotals = dto.subtotal != null || extras != null;
+        int beansEarned = dto.beansEarned != null ? dto.beansEarned.intValue() : 0;
         return new Order(base.id, mappedItems, views, itemsSubtotal, shippingFee,
                 discount, base.total, voucherCode,
-                method, receiver, phone, address, note, base.createdAt, base.status, 0, hasTotals,
+                method, receiver, phone, address, note, base.createdAt, base.status, beansEarned, hasTotals,
                 itemsSubtotal);
     }
 
