@@ -5,6 +5,7 @@ import com.coffeeshop.backend.dto.*;
 import com.coffeeshop.backend.entity.*;
 import com.coffeeshop.backend.repository.*;
 import com.coffeeshop.backend.util.PageableFactory;
+import com.coffeeshop.backend.util.TimestampMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -421,18 +422,18 @@ public class OrderService {
         User user = order.getUser();
         return new OrderResponse(order.getId(), user.getId(),
                 order.getCustomerName() == null ? user.getName() : order.getCustomerName(), user.getEmail(),
-                order.getStatus(), order.getTotalAmount(), order.getCreatedAt(), items,
+                order.getStatus(), order.getTotalAmount(), TimestampMapper.toOffsetDateTime(order.getCreatedAt()), items,
                 includeCustomerPhone ? (order.getCustomerPhone() == null ? user.getPhone() : order.getCustomerPhone()) : null,
                 order.getOrderCode(), order.getFulfillment(), order.getShipName(), order.getShipPhone(),
                 order.getShipAddress(), order.getShipNote(), order.getNote(), order.getTableNo(), order.getStoreId(),
                 order.getStoreName(), order.getTableId(),
                 order.getSubtotal(), order.getShippingFee(), order.getDiscountAmount(), order.getTierDiscount(),
                 order.getPaymentMethod(), order.getPaymentStatus(), order.getCancelReason(), order.getBeansEarned(),
-                order.getUpdatedAt(), order.getRating(), order.getReviewText(), order.getReviewedAt(),
+                TimestampMapper.toOffsetDateTime(order.getUpdatedAt()), order.getRating(), order.getReviewText(), TimestampMapper.toOffsetDateTime(order.getReviewedAt()),
                 order.getUserVoucher()==null?null:order.getUserVoucher().getId(),order.getVoucherCode(),order.getVoucherTitle(),order.getVoucherType(),
                 "VIETQR".equalsIgnoreCase(order.getPaymentMethod()) && vietQrService != null
                         ? vietQrService.imageUrl(order.getOrderCode(), order.getTotalAmount()) : null,
-                order.getPaymentConfirmedAt(), order.getPaymentConfirmedBy(), order.getPaymentReference(), order.getPaymentNote());
+                TimestampMapper.toOffsetDateTime(order.getPaymentConfirmedAt()), order.getPaymentConfirmedBy(), order.getPaymentReference(), order.getPaymentNote());
     }
 
     private User requireUser(String email) {

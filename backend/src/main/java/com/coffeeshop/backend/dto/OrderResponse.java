@@ -2,6 +2,8 @@ package com.coffeeshop.backend.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 public record OrderResponse(
@@ -11,7 +13,7 @@ public record OrderResponse(
         String customerEmail,
         String status,
         BigDecimal totalAmount,
-        LocalDateTime createdAt,
+        OffsetDateTime createdAt,
         List<ItemResponse> items,
         String customerPhone,
         String orderCode,
@@ -33,22 +35,22 @@ public record OrderResponse(
         String paymentStatus,
         String cancelReason,
         Long beansEarned,
-        LocalDateTime updatedAt,
+        OffsetDateTime updatedAt,
         Integer rating,
         String reviewText,
-        LocalDateTime reviewedAt,
+        OffsetDateTime reviewedAt,
         Long userVoucherId,
         String voucherCode,
         String voucherTitle,
         String voucherType,
         String vietQrUrl,
-        LocalDateTime paymentConfirmedAt,
+        OffsetDateTime paymentConfirmedAt,
         String paymentConfirmedBy,
         String paymentReference,
         String paymentNote
 ) {
     public OrderResponse(Long id, Long userId, String customerName, String customerEmail,
-                         String status, BigDecimal totalAmount, LocalDateTime createdAt,
+                         String status, BigDecimal totalAmount, OffsetDateTime createdAt,
                          List<ItemResponse> items, String customerPhone) {
         this(id, userId, customerName, customerEmail, status, totalAmount, createdAt, items,
                 customerPhone, null, null, null, null, null, null, null, null, null, null, null, totalAmount,
