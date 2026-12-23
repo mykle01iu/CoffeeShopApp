@@ -111,13 +111,17 @@ public class CheckoutActivity extends AppCompatActivity {
         totalText = findViewById(R.id.summaryTotalText);
 
         findViewById(R.id.checkoutVoucherRow).setOnClickListener(v -> openVoucherPicker());
+        paymentGroup.setOnCheckedChangeListener((group, checkedId) -> calculateSummary());
+        shippingText.setOnClickListener(v -> {
+            if (!previewReady && !previewInFlight) calculateSummary();
+        });
 
         btnPlaceOrder = findViewById(R.id.btnPlaceOrder);
         btnPlaceOrder.setOnClickListener(v -> performPlaceOrder());
 
         checkPreselectedVoucher();
-        calculateSummary();
         renderDeliveryInfo();
+        calculateSummary();
         if (OrderRepository.isPlaceOrderInFlight()) {
             placing = true;
             startPlacingState();
@@ -169,16 +173,23 @@ public class CheckoutActivity extends AppCompatActivity {
 
     private void changeDeliveryInfo() {
         if (AddressRepository.get(this).getAddresses().isEmpty()) {
-            AddressDialogs.showForm(this, null, a -> { deliveryInfo=a; renderDeliveryInfo(); });
+            AddressDialogs.showForm(this, null, a -> {
+                deliveryInfo = a;
+                renderDeliveryInfo();
+                calculateSummary();
+            });
         } else {
-            AddressDialogs.showPicker(this, deliveryInfo, a -> { deliveryInfo=a; renderDeliveryInfo(); });
+            AddressDialogs.showPicker(this, deliveryInfo, a -> {
+                deliveryInfo = a;
+                renderDeliveryInfo();
+                calculateSummary();
+            });
         }
     }
 
     private void renderDeliveryInfo() {
-        boolean ready=deliveryInfo!=null;
-        btnPlaceOrder.setEnabled(ready);
-        btnPlaceOrder.setAlpha(ready?1f:.55f);
+        boolean ready = deliveryInfo != null;
+        updatePlaceOrderButtonState();
         TextView warning=findViewById(R.id.checkoutAddressWarning);
         if(warning!=null) warning.setVisibility(ready?View.GONE:View.VISIBLE);
         if (ready) {
@@ -223,12 +234,24 @@ public class CheckoutActivity extends AppCompatActivity {
         picker.show(getSupportFragmentManager(), "VoucherPickerBottomSheet");
     }
 
+    private int previewSubtotal = 0;
     private int previewShippingFee = 0;
     private int previewDiscount = 0;
+    private int previewTotal = -1;
+    private boolean previewInFlight = false;
+    private boolean previewReady = false;
+    private int previewRequestSeq = 0;
+
+    private void updatePlaceOrderButtonState() {
+        if (btnPlaceOrder == null || placing) return;
+        boolean loggedIn = SessionManager.isLoggedIn(this);
+        boolean canPlace = deliveryInfo != null && (!loggedIn || (previewReady && !previewInFlight));
+        btnPlaceOrder.setEnabled(canPlace);
+        btnPlaceOrder.setAlpha(canPlace ? 1f : 0.55f);
+    }
 
     private void calculateSummary() {
         int subtotal = CartRepository.selectedSubtotal(this);
-        int shipping = 0;
 
         if (selectedVoucher != null) {
             String validationError = VoucherRepository.validate(this, selectedVoucher.code, subtotal);
@@ -238,12 +261,6 @@ public class CheckoutActivity extends AppCompatActivity {
                 VoucherRepository.clearSelectedVoucherCode(this);
             }
         }
-
-        int discount = 0;
-        previewShippingFee = shipping;
-        previewDiscount = discount;
-        int total = OrderTotals.payable(subtotal, shipping, discount).amount;
-
 
         if (selectedVoucher != null) {
             voucherText.setText(selectedVoucher.code + " ✖");
@@ -259,46 +276,106 @@ public class CheckoutActivity extends AppCompatActivity {
         }
 
         subtotalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, subtotal));
-        shippingText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, shipping));
-        discountText.setText("-" + com.coffeeshop.client.ui.common.MoneyFormat.format(this, discount));
-        totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(this, total));
 
-        if (SessionManager.isLoggedIn(this) && NetworkUtils.isOnline(this)) {
-            PaymentMethod method = selectedPaymentMethod();
-            String note = noteInput != null ? noteInput.getText().toString().trim() : "";
-            String voucherCode = selectedVoucher == null ? null : selectedVoucher.code;
-            OrderRepository.previewOrderRemote(this, method, deliveryInfo, note, voucherCode,
-                    new OrderRepository.PreviewCallback() {
-                        @Override
-                        public void onSuccess(int sub, int shipFee, int disc, int tot) {
-                            if (!UiGuard.isAlive(CheckoutActivity.this)) return;
-                            previewShippingFee = shipFee;
-                            previewDiscount = disc;
-                            subtotalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, sub));
-                            shippingText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, shipFee));
-                            discountText.setText("-" + com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, disc));
-                            totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, tot));
-                            if (selectedVoucher != null) {
-                                voucherText.setText(selectedVoucher.code + " (-"
-                                        + com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, disc) + ") ✖");
-                            }
-                        }
-
-                        @Override
-                        public void onError(String message) {
-                            if (!UiGuard.isAlive(CheckoutActivity.this)) return;
-                            if (voucherCode != null) {
-                                String errMsg = (message != null && !message.trim().isEmpty())
-                                        ? message
-                                        : getString(R.string.checkout_voucher_invalid, voucherCode);
-                                Toast.makeText(CheckoutActivity.this, errMsg, Toast.LENGTH_LONG).show();
-                                selectedVoucher = null;
-                                VoucherRepository.clearSelectedVoucherCode(CheckoutActivity.this);
-                                calculateSummary();
-                            }
-                        }
-                    });
+        if (!SessionManager.isLoggedIn(this)) {
+            previewRequestSeq++;
+            previewInFlight = false;
+            previewReady = false;
+            previewTotal = -1;
+            shippingText.setText("--");
+            discountText.setText("--");
+            totalText.setText("--");
+            updatePlaceOrderButtonState();
+            return;
         }
+
+        if (deliveryInfo == null) {
+            previewRequestSeq++;
+            previewInFlight = false;
+            previewReady = false;
+            previewTotal = -1;
+            shippingText.setText("--");
+            discountText.setText("--");
+            totalText.setText("--");
+            updatePlaceOrderButtonState();
+            return;
+        }
+
+        if (!NetworkUtils.isOnline(this)) {
+            previewRequestSeq++;
+            previewInFlight = false;
+            previewReady = false;
+            previewTotal = -1;
+            shippingText.setText(R.string.checkout_fee_error);
+            discountText.setText("--");
+            totalText.setText("--");
+            updatePlaceOrderButtonState();
+            com.coffeeshop.client.ui.common.Snack.show(
+                    findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.state_retry, v -> calculateSummary()).show();
+            return;
+        }
+
+        final int seq = ++previewRequestSeq;
+        previewInFlight = true;
+        previewReady = false;
+        shippingText.setText(R.string.checkout_calculating_fee);
+        discountText.setText("--");
+        totalText.setText("--");
+        updatePlaceOrderButtonState();
+
+        PaymentMethod method = selectedPaymentMethod();
+        String note = noteInput != null ? noteInput.getText().toString().trim() : "";
+        String voucherCode = selectedVoucher == null ? null : selectedVoucher.code;
+        OrderRepository.previewOrderRemote(this, method, deliveryInfo, note, voucherCode,
+                new OrderRepository.PreviewCallback() {
+                    @Override
+                    public void onSuccess(int sub, int shipFee, int disc, int tot) {
+                        if (!UiGuard.isAlive(CheckoutActivity.this) || seq != previewRequestSeq) return;
+                        previewInFlight = false;
+                        previewReady = true;
+                        previewSubtotal = sub;
+                        previewShippingFee = shipFee;
+                        previewDiscount = disc;
+                        previewTotal = tot;
+                        subtotalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, sub));
+                        shippingText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, shipFee));
+                        discountText.setText("-" + com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, disc));
+                        totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, tot));
+                        if (selectedVoucher != null) {
+                            voucherText.setText(selectedVoucher.code + " (-"
+                                    + com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, disc) + ") ✖");
+                        }
+                        updatePlaceOrderButtonState();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (!UiGuard.isAlive(CheckoutActivity.this) || seq != previewRequestSeq) return;
+                        previewInFlight = false;
+                        previewReady = false;
+                        previewTotal = -1;
+                        if (voucherCode != null) {
+                            String errMsg = (message != null && !message.trim().isEmpty())
+                                    ? message
+                                    : getString(R.string.checkout_voucher_invalid, voucherCode);
+                            Toast.makeText(CheckoutActivity.this, errMsg, Toast.LENGTH_LONG).show();
+                            selectedVoucher = null;
+                            VoucherRepository.clearSelectedVoucherCode(CheckoutActivity.this);
+                            calculateSummary();
+                            return;
+                        }
+                        shippingText.setText(R.string.checkout_fee_error);
+                        discountText.setText("--");
+                        totalText.setText("--");
+                        updatePlaceOrderButtonState();
+                        String err = (message != null && !message.trim().isEmpty())
+                                ? message : getString(R.string.order_create_error);
+                        com.coffeeshop.client.ui.common.Snack.show(
+                                findViewById(android.R.id.content), err, Snackbar.LENGTH_LONG)
+                                .setAction(R.string.state_retry, v -> calculateSummary()).show();
+                    }
+                });
     }
 
     private PaymentMethod selectedPaymentMethod() {
@@ -340,10 +417,79 @@ public class CheckoutActivity extends AppCompatActivity {
             com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
             return;
         }
+        if (!previewReady || previewInFlight || previewTotal < 0) {
+            calculateSummary();
+            return;
+        }
         startPlacingState();
-        int shippingFee = previewShippingFee;
-        int discount = previewDiscount;
-        String voucherCode = selectedVoucher == null ? null : selectedVoucher.code;
+        final PaymentMethod finalMethod = method;
+        final String finalNote = note;
+        final String voucherCode = selectedVoucher == null ? null : selectedVoucher.code;
+        final int expectedTotal = previewTotal;
+        final int expectedShipping = previewShippingFee;
+        final int expectedDiscount = previewDiscount;
+        final int seq = ++previewRequestSeq;
+        OrderRepository.previewOrderRemote(this, finalMethod, deliveryInfo, finalNote, voucherCode,
+                new OrderRepository.PreviewCallback() {
+                    @Override
+                    public void onSuccess(int sub, int shipFee, int disc, int tot) {
+                        if (!UiGuard.isAlive(CheckoutActivity.this) || seq != previewRequestSeq) return;
+                        previewSubtotal = sub;
+                        previewShippingFee = shipFee;
+                        previewDiscount = disc;
+                        previewTotal = tot;
+                        previewReady = true;
+                        subtotalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, sub));
+                        shippingText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, shipFee));
+                        discountText.setText("-" + com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, disc));
+                        totalText.setText(com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, tot));
+                        if (selectedVoucher != null) {
+                            voucherText.setText(selectedVoucher.code + " (-"
+                                    + com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, disc) + ") ✖");
+                        }
+                        if (tot != expectedTotal || shipFee != expectedShipping || disc != expectedDiscount) {
+                            placing = false;
+                            restorePlaceOrderButton();
+                            restoreOrientation();
+                            new androidx.appcompat.app.AlertDialog.Builder(CheckoutActivity.this)
+                                    .setTitle(R.string.checkout_price_changed_title)
+                                    .setMessage(getString(
+                                            R.string.checkout_price_changed_message,
+                                            com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, expectedTotal),
+                                            com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, tot),
+                                            com.coffeeshop.client.ui.common.MoneyFormat.format(CheckoutActivity.this, shipFee)))
+                                    .setPositiveButton(R.string.checkout_price_confirm_cta, (d, w) -> {
+                                        startPlacingState();
+                                        submitOrderToBackend(finalMethod, finalNote, shipFee, disc, voucherCode);
+                                    })
+                                    .setNegativeButton(android.R.string.cancel, null)
+                                    .show();
+                            return;
+                        }
+                        submitOrderToBackend(finalMethod, finalNote, shipFee, disc, voucherCode);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (!UiGuard.isAlive(CheckoutActivity.this) || seq != previewRequestSeq) return;
+                        placing = false;
+                        previewReady = false;
+                        previewTotal = -1;
+                        shippingText.setText(R.string.checkout_fee_error);
+                        discountText.setText("--");
+                        totalText.setText("--");
+                        restorePlaceOrderButton();
+                        restoreOrientation();
+                        String err = (message != null && !message.trim().isEmpty())
+                                ? message : getString(R.string.order_create_error);
+                        com.coffeeshop.client.ui.common.Snack.show(
+                                findViewById(android.R.id.content), err, Snackbar.LENGTH_LONG)
+                                .setAction(R.string.state_retry, v -> calculateSummary()).show();
+                    }
+                });
+    }
+
+    private void submitOrderToBackend(PaymentMethod method, String note, int shippingFee, int discount, String voucherCode) {
         OrderRepository.placeOrderRemote(this, method, deliveryInfo, note, shippingFee, discount, voucherCode, new OrderRepository.PlaceOrderCallback() {
             @Override
             public void onSuccess(Order order) {
@@ -415,9 +561,8 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     private void restorePlaceOrderButton() {
-        btnPlaceOrder.setEnabled(deliveryInfo != null);
-        btnPlaceOrder.setAlpha(deliveryInfo != null ? 1f : 0.55f);
         btnPlaceOrder.setText(R.string.checkout_place_order_button);
+        updatePlaceOrderButtonState();
     }
 
     private void restoreOrientation() {
@@ -442,6 +587,9 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     private void showPrunedCount(int count) {
-        if (count > 0) Toast.makeText(this, getString(R.string.checkout_pruned_unavailable, count), Toast.LENGTH_SHORT).show();
+        if (count > 0) {
+            Toast.makeText(this, getString(R.string.checkout_pruned_unavailable, count), Toast.LENGTH_SHORT).show();
+            calculateSummary();
+        }
     }
 }

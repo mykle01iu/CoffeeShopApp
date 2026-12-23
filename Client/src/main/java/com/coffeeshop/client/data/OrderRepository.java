@@ -159,15 +159,28 @@ public final class OrderRepository {
     public static void previewOrderRemote(Context context, PaymentMethod method, Address delivery,
                                           String note, String voucherCode, PreviewCallback callback) {
         Context app = context.getApplicationContext();
-        if (!NetworkUtils.isOnline(app) || !SessionManager.isLoggedIn(app)) return;
+        if (!SessionManager.isLoggedIn(app)) {
+            if (callback != null) callback.onError(app.getString(R.string.session_expired_message));
+            return;
+        }
+        if (!NetworkUtils.isOnline(app)) {
+            if (callback != null) callback.onError(app.getString(R.string.offline_message));
+            return;
+        }
         List<CartItem> cartItems = new ArrayList<>(CartRepository.getSelectedItems(app));
         List<OrderLine> lines = CartRepository.toSelectedOrderItems(app);
-        if (cartItems.isEmpty() && lines.isEmpty()) return;
+        if (cartItems.isEmpty() && lines.isEmpty()) {
+            if (callback != null) callback.onError(app.getString(R.string.checkout_no_selected_items));
+            return;
+        }
         ensureBackendAddressId(app, delivery, new AddressIdCallback() {
             @Override
             public void onReady(Long addressId) {
                 CreateOrderRequestDto body = buildOrderRequest(cartItems, lines, method, delivery, addressId, note, voucherCode);
-                if (body.items == null || body.items.isEmpty()) return;
+                if (body.items == null || body.items.isEmpty()) {
+                    if (callback != null) callback.onError(app.getString(R.string.checkout_no_selected_items));
+                    return;
+                }
                 ApiClient.get(app).previewOrder(body).enqueue(
                         new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto>() {
                             @Override
