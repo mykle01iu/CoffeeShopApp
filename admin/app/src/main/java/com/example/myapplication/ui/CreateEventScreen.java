@@ -33,19 +33,24 @@ public final class CreateEventScreen {
     public void show() {
         LinearLayout root = OrderUi.column(activity);
         OrderUi.applyBackground(root);
-        LinearLayout header = OrderUi.column(activity);
+        LinearLayout header = OrderUi.row(activity);
         header.setPadding(OrderUi.dp(activity, 20), OrderUi.dp(activity, 20),
                 OrderUi.dp(activity, 20), OrderUi.dp(activity, 12));
-        TextView back = OrderUi.text(activity, "‹  Khác", 15, OrderUi.COFFEE, true);
-        header.addView(back); back.setOnClickListener(v -> navigator.showMore());
-        TextView title = OrderUi.text(activity, "Quản lý sự kiện", 25, OrderUi.INK, true);
-        LinearLayout.LayoutParams tp = OrderUi.params(-1, -2); tp.topMargin = OrderUi.dp(activity, 12);
+        TextView back = OrderUi.text(activity, "‹", 32, OrderUi.INK, false);
+        back.setGravity(Gravity.CENTER);
+        back.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 14)));
+        header.addView(back, OrderUi.params(OrderUi.dp(activity, 44), OrderUi.dp(activity, 44)));
+        back.setOnClickListener(v -> navigator.showMore());
+        TextView title = OrderUi.text(activity, "Quản lý sự kiện", 20, OrderUi.INK, true);
+        LinearLayout.LayoutParams tp = OrderUi.params(0, -2);
+        tp.weight = 1;
+        tp.leftMargin = OrderUi.dp(activity, 12);
         header.addView(title, tp);
-        TextView add = OrderUi.text(activity, "+  Thêm sự kiện", 14, Color.WHITE, true);
-        add.setGravity(Gravity.CENTER); add.setPadding(0, OrderUi.dp(activity, 13), 0, OrderUi.dp(activity, 13));
-        add.setBackground(OrderUi.shape(OrderUi.COFFEE, OrderUi.dp(activity, 14)));
-        LinearLayout.LayoutParams ap = OrderUi.params(-1, -2); ap.topMargin = OrderUi.dp(activity, 14);
-        header.addView(add, ap); add.setOnClickListener(v -> showForm(null));
+        TextView add = OrderUi.text(activity, "+", 27, OrderUi.COFFEE, true);
+        add.setGravity(Gravity.CENTER);
+        add.setBackground(OrderUi.shape(Color.rgb(243, 232, 216), OrderUi.dp(activity, 14)));
+        header.addView(add, OrderUi.params(OrderUi.dp(activity, 44), OrderUi.dp(activity, 44)));
+        add.setOnClickListener(v -> showForm(null));
         root.addView(header);
         ScrollView scroll = new ScrollView(activity);
         eventList = OrderUi.column(activity);

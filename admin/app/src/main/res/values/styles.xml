@@ -1,3 +1,9 @@
 <resources>
     <style name="ChartLabel" />
+    <style name="CoffeeAdminPickerDialog" parent="Theme.Material3.DayNight.Dialog.Alert">
+        <item name="colorPrimary">#70452F</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="android:colorAccent">#70452F</item>
+    </style>
 </resources>

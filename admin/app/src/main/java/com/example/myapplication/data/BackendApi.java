@@ -70,6 +70,73 @@ public final class BackendApi {
         }
     }
 
+    public static final class AdminVoucher {
+        public final long id;
+        public final String code, title, description, imageUrl, type, startAt, endAt, tierRequired;
+        public final double value, maxDiscount, minOrder;
+        public final Integer usageLimit, usageLimitPerUser;
+        public final long beanCost;
+        public final boolean firstOrderOnly, available;
+        public final Long freeProductId;
+        AdminVoucher(JSONObject row) {
+            id = row.optLong("id"); code = row.optString("code"); title = row.optString("title");
+            description = row.optString("description"); imageUrl = row.optString("imageUrl");
+            type = row.optString("type", "PERCENT"); value = row.optDouble("value");
+            maxDiscount = row.optDouble("maxDiscount"); minOrder = row.optDouble("minOrder");
+            startAt = row.optString("startAt"); endAt = row.optString("endAt");
+            usageLimit = row.isNull("usageLimit") ? null : row.optInt("usageLimit");
+            usageLimitPerUser = row.isNull("usageLimitPerUser") ? null : row.optInt("usageLimitPerUser");
+            beanCost = row.optLong("beanCost"); tierRequired = row.optString("tierRequired");
+            firstOrderOnly = row.optBoolean("firstOrderOnly");
+            freeProductId = row.isNull("freeProductId") ? null : row.optLong("freeProductId");
+            available = row.optBoolean("available");
+        }
+    }
+
+    public static final class VoucherTier {
+        public final long id;
+        public final String code, name;
+        public final boolean available;
+        VoucherTier(JSONObject row) {
+            id = row.optLong("id"); code = row.optString("code");
+            name = row.optString("name"); available = row.optBoolean("available", true);
+        }
+        @Override public String toString() { return name; }
+    }
+
+    public static final class VoucherUsage {
+        public final String memberCode, orderCode, status, usedAt, restoredAt;
+        public final double discountAmount;
+        VoucherUsage(JSONObject row) {
+            memberCode = row.optString("memberCode"); orderCode = row.optString("orderCode");
+            status = row.optString("status"); usedAt = row.optString("usedAt");
+            restoredAt = row.optString("restoredAt"); discountAmount = row.optDouble("discountAmount");
+        }
+    }
+
+    public static final class VoucherMember {
+        public final String name, memberCode, phone, email, tier;
+        VoucherMember(JSONObject row) {
+            name = row.optString("name"); memberCode = row.optString("memberCode");
+            phone = row.optString("phone"); email = row.optString("email"); tier = row.optString("tierName");
+        }
+    }
+
+    public static final class VoucherMemberPage {
+        public final List<VoucherMember> members;
+        public final int totalPages;
+        VoucherMemberPage(JSONObject page) {
+            JSONArray rows = page.optJSONArray("content");
+            List<VoucherMember> result = new ArrayList<>();
+            if (rows != null) for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.optJSONObject(i);
+                if (row != null) result.add(new VoucherMember(row));
+            }
+            members = result; totalPages = page.optInt("totalPages", 1);
+        }
+    }
+
+
     public static final class DailyStatistics {
         public final String date;
         public final long orderCount;
@@ -503,6 +570,83 @@ public final class BackendApi {
     public void deleteEvent(long id, Callback<Void> callback) {
         request("DELETE", "admin/posts/" + id, null, body -> null, callback);
     }
+
+    public void getAdminVouchers(String search, Boolean available, Callback<List<AdminVoucher>> callback) {
+        StringBuilder path = new StringBuilder("admin/vouchers?page=0&size=100");
+        if (search != null && !search.trim().isEmpty()) path.append("&search=").append(Uri.encode(search.trim()));
+        if (available != null) path.append("&available=").append(available);
+        request("GET", path.toString(), null, response -> {
+            JSONObject page = new JSONObject(response);
+            JSONArray rows = page.optJSONArray("content");
+            List<AdminVoucher> vouchers = new ArrayList<>();
+            if (rows != null) for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.optJSONObject(i);
+                if (row != null) vouchers.add(new AdminVoucher(row));
+            }
+            return vouchers;
+        }, callback);
+    }
+
+    public void getVoucherTiers(Callback<List<VoucherTier>> callback) {
+        request("GET", "admin/tiers", null, response -> {
+            JSONArray rows = new JSONArray(response);
+            List<VoucherTier> tiers = new ArrayList<>();
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.optJSONObject(i);
+                if (row != null) tiers.add(new VoucherTier(row));
+            }
+            return tiers;
+        }, callback);
+    }
+
+    public void saveAdminVoucher(Long id, JSONObject body, Callback<AdminVoucher> callback) {
+        request(id == null ? "POST" : "PUT", "admin/vouchers" + (id == null ? "" : "/" + id),
+                body, response -> new AdminVoucher(new JSONObject(response)), callback);
+    }
+
+    public void disableAdminVoucher(long id, Callback<Void> callback) {
+        request("DELETE", "admin/vouchers/" + id, null, body -> null, callback);
+    }
+
+    public void getVoucherUsage(long id, Callback<List<VoucherUsage>> callback) {
+        request("GET", "admin/vouchers/" + id + "/usage", null, response -> {
+            JSONArray rows = new JSONArray(response);
+            List<VoucherUsage> usage = new ArrayList<>();
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.optJSONObject(i);
+                if (row != null) usage.add(new VoucherUsage(row));
+            }
+            return usage;
+        }, callback);
+    }
+
+    public void giftVoucher(String memberCode, long voucherId, Callback<String> callback) {
+        JSONObject body = new JSONObject();
+        try { body.put("memberCode", memberCode); body.put("voucherId", voucherId); }
+        catch (Exception error) { callback.onError(new ApiError(0, error.getMessage())); return; }
+        request("POST", "admin/vouchers/gift", body, response -> response, callback);
+    }
+
+    public void searchVoucherMembers(String query, Callback<List<VoucherMember>> callback) {
+        request("GET", "admin/members?search=" + Uri.encode(query == null ? "" : query.trim())
+                + "&page=0&size=8", null, response -> {
+            JSONArray rows = new JSONObject(response).optJSONArray("content");
+            List<VoucherMember> members = new ArrayList<>();
+            if (rows != null) for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.optJSONObject(i);
+                if (row != null) members.add(new VoucherMember(row));
+            }
+            return members;
+        }, callback);
+    }
+
+    public void getVoucherMembersPage(String query, int page, Callback<VoucherMemberPage> callback) {
+        StringBuilder path = new StringBuilder("admin/members?page=").append(Math.max(0, page))
+                .append("&size=100&sortBy=name&direction=asc");
+        if (query != null && !query.trim().isEmpty()) path.append("&search=").append(Uri.encode(query.trim()));
+        request("GET", path.toString(), null, response -> new VoucherMemberPage(new JSONObject(response)), callback);
+    }
+
 
     private JSONObject eventBody(String slug, String title, String summary, String content,
                                  String imageUrl, String publishedAt, boolean available) {

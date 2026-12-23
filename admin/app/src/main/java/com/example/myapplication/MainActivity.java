@@ -257,6 +257,22 @@ public class MainActivity extends AppCompatActivity
         AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
 
+    @Override
+    public void showVoucherManagement() {
+        if (!requireLogin()) return;
+        if (!accounts.isAdmin()) {
+            Toast.makeText(this, "Chức năng chỉ dành cho ADMIN.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        showingOrderDetail = false;
+        currentBackAction = this::showMore;
+        orderDetailBackAction = this::showMore;
+        orderDetailTab = AdminTabBar.MORE;
+        backCallback.setEnabled(true);
+        new com.example.myapplication.ui.VoucherManagementScreen(this, this, backendApi).show();
+        AdminTabBar.install(this, this, AdminTabBar.MORE);
+    }
+
     private void showUsersWithCustomer(int customerId) {
         if (!requireLogin()) return;
         if (!accounts.isAdmin()) {
