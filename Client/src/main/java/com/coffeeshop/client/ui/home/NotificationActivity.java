@@ -200,8 +200,19 @@ public class NotificationActivity extends AppCompatActivity {
         emptyView.setVisibility(View.GONE);
 
         long now = System.currentTimeMillis();
+        List<AppNotification> today = new ArrayList<>();
+        List<AppNotification> yesterday = new ArrayList<>();
+        List<AppNotification> earlier = new ArrayList<>();
+        for (AppNotification n : loadedItems) {
+            NotificationDateHelper.DateGroup g = NotificationDateHelper.groupOf(n.createdAt, now);
+            if (g == NotificationDateHelper.DateGroup.TODAY) today.add(n);
+            else if (g == NotificationDateHelper.DateGroup.YESTERDAY) yesterday.add(n);
+            else earlier.add(n);
+        }
         List<GroupSection> sections = new ArrayList<>();
-        sections.add(new GroupSection("", loadedItems, now));
+        if (!today.isEmpty()) sections.add(new GroupSection("Hôm nay", today, now));
+        if (!yesterday.isEmpty()) sections.add(new GroupSection("Hôm qua", yesterday, now));
+        if (!earlier.isEmpty()) sections.add(new GroupSection("Trước đó", earlier, now));
         adapter.submit(sections);
     }
 

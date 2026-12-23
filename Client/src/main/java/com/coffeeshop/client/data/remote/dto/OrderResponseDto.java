@@ -36,6 +36,7 @@ public final class OrderResponseDto {
     public String shipNote;
     public String note;
     public Long beansEarned;
+    public Long beansAwarded;
     public Integer rating;
     public String reviewText;
     public String reviewedAt;
