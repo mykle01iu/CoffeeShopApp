@@ -25,6 +25,14 @@
 
 `phone` có thể bỏ qua hoặc `null` cho request cũ. Hỗ trợ `0xxxxxxxxx` và `+84xxxxxxxxx`, lưu về `0xxxxxxxxx`. Email được trim và chuyển chữ thường. Email hoặc phone đã tồn tại trả HTTP 400.
 
+`birthday` and `gender` are optional for compatibility with older clients. When supplied, `birthday` must be an ISO calendar date (`yyyy-MM-dd`) and cannot be in the future. `gender` accepts `MALE`, `FEMALE`, `OTHER`, or `PREFER_NOT_TO_SAY` (case-insensitive); the backend stores the normalized uppercase value. Omitted values remain `NULL`.
+
+```json
+{"name":"Nguyen Van A","email":"customer@example.com","phone":"+84912345678","password":"ExamplePassword123","birthday":"2000-08-15","gender":"FEMALE"}
+```
+
+The registration response remains unchanged. After login, `GET /api/users/me` returns the persisted `birthday` and `gender`; `PUT /api/users/me` continues to update them using the existing profile contract.
+
 Headers: `Content-Type: application/json`. Thành công trả HTTP 200:
 
 HTTP 200. Response hiện tại được giữ nguyên (không thêm phone vào response đăng ký):

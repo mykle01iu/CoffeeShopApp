@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.LocalDate;
+import java.util.Set;
 import java.util.Locale;
 
 @Service
@@ -29,6 +31,14 @@ public class AuthService {
     }
 
     public User register(RegisterRequest request) {
+        if (request.getBirthday() != null && request.getBirthday().isAfter(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Birthday cannot be in the future");
+        }
+        String gender = request.getGender() == null ? null : request.getGender().trim().toUpperCase(Locale.ROOT);
+        if (gender != null && !Set.of("MALE", "FEMALE", "OTHER", "PREFER_NOT_TO_SAY").contains(gender)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Gender must be MALE, FEMALE, OTHER, or PREFER_NOT_TO_SAY");
+        }
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
         String phone;
         try {
@@ -46,6 +56,8 @@ public class AuthService {
                 .name(request.getName().trim())
                 .email(email)
                 .phone(phone)
+                .birthday(request.getBirthday())
+                .gender(gender)
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.USER)
                 .build();
