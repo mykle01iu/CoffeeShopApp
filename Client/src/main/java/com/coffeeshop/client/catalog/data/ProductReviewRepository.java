@@ -82,14 +82,9 @@ public final class ProductReviewRepository {
                         if (body.reviews != null) {
                             for (ProductReviewDtos.ReviewItemDto dto : body.reviews) {
                                 if (dto == null) continue;
-                                String author;
-                                if (dto.customerName != null && !dto.customerName.trim().isEmpty()) {
-                                    author = dto.customerName.trim();
-                                } else if (dto.orderId != null && dto.orderId > 0) {
-                                    author = "Đơn " + OrderMapper.formatOrderId(dto.orderId);
-                                } else {
-                                    author = "";
-                                }
+                                String author = (dto.customerName != null && !dto.customerName.trim().isEmpty())
+                                        ? dto.customerName.trim()
+                                        : "";
                                 float r = dto.rating != null ? dto.rating : 0f;
                                 String comment = dto.comment != null ? dto.comment.trim() : "";
                                 String date = formatDate(dto.reviewedAt);
