@@ -37,6 +37,24 @@ public class RemoteNotificationRepository implements NotificationRepository {
     private static final String PREF_NAME = "mm_notifications";
     private static final String KEY_ITEMS = "items_json";
     private static final String KEY_READ_IDS = "read_ids";
+    private static final Set<String> IN_FLIGHT_READ_IDS = Collections.synchronizedSet(new HashSet<>());
+    private static volatile boolean IN_FLIGHT_MARK_ALL = false;
+    private static volatile Runnable onPendingUpdatesSettled;
+
+    public static boolean hasPendingUpdates() {
+        return IN_FLIGHT_MARK_ALL || !IN_FLIGHT_READ_IDS.isEmpty();
+    }
+
+    public static void setOnPendingUpdatesSettled(Runnable listener) {
+        onPendingUpdatesSettled = listener;
+    }
+
+    private static void notifyIfSettled() {
+        if (!hasPendingUpdates()) {
+            Runnable listener = onPendingUpdatesSettled;
+            if (listener != null) listener.run();
+        }
+    }
 
     public interface SyncCallback {
         void onSynced();
@@ -99,9 +117,16 @@ public class RemoteNotificationRepository implements NotificationRepository {
         try {
             long remoteId = Long.parseLong(id);
             if (remoteId > 0 && SessionManager.isLoggedIn(appContext) && NetworkUtils.isOnline(appContext)) {
+                IN_FLIGHT_READ_IDS.add(id);
                 ApiClient.get(appContext).markNotificationRead(remoteId).enqueue(new Callback<Void>() {
-                    @Override public void onResponse(Call<Void> c, Response<Void> r) { }
-                    @Override public void onFailure(Call<Void> c, Throwable t) { }
+                    @Override public void onResponse(Call<Void> c, Response<Void> r) {
+                        IN_FLIGHT_READ_IDS.remove(id);
+                        notifyIfSettled();
+                    }
+                    @Override public void onFailure(Call<Void> c, Throwable t) {
+                        IN_FLIGHT_READ_IDS.remove(id);
+                        notifyIfSettled();
+                    }
                 });
             }
         } catch (NumberFormatException ignored) { }
@@ -123,9 +148,16 @@ public class RemoteNotificationRepository implements NotificationRepository {
         prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply();
         if (changed) saveAll(list);
         if (SessionManager.isLoggedIn(appContext) && NetworkUtils.isOnline(appContext)) {
+            IN_FLIGHT_MARK_ALL = true;
             ApiClient.get(appContext).markAllNotificationsRead().enqueue(new Callback<Void>() {
-                @Override public void onResponse(Call<Void> c, Response<Void> r) { }
-                @Override public void onFailure(Call<Void> c, Throwable t) { }
+                @Override public void onResponse(Call<Void> c, Response<Void> r) {
+                    IN_FLIGHT_MARK_ALL = false;
+                    notifyIfSettled();
+                }
+                @Override public void onFailure(Call<Void> c, Throwable t) {
+                    IN_FLIGHT_MARK_ALL = false;
+                    notifyIfSettled();
+                }
             });
         }
     }
@@ -173,7 +205,9 @@ public class RemoteNotificationRepository implements NotificationRepository {
                             } catch (IllegalArgumentException e) {
                                 t = NotificationType.NEWS;
                             }
-                            boolean isRead = Boolean.TRUE.equals(dto.read) || readIds.contains(idStr);
+                            boolean isRead = IN_FLIGHT_MARK_ALL
+                                    || IN_FLIGHT_READ_IDS.contains(idStr)
+                                    || Boolean.TRUE.equals(dto.read);
                             if (isRead) readIds.add(idStr);
                             long createdMs = parseCreatedAtMs(dto.createdAt);
                             remote.add(new AppNotification(
