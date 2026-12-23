@@ -53,6 +53,7 @@ public final class AuthRepository {
                         // Giữ cho các màn Profile/EditProfile (vẫn đọc LocalAuthRepository) hiển thị đúng người dùng.
                         LocalAuthRepository.saveRemoteSession(app, name, userEmail);
                         ProfileRepository.fetchMe(app, null);
+                        AddressRepository.get(app).syncFromServer(app, null);
                         callback.onSuccess();
                     }
 
@@ -111,6 +112,7 @@ public final class AuthRepository {
         CartRepository.clear(context);
         OrderRepository.clearCache();
         UserRepository.clearCache(context);
+        AddressRepository.clearCache(context);
         SessionManager.clear(context);
         com.coffeeshop.client.ui.common.AvatarProvider.clearCurrentUserId(context);
         LocalAuthRepository.logout(context);

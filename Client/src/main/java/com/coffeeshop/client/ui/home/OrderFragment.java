@@ -196,6 +196,7 @@ public class OrderFragment extends Fragment {
             Address current = AddressRepository.get(requireContext()).getSelected();
             AddressDialogs.showPicker(requireActivity(), current, selected -> updateAddress());
         });
+        AddressRepository.get(requireContext()).syncFromServer(requireContext(), this::updateAddress);
     }
 
     private void updateAddress() {
