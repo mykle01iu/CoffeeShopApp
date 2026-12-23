@@ -87,8 +87,9 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
 
     private void renderMembershipHeader(View view) {
         if (view == null || !isAdded()) return;
-        int totalBeans = LoyaltyStore.getInstance().getBeansBalance();
-        MemberTier currentTier = MemberTier.tierOf(totalBeans);
+        LoyaltyStore store = LoyaltyStore.getInstance();
+        int totalBeans = store.getBeansBalance();
+        MemberTier currentTier = store.getCurrentTier();
         MemberTier nextTier = currentTier.nextTier();
 
         TextView pointsTotalText = view.findViewById(R.id.sheetPointsTotalText);
@@ -103,11 +104,11 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
             dismiss();
         });
         pointsProgressBar.setMax(100);
-        pointsProgressBar.setProgress(Math.round(MemberTier.progress(totalBeans) * 100));
+        pointsProgressBar.setProgress(Math.round(store.getTierProgress() * 100));
         if (nextTier == null) {
             tierHintText.setText(R.string.more_bloomed_max);
         } else {
-            int remaining = MemberTier.pointsToNext(totalBeans);
+            int remaining = store.getBeansToNext();
             tierHintText.setText(getString(R.string.points_beans_to_next_format,
                     formatNumber(remaining), nextTier.displayName));
         }

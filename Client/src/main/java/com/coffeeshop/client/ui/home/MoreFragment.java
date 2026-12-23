@@ -252,33 +252,34 @@ public class MoreFragment extends Fragment {
                 : storedName.trim();
         userNameText.setText(displayName);
 
-        int beans = repo.getBeansBalance();
+        LoyaltyStore store = LoyaltyStore.getInstance();
+        int beans = store.getBeansBalance();
+        int qualifyingBeans = store.getTierQualifyingBeans();
         beansPillText.setText(formatNumber(beans));
 
-        MemberTier currentTier = MemberTier.tierOf(beans);
+        MemberTier currentTier = store.getCurrentTier();
         tierTitleText.setText(currentTier.titleWithEmoji());
         tierIllustration.setImageResource(illustrationFor(currentTier));
 
         MemberTier next = currentTier.nextTier();
         if (next == null) {
-            m2ProgressLeft.setText(getString(R.string.more_m2_max_points_format, formatNumber(beans)));
+            m2ProgressLeft.setText(getString(R.string.more_m2_max_points_format, formatNumber(qualifyingBeans)));
             m2ProgressRight.setText(R.string.more_bloomed_max);
             pointsToNextText.setText(R.string.more_bloomed_max);
             levelUpGiftBtn.setText(getString(R.string.more_gift_level_up, currentTier.displayName));
             tierProgressBar.setProgress(100);
         } else {
             m2ProgressLeft.setText(getString(R.string.more_m2_progress_format,
-                    formatNumber(beans), formatNumber(next.minPoints)));
+                    formatNumber(qualifyingBeans), formatNumber(next.minPoints)));
             m2ProgressRight.setText(getString(R.string.more_m2_next_format, next.displayName));
-            int remaining = MemberTier.pointsToNext(beans);
+            int remaining = store.getBeansToNext();
             pointsToNextText.setText(getString(R.string.more_points_to_next, remaining, next.displayName));
             levelUpGiftBtn.setText(getString(R.string.more_gift_level_up, next.displayName));
-            int span = Math.max(1, next.minPoints - currentTier.minPoints);
-            int progress = Math.min(100, Math.max(8, Math.round(((beans - currentTier.minPoints) * 100f) / span)));
+            int progress = Math.min(100, Math.max(8, Math.round(store.getTierProgress() * 100f)));
             tierProgressBar.setProgress(progress);
         }
 
-        animateProgressBar(MemberTier.progress(beans));
+        animateProgressBar(store.getTierProgress());
         if (com.coffeeshop.client.loyalty.LoyaltyStore.getInstance().isMembershipLoaded()) {
             checkLevelUp(currentTier);
         }

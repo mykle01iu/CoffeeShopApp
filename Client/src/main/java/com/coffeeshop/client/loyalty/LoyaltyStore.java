@@ -14,6 +14,10 @@ public final class LoyaltyStore implements LoyaltyRepository {
     private static final LoyaltyStore INSTANCE = new LoyaltyStore();
 
     private int beansBalance = 0;
+    private int tierQualifyingBeans = 0;
+    private String tierCode = null;
+    private Integer beansToNext = null;
+    private Double tierProgress = null;
     private volatile boolean membershipLoaded = false;
     private final List<DealItem> available = new ArrayList<>();
     private final List<DealItem> usedOrExpired = new ArrayList<>();
@@ -36,12 +40,52 @@ public final class LoyaltyStore implements LoyaltyRepository {
         this.membershipLoaded = true;
     }
 
+    public synchronized void updateMembershipFromServer(
+            com.coffeeshop.client.data.remote.dto.MembershipDtos.MembershipDto dto) {
+        if (dto == null) return;
+        this.beansBalance = dto.beanBalance == null ? 0 : Math.max(0, dto.beanBalance);
+        this.tierQualifyingBeans = dto.tierQualifyingBeans == null
+                ? this.beansBalance
+                : Math.max(0, dto.tierQualifyingBeans);
+        this.tierCode = dto.tier;
+        this.beansToNext = dto.beansToNext;
+        this.tierProgress = dto.progress;
+        this.membershipLoaded = true;
+    }
+
+    public synchronized MemberTier getCurrentTier() {
+        int pts = tierQualifyingBeans > 0 ? tierQualifyingBeans : beansBalance;
+        return MemberTier.fromCode(tierCode, pts);
+    }
+
+    public synchronized int getTierQualifyingBeans() {
+        return tierQualifyingBeans > 0 ? tierQualifyingBeans : beansBalance;
+    }
+
+    public synchronized int getBeansToNext() {
+        if (beansToNext != null) return Math.max(0, beansToNext);
+        return MemberTier.pointsToNext(getTierQualifyingBeans());
+    }
+
+    public synchronized float getTierProgress() {
+        if (tierProgress != null) {
+            double p = tierProgress;
+            if (p > 1.0 && p <= 100.0) p = p / 100.0;
+            return (float) Math.max(0.0, Math.min(1.0, p));
+        }
+        return MemberTier.progress(getTierQualifyingBeans());
+    }
+
     public boolean isMembershipLoaded() {
         return membershipLoaded;
     }
 
     public synchronized void clear() {
         this.beansBalance = 0;
+        this.tierQualifyingBeans = 0;
+        this.tierCode = null;
+        this.beansToNext = null;
+        this.tierProgress = null;
         this.membershipLoaded = false;
         this.available.clear();
         this.usedOrExpired.clear();

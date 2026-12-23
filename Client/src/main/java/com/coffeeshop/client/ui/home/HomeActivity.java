@@ -285,7 +285,7 @@ public class HomeActivity extends AppCompatActivity {
         boolean loggedIn = SessionManager.isLoggedIn(this);
         container.setContentDescription(loggedIn ? "Tài khoản của bạn" : "Đăng nhập");
 
-        int beans = LoyaltyStore.getInstance().getBeansBalance();
+        int beans = LoyaltyStore.getInstance().getTierQualifyingBeans();
         int ringColor = AvatarProvider.tierRingColor(loggedIn, beans);
         GradientDrawable gd = new GradientDrawable();
         gd.setShape(GradientDrawable.OVAL);
