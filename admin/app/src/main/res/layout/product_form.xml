@@ -149,6 +149,7 @@
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="14dp">
                 <TextView
+                    android:id="@+id/product_price_m_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Gi&#225; Size M"
@@ -187,6 +188,7 @@
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout
+                android:id="@+id/product_price_l_field"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
@@ -233,52 +235,54 @@
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout
+                android:id="@+id/product_customization_field"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/input_bg"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp">
+                android:paddingVertical="12dp">
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Gi&#225; Size XL"
-                    android:textColor="@color/muted"
-                    android:textSize="13sp"
+                    android:text="Tùy chọn pha chế"
+                    android:textColor="@color/ink"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
-                <LinearLayout
+                <CheckBox
+                    android:id="@+id/input_product_supports_sugar"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <EditText
-                        android:id="@+id/input_product_price_xl"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:hint="&#272;&#7875; tr&#7889;ng n&#7871;u kh&#244;ng b&#225;n Size XL"
-                        android:inputType="numberDecimal"
-                        android:maxLines="1"
-                        android:padding="0dp"
-                        android:textColor="@color/ink"
-                        android:textColorHint="@color/muted"
-                        android:textSize="16sp" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/card_bg"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="5dp"
-                        android:text="VN&#272;"
-                        android:textColor="@color/coffee"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:layout_height="wrap_content"
+                    android:button="@drawable/product_checkbox"
+                    android:buttonTint="@null"
+                    android:paddingStart="8dp"
+                    android:text="Cho phép chọn mức đường"
+                    android:textColor="@color/ink"
+                    app:buttonTint="@null" />
+                <CheckBox
+                    android:id="@+id/input_product_supports_ice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:button="@drawable/product_checkbox"
+                    android:buttonTint="@null"
+                    android:paddingStart="8dp"
+                    android:text="Cho phép chọn mức đá"
+                    android:textColor="@color/ink"
+                    app:buttonTint="@null" />
+                <CheckBox
+                    android:id="@+id/input_product_supports_toppings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:button="@drawable/product_checkbox"
+                    android:buttonTint="@null"
+                    android:paddingStart="8dp"
+                    android:text="Cho phép chọn Topping"
+                    android:textColor="@color/ink"
+                    app:buttonTint="@null" />
             </LinearLayout>
-            <LinearLayout
+
+                <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -423,5 +427,22 @@
         android:textSize="16sp"
         android:textStyle="bold"
         app:backgroundTint="@color/coffee"
+        app:cornerRadius="16dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/product_form_delete"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="14dp"
+        android:text="Xóa sản phẩm"
+        android:textAllCaps="false"
+        android:textColor="#A03630"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:backgroundTint="#FCE2E0"
         app:cornerRadius="16dp" />
 </LinearLayout>

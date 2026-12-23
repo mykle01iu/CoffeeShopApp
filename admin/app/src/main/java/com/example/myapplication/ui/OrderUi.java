@@ -58,9 +58,13 @@ final class OrderUi {
         int bg, fg;
         switch (status) {
             case "Chờ xác nhận": bg = Color.rgb(255, 243, 205); fg = Color.rgb(143, 94, 0); break;
+            case "Đã xác nhận": bg = Color.rgb(235, 232, 250); fg = Color.rgb(91, 76, 153); break;
             case "Đang chuẩn bị": bg = Color.rgb(224, 238, 252); fg = Color.rgb(40, 104, 170); break;
+            case "Đang giao": bg = Color.rgb(224, 239, 245); fg = Color.rgb(37, 105, 127); break;
+            case "Sẵn sàng nhận": bg = Color.rgb(232, 240, 222); fg = Color.rgb(78, 112, 43); break;
             case "Hoàn thành": bg = Color.rgb(220, 244, 228); fg = Color.rgb(39, 112, 65); break;
-            default: bg = Color.rgb(252, 226, 224); fg = Color.rgb(160, 54, 48); break;
+            case "Đã hủy": bg = Color.rgb(252, 226, 224); fg = Color.rgb(160, 54, 48); break;
+            default: bg = Color.rgb(239, 236, 232); fg = MUTED; break;
         }
         TextView badge = text(c, status, 11, fg, true);
         badge.setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 6));

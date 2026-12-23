@@ -346,7 +346,7 @@ public class UserDirectoryScreen {
                 orderCard.setBackground(bg);
 
                 LinearLayout top = row();
-                TextView idView = text(order.id, 14, Color.rgb(46, 36, 31), true);
+                TextView idView = text(order.getDisplayCode(), 14, Color.rgb(46, 36, 31), true);
                 LinearLayout.LayoutParams idParams = params(0, -2);
                 idParams.weight = 1;
                 top.addView(idView, idParams);
