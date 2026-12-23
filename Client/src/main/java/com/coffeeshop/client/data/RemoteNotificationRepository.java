@@ -175,9 +175,10 @@ public class RemoteNotificationRepository implements NotificationRepository {
                             }
                             boolean isRead = Boolean.TRUE.equals(dto.read) || readIds.contains(idStr);
                             if (isRead) readIds.add(idStr);
+                            long createdMs = parseCreatedAtMs(dto.createdAt);
                             remote.add(new AppNotification(
                                     idStr, t, dto.title, dto.body, dto.link,
-                                    System.currentTimeMillis(), isRead));
+                                    createdMs, isRead));
                         }
                         prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply();
                         saveAll(remote);
@@ -191,6 +192,31 @@ public class RemoteNotificationRepository implements NotificationRepository {
                         if (callback != null) callback.onError(ApiErrors.fromFailure(t));
                     }
                 });
+    }
+
+    private static long parseCreatedAtMs(String iso) {
+        if (iso == null || iso.trim().isEmpty()) return System.currentTimeMillis();
+        String s = iso.trim();
+        java.util.TimeZone vnTz = java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
+        String[] patterns = {
+                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS",
+                "yyyy-MM-dd'T'HH:mm:ss",
+                "yyyy-MM-dd"
+        };
+        for (String pattern : patterns) {
+            try {
+                java.text.SimpleDateFormat inFmt = new java.text.SimpleDateFormat(pattern, Locale.ROOT);
+                inFmt.setTimeZone(pattern.endsWith("'Z'") ? java.util.TimeZone.getTimeZone("UTC") : vnTz);
+                inFmt.setLenient(false);
+                java.util.Date d = inFmt.parse(s);
+                if (d != null) return d.getTime();
+            } catch (java.text.ParseException ignored) { }
+        }
+        return System.currentTimeMillis();
     }
 
     @Override
