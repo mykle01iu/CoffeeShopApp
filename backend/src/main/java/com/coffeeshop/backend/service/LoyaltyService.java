@@ -8,6 +8,9 @@ import com.coffeeshop.backend.entity.*;
 import com.coffeeshop.backend.repository.*;
 import com.coffeeshop.backend.util.PageableFactory;
 import com.coffeeshop.backend.util.TimestampMapper;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -29,6 +32,8 @@ public class LoyaltyService {
     private final TierHistoryRepository tierHistory;
     private final LoyaltyProperties properties;
     private NotificationService notifications;
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public LoyaltyService(UserRepository users, TierRepository tiers, BeanTransactionRepository transactions,
                           TierHistoryRepository tierHistory, LoyaltyProperties properties) {
@@ -178,6 +183,31 @@ public class LoyaltyService {
         return earned;
     }
 
+    /** Review bonus affects spendable balance, but not purchase-based tier qualification. */
+    @Transactional
+    public long rewardOrderReview(Order order, String actor) {
+        if (order == null || order.getId() == null) throw bad("Order is required for review reward");
+        long amount = properties.getReviewRewardBeans();
+        if (amount < 0) throw conflict("Review reward configuration cannot be negative");
+        User user = lockUser(order.getUser().getId());
+        String key = "EARN:REVIEW:ORDER:" + order.getId();
+        BeanTransaction prior = transactions.findByUser_IdAndIdempotencyKey(user.getId(), key).orElse(null);
+        if (prior != null) {
+            if (prior.getType() != BeanTransactionType.EARN || prior.getOrder() == null
+                    || !prior.getOrder().getId().equals(order.getId()))
+                throw conflict("Review reward key is already used by another ledger operation");
+            return Math.max(0L, prior.getAmount());
+        }
+        if (amount == 0) return 0;
+        long balance = addExact(safe(user.getBeanBalance()), amount);
+        user.setBeanBalance(balance);
+        users.saveAndFlush(user);
+        BeanTransaction tx = new BeanTransaction(null, user, order, amount, balance, BeanTransactionType.EARN,
+                String.valueOf(order.getId()), "Earned for first valid order review", actorOrSystem(actor), key, null);
+        transactions.saveAndFlush(tx);
+        return amount;
+    }
+
     /** Voucher-ready debit: it affects spendable balance only, never tier qualifying beans. */
     @Transactional
     public BeanTransactionResponse redeem(Long userId, long amount, String referenceId, String note,
@@ -269,7 +299,11 @@ public class LoyaltyService {
         if (code == null || code.isBlank()) throw bad("Member code is required");
         return users.findByMemberCodeIgnoreCase(code.trim()).orElseThrow(() -> notFound("Member not found"));
     }
-    private User lockUser(Long id) { return users.findByIdForOrderUpdate(id).orElseThrow(() -> notFound("User not found")); }
+    private User lockUser(Long id) {
+        User user = users.findByIdForOrderUpdate(id).orElseThrow(() -> notFound("User not found"));
+        entityManager.refresh(user, LockModeType.PESSIMISTIC_WRITE);
+        return user;
+    }
     private AdminMemberResponse adminResponse(User user) {
         Tier tier = user.getTier() == null ? defaultTier() : tiers.findByCodeIgnoreCase(user.getTier()).orElseGet(this::defaultTier);
         return new AdminMemberResponse(user.getId(), user.getName(), user.getEmail(), user.getPhone(), user.getMemberCode(),
