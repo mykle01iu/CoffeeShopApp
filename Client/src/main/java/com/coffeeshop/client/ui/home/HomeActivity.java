@@ -185,6 +185,13 @@ public class HomeActivity extends AppCompatActivity {
         if (orderFragment != null) orderFragment.refreshCartBar();
     }
 
+    public void refreshLoyaltyViews() {
+        refreshNavAvatar();
+        if (moreFragment != null && moreFragment.isAdded()) {
+            moreFragment.refreshFromSync();
+        }
+    }
+
     private void applyBottomNavInsets() {
         View bottomNavBar = findViewById(R.id.homeBottomNavBar);
         View avatarBtn = findViewById(R.id.homeCenterAvatarContainer);

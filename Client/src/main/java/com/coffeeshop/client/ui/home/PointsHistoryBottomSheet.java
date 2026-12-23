@@ -122,7 +122,12 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
         }
         com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(requireContext(), () -> {
             if (isAdded() && getActivity() != null && getView() != null) {
-                getActivity().runOnUiThread(() -> renderMembershipHeader(getView()));
+                getActivity().runOnUiThread(() -> {
+                    renderMembershipHeader(getView());
+                    if (getActivity() instanceof HomeActivity) {
+                        ((HomeActivity) getActivity()).refreshLoyaltyViews();
+                    }
+                });
             }
         });
         com.coffeeshop.client.data.remote.ApiClient.get(requireContext())
