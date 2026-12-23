@@ -105,61 +105,113 @@ public class ProductDetailActivity extends Activity {
         rating.setOnClickListener(v -> ((ScrollView) findViewById(R.id.detailScroll)).smoothScrollTo(0, findViewById(R.id.reviewListContainer).getTop()));
 
         currentProductId = product.id;
-        loadRemoteReviews(product.id);
+        loadRemoteReviews(product.id, 0);
     }
 
     private int currentProductId = -1;
+    private int currentReviewPage = 0;
+    private int totalReviewCount = 0;
+    private float currentAvgRating = 0f;
+    private boolean loadingReviews = false;
+    private final java.util.List<ProductReview> loadedReviews = new java.util.ArrayList<>();
 
     @Override
     protected void onResume() {
         super.onResume();
         if (currentProductId > 0) {
-            loadRemoteReviews(currentProductId);
+            loadRemoteReviews(currentProductId, 0);
         }
     }
 
-    private void loadRemoteReviews(int productId) {
-        ProductReviewRepository.fetchReviews(this, productId, new ProductReviewRepository.ReviewsCallback() {
-            @Override
-            public void onLoaded(float averageRating, int totalReviews, java.util.List<ProductReview> reviews) {
-                if (isFinishing() || isDestroyed()) return;
-                TextView rating = findViewById(R.id.detailRating);
-                TextView countView = findViewById(R.id.reviewCount);
-                LinearLayout reviewList = findViewById(R.id.reviewListContainer);
-                if (rating != null) {
-                    if (averageRating > 0f && totalReviews > 0) {
-                        rating.setVisibility(View.VISIBLE);
-                        rating.setText(getString(R.string.product_rating_format, stars(averageRating), averageRating, totalReviews));
-                    } else {
-                        rating.setVisibility(View.GONE);
-                    }
-                }
-                if (countView != null) {
-                    countView.setText(getString(R.string.product_review_count_format, totalReviews));
-                }
-                if (reviewList != null) {
-                    reviewList.removeAllViews();
-                    LayoutInflater inflater = LayoutInflater.from(ProductDetailActivity.this);
-                    for (ProductReview review : reviews) {
-                        View row = inflater.inflate(R.layout.item_product_review, reviewList, false);
-                        ((TextView) row.findViewById(R.id.reviewAuthor)).setText(review.author);
-                        ((TextView) row.findViewById(R.id.reviewDate)).setText(review.date);
-                        TextView reviewStars = row.findViewById(R.id.reviewStars);
-                        reviewStars.setVisibility(review.rating > 0f ? View.VISIBLE : View.GONE);
-                        if (review.rating > 0f) {
-                            reviewStars.setText(getString(R.string.product_review_stars_format, stars(review.rating), review.rating));
+    private void loadRemoteReviews(int productId, int page) {
+        if (loadingReviews) return;
+        loadingReviews = true;
+        ProductReviewRepository.fetchReviews(
+                this, productId, page, ProductReviewRepository.DEFAULT_PAGE_SIZE,
+                new ProductReviewRepository.ReviewsCallback() {
+                    @Override
+                    public void onLoaded(float averageRating, int totalReviews, java.util.List<ProductReview> reviews) {
+                        loadingReviews = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        if (page == 0) {
+                            loadedReviews.clear();
                         }
-                        TextView commentView = row.findViewById(R.id.reviewComment);
-                        commentView.setText(review.comment);
-                        commentView.setVisibility(review.comment == null || review.comment.isEmpty() ? View.GONE : View.VISIBLE);
-                        reviewList.addView(row);
+                        currentReviewPage = page;
+                        currentAvgRating = averageRating;
+                        totalReviewCount = Math.max(totalReviews, loadedReviews.size() + (reviews == null ? 0 : reviews.size()));
+                        if (reviews != null) {
+                            loadedReviews.addAll(reviews);
+                        }
+                        renderReviews(productId, reviews != null ? reviews.size() : 0);
                     }
-                }
-            }
 
-            @Override
-            public void onError(String message) { }
-        });
+                    @Override
+                    public void onError(String message) {
+                        loadingReviews = false;
+                    }
+                });
+    }
+
+    private void renderReviews(int productId, int lastPageSize) {
+        TextView rating = findViewById(R.id.detailRating);
+        TextView countView = findViewById(R.id.reviewCount);
+        LinearLayout reviewList = findViewById(R.id.reviewListContainer);
+        if (rating != null) {
+            if (currentAvgRating > 0f && totalReviewCount > 0) {
+                rating.setVisibility(View.VISIBLE);
+                rating.setText(getString(R.string.product_rating_format, stars(currentAvgRating), currentAvgRating, totalReviewCount));
+            } else {
+                rating.setVisibility(View.GONE);
+            }
+        }
+        if (countView != null) {
+            countView.setText(getString(R.string.product_review_count_format, totalReviewCount));
+        }
+        if (reviewList == null) return;
+        reviewList.removeAllViews();
+        if (loadedReviews.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText("Chưa có đánh giá nào cho món này.");
+            empty.setTextSize(13f);
+            empty.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mm_brown_hint));
+            empty.setPadding(0, 16, 0, 16);
+            reviewList.addView(empty);
+            return;
+        }
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (ProductReview review : loadedReviews) {
+            View row = inflater.inflate(R.layout.item_product_review, reviewList, false);
+            TextView authorView = row.findViewById(R.id.reviewAuthor);
+            if (review.author == null || review.author.isEmpty()) {
+                authorView.setVisibility(View.GONE);
+            } else {
+                authorView.setVisibility(View.VISIBLE);
+                authorView.setText(review.author);
+            }
+            ((TextView) row.findViewById(R.id.reviewDate)).setText(review.date);
+            TextView reviewStars = row.findViewById(R.id.reviewStars);
+            reviewStars.setVisibility(review.rating > 0f ? View.VISIBLE : View.GONE);
+            if (review.rating > 0f) {
+                reviewStars.setText(getString(R.string.product_review_stars_format, stars(review.rating), review.rating));
+            }
+            TextView commentView = row.findViewById(R.id.reviewComment);
+            commentView.setText(review.comment);
+            commentView.setVisibility(review.comment == null || review.comment.isEmpty() ? View.GONE : View.VISIBLE);
+            reviewList.addView(row);
+        }
+        boolean hasMore = loadedReviews.size() < totalReviewCount
+                && lastPageSize >= ProductReviewRepository.DEFAULT_PAGE_SIZE;
+        if (hasMore) {
+            TextView loadMore = new TextView(this);
+            loadMore.setText("Xem thêm đánh giá");
+            loadMore.setTextSize(14f);
+            loadMore.setTypeface(com.coffeeshop.client.ui.common.FontUtils.beVietnamPro(this, 600));
+            loadMore.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mm_brown_accent));
+            loadMore.setGravity(android.view.Gravity.CENTER);
+            loadMore.setPadding(0, 20, 0, 20);
+            loadMore.setOnClickListener(v -> loadRemoteReviews(productId, currentReviewPage + 1));
+            reviewList.addView(loadMore);
+        }
     }
 
     private void showOptions(Product selectedProduct) {

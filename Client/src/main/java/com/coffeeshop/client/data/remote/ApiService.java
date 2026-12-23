@@ -59,7 +59,10 @@ public interface ApiService {
     Call<ProductDto> getProduct(@Path("id") long id);
 
     @GET("products/{id}/reviews")
-    Call<ProductReviewDtos.ProductReviewsResponseDto> getProductReviews(@Path("id") long id);
+    Call<ProductReviewDtos.ProductReviewsResponseDto> getProductReviews(
+            @Path("id") long id,
+            @Query("page") int page,
+            @Query("size") int size);
 
     @GET("products/toppings")
     Call<List<ProductDto.ToppingDto>> getToppings();
@@ -89,7 +92,7 @@ public interface ApiService {
             @Path("id") long id);
 
     @POST("orders/my/{id}/review")
-    Call<OrderResponseDto> reviewMyOrder(
+    Call<OrderActionDtos.ReviewOrderResponseDto> reviewMyOrder(
             @Path("id") long id,
             @Body OrderActionDtos.ReviewOrderRequestDto body);
 

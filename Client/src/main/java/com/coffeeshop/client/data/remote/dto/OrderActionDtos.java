@@ -38,4 +38,9 @@ public final class OrderActionDtos {
             this.comment = comment;
         }
     }
+
+    public static final class ReviewOrderResponseDto {
+        public OrderResponseDto order;
+        public Long beansAwarded;
+    }
 }

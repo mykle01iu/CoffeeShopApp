@@ -177,20 +177,36 @@ public class RemoteReviewRepository implements ReviewRepository {
 
         ApiClient.get(appContext)
                 .reviewMyOrder(backendId, new OrderActionDtos.ReviewOrderRequestDto(rating, safeComment))
-                .enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.OrderResponseDto>() {
+                .enqueue(new retrofit2.Callback<OrderActionDtos.ReviewOrderResponseDto>() {
                     @Override
                     public void onResponse(
-                            Call<com.coffeeshop.client.data.remote.dto.OrderResponseDto> call,
-                            Response<com.coffeeshop.client.data.remote.dto.OrderResponseDto> response) {
+                            Call<OrderActionDtos.ReviewOrderResponseDto> call,
+                            Response<OrderActionDtos.ReviewOrderResponseDto> response) {
                         if (response.isSuccessful()) {
-                            int beansAwarded = (response.body() != null && response.body().beansAwarded != null)
-                                    ? Math.max(0, response.body().beansAwarded.intValue())
+                            OrderActionDtos.ReviewOrderResponseDto body = response.body();
+                            int beansAwarded = (body != null && body.beansAwarded != null)
+                                    ? Math.max(0, body.beansAwarded.intValue())
                                     : 0;
-                            OrderReview saved = new OrderReview(orderId, rating, tags, safeComment, createdAt, summary, beansAwarded);
+                            int finalRating = rating;
+                            String finalComment = safeComment;
+                            String finalDate = createdAt;
+                            if (body != null && body.order != null) {
+                                if (body.order.rating != null && body.order.rating > 0) {
+                                    finalRating = body.order.rating;
+                                }
+                                if (body.order.reviewText != null) {
+                                    finalComment = body.order.reviewText.trim();
+                                }
+                                String mappedDate = com.coffeeshop.client.model.OrderMapper.formatCreatedAt(body.order.reviewedAt);
+                                if (mappedDate != null && !mappedDate.isEmpty()) {
+                                    finalDate = mappedDate;
+                                }
+                            }
+                            OrderReview saved = new OrderReview(orderId, finalRating, tags, finalComment, finalDate, summary, beansAwarded);
                             List<OrderReview> current = loadLocalReviews();
                             current.add(0, saved);
                             saveAll(current);
-                            OrderRepository.markOrderReviewed(orderId, rating, safeComment, createdAt);
+                            OrderRepository.markOrderReviewed(orderId, finalRating, finalComment, finalDate);
                             com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(appContext, null);
                             com.coffeeshop.client.ui.home.PointsHistoryBottomSheet.refreshHistoryInBackground(appContext);
                             if (callback != null) callback.onSuccess(saved);
@@ -202,7 +218,7 @@ public class RemoteReviewRepository implements ReviewRepository {
 
                     @Override
                     public void onFailure(
-                            Call<com.coffeeshop.client.data.remote.dto.OrderResponseDto> call,
+                            Call<OrderActionDtos.ReviewOrderResponseDto> call,
                             Throwable t) {
                         if (callback != null) callback.onError(ApiErrors.fromFailure(t));
                     }

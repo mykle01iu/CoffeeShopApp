@@ -4,16 +4,18 @@ import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
 
-/** DTO phản hồi danh sách đánh giá theo sản phẩm (GET /api/products/{id}/reviews). */
+/** DTO phản hồi danh sách đánh giá theo sản phẩm (GET /api/products/{id}/reviews?page=0&size=20). */
 public final class ProductReviewDtos {
     private ProductReviewDtos() { }
 
     public static final class ProductReviewsResponseDto {
+        public Long productId;
+
+        @SerializedName(value = "reviewCount", alternate = {"totalReviews", "totalCount", "totalElements"})
+        public Integer reviewCount;
+
         @SerializedName(value = "averageRating", alternate = {"avgRating", "rating"})
         public Double averageRating;
-
-        @SerializedName(value = "totalReviews", alternate = {"reviewCount", "totalCount", "totalElements"})
-        public Integer totalReviews;
 
         @SerializedName(value = "reviews", alternate = {"content", "items"})
         public List<ReviewItemDto> reviews;
@@ -21,6 +23,7 @@ public final class ProductReviewDtos {
 
     public static final class ReviewItemDto {
         public Long id;
+        public Long orderId;
 
         @SerializedName(value = "customerName", alternate = {"userName", "authorName", "author", "displayName"})
         public String customerName;
