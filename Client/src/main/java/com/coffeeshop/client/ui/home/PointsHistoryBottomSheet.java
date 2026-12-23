@@ -148,31 +148,37 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
         String note = dto.note == null ? "" : dto.note.trim();
         String lower = note.toLowerCase(Locale.ROOT);
         String orderSuffix = (dto.orderId != null && dto.orderId > 0)
-                ? " (#" + String.format(Locale.ROOT, "%06d", dto.orderId) + ")"
+                ? " (" + com.coffeeshop.client.model.OrderMapper.formatOrderId(dto.orderId) + ")"
                 : "";
-        if (lower.startsWith("earned on completed")) {
-            return "Tích Hạt Mộc từ đơn hàng" + orderSuffix;
+        if (lower.contains("full refund") || lower.contains("refund")) {
+            return "Thu hồi Hạt Mộc do hoàn tiền đơn hàng" + orderSuffix;
         }
-        if (lower.startsWith("redeemed")) {
+        if (lower.startsWith("earned on completed")) {
+            return "Tích Hạt Mộc từ đơn hàng thành công" + orderSuffix;
+        }
+        if (lower.startsWith("redeemed") || lower.contains("redeem voucher")) {
             return "Đổi Hạt Mộc lấy voucher";
         }
-        if (lower.startsWith("reversed") || lower.startsWith("revoked") || lower.startsWith("refund")) {
-            return "Thu hồi / hoàn Hạt Mộc" + orderSuffix;
+        if (lower.startsWith("reversed") || lower.startsWith("revoked")) {
+            return "Thu hồi Hạt Mộc" + orderSuffix;
         }
-        if (lower.startsWith("admin") || lower.startsWith("manual")) {
-            return "Điều chỉnh Hạt Mộc từ quản trị";
+        if (lower.contains("expired") || lower.contains("expire")) {
+            return "Hạt Mộc hết hạn";
+        }
+        if (lower.startsWith("admin") || lower.startsWith("manual") || lower.contains("adjust")) {
+            return "Điều chỉnh Hạt Mộc từ quản trị" + orderSuffix;
         }
         if (!note.isEmpty()) {
-            return note;
+            return orderSuffix.isEmpty() || note.contains("#") ? note : (note + orderSuffix);
         }
         String type = dto.type == null ? "" : dto.type.trim().toUpperCase(Locale.ROOT);
         switch (type) {
-            case "EARN": return "Tích Hạt Mộc" + orderSuffix;
+            case "EARN": return "Tích Hạt Mộc từ đơn hàng thành công" + orderSuffix;
             case "REDEEM": return "Đổi Hạt Mộc lấy voucher";
             case "EXPIRE": return "Hạt Mộc hết hạn";
-            case "ADJUST": return "Điều chỉnh Hạt Mộc";
-            case "REVOKE": return "Thu hồi Hạt Mộc" + orderSuffix;
-            default: return "Giao dịch Hạt Mộc";
+            case "ADJUST": return "Điều chỉnh Hạt Mộc từ quản trị" + orderSuffix;
+            case "REVOKE": return "Thu hồi Hạt Mộc do hoàn tiền đơn hàng" + orderSuffix;
+            default: return "Giao dịch Hạt Mộc" + orderSuffix;
         }
     }
 
