@@ -25,9 +25,11 @@ import com.example.myapplication.data.BackendApi;
 import org.json.JSONObject;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /** Admin voucher campaign management. */
 public final class VoucherManagementScreen {
@@ -319,12 +321,13 @@ public final class VoucherManagementScreen {
         searchInput.setOnFocusChangeListener((view, focused) -> searchBox.setBackground(issueFieldShape(
                 Color.rgb(248, 246, 241), focused ? OrderUi.COFFEE : Color.rgb(226, 215, 202))));
         LinearLayout suggestions = OrderUi.column(activity); specificDetails.addView(suggestions);
-        LinearLayout selectedCard = OrderUi.row(activity);
-        LinearLayout.LayoutParams selectedParams = OrderUi.params(-1, -2); selectedParams.topMargin = OrderUi.dp(activity, 8); specificDetails.addView(selectedCard, selectedParams);
         customerCard.addView(specificDetails);
-        boolean[] publicMode = {false};
-        specificModeChoice.setChecked(true);
-        publicDetails.setVisibility(View.GONE);
+        boolean[] publicMode = {activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                .getBoolean("last_public_mode", false)};
+        publicModeChoice.setChecked(publicMode[0]);
+        specificModeChoice.setChecked(!publicMode[0]);
+        publicDetails.setVisibility(publicMode[0] ? View.VISIBLE : View.GONE);
+        specificDetails.setVisibility(publicMode[0] ? View.GONE : View.VISIBLE);
         TextView send = OrderUi.text(activity, "Phát voucher", 14, Color.WHITE, true);
         send.setGravity(Gravity.CENTER); send.setPadding(0, OrderUi.dp(activity, 14), 0, OrderUi.dp(activity, 14));
         send.setBackground(OrderUi.shape(OrderUi.COFFEE, OrderUi.dp(activity, 14)));
@@ -337,30 +340,22 @@ public final class VoucherManagementScreen {
         boolean[] membersLoaded = {false};
         Runnable[] renderMembers = {null};
         Runnable[] renderSelectedSummary = {null};
+        Runnable[] restoreSelectedMembers = {null};
         renderSelectedSummary[0] = () -> {
-            selectedCard.removeAllViews();
-            if (selectedMembers.isEmpty()) {
-                selectedCard.setVisibility(View.GONE);
-                updateGiftButton(send, campaigns, voucherSpinner, selectedMembers.size(), publicMode, publicCode);
-                return;
-            }
-            selectedCard.setVisibility(View.VISIBLE); selectedCard.setPadding(OrderUi.dp(activity, 12), OrderUi.dp(activity, 10), OrderUi.dp(activity, 12), OrderUi.dp(activity, 10));
-            selectedCard.setBackground(OrderUi.shape(Color.rgb(247, 232, 216), OrderUi.dp(activity, 12)));
-            LinearLayout info = OrderUi.column(activity);
-            info.addView(OrderUi.text(activity, "Đã chọn " + selectedMembers.size() + " khách hàng", 14, OrderUi.INK, true));
-            StringBuilder names = new StringBuilder();
-            for (BackendApi.VoucherMember member : selectedMembers.values()) {
-                if (names.length() > 0) names.append(", ");
-                names.append(member.name);
-                if (names.length() > 70) { names.append("…"); break; }
-            }
-            TextView details = OrderUi.text(activity, names.toString(), 11, OrderUi.MUTED, false);
-            LinearLayout.LayoutParams dp = OrderUi.params(-1, -2); dp.topMargin = OrderUi.dp(activity, 2); info.addView(details, dp);
-            selectedCard.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView clear = OrderUi.text(activity, "Bỏ chọn", 12, OrderUi.COFFEE, true); clear.setGravity(Gravity.CENTER);
-            selectedCard.addView(clear, OrderUi.params(-2, OrderUi.dp(activity, 36)));
-            clear.setOnClickListener(v -> { selectedMembers.clear(); renderMembers[0].run(); });
             updateGiftButton(send, campaigns, voucherSpinner, selectedMembers.size(), publicMode, publicCode);
+        };
+        restoreSelectedMembers[0] = () -> {
+            long voucherId = selectedVoucherId(campaigns, voucherSpinner);
+            selectedMembers.clear();
+            if (voucherId <= 0) return;
+            Set<String> saved = selectedMemberCodes(voucherId);
+            Set<String> issued = issuedMemberCodes(voucherId);
+            for (BackendApi.VoucherMember member : allMembers) {
+                if (saved.contains(member.memberCode) && !issued.contains(member.memberCode)) {
+                    selectedMembers.put(member.memberCode, member);
+                }
+            }
+            renderSelectedSummary[0].run();
         };
         renderMembers[0] = () -> {
             suggestions.removeAllViews();
@@ -371,12 +366,17 @@ public final class VoucherManagementScreen {
                         .toLowerCase(Locale.ROOT);
                 if (!query.isEmpty() && !searchable.contains(query)) continue;
                 matches++;
+                long currentVoucherId = selectedVoucherId(campaigns, voucherSpinner);
+                boolean issued = currentVoucherId > 0 && issuedMemberCodes(currentVoucherId).contains(member.memberCode);
+                boolean dismissedIssued = currentVoucherId > 0
+                        && dismissedIssuedMemberCodes(currentVoucherId).contains(member.memberCode);
                 boolean selected = selectedMembers.containsKey(member.memberCode);
+                boolean highlighted = selected || issued && !dismissedIssued;
                 LinearLayout result = OrderUi.row(activity);
                 result.setPadding(OrderUi.dp(activity, 14), OrderUi.dp(activity, 11), OrderUi.dp(activity, 12), OrderUi.dp(activity, 11));
-                result.setBackground(issueMemberShape(selected));
+                result.setBackground(issueMemberShape(highlighted));
                 LinearLayout info = OrderUi.column(activity);
-                info.addView(OrderUi.text(activity, member.name, 14, selected ? OrderUi.COFFEE : OrderUi.INK, true));
+                info.addView(OrderUi.text(activity, member.name, 14, OrderUi.INK, false));
                 String contact = (member.phone.isEmpty() ? "" : member.phone + " · ") + member.memberCode;
                 LinearLayout.LayoutParams detailLp = OrderUi.params(-1, -2); detailLp.topMargin = OrderUi.dp(activity, 2);
                 info.addView(OrderUi.text(activity, contact, 12, OrderUi.MUTED, false), detailLp);
@@ -389,8 +389,28 @@ public final class VoucherManagementScreen {
                 }
                 LinearLayout.LayoutParams rp = OrderUi.params(-1, -2); rp.topMargin = OrderUi.dp(activity, 6); suggestions.addView(result, rp);
                 result.setOnClickListener(v -> {
-                    if (selectedMembers.containsKey(member.memberCode)) selectedMembers.remove(member.memberCode);
-                    else selectedMembers.put(member.memberCode, member);
+                    long voucherId = selectedVoucherId(campaigns, voucherSpinner);
+                    if (issued) {
+                        Set<String> dismissed = dismissedIssuedMemberCodes(voucherId);
+                        if (dismissed.contains(member.memberCode)) dismissed.remove(member.memberCode);
+                        else dismissed.add(member.memberCode);
+                        saveDismissedIssuedMembers(voucherId, dismissed);
+                        renderMembers[0].run();
+                        return;
+                    }
+                    if (voucherId > 0) {
+                        Set<String> saved = selectedMemberCodes(voucherId);
+                        if (saved.contains(member.memberCode)) saved.remove(member.memberCode);
+                        else saved.add(member.memberCode);
+                        saveSelectedMembers(voucherId, saved);
+                        selectedMembers.clear();
+                        Set<String> issuedCodes = issuedMemberCodes(voucherId);
+                        for (BackendApi.VoucherMember candidate : allMembers) {
+                            if (saved.contains(candidate.memberCode) && !issuedCodes.contains(candidate.memberCode)) {
+                                selectedMembers.put(candidate.memberCode, candidate);
+                            }
+                        }
+                    }
                     renderMembers[0].run(); renderSelectedSummary[0].run();
                 });
             }
@@ -406,12 +426,16 @@ public final class VoucherManagementScreen {
             button.setBackground(checked ? OrderUi.shape(OrderUi.BG, OrderUi.dp(activity, 14)) : null);
             if (!checked) return;
             publicMode[0] = true; publicDetails.setVisibility(View.VISIBLE); specificDetails.setVisibility(View.GONE);
+            activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                    .edit().putBoolean("last_public_mode", true).apply();
             updateGiftButton(send, campaigns, voucherSpinner, selectedMembers.size(), publicMode, publicCode);
         });
         specificModeChoice.setOnCheckedChangeListener((button, checked) -> {
             button.setBackground(checked ? OrderUi.shape(OrderUi.BG, OrderUi.dp(activity, 14)) : null);
             if (!checked) return;
             publicMode[0] = false; publicDetails.setVisibility(View.GONE); specificDetails.setVisibility(View.VISIBLE);
+            activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                    .edit().putBoolean("last_public_mode", false).apply();
             updateGiftButton(send, campaigns, voucherSpinner, selectedMembers.size(), publicMode, publicCode);
         });
         searchInput.addTextChangedListener(new TextWatcher() {
@@ -423,7 +447,8 @@ public final class VoucherManagementScreen {
         renderMembers[0].run();
         loadVoucherMemberPages(0, new ArrayList<>(), new BackendApi.Callback<List<BackendApi.VoucherMember>>() {
             @Override public void onSuccess(List<BackendApi.VoucherMember> members) {
-                allMembers.clear(); allMembers.addAll(members); membersLoaded[0] = true; renderMembers[0].run();
+                allMembers.clear(); allMembers.addAll(members); membersLoaded[0] = true;
+                restoreSelectedMembers[0].run(); renderMembers[0].run();
             }
             @Override public void onError(BackendApi.ApiError error) {
                 membersLoaded[0] = true;
@@ -451,7 +476,9 @@ public final class VoucherManagementScreen {
                     if (preselected != null) for (int i = 0; i < campaigns.size(); i++) {
                         if (campaigns.get(i).id == preselected.id) voucherSpinner.setSelection(i);
                     }
+                    restoreSelectedMembers[0].run();
                     updateGiftButton(send, campaigns, voucherSpinner, selectedMembers.size(), publicMode, publicCode);
+                    renderMembers[0].run();
                 };
                 if (limitedCount == 0) { finishLoading.run(); return; }
                 for (BackendApi.AdminVoucher voucher : running) {
@@ -472,7 +499,10 @@ public final class VoucherManagementScreen {
             @Override public void onError(BackendApi.ApiError error) { toastError(error); }
         });
         voucherSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) { updateGiftButton(send, campaigns, voucherSpinner, selectedMembers.size(), publicMode, publicCode); }
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                restoreSelectedMembers[0].run(); renderMembers[0].run();
+                updateGiftButton(send, campaigns, voucherSpinner, selectedMembers.size(), publicMode, publicCode);
+            }
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { updateGiftButton(send, campaigns, voucherSpinner, selectedMembers.size(), publicMode, publicCode); }
         });
         send.setOnClickListener(v -> {
@@ -480,12 +510,10 @@ public final class VoucherManagementScreen {
             if (index < 0 || index >= campaigns.size()) return;
             BackendApi.AdminVoucher voucher = campaigns.get(index);
             if (publicMode[0]) {
-                android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
-                        activity.getSystemService(Activity.CLIPBOARD_SERVICE);
-                if (clipboard != null) {
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Mã voucher", voucher.code));
-                    toast("Đã sao chép mã " + voucher.code + ". Chia sẻ mã để khách tự nhận.");
-                }
+                activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                        .edit().putBoolean("public_" + voucher.id, true).apply();
+                toast("Đã lưu voucher công khai.");
+                show();
                 return;
             }
             if (selectedMembers.isEmpty()) return;
@@ -512,8 +540,7 @@ public final class VoucherManagementScreen {
         int selectedIndex = spinner.getSelectedItemPosition();
         boolean voucherSelected = selectedIndex >= 0 && selectedIndex < vouchers.size();
         boolean enabled = voucherSelected && (publicMode[0] || selectedCount > 0);
-        button.setText(publicMode[0] ? "Sao chép mã voucher" : selectedCount > 1
-                ? "Phát voucher cho " + selectedCount + " khách" : "Phát voucher");
+        button.setText("Lưu và phát voucher");
         publicCode.setText(voucherSelected ? "Mã voucher: " + vouchers.get(selectedIndex).code : "Mã voucher: —");
         button.setEnabled(enabled); button.setAlpha(enabled ? 1f : .45f);
     }
@@ -544,12 +571,56 @@ public final class VoucherManagementScreen {
         button.setEnabled(false); button.setText("Đang phát " + (index + 1) + "/" + recipients.size() + "...");
         api.giftVoucher(member.memberCode, voucher.id, new BackendApi.Callback<String>() {
             @Override public void onSuccess(String result) {
+                rememberIssuedMember(voucher.id, member.memberCode);
+                Set<String> selected = selectedMemberCodes(voucher.id);
+                selected.remove(member.memberCode);
+                saveSelectedMembers(voucher.id, selected);
                 giftSelectedMembers(voucher, recipients, index + 1, sent + 1, failed, button);
             }
             @Override public void onError(BackendApi.ApiError error) {
                 giftSelectedMembers(voucher, recipients, index + 1, sent, failed + 1, button);
             }
         });
+    }
+
+    private long selectedVoucherId(List<BackendApi.AdminVoucher> vouchers, Spinner spinner) {
+        int index = spinner.getSelectedItemPosition();
+        return index >= 0 && index < vouchers.size() ? vouchers.get(index).id : -1;
+    }
+
+    private Set<String> issuedMemberCodes(long voucherId) {
+        Set<String> stored = activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                .getStringSet("members_" + voucherId, null);
+        return stored == null ? new HashSet<>() : new HashSet<>(stored);
+    }
+
+    private Set<String> selectedMemberCodes(long voucherId) {
+        Set<String> stored = activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                .getStringSet("selected_" + voucherId, null);
+        return stored == null ? new HashSet<>() : new HashSet<>(stored);
+    }
+
+    private Set<String> dismissedIssuedMemberCodes(long voucherId) {
+        Set<String> stored = activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                .getStringSet("dismissed_" + voucherId, null);
+        return stored == null ? new HashSet<>() : new HashSet<>(stored);
+    }
+
+    private void saveSelectedMembers(long voucherId, Set<String> codes) {
+        activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                .edit().putStringSet("selected_" + voucherId, new HashSet<>(codes)).apply();
+    }
+
+    private void saveDismissedIssuedMembers(long voucherId, Set<String> codes) {
+        activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                .edit().putStringSet("dismissed_" + voucherId, new HashSet<>(codes)).apply();
+    }
+
+    private void rememberIssuedMember(long voucherId, String memberCode) {
+        Set<String> codes = issuedMemberCodes(voucherId);
+        codes.add(memberCode);
+        activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
+                .edit().putStringSet("members_" + voucherId, codes).apply();
     }
 
     private GradientDrawable issueMemberShape(boolean selected) {
