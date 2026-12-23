@@ -268,8 +268,7 @@ public class EditProfileActivity extends Activity {
                 ? null
                 : com.coffeeshop.client.ui.common.AvatarProvider.toBackendGender(selectedGender);
         String birthdayArg = birthday.isEmpty() ? null : birthday;
-        String phoneArg = phone.isEmpty() ? null : phone;
-        ProfileRepository.updateProfile(this, name, phoneArg, birthdayArg, backendGender, new ProfileRepository.Callback() {
+        ProfileRepository.updateProfile(this, name, null, birthdayArg, backendGender, new ProfileRepository.Callback() {
             @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
                 if (!UiGuard.isAlive(EditProfileActivity.this)) return;
                 savingProfile = false;
