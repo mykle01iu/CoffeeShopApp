@@ -58,6 +58,18 @@ public final class BackendApi {
         void onError(ApiError error);
     }
 
+    public static final class EventPost {
+        public final long id;
+        public final String slug, title, summary, content, imageUrl, publishedAt;
+        public final boolean available;
+        EventPost(long id, String slug, String title, String summary, String content, String imageUrl,
+                  String publishedAt, boolean available) {
+            this.id = id; this.slug = slug; this.title = title; this.summary = summary;
+            this.content = content; this.imageUrl = imageUrl; this.publishedAt = publishedAt;
+            this.available = available;
+        }
+    }
+
     public static final class DailyStatistics {
         public final String date;
         public final long orderCount;
@@ -455,6 +467,54 @@ public final class BackendApi {
 
     public void deleteCategory(int id, Callback<Void> callback) {
         request("DELETE", "categories/" + id, null, body -> null, callback);
+    }
+
+    public void createEvent(String slug, String title, String summary, String content,
+                            String imageUrl, Callback<String> callback) {
+        request("POST", "admin/posts", eventBody(slug, title, summary, content, imageUrl,
+                        java.time.LocalDateTime.now().withNano(0).toString(), true),
+                response -> response, callback);
+    }
+
+    public void getAdminEvents(Callback<List<EventPost>> callback) {
+        request("GET", "admin/posts", null, response -> {
+            JSONArray rows = new JSONArray(response);
+            List<EventPost> events = new ArrayList<>();
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.optJSONObject(i);
+                if (row != null && "EVENT".equalsIgnoreCase(row.optString("type"))) {
+                    events.add(new EventPost(row.optLong("id"), row.optString("slug"),
+                            row.optString("title"), row.optString("summary"),
+                            row.optString("content"), row.optString("imageUrl"),
+                            row.optString("publishedAt"), row.optBoolean("available", true)));
+                }
+            }
+            return events;
+        }, callback);
+    }
+
+    public void updateEvent(EventPost event, String slug, String title, String summary,
+                            String content, String imageUrl, Callback<String> callback) {
+        request("PUT", "admin/posts/" + event.id,
+                eventBody(slug, title, summary, content, imageUrl, event.publishedAt, event.available),
+                response -> response, callback);
+    }
+
+    public void deleteEvent(long id, Callback<Void> callback) {
+        request("DELETE", "admin/posts/" + id, null, body -> null, callback);
+    }
+
+    private JSONObject eventBody(String slug, String title, String summary, String content,
+                                 String imageUrl, String publishedAt, boolean available) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("slug", slug); body.put("title", title); body.put("summary", summary);
+            body.put("content", content); body.put("imageUrl", imageUrl);
+            body.put("type", "EVENT");
+            body.put("publishedAt", publishedAt);
+            body.put("available", available);
+        } catch (Exception exception) { return null; }
+        return body;
     }
 
     public void createProduct(String categoryCode, String name, double price, String description,

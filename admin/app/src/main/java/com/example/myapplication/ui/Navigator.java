@@ -10,6 +10,7 @@ public interface Navigator {
     void showCategories();
     void showCategoryManagement();
     void showUsers();
+    void showCreateEvent();
     void showMore();
     void showOrders();
     void showOrders(String status);
