@@ -34,8 +34,11 @@ public class OrderScreen {
     private static final String FILTER_COMPLETED = "Hoàn thành";
     private static final String FILTER_CANCELLED = "Đã hủy";
     private static final String FILTER_ALL = "Tất cả";
-    private static final List<String> FILTERS = Arrays.asList(
-            FILTER_ACTIVE, FILTER_PENDING, FILTER_PREPARING,
+    private static final String FILTER_CONFIRMED = "Đã xác nhận";
+    private static final String FILTER_DELIVERING = "Đang giao";
+    private static final String FILTER_READY = "Sẵn sàng nhận";
+    private static final List<String> FILTERS = Arrays.asList(FILTER_ACTIVE, FILTER_PENDING,
+            FILTER_CONFIRMED, FILTER_PREPARING, FILTER_DELIVERING, FILTER_READY,
             FILTER_COMPLETED, FILTER_CANCELLED, FILTER_ALL);
 
     private final Activity activity;
@@ -51,6 +54,12 @@ public class OrderScreen {
     private String searchQuery = "";
     private final boolean todayOnly;
     private boolean loading = true;
+    private int page = 0;
+    private int totalPages = 1;
+    private TextView pageLabel, previousPage, nextPage;
+    private boolean locallyPaged;
+    private String selectedDate;
+    private TextView dateFilterButton;
 
     public OrderScreen(Activity activity, Navigator navigator, BackendApi backendApi) {
         this(activity, navigator, backendApi, false);
@@ -141,8 +150,9 @@ public class OrderScreen {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 searchQuery = s.toString().trim().toLowerCase(Locale.ROOT);
+                page = 0;
                 clearSearch.setVisibility(searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
-                renderOrders();
+                loadOrders();
             }
             @Override public void afterTextChanged(Editable s) { }
         });
@@ -155,10 +165,54 @@ public class OrderScreen {
         horizontal.addView(filters, filterParams);
         root.addView(horizontal);
 
+        dateFilterButton = OrderUi.text(activity, "Chọn ngày", 12, OrderUi.COFFEE, true);
+        dateFilterButton.setGravity(Gravity.CENTER);
+        dateFilterButton.setPadding(OrderUi.dp(activity, 14), OrderUi.dp(activity, 9),
+                OrderUi.dp(activity, 14), OrderUi.dp(activity, 9));
+        dateFilterButton.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 18)));
+        LinearLayout.LayoutParams dateParams = OrderUi.params(-2, -2);
+        dateParams.topMargin = OrderUi.dp(activity, 10);
+        root.addView(dateFilterButton, dateParams);
+        dateFilterButton.setOnClickListener(v -> {
+            if (selectedDate == null) chooseDate();
+            else new AlertDialog.Builder(activity).setItems(new String[]{"Đổi ngày", "Bỏ lọc ngày"}, (dialog, which) -> {
+                if (which == 0) chooseDate();
+                else {
+                    selectedDate = null;
+                    dateFilterButton.setText("Chọn ngày");
+                    page = 0;
+                    loadOrders();
+                }
+            }).show();
+        });
+        dateFilterButton.setOnLongClickListener(v -> {
+            selectedDate = null;
+            dateFilterButton.setText("Chọn ngày");
+            page = 0;
+            loadOrders();
+            Toast.makeText(activity, "Đã bỏ lọc ngày.", Toast.LENGTH_SHORT).show();
+            return true;
+        });
+
         orderList = OrderUi.column(activity);
         LinearLayout.LayoutParams listParams = OrderUi.params(-1, -2);
         listParams.topMargin = OrderUi.dp(activity, 14);
         root.addView(orderList, listParams);
+
+        LinearLayout paging = OrderUi.row(activity);
+        LinearLayout.LayoutParams pagingParams = OrderUi.params(-1, -2);
+        pagingParams.topMargin = OrderUi.dp(activity, 12);
+        root.addView(paging, pagingParams);
+        previousPage = OrderUi.text(activity, "‹ Trước", 13, OrderUi.COFFEE, true);
+        nextPage = OrderUi.text(activity, "Sau ›", 13, OrderUi.COFFEE, true);
+        pageLabel = OrderUi.text(activity, "Trang 1 / 1", 12, OrderUi.MUTED, false);
+        previousPage.setPadding(OrderUi.dp(activity, 12), OrderUi.dp(activity, 10), OrderUi.dp(activity, 12), OrderUi.dp(activity, 10));
+        nextPage.setPadding(OrderUi.dp(activity, 12), OrderUi.dp(activity, 10), OrderUi.dp(activity, 12), OrderUi.dp(activity, 10));
+        paging.addView(previousPage);
+        paging.addView(pageLabel, new LinearLayout.LayoutParams(0, -2, 1f));
+        paging.addView(nextPage);
+        previousPage.setOnClickListener(v -> { if (page > 0) { page--; loadOrders(); } });
+        nextPage.setOnClickListener(v -> { if (page + 1 < totalPages) { page++; loadOrders(); } });
         activity.setContentView(scroll);
 
         renderFilters();
@@ -180,10 +234,55 @@ public class OrderScreen {
             subtitle.setText("Đang tải đơn hàng...");
             subtitle.setTextColor(OrderUi.MUTED);
         }
-        backendApi.getAdminOrders(new BackendApi.Callback<List<Order>>() {
-            @Override public void onSuccess(List<Order> result) {
+        String normalizedQuery = searchQuery.trim();
+        if (normalizedQuery.regionMatches(true, 0, "MM-", 0, 3)) {
+            locallyPaged = true;
+            backendApi.getAdminOrderByCode(normalizedQuery.toUpperCase(Locale.ROOT), new BackendApi.Callback<Order>() {
+                @Override public void onSuccess(Order result) {
+                    loading = false;
+                    orders = new ArrayList<>();
+                    if (result != null) orders.add(result);
+                    totalPages = 1; page = 0;
+                    updateSubtitle(); renderFilters(); renderOrders();
+                }
+                @Override public void onError(BackendApi.ApiError error) {
+                    loading = false; orders = new ArrayList<>(); totalPages = 1; page = 0;
+                    updateSubtitle(); renderOrders();
+                }
+            });
+            return;
+        }
+        if (FILTER_ACTIVE.equals(selected) || !searchQuery.isEmpty()) {
+            locallyPaged = true;
+            backendApi.getAdminOrders(new BackendApi.Callback<List<Order>>() {
+                @Override public void onSuccess(List<Order> result) {
+                    loading = false;
+                    orders = result == null ? new ArrayList<>() : result;
+                    updateSubtitle();
+                    renderFilters();
+                    renderOrders();
+                }
+                @Override public void onError(BackendApi.ApiError error) {
+                    loading = false;
+                    if (subtitle != null) { subtitle.setText("Không tải được đơn: " + error.message); subtitle.setTextColor(Color.rgb(160, 54, 48)); }
+                    renderOrders();
+                }
+            });
+            return;
+        }
+        locallyPaged = false;
+        String backendStatus = statusCodeForFilter(selected);
+        String date = selectedDate != null ? selectedDate
+                : todayOnly ? java.time.LocalDate.now().toString() : null;
+        backendApi.getAdminOrdersPage(backendStatus, date, date, page, 50, "createdAt", "desc",
+                new BackendApi.Callback<BackendApi.OrderPage>() {
+            @Override public void onSuccess(BackendApi.OrderPage result) {
                 loading = false;
-                orders = result == null ? new ArrayList<>() : result;
+                orders = result == null ? new ArrayList<>() : result.orders;
+                totalPages = result == null ? 1 : Math.max(1, result.totalPages);
+                if (page >= totalPages) page = totalPages - 1;
+                if (pageLabel != null) pageLabel.setText("Trang " + (page + 1) + " / " + totalPages);
+                updatePageButtons();
                 updateSubtitle();
                 renderFilters();
                 renderOrders();
@@ -191,6 +290,7 @@ public class OrderScreen {
 
             @Override public void onError(BackendApi.ApiError error) {
                 loading = false;
+                updatePageButtons();
                 if (subtitle != null) {
                     subtitle.setText("Không tải được đơn: " + error.message);
                     subtitle.setTextColor(Color.rgb(160, 54, 48));
@@ -198,6 +298,39 @@ public class OrderScreen {
                 renderOrders();
             }
         });
+    }
+
+    private void updatePageButtons() {
+        if (previousPage != null) previousPage.setEnabled(!loading && page > 0);
+        if (nextPage != null) nextPage.setEnabled(!loading && page + 1 < totalPages);
+    }
+
+    private void chooseDate() {
+        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        if (selectedDate != null) {
+            try {
+                java.time.LocalDate date = java.time.LocalDate.parse(selectedDate);
+                calendar.set(date.getYear(), date.getMonthValue() - 1, date.getDayOfMonth());
+            } catch (RuntimeException ignored) { }
+        }
+        new android.app.DatePickerDialog(activity, (picker, year, month, day) -> {
+            selectedDate = String.format(Locale.ROOT, "%04d-%02d-%02d", year, month + 1, day);
+            dateFilterButton.setText("Ngày " + String.format(Locale.ROOT, "%02d/%02d/%04d", day, month + 1, year));
+            page = 0;
+            loadOrders();
+        }, calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH),
+                calendar.get(java.util.Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private String statusCodeForFilter(String filter) {
+        if (FILTER_PENDING.equals(filter)) return "PENDING";
+        if (FILTER_CONFIRMED.equals(filter)) return "CONFIRMED";
+        if (FILTER_PREPARING.equals(filter)) return "PREPARING";
+        if (FILTER_DELIVERING.equals(filter)) return "DELIVERING";
+        if (FILTER_READY.equals(filter)) return "READY";
+        if (FILTER_COMPLETED.equals(filter)) return "COMPLETED";
+        if (FILTER_CANCELLED.equals(filter)) return "CANCELLED";
+        return null;
     }
 
     private void updateSubtitle() {
@@ -221,14 +354,21 @@ public class OrderScreen {
     private boolean matchesFilter(Order order, String filter) {
         if (FILTER_ALL.equals(filter)) return true;
         if (FILTER_ACTIVE.equals(filter)) {
-            return FILTER_PENDING.equals(order.status) || FILTER_PREPARING.equals(order.status);
+            return FILTER_PENDING.equals(order.status)
+                    || "Đã xác nhận".equals(order.status)
+                    || FILTER_PREPARING.equals(order.status)
+                    || "Đang giao".equals(order.status)
+                    || "Sẵn sàng nhận".equals(order.status);
         }
         return filter.equals(order.status);
     }
 
     private boolean matchesQuery(Order order) {
         if (searchQuery.isEmpty()) return true;
+        if (order.getDisplayCode().toLowerCase(Locale.ROOT).contains(searchQuery)) return true;
         if (order.id != null && order.id.toLowerCase(Locale.ROOT).contains(searchQuery)) return true;
+        if (order.orderCode != null && order.orderCode.toLowerCase(Locale.ROOT).contains(searchQuery)) return true;
+        if (order.customerEmail != null && order.customerEmail.toLowerCase(Locale.ROOT).contains(searchQuery)) return true;
         if (order.customer != null && order.customer.toLowerCase(Locale.ROOT).contains(searchQuery)) return true;
         if (order.phone != null && order.phone.toLowerCase(Locale.ROOT).contains(searchQuery)) return true;
         for (Order.Item item : order.items) {
@@ -261,8 +401,10 @@ public class OrderScreen {
             filters.addView(chip, p);
             chip.setOnClickListener(v -> {
                 selected = filter;
+                page = 0;
                 renderFilters();
                 renderOrders();
+                loadOrders();
             });
         }
     }
@@ -291,11 +433,22 @@ public class OrderScreen {
             });
         }
 
+        if (locallyPaged) {
+            int count = visible.size();
+            totalPages = Math.max(1, (count + 49) / 50);
+            if (page >= totalPages) page = totalPages - 1;
+            int from = Math.min(page * 50, count);
+            int to = Math.min(from + 50, count);
+            visible = new ArrayList<>(visible.subList(from, to));
+        }
+        if (pageLabel != null) pageLabel.setText("Trang " + (page + 1) + " / " + totalPages);
+        updatePageButtons();
+
         for (Order order : visible) {
             LinearLayout card = OrderUi.card(activity);
 
             LinearLayout top = OrderUi.row(activity);
-            TextView id = OrderUi.text(activity, order.id, 16, OrderUi.INK, true);
+            TextView id = OrderUi.text(activity, order.getDisplayCode(), 16, OrderUi.INK, true);
             LinearLayout.LayoutParams idParams = OrderUi.params(0, -2);
             idParams.weight = 1;
             top.addView(id, idParams);
@@ -401,7 +554,7 @@ public class OrderScreen {
     }
 
     private void confirmQuickStatus(Order order, String apiStatus, String actionLabel) {
-        String message = "Chuyển đơn " + order.id + " sang \""
+        String message = "Chuyển đơn " + order.getDisplayCode() + " sang \""
                 + ("PREPARING".equals(apiStatus) ? FILTER_PREPARING : FILTER_COMPLETED) + "\"?";
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(actionLabel)
@@ -411,7 +564,7 @@ public class OrderScreen {
                         backendApi.updateOrderStatus(parseOrderId(order.id), apiStatus,
                                 new BackendApi.Callback<String>() {
                                     @Override public void onSuccess(String result) {
-                                        Toast.makeText(activity, "Đã cập nhật đơn " + order.id,
+                                        Toast.makeText(activity, "Đã cập nhật đơn " + order.getDisplayCode(),
                                                 Toast.LENGTH_SHORT).show();
                                         loadOrders();
                                     }
@@ -455,12 +608,12 @@ public class OrderScreen {
     }
 
     private List<Order> visibleOrders() {
-        if (!todayOnly) return orders;
-        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US)
-                .format(new java.util.Date());
+        String date = selectedDate;
+        if (date == null && todayOnly) date = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date());
+        if (date == null) return orders;
         List<Order> result = new ArrayList<>();
         for (Order order : orders) {
-            if (order.dateTime != null && order.dateTime.startsWith(today)) result.add(order);
+            if (order.dateTime != null && order.dateTime.startsWith(date)) result.add(order);
         }
         return result;
     }

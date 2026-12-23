@@ -140,7 +140,6 @@ public class CategoryScreen implements CategoryAdapter.Listener {
         View form = LayoutInflater.from(activity).inflate(R.layout.category_form, wrapper, false);
         wrapper.addView(form);
 
-        EditText codeInput = form.findViewById(R.id.input_category_code);
         EditText nameInput = form.findViewById(R.id.input_category_name);
         EditText descriptionInput = form.findViewById(R.id.input_category_description);
         CheckBox availableInput = form.findViewById(R.id.input_category_available);
@@ -149,9 +148,6 @@ public class CategoryScreen implements CategoryAdapter.Listener {
             availableField.setVisibility(editing ? View.VISIBLE : View.GONE);
         }
         if (editing) {
-            codeInput.setText(category.code);
-            codeInput.setEnabled(false); // Product.category refers to this stable code.
-            codeInput.setAlpha(0.6f);
             nameInput.setText(category.name);
             descriptionInput.setText(category.description);
             availableInput.setChecked(category.available);
@@ -183,20 +179,11 @@ public class CategoryScreen implements CategoryAdapter.Listener {
         actions.addView(submitBtn, submitParams);
 
         submitBtn.setOnClickListener(button -> {
-            String code = codeInput.getText().toString().trim().toUpperCase(Locale.ROOT);
             String name = nameInput.getText().toString().trim();
             String description = descriptionInput.getText().toString().trim();
             boolean available = !editing || availableInput.isChecked();
-            if (code.isEmpty()) { codeInput.setError("Vui lòng nhập mã danh mục"); return; }
-            if (code.length() > 50) { codeInput.setError("Mã danh mục tối đa 50 ký tự"); return; }
             if (name.isEmpty()) { nameInput.setError("Vui lòng nhập tên danh mục"); return; }
-            for (Category existing : categories) {
-                if (existing.id != (editing ? category.id : -1)
-                        && existing.code.equalsIgnoreCase(code)) {
-                    codeInput.setError("Mã danh mục đã tồn tại");
-                    return;
-                }
-            }
+            String code = editing ? category.code : CategoryCodeGenerator.uniqueCode(name, categories);
 
             submitBtn.setEnabled(false);
             submitBtn.setText("Đang lưu…");
@@ -215,8 +202,6 @@ public class CategoryScreen implements CategoryAdapter.Listener {
                     if (error.statusCode == 401 || error.statusCode == 403) {
                         dialog.dismiss();
                         handleError(error);
-                    } else if (error.statusCode == 409) {
-                        codeInput.setError(error.message);
                     } else {
                         Toast.makeText(activity, error.message, Toast.LENGTH_LONG).show();
                     }
