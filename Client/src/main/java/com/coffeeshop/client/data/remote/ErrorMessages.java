@@ -66,6 +66,13 @@ public final class ErrorMessages {
             case "avatar url must be at most 500 characters": return "Đường dẫn ảnh đại diện quá dài.";
             case "voucher not found":
             case "user voucher not found": return "Không tìm thấy voucher.";
+            case "voucher is already in the member wallet": return "Đã có trong ví";
+            case "voucher is not available in the wallet": return "Không khả dụng";
+            case "voucher is not redeemable with beans": return "Không đổi bằng Hạt Mộc";
+            case "voucher is unavailable": return "Ngừng áp dụng";
+            case "voucher has not started": return "Chưa đến thời gian";
+            case "member tier does not qualify": return "Chưa đủ hạng";
+            case "not enough beans to redeem": return "Chưa đủ Hạt Mộc";
             case "voucher is not active":
             case "voucher has expired":
             case "voucher expired": return "Voucher đã hết hạn hoặc không còn hiệu lực.";
