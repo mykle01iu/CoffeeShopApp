@@ -212,7 +212,7 @@
     <string name="checkout_total_label">Cần thanh toán</string>
     <string name="order_items_amount_label">Tiền món</string>
     <string name="order_payable_label">Cần thanh toán</string>
-    <string name="order_local_totals_note">Phụ thu tuỳ chọn, phí giao và giảm giá tính trên ứng dụng</string>
+    <string name="order_local_totals_note">Phí giao hàng và ưu đãi được tính trực tiếp từ hệ thống</string>
     <string name="checkout_place_order_button">Đặt hàng</string>
 
     <string name="order_success_title">Đặt hàng thành công!</string>
@@ -303,6 +303,11 @@
     <string name="card_saved_toast">Thêm thẻ ngân hàng thành công</string>
     <string name="checkout_link_now">Liên kết ngay</string>
     <string name="checkout_not_linked">Chưa liên kết</string>
+    <string name="checkout_calculating_fee">Đang tính phí…</string>
+    <string name="checkout_fee_error">Lỗi tính phí · Thử lại</string>
+    <string name="checkout_price_changed_title">Tổng tiền đã thay đổi</string>
+    <string name="checkout_price_changed_message">Tổng thanh toán vừa được cập nhật từ %1$s thành %2$s (phí giao hàng %3$s). Bạn có muốn tiếp tục đặt hàng?</string>
+    <string name="checkout_price_confirm_cta">Xác nhận đặt hàng</string>
     <string name="cart_limit_quantity">Mỗi món tối đa 100 ly</string>
     <string name="cart_limit_products">Giỏ tối đa 50 món</string>
     <string name="cart_removed_snackbar">Đã xoá %1$s</string>

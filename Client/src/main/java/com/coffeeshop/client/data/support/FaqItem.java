@@ -29,7 +29,7 @@ public class FaqItem {
         ));
         faqs.add(new FaqItem(
                 "Phí giao hàng được tính như thế nào?",
-                "Mộc Miên áp dụng phí giao hàng cố định 15.000đ cho bán kính 3km. Đơn hàng từ 50.000đ có thể áp dụng mã FREESHIP trong danh sách Voucher để nhận ưu đãi miễn phí giao hàng."
+                "Phí giao hàng và ưu đãi miễn phí vận chuyển được hệ thống tính tự động dựa trên địa chỉ giao hàng và voucher bạn chọn tại bước thanh toán."
         ));
         faqs.add(new FaqItem(
                 "Cách tích điểm và đổi quà tặng ưu đãi?",
