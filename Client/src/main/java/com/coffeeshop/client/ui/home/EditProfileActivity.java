@@ -40,7 +40,7 @@ public class EditProfileActivity extends Activity {
     private ImageView avatarImage;
     private EditText nameInput, phoneInput, emailInput, birthdayInput;
     private TextView nameError, emailError;
-    private TextView phoneError;
+    private TextView phoneError, genderNotUpdated;
     private RadioGroup genderRadioGroup;
     private RadioButton radioFemale, radioMale, radioOther;
     private Button saveButton;
@@ -75,9 +75,15 @@ public class EditProfileActivity extends Activity {
         phoneError = findViewById(R.id.editPhoneError);
 
         genderRadioGroup = findViewById(R.id.editGenderRadioGroup);
+        genderNotUpdated = findViewById(R.id.editGenderNotUpdated);
         radioFemale = findViewById(R.id.radioGenderFemale);
         radioMale = findViewById(R.id.radioGenderMale);
         radioOther = findViewById(R.id.radioGenderOther);
+        genderRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (genderNotUpdated != null) {
+                genderNotUpdated.setVisibility(checkedId == -1 ? View.VISIBLE : View.GONE);
+            }
+        });
 
         saveButton = findViewById(R.id.btnSaveProfile);
 
@@ -153,12 +159,16 @@ public class EditProfileActivity extends Activity {
     private void applyGenderSelection(String displayGender) {
         if ("Nam".equalsIgnoreCase(displayGender)) {
             radioMale.setChecked(true);
+            if (genderNotUpdated != null) genderNotUpdated.setVisibility(View.GONE);
         } else if ("Nữ".equalsIgnoreCase(displayGender)) {
             radioFemale.setChecked(true);
+            if (genderNotUpdated != null) genderNotUpdated.setVisibility(View.GONE);
         } else if ("Khác".equalsIgnoreCase(displayGender)) {
             radioOther.setChecked(true);
+            if (genderNotUpdated != null) genderNotUpdated.setVisibility(View.GONE);
         } else {
             genderRadioGroup.clearCheck();
+            if (genderNotUpdated != null) genderNotUpdated.setVisibility(View.VISIBLE);
         }
     }
 
