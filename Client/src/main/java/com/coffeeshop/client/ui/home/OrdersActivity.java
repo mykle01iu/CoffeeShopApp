@@ -312,7 +312,12 @@ public class OrdersActivity extends AppCompatActivity {
                 @Override public int getOldListSize() { return items.size(); }
                 @Override public int getNewListSize() { return next.size(); }
                 @Override public boolean areItemsTheSame(int oldPosition, int newPosition) { return items.get(oldPosition).id.equals(next.get(newPosition).id); }
-                @Override public boolean areContentsTheSame(int oldPosition, int newPosition) { Order a=items.get(oldPosition), b=next.get(newPosition); return a.status==b.status && a.total==b.total; }
+                @Override public boolean areContentsTheSame(int oldPosition, int newPosition) {
+                    Order a = items.get(oldPosition), b = next.get(newPosition);
+                    return a.status == b.status && a.total == b.total
+                            && java.util.Objects.equals(a.rating, b.rating)
+                            && java.util.Objects.equals(a.reviewText, b.reviewText);
+                }
             });
             items.clear(); items.addAll(next); diff.dispatchUpdatesTo(this);
         }
@@ -399,13 +404,17 @@ public class OrdersActivity extends AppCompatActivity {
                 h.btnRight.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_accent));
                 h.btnRight.setOnClickListener(v -> { if (listener != null) listener.onOpenDetail(order); });
             } else if (order.status == OrderStatus.COMPLETED) {
-                boolean reviewed = reviewRepo != null && reviewRepo.hasReviewed(order.id);
+                com.coffeeshop.client.model.OrderReview existingReview = reviewRepo instanceof RemoteReviewRepository
+                        ? ((RemoteReviewRepository) reviewRepo).getReviewForOrder(order.id)
+                        : null;
+                boolean reviewed = existingReview != null || (reviewRepo != null && reviewRepo.hasReviewed(order.id));
                 h.btnLeft.setVisibility(View.VISIBLE);
                 if (reviewed) {
-                    h.btnLeft.setText(R.string.order_history_detail_btn);
+                    int stars = existingReview != null ? existingReview.rating : (order.rating != null ? order.rating : 5);
+                    h.btnLeft.setText("★ " + stars + "/5 · Đã đánh giá");
                     h.btnLeft.setBackgroundResource(R.drawable.bg_order_btn_outline);
                     h.btnLeft.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_text));
-                    h.btnLeft.setOnClickListener(v -> { if (listener != null) listener.onOpenDetail(order); });
+                    h.btnLeft.setOnClickListener(v -> showExistingReviewDialog(ctx, order, existingReview));
                 } else {
                     h.btnLeft.setText(R.string.order_history_rate_btn);
                     h.btnLeft.setBackgroundResource(R.drawable.bg_order_btn_outline);
@@ -428,6 +437,28 @@ public class OrdersActivity extends AppCompatActivity {
 
         private static int dp(Context ctx, int dp) {
             return Math.round(dp * ctx.getResources().getDisplayMetrics().density);
+        }
+
+        private static void showExistingReviewDialog(
+                Context ctx, Order order, com.coffeeshop.client.model.OrderReview review) {
+            int stars = review != null ? review.rating : (order.rating != null ? order.rating : 5);
+            StringBuilder starLine = new StringBuilder();
+            for (int i = 0; i < 5; i++) starLine.append(i < stars ? "★" : "☆");
+            String comment = review != null && review.comment != null && !review.comment.trim().isEmpty()
+                    ? review.comment.trim()
+                    : (order.reviewText != null && !order.reviewText.trim().isEmpty()
+                    ? order.reviewText.trim()
+                    : "Không có nhận xét thêm.");
+            String date = review != null && review.createdAt != null && !review.createdAt.isEmpty()
+                    ? review.createdAt
+                    : (order.reviewedAt != null ? order.reviewedAt : "");
+            String body = starLine + " (" + stars + "/5)\n\n" + comment
+                    + (date.isEmpty() ? "" : "\n\nĐánh giá lúc: " + date);
+            new androidx.appcompat.app.AlertDialog.Builder(ctx)
+                    .setTitle("Đánh giá đơn " + order.id)
+                    .setMessage(body)
+                    .setPositiveButton("Đóng", null)
+                    .show();
         }
 
         @Override
