@@ -11,6 +11,7 @@ public interface Navigator {
     void showCategoryManagement();
     void showUsers();
     void showCreateEvent();
+    void showVoucherManagement();
     void showMore();
     void showOrders();
     void showOrders(String status);

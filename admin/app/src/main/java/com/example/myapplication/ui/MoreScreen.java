@@ -91,6 +91,15 @@ public final class MoreScreen {
         categoriesCard.setOnClickListener(v -> navigator.showCategoryManagement());
 
         if (isAdmin) {
+            LinearLayout vouchers = action("%", Color.rgb(247, 232, 216), OrderUi.COFFEE,
+                    "Quản lý voucher", "Tạo ưu đãi, theo dõi lượt dùng và tặng khách hàng");
+            LinearLayout.LayoutParams voucherParams = OrderUi.params(-1, -2);
+            voucherParams.topMargin = OrderUi.dp(activity, 10);
+            content.addView(vouchers, voucherParams);
+            vouchers.setOnClickListener(v -> navigator.showVoucherManagement());
+        }
+
+        if (isAdmin) {
             LinearLayout events = action("✦", Color.rgb(247, 232, 216), OrderUi.COFFEE,
                     "Tạo sự kiện", "Đăng sự kiện và tin tuyển dụng lên ứng dụng");
             LinearLayout.LayoutParams eventsParams = OrderUi.params(-1, -2);
