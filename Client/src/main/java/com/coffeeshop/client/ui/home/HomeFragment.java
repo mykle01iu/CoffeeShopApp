@@ -481,9 +481,9 @@ public class HomeFragment extends Fragment {
                             }
                             com.coffeeshop.client.data.remote.dto.HomeDtos.HomeResponseDto body = response.body();
                             eventsRv.setAdapter(new HomeStoryAdapter(
-                                    HomeStaticContent.fromPosts(body.events), item -> showComingSoon()));
+                                    HomeStaticContent.fromPosts(body.events, true), item -> showComingSoon()));
                             newsRv.setAdapter(new HomeStoryAdapter(
-                                    HomeStaticContent.fromPosts(body.news), item -> showComingSoon()));
+                                    HomeStaticContent.fromPosts(body.news, false), item -> showComingSoon()));
                         }
 
                         @Override

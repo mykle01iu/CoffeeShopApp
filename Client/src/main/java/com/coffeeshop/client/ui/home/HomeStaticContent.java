@@ -29,11 +29,17 @@ public final class HomeStaticContent {
     private HomeStaticContent() { }
 
     public static List<StoryItem> fromPosts(List<HomeDtos.PostDto> posts) {
+        return fromPosts(posts, false);
+    }
+
+    public static List<StoryItem> fromPosts(List<HomeDtos.PostDto> posts, boolean useContent) {
         if (posts == null || posts.isEmpty()) return Collections.emptyList();
         List<StoryItem> items = new ArrayList<>();
         for (HomeDtos.PostDto post : posts) {
             if (post == null) continue;
-            items.add(new StoryItem(0, post.imageUrl, post.title == null ? "" : post.title));
+            String rawText = useContent ? post.content : post.title;
+            String text = rawText == null ? "" : rawText.trim();
+            items.add(new StoryItem(0, post.imageUrl, text));
         }
         return items;
     }
