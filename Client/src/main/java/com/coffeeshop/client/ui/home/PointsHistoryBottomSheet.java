@@ -1,5 +1,6 @@
 package com.coffeeshop.client.ui.home;
 
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -130,14 +131,32 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
                 });
             }
         });
-        com.coffeeshop.client.data.remote.ApiClient.get(requireContext())
+        refreshHistoryInBackground(requireContext(), () -> {
+            if (isAdded()) {
+                selectFilter(currentFilter);
+            }
+        });
+    }
+
+    public static void refreshHistoryInBackground(Context context) {
+        refreshHistoryInBackground(context, null);
+    }
+
+    public static void refreshHistoryInBackground(Context context, Runnable onDone) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        if (!com.coffeeshop.client.data.session.SessionManager.isLoggedIn(app)
+                || !com.coffeeshop.client.ui.common.NetworkUtils.isOnline(app)) {
+            return;
+        }
+        com.coffeeshop.client.data.remote.ApiClient.get(app)
                 .getBeansHistory(0, 30)
                 .enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>>() {
                     @Override
                     public void onResponse(
                             retrofit2.Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>> call,
                             retrofit2.Response<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>> response) {
-                        if (!isAdded() || !response.isSuccessful() || response.body() == null || response.body().content == null) {
+                        if (!response.isSuccessful() || response.body() == null || response.body().content == null) {
                             return;
                         }
                         List<PointTransaction> mapped = new ArrayList<>();
@@ -150,7 +169,7 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
                             mapped.add(new PointTransaction(dto.id != null ? dto.id.intValue() : idx++, title, amt, date));
                         }
                         PointsRepository.replaceTransactions(mapped);
-                        selectFilter(currentFilter);
+                        if (onDone != null) onDone.run();
                     }
 
                     @Override

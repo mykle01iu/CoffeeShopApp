@@ -243,7 +243,16 @@ public class ReviewSheet extends BottomSheetDialogFragment {
                         getParentFragmentManager().setFragmentResult(RESULT_KEY, res);
                         dismissAllowingStateLoss();
                         if (host != null) {
-                            MmToast.show(host, host.getString(R.string.review_submit_success));
+                            if (review.beansAwarded > 0) {
+                                MmToast.show(host,
+                                        host.getString(R.string.review_submit_success),
+                                        "+" + review.beansAwarded + " Hạt Mộc",
+                                        R.drawable.ic_bean_line,
+                                        null,
+                                        null);
+                            } else {
+                                MmToast.show(host, host.getString(R.string.review_submit_success));
+                            }
                         }
                     }
 

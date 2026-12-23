@@ -102,21 +102,64 @@ public class ProductDetailActivity extends Activity {
         ((TextView) findViewById(R.id.reviewCount)).setText(getString(R.string.product_review_count_format, product.reviewCount));
 
         LinearLayout reviewList = findViewById(R.id.reviewListContainer);
-        LayoutInflater inflater = LayoutInflater.from(this);
-        for (ProductReview review : ProductReviewRepository.getReviews(product)) {
-            View row = inflater.inflate(R.layout.item_product_review, reviewList, false);
-            ((TextView) row.findViewById(R.id.reviewAuthor)).setText(review.author);
-            ((TextView) row.findViewById(R.id.reviewDate)).setText(review.date);
-            TextView reviewStars = row.findViewById(R.id.reviewStars);
-            reviewStars.setVisibility(review.rating > 0f ? View.VISIBLE : View.GONE);
-            if (review.rating > 0f) {
-                reviewStars.setText(getString(R.string.product_review_stars_format, stars(review.rating), review.rating));
-            }
-            ((TextView) row.findViewById(R.id.reviewComment)).setText(review.comment);
-            reviewList.addView(row);
-        }
-
         rating.setOnClickListener(v -> ((ScrollView) findViewById(R.id.detailScroll)).smoothScrollTo(0, findViewById(R.id.reviewListContainer).getTop()));
+
+        currentProductId = product.id;
+        loadRemoteReviews(product.id);
+    }
+
+    private int currentProductId = -1;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (currentProductId > 0) {
+            loadRemoteReviews(currentProductId);
+        }
+    }
+
+    private void loadRemoteReviews(int productId) {
+        ProductReviewRepository.fetchReviews(this, productId, new ProductReviewRepository.ReviewsCallback() {
+            @Override
+            public void onLoaded(float averageRating, int totalReviews, java.util.List<ProductReview> reviews) {
+                if (isFinishing() || isDestroyed()) return;
+                TextView rating = findViewById(R.id.detailRating);
+                TextView countView = findViewById(R.id.reviewCount);
+                LinearLayout reviewList = findViewById(R.id.reviewListContainer);
+                if (rating != null) {
+                    if (averageRating > 0f && totalReviews > 0) {
+                        rating.setVisibility(View.VISIBLE);
+                        rating.setText(getString(R.string.product_rating_format, stars(averageRating), averageRating, totalReviews));
+                    } else {
+                        rating.setVisibility(View.GONE);
+                    }
+                }
+                if (countView != null) {
+                    countView.setText(getString(R.string.product_review_count_format, totalReviews));
+                }
+                if (reviewList != null) {
+                    reviewList.removeAllViews();
+                    LayoutInflater inflater = LayoutInflater.from(ProductDetailActivity.this);
+                    for (ProductReview review : reviews) {
+                        View row = inflater.inflate(R.layout.item_product_review, reviewList, false);
+                        ((TextView) row.findViewById(R.id.reviewAuthor)).setText(review.author);
+                        ((TextView) row.findViewById(R.id.reviewDate)).setText(review.date);
+                        TextView reviewStars = row.findViewById(R.id.reviewStars);
+                        reviewStars.setVisibility(review.rating > 0f ? View.VISIBLE : View.GONE);
+                        if (review.rating > 0f) {
+                            reviewStars.setText(getString(R.string.product_review_stars_format, stars(review.rating), review.rating));
+                        }
+                        TextView commentView = row.findViewById(R.id.reviewComment);
+                        commentView.setText(review.comment);
+                        commentView.setVisibility(review.comment == null || review.comment.isEmpty() ? View.GONE : View.VISIBLE);
+                        reviewList.addView(row);
+                    }
+                }
+            }
+
+            @Override
+            public void onError(String message) { }
+        });
     }
 
     private void showOptions(Product selectedProduct) {

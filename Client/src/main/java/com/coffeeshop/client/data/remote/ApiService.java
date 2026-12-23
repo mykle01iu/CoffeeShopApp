@@ -13,6 +13,7 @@ import com.coffeeshop.client.data.remote.dto.OrderActionDtos;
 import com.coffeeshop.client.data.remote.dto.OrderResponseDto;
 import com.coffeeshop.client.data.remote.dto.OrderStatusHistoryDto;
 import com.coffeeshop.client.data.remote.dto.ProductDto;
+import com.coffeeshop.client.data.remote.dto.ProductReviewDtos;
 import com.coffeeshop.client.data.remote.dto.RegisterRequestDto;
 import com.coffeeshop.client.data.remote.dto.RegisterResponseDto;
 import com.coffeeshop.client.data.remote.dto.StoreTableDtos;
@@ -57,6 +58,9 @@ public interface ApiService {
     @GET("products/{id}")
     Call<ProductDto> getProduct(@Path("id") long id);
 
+    @GET("products/{id}/reviews")
+    Call<ProductReviewDtos.ProductReviewsResponseDto> getProductReviews(@Path("id") long id);
+
     @GET("products/toppings")
     Call<List<ProductDto.ToppingDto>> getToppings();
 
@@ -85,7 +89,7 @@ public interface ApiService {
             @Path("id") long id);
 
     @POST("orders/my/{id}/review")
-    Call<Void> reviewMyOrder(
+    Call<OrderResponseDto> reviewMyOrder(
             @Path("id") long id,
             @Body OrderActionDtos.ReviewOrderRequestDto body);
 

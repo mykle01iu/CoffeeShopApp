@@ -177,15 +177,23 @@ public class RemoteReviewRepository implements ReviewRepository {
 
         ApiClient.get(appContext)
                 .reviewMyOrder(backendId, new OrderActionDtos.ReviewOrderRequestDto(rating, safeComment))
-                .enqueue(new retrofit2.Callback<Void>() {
+                .enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.OrderResponseDto>() {
                     @Override
-                    public void onResponse(Call<Void> call, Response<Void> response) {
+                    public void onResponse(
+                            Call<com.coffeeshop.client.data.remote.dto.OrderResponseDto> call,
+                            Response<com.coffeeshop.client.data.remote.dto.OrderResponseDto> response) {
                         if (response.isSuccessful()) {
+                            int beansAwarded = (response.body() != null && response.body().beansAwarded != null)
+                                    ? Math.max(0, response.body().beansAwarded.intValue())
+                                    : 0;
+                            OrderReview saved = new OrderReview(orderId, rating, tags, safeComment, createdAt, summary, beansAwarded);
                             List<OrderReview> current = loadLocalReviews();
-                            current.add(0, review);
+                            current.add(0, saved);
                             saveAll(current);
                             OrderRepository.markOrderReviewed(orderId, rating, safeComment, createdAt);
-                            if (callback != null) callback.onSuccess(review);
+                            com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(appContext, null);
+                            com.coffeeshop.client.ui.home.PointsHistoryBottomSheet.refreshHistoryInBackground(appContext);
+                            if (callback != null) callback.onSuccess(saved);
                         } else {
                             if (callback != null) callback.onError(
                                     ApiErrors.fromResponse(response, "Không gửi được đánh giá"));
@@ -193,7 +201,9 @@ public class RemoteReviewRepository implements ReviewRepository {
                     }
 
                     @Override
-                    public void onFailure(Call<Void> call, Throwable t) {
+                    public void onFailure(
+                            Call<com.coffeeshop.client.data.remote.dto.OrderResponseDto> call,
+                            Throwable t) {
                         if (callback != null) callback.onError(ApiErrors.fromFailure(t));
                     }
                 });
