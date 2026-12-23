@@ -41,6 +41,7 @@ public class OrderService {
     private final VoucherService voucherService;
     private final VietQrService vietQrService;
     private NotificationService notifications;
+    private LoyaltyService loyaltyService;
 
     public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
                         UserRepository userRepository, OrderStatusHistoryRepository historyRepository,
@@ -66,10 +67,11 @@ public class OrderService {
                         AddressRepository addressRepository, ProductSizeRepository productSizeRepository,
                         ProductToppingRepository productToppingRepository, OrderPricingProperties pricing,
                         CafeTableService cafeTableService, VoucherService voucherService,
-                        VietQrService vietQrService, NotificationService notifications) {
+                        VietQrService vietQrService, NotificationService notifications, LoyaltyService loyaltyService) {
         this(orderRepository,productRepository,userRepository,historyRepository,addressRepository,productSizeRepository,
                 productToppingRepository,pricing,cafeTableService,voucherService,vietQrService);
         this.notifications=notifications;
+        this.loyaltyService=loyaltyService;
     }
 
     public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
@@ -240,7 +242,7 @@ public class OrderService {
     }
 
     @Transactional
-    public OrderResponse review(String email, Long id, OrderReviewRequest request) {
+    public OrderReviewResponse review(String email, Long id, OrderReviewRequest request) {
         if (request == null || request.rating() == null || request.rating() < 1 || request.rating() > 5) {
             throw badRequest("Rating must be from 1 to 5");
         }
@@ -254,7 +256,8 @@ public class OrderService {
         order.setRating(request.rating());
         order.setReviewText(comment);
         order.setReviewedAt(VietnamTime.now());
-        return toResponse(order, false);
+        long beansAwarded = loyaltyService.rewardOrderReview(order, email);
+        return new OrderReviewResponse(toResponse(order, false), beansAwarded);
     }
 
     @Transactional(readOnly = true)

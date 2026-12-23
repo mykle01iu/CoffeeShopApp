@@ -6,6 +6,7 @@ import com.coffeeshop.backend.dto.OrderResponse;
 import com.coffeeshop.backend.dto.OrderPreviewResponse;
 import com.coffeeshop.backend.dto.CancelOrderRequest;
 import com.coffeeshop.backend.dto.OrderReviewRequest;
+import com.coffeeshop.backend.dto.OrderReviewResponse;
 import com.coffeeshop.backend.service.OrderService;
 
 import jakarta.validation.Valid;
@@ -99,7 +100,7 @@ public class OrderController {
     }
 
     @PostMapping("/my/{id}/review")
-    public ResponseEntity<OrderResponse> review(@PathVariable Long id,
+    public ResponseEntity<OrderReviewResponse> review(@PathVariable Long id,
                                                 @Valid @RequestBody OrderReviewRequest request,
                                                 Authentication authentication) {
         return ResponseEntity.ok(orderService.review(authentication.getName(), id, request));

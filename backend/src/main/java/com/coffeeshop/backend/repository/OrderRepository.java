@@ -97,6 +97,29 @@ public interface OrderRepository
             "and o.createdAt >= :since group by d.productId order by sum(d.quantity) desc")
     List<Object[]> findTopSellingSince(@Param("since") java.time.LocalDateTime since);
 
+    @Query("select count(distinct o.id) from CoffeeOrder o join o.details d "
+            + "where d.productId = :productId and o.rating is not null")
+    long countReviewsForProduct(@Param("productId") Long productId);
+
+    @Query(value = "select coalesce(avg(product_reviews.rating), 0) from ("
+            + "select distinct o.id, o.rating from orders o join order_details d on d.order_id = o.id "
+            + "where d.product_id = :productId and o.rating is not null) product_reviews", nativeQuery = true)
+    Double averageRatingForProduct(@Param("productId") Long productId);
+
+    @Query(value = "select distinct o.id as orderId, o.rating as rating, o.reviewText as comment, o.reviewedAt as reviewedAt "
+            + "from CoffeeOrder o join o.details d where d.productId = :productId and o.rating is not null "
+            + "order by o.reviewedAt desc, o.id desc",
+            countQuery = "select count(distinct o.id) from CoffeeOrder o join o.details d "
+                    + "where d.productId = :productId and o.rating is not null")
+    Page<ProductReviewProjection> findProductReviews(@Param("productId") Long productId, Pageable pageable);
+
+    interface ProductReviewProjection {
+        Long getOrderId();
+        Integer getRating();
+        String getComment();
+        java.time.LocalDateTime getReviewedAt();
+    }
+
     @Query(value = "SELECT DATE(created_at) AS date, COUNT(*) AS orderCount, "
             + "COALESCE(SUM(CASE WHEN UPPER(status) <> 'CANCELLED' "
             + "THEN total_amount ELSE 0 END), 0) AS revenue "
