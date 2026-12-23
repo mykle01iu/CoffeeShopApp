@@ -23,8 +23,7 @@
         <FrameLayout
             android:layout_width="72dp"
             android:layout_height="72dp"
-            android:background="@drawable/bg_home_drink_img_round"
-            android:padding="6dp">
+            android:background="@color/mm_order_card">
 
             <ImageView
                 android:id="@+id/orderToppingImage"
@@ -32,7 +31,7 @@
                 android:layout_height="match_parent"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
-                android:scaleType="fitCenter"
+                android:scaleType="centerCrop"
                 tools:src="@drawable/img_topping_1" />
         </FrameLayout>
 
