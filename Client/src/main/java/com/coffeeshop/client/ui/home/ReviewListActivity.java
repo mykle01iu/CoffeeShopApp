@@ -195,7 +195,7 @@ public class ReviewListActivity extends AppCompatActivity {
             Context ctx = h.itemView.getContext();
             if (isPendingMode) {
                 Order order = pendingItems.get(position);
-                h.orderId.setText(order.id);
+                h.orderId.setText(formatOrdererTitle(ctx, order, order.id));
                 h.date.setText(order.createdAt);
                 bindThumbs(h.thumbs, ctx, order);
                 h.summary.setText(RemoteReviewRepository.formatOrderSummary(order));
@@ -210,7 +210,7 @@ public class ReviewListActivity extends AppCompatActivity {
             } else {
                 OrderReview review = doneItems.get(position);
                 Order order = orderById.get(review.orderId);
-                h.orderId.setText(review.orderId);
+                h.orderId.setText(formatOrdererTitle(ctx, order, review.orderId));
                 h.date.setText(review.createdAt);
                 bindThumbs(h.thumbs, ctx, order);
                 String summary = !review.orderSummary.isEmpty()
@@ -280,6 +280,18 @@ public class ReviewListActivity extends AppCompatActivity {
         @Override
         public int getItemCount() {
             return isPendingMode ? pendingItems.size() : doneItems.size();
+        }
+
+        private static String formatOrdererTitle(Context ctx, @Nullable Order order, String orderId) {
+            String name = (order != null && order.receiverName != null) ? order.receiverName.trim() : "";
+            if (name.isEmpty()) {
+                String sessionName = com.coffeeshop.client.data.session.SessionManager.getName(ctx);
+                if (sessionName != null) name = sessionName.trim();
+            }
+            if (!name.isEmpty() && orderId != null && !orderId.isEmpty()) {
+                return name + " \u00b7 " + orderId;
+            }
+            return !name.isEmpty() ? name : (orderId != null ? orderId : "");
         }
 
         private static int dp(Context ctx, int dp) {
