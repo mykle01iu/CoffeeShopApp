@@ -288,14 +288,7 @@ public class ReviewListActivity extends AppCompatActivity {
                 String sessionName = com.coffeeshop.client.data.session.SessionManager.getName(ctx);
                 if (sessionName != null) name = sessionName.trim();
             }
-            com.coffeeshop.client.loyalty.MemberTier tier =
-                    com.coffeeshop.client.loyalty.LoyaltyStore.getInstance().getCurrentTier();
-            String tierName = tier != null && tier.displayName != null ? tier.displayName.trim() : "";
-            if (!name.isEmpty() && !tierName.isEmpty()) {
-                return name + " \u00b7 " + tierName;
-            }
             if (!name.isEmpty()) return name;
-            if (!tierName.isEmpty()) return tierName;
             return orderId != null ? orderId : "";
         }
 
