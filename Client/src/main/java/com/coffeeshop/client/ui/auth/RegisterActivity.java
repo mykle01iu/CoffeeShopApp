@@ -327,21 +327,7 @@ public class RegisterActivity extends AppCompatActivity {
                         com.coffeeshop.client.ui.common.AvatarProvider.saveSalutation(
                                 RegisterActivity.this, phone, selectedSalutation);
                     }
-                    // TODO: Bỏ PUT hồ sơ sau đăng ký khi backend triển khai birthday/gender trong API đăng ký
-                    com.coffeeshop.client.data.ProfileRepository.updateProfile(
-                            getApplicationContext(),
-                            name,
-                            phone.isEmpty() ? null : phone,
-                            birthDate,
-                            backendGender,
-                            new com.coffeeshop.client.data.ProfileRepository.Callback() {
-                                @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
-                                    com.coffeeshop.client.data.ProfileRepository.fetchMe(getApplicationContext(), null);
-                                }
-                                @Override public void onError(String message, boolean authExpired) {
-                                    com.coffeeshop.client.data.ProfileRepository.fetchMe(getApplicationContext(), null);
-                                }
-                            });
+                    com.coffeeshop.client.data.ProfileRepository.fetchMe(getApplicationContext(), null);
                     if (getIntent().getBooleanExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, false)) {
                         setResult(RESULT_OK);
                         finish();
