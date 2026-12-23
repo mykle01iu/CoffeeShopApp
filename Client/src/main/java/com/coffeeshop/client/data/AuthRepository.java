@@ -52,6 +52,7 @@ public final class AuthRepository {
                         com.coffeeshop.client.ui.home.HomePopupDialog.resetForLogin(app);
                         // Giữ cho các màn Profile/EditProfile (vẫn đọc LocalAuthRepository) hiển thị đúng người dùng.
                         LocalAuthRepository.saveRemoteSession(app, name, userEmail);
+                        ProfileRepository.fetchMe(app, null);
                         callback.onSuccess();
                     }
 

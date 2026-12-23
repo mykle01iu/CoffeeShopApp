@@ -18,6 +18,10 @@ public final class UserRepository {
 
     private static SharedPreferences prefs(Context context) {
         Context app = context.getApplicationContext();
+        long userId = com.coffeeshop.client.ui.common.AvatarProvider.getCurrentUserId(app);
+        if (userId > 0L) {
+            return app.getSharedPreferences(PREF_PREFIX + "id_" + userId, Context.MODE_PRIVATE);
+        }
         String email = SessionManager.getEmail(app);
         String suffix = (email == null || email.trim().isEmpty())
                 ? "guest"
@@ -70,8 +74,21 @@ public final class UserRepository {
 
     public static void clearCache(Context context) {
         if (context == null) return;
-        prefs(context).edit().clear().apply();
-        context.getApplicationContext().getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE)
+        Context app = context.getApplicationContext();
+        long userId = com.coffeeshop.client.ui.common.AvatarProvider.getCurrentUserId(app);
+        if (userId > 0L) {
+            app.getSharedPreferences(PREF_PREFIX + "id_" + userId, Context.MODE_PRIVATE)
+                    .edit().clear().apply();
+        }
+        String email = SessionManager.getEmail(app);
+        if (email != null && !email.trim().isEmpty()) {
+            String suffix = email.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
+            app.getSharedPreferences(PREF_PREFIX + suffix, Context.MODE_PRIVATE)
+                    .edit().clear().apply();
+        }
+        app.getSharedPreferences(PREF_PREFIX + "guest", Context.MODE_PRIVATE)
+                .edit().clear().apply();
+        app.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE)
                 .edit().clear().apply();
     }
 

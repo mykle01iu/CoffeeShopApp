@@ -80,11 +80,13 @@ public final class ProfileRepository {
                 }
                 SessionManager.updateName(app, dto.name);
                 SessionManager.updatePhone(app, dto.phone);
-                UserRepository.cacheFromDto(app, dto);
                 com.coffeeshop.client.ui.common.AvatarProvider.saveCurrentUserId(app, dto.id);
-                if (dto.gender != null) {
+                UserRepository.cacheFromDto(app, dto);
+                if (dto.gender != null && !dto.gender.trim().isEmpty()) {
                     com.coffeeshop.client.ui.common.AvatarProvider.saveSalutationForIdAndEmail(
                             app, dto.id, dto.email, dto.gender);
+                } else {
+                    com.coffeeshop.client.ui.common.AvatarProvider.clearSalutation(app, dto.id, dto.email);
                 }
                 LocalAuthRepository.saveRemoteSession(app, dto.name, dto.email);
                 if (callback != null) callback.onSuccess(dto);

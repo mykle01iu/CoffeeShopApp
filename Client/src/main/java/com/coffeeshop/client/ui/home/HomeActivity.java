@@ -267,8 +267,11 @@ public class HomeActivity extends AppCompatActivity {
                     if (response.isSuccessful() && response.body() != null) {
                         UserProfileDto p = response.body();
                         AvatarProvider.saveCurrentUserId(HomeActivity.this, p.id);
-                        if (p.gender != null) {
+                        com.coffeeshop.client.data.UserRepository.cacheFromDto(HomeActivity.this, p);
+                        if (p.gender != null && !p.gender.trim().isEmpty()) {
                             AvatarProvider.saveSalutationForIdAndEmail(HomeActivity.this, p.id, p.email, p.gender);
+                        } else {
+                            AvatarProvider.clearSalutation(HomeActivity.this, p.id, p.email);
                         }
                         if (p.avatarUrl != null && !p.avatarUrl.trim().isEmpty()) {
                             AvatarProvider.saveAvatarUrl(HomeActivity.this, p.id, p.email, p.avatarUrl);
