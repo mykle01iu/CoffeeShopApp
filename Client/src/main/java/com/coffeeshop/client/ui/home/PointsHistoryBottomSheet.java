@@ -188,6 +188,9 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
         if (lower.contains("full refund") || lower.contains("refund")) {
             return "Thu hồi Hạt Mộc do hoàn tiền đơn hàng" + orderSuffix;
         }
+        if (lower.contains("order review") || lower.contains("valid order review") || lower.contains("first valid review")) {
+            return "Thưởng Hạt Mộc khi đánh giá đơn hàng" + orderSuffix;
+        }
         if (lower.startsWith("earned on completed")) {
             return "Tích Hạt Mộc từ đơn hàng thành công" + orderSuffix;
         }

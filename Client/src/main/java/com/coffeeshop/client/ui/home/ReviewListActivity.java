@@ -195,7 +195,7 @@ public class ReviewListActivity extends AppCompatActivity {
             Context ctx = h.itemView.getContext();
             if (isPendingMode) {
                 Order order = pendingItems.get(position);
-                h.orderId.setText(order.id);
+                h.orderId.setText(formatOrdererTitle(ctx, order, order.id));
                 h.date.setText(order.createdAt);
                 bindThumbs(h.thumbs, ctx, order);
                 h.summary.setText(RemoteReviewRepository.formatOrderSummary(order));
@@ -207,10 +207,11 @@ public class ReviewListActivity extends AppCompatActivity {
                 h.actionBtn.setOnClickListener(v -> {
                     if (listener != null) listener.onReview(order);
                 });
+                h.itemView.setOnClickListener(v -> openOrderDetail(ctx, order.id));
             } else {
                 OrderReview review = doneItems.get(position);
                 Order order = orderById.get(review.orderId);
-                h.orderId.setText(review.orderId);
+                h.orderId.setText(formatOrdererTitle(ctx, order, review.orderId));
                 h.date.setText(review.createdAt);
                 bindThumbs(h.thumbs, ctx, order);
                 String summary = !review.orderSummary.isEmpty()
@@ -232,6 +233,7 @@ public class ReviewListActivity extends AppCompatActivity {
                 }
                 h.actionBtn.setVisibility(View.GONE);
                 h.beansRow.setVisibility(View.GONE);
+                h.itemView.setOnClickListener(v -> showReviewDetailSheet(ctx, order, review, summary));
             }
         }
 
@@ -280,6 +282,105 @@ public class ReviewListActivity extends AppCompatActivity {
         @Override
         public int getItemCount() {
             return isPendingMode ? pendingItems.size() : doneItems.size();
+        }
+
+        private static void openOrderDetail(Context ctx, String orderId) {
+            if (orderId == null || orderId.trim().isEmpty()) return;
+            android.content.Intent intent = new android.content.Intent(ctx, OrderDetailActivity.class);
+            intent.putExtra("orderId", orderId);
+            ctx.startActivity(intent);
+        }
+
+        private void showReviewDetailSheet(Context ctx, @Nullable Order order, OrderReview review, String summary) {
+            float dp = ctx.getResources().getDisplayMetrics().density;
+            com.google.android.material.bottomsheet.BottomSheetDialog dialog =
+                    new com.google.android.material.bottomsheet.BottomSheetDialog(ctx);
+            LinearLayout root = new LinearLayout(ctx);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setBackgroundColor(ContextCompat.getColor(ctx, R.color.mm_home_card));
+            int pad = Math.round(20 * dp);
+            root.setPadding(pad, pad, pad, Math.round(24 * dp));
+
+            TextView heading = new TextView(ctx);
+            heading.setText("Chi tiết đánh giá");
+            heading.setTextSize(18f);
+            heading.setTypeface(FontUtils.beVietnamPro(ctx, 700));
+            heading.setTextColor(ContextCompat.getColor(ctx, R.color.mm_home_title));
+            root.addView(heading);
+
+            TextView meta = new TextView(ctx);
+            String author = formatOrdererTitle(ctx, order, review.orderId);
+            String metaText = author + " \u00b7 " + review.orderId
+                    + (review.createdAt != null && !review.createdAt.isEmpty() ? " \u00b7 " + review.createdAt : "");
+            meta.setText(metaText);
+            meta.setTextSize(13f);
+            meta.setTextColor(ContextCompat.getColor(ctx, R.color.mm_home_muted));
+            meta.setPadding(0, Math.round(6 * dp), 0, 0);
+            root.addView(meta);
+
+            if (summary != null && !summary.isEmpty()) {
+                TextView itemsTv = new TextView(ctx);
+                itemsTv.setText(summary);
+                itemsTv.setTextSize(14f);
+                itemsTv.setTypeface(FontUtils.beVietnamPro(ctx, 600));
+                itemsTv.setTextColor(ContextCompat.getColor(ctx, R.color.mm_home_title));
+                itemsTv.setPadding(0, Math.round(10 * dp), 0, 0);
+                root.addView(itemsTv);
+            }
+
+            LinearLayout stars = new LinearLayout(ctx);
+            stars.setOrientation(LinearLayout.HORIZONTAL);
+            stars.setPadding(0, Math.round(10 * dp), 0, 0);
+            bindStars(stars, ctx, review.rating, false);
+            root.addView(stars);
+
+            if (!review.tags.isEmpty()) {
+                TextView tagsTv = new TextView(ctx);
+                tagsTv.setText(TextUtils.join(" \u00b7 ", review.tags));
+                tagsTv.setTextSize(13f);
+                tagsTv.setTextColor(ContextCompat.getColor(ctx, R.color.mm_brown_accent));
+                tagsTv.setPadding(0, Math.round(8 * dp), 0, 0);
+                root.addView(tagsTv);
+            }
+
+            TextView commentTv = new TextView(ctx);
+            commentTv.setText(!review.comment.isEmpty() ? review.comment : "Không có nhận xét thêm.");
+            commentTv.setTextSize(14f);
+            commentTv.setTextColor(ContextCompat.getColor(ctx,
+                    !review.comment.isEmpty() ? R.color.mm_home_title : R.color.mm_home_muted));
+            commentTv.setPadding(0, Math.round(8 * dp), 0, 0);
+            root.addView(commentTv);
+
+            com.google.android.material.button.MaterialButton orderBtn =
+                    new com.google.android.material.button.MaterialButton(ctx);
+            LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            btnLp.topMargin = Math.round(16 * dp);
+            orderBtn.setLayoutParams(btnLp);
+            orderBtn.setText("Xem chi tiết đơn hàng");
+            orderBtn.setAllCaps(false);
+            orderBtn.setCornerRadius(Math.round(12 * dp));
+            orderBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(ctx, R.color.mm_brown_accent)));
+            orderBtn.setTextColor(android.graphics.Color.WHITE);
+            orderBtn.setOnClickListener(v -> {
+                dialog.dismiss();
+                openOrderDetail(ctx, review.orderId);
+            });
+            root.addView(orderBtn);
+
+            dialog.setContentView(root);
+            dialog.show();
+        }
+
+        private static String formatOrdererTitle(Context ctx, @Nullable Order order, String orderId) {
+            String name = (order != null && order.receiverName != null) ? order.receiverName.trim() : "";
+            if (name.isEmpty()) {
+                String sessionName = com.coffeeshop.client.data.session.SessionManager.getName(ctx);
+                if (sessionName != null) name = sessionName.trim();
+            }
+            if (!name.isEmpty()) return name;
+            return orderId != null ? orderId : "";
         }
 
         private static int dp(Context ctx, int dp) {
