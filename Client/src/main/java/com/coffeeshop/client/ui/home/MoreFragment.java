@@ -154,6 +154,17 @@ public class MoreFragment extends Fragment {
                 getActivity().runOnUiThread(this::render);
             }
         });
+        com.coffeeshop.client.data.OrderRepository.fetchMyOrders(ctx, new com.coffeeshop.client.data.OrderRepository.OrdersCallback() {
+            @Override
+            public void onSuccess(java.util.List<com.coffeeshop.client.model.Order> orders) {
+                if (isAdded() && getActivity() != null) {
+                    getActivity().runOnUiThread(() -> render());
+                }
+            }
+
+            @Override
+            public void onError(String message, boolean authExpired) { }
+        });
     }
 
     public void setBottomNavInsetHeight(int heightPx) {
