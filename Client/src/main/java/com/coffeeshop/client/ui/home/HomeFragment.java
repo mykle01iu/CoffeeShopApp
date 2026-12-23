@@ -218,6 +218,28 @@ public class HomeFragment extends Fragment {
                 bellBadge.setVisibility(syncedBadge.isEmpty() ? View.GONE : View.VISIBLE);
                 bellBadge.setText(syncedBadge);
             });
+            if (SessionManager.isLoggedIn(requireContext()) && NetworkUtils.isOnline(requireContext())) {
+                ApiClient.get(requireContext()).getUnreadNotificationCount()
+                        .enqueue(new Callback<com.coffeeshop.client.data.remote.dto.NotificationDtos.UnreadCountDto>() {
+                            @Override
+                            public void onResponse(
+                                    Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.UnreadCountDto> call,
+                                    Response<com.coffeeshop.client.data.remote.dto.NotificationDtos.UnreadCountDto> response) {
+                                if (getView() == null || !isAdded() || !response.isSuccessful() || response.body() == null) {
+                                    return;
+                                }
+                                long c = Math.max(response.body().unreadCount, response.body().count);
+                                String remoteBadge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount((int) Math.min(Integer.MAX_VALUE, c));
+                                bellBadge.setVisibility(remoteBadge.isEmpty() ? View.GONE : View.VISIBLE);
+                                bellBadge.setText(remoteBadge);
+                            }
+
+                            @Override
+                            public void onFailure(
+                                    Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.UnreadCountDto> call,
+                                    Throwable t) { }
+                        });
+            }
         }
         TextView voucherCount = getView().findViewById(R.id.tvVoucherCount);
         if (voucherCount != null) {
