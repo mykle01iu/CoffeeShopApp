@@ -324,7 +324,7 @@ public class RevenueScreen {
                     row.setFocusable(true);
                     row.setOnClickListener(v -> navigator.showOrderDetail(order, RevenueScreen.this::render));
                     LinearLayout detail = OrderUi.column(activity);
-                    detail.addView(OrderUi.text(activity, order.id + " · " + order.customer,
+                    detail.addView(OrderUi.text(activity, order.getDisplayCode() + " · " + order.customer,
                             14, OrderUi.INK, true));
                     TextView time = OrderUi.text(activity,
                             OrderUi.formatDateTime(order.dateTime),

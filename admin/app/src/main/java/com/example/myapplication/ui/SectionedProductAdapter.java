@@ -164,7 +164,13 @@ final class SectionedProductAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             Product product = entry.product;
             ProductHolder row = (ProductHolder) holder;
             row.name.setText(product.name);
-            row.price.setText(product.formatPriceSummary());
+            row.prices.removeAllViews();
+            Product.SizeOption sizeM = product.findSize("M");
+            boolean singlePrice = CategoryCodeGenerator.isToppingCategory(product.categoryCode, null);
+            addPriceRow(row.prices, singlePrice ? "Giá" : "M",
+                    product.price + (!singlePrice && sizeM != null ? sizeM.priceAddition : 0));
+            Product.SizeOption sizeL = product.findSize("L");
+            if (!singlePrice && sizeL != null) addPriceRow(row.prices, "L", product.price + sizeL.priceAddition);
             applyAvailabilityStatus(row.status, product.available);
             row.status.setVisibility(View.VISIBLE);
             String description = product.description == null ? "" : product.description.trim();
@@ -186,10 +192,43 @@ final class SectionedProductAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             row.edit.setOnClickListener(v -> {
                 v.animate().scaleX(0.94f).scaleY(0.94f).setDuration(70).withEndAction(() -> {
                     v.animate().scaleX(1f).scaleY(1f).setDuration(100).start();
-                    listener.onOpen(product);
+                    listener.onEdit(product);
                 }).start();
             });
         }
+    }
+
+    private void addPriceRow(LinearLayout container, String size, double price) {
+        LinearLayout line = new LinearLayout(container.getContext());
+        line.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(-1, -2);
+        lineParams.topMargin = dp(container, 2);
+        container.addView(line, lineParams);
+
+        TextView sizeLabel = new TextView(container.getContext());
+        sizeLabel.setText(size);
+        sizeLabel.setTextSize(11);
+        sizeLabel.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        sizeLabel.setTextColor(OrderUi.COFFEE);
+        sizeLabel.setGravity(android.view.Gravity.CENTER);
+        sizeLabel.setBackground(OrderUi.shape(Color.rgb(243, 232, 216), dp(container, 8)));
+        line.addView(sizeLabel, new LinearLayout.LayoutParams(dp(container, 30), dp(container, 22)));
+
+        TextView amount = new TextView(container.getContext());
+        NumberFormat format = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
+        format.setMaximumFractionDigits(0);
+        amount.setText(format.format(Math.round(price)) + " đ");
+        amount.setTextSize(14);
+        amount.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        amount.setTextColor(OrderUi.INK);
+        LinearLayout.LayoutParams amountParams = new LinearLayout.LayoutParams(-2, -2);
+        amountParams.leftMargin = dp(container, 8);
+        line.addView(amount, amountParams);
+    }
+
+    private int dp(View view, float value) {
+        return Math.round(value * view.getResources().getDisplayMetrics().density);
     }
 
     @Override public int getItemCount() { return entries.size(); }
@@ -257,14 +296,15 @@ final class SectionedProductAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private static final class ProductHolder extends RecyclerView.ViewHolder {
         final ImageView image;
-        final TextView name, price, description, status;
+        final TextView name, description, status;
+        final LinearLayout prices;
         final View edit;
         final ProductToggleView availability;
         ProductHolder(View item) {
             super(item);
             image = item.findViewById(R.id.product_image);
             name = item.findViewById(R.id.product_name);
-            price = item.findViewById(R.id.product_price);
+            prices = item.findViewById(R.id.product_price_list);
             description = item.findViewById(R.id.product_description);
             status = item.findViewById(R.id.product_availability);
             availability = item.findViewById(R.id.product_available_toggle);

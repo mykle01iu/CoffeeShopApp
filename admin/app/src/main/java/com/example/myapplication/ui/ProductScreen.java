@@ -234,6 +234,15 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                     @Override public void onSuccess(Product saved) {
                         product.available = saved == null ? available : saved.available;
                         if (product.available != available && adapter != null) adapter.notifyDataSetChanged();
+                        if ("TOPPING".equalsIgnoreCase(product.categoryCode)) {
+                            api.syncToppingCatalog(new BackendApi.Callback<List<Product.ToppingOption>>() {
+                                @Override public void onSuccess(List<Product.ToppingOption> ignored) { }
+                                @Override public void onError(BackendApi.ApiError error) {
+                                    Toast.makeText(activity, "Trạng thái món đã lưu nhưng chưa đồng bộ topping: "
+                                            + error.message, Toast.LENGTH_LONG).show();
+                                }
+                            });
+                        }
                     }
 
                     @Override public void onError(BackendApi.ApiError error) {
@@ -251,8 +260,22 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                 () -> api.deleteProduct(product.id,
                         new BackendApi.Callback<Void>() {
                             @Override public void onSuccess(Void ignored) {
-                                Toast.makeText(activity, "Đã xóa sản phẩm", Toast.LENGTH_SHORT).show();
-                                refreshList();
+                                Runnable refresh = () -> {
+                                    Toast.makeText(activity, "Đã xóa sản phẩm", Toast.LENGTH_SHORT).show();
+                                    if (activity.findViewById(R.id.product_form_root) != null) show();
+                                    else refreshList();
+                                };
+                                if ("TOPPING".equalsIgnoreCase(product.categoryCode)) {
+                                    api.setToppingAvailabilityByName(product.name, false,
+                                            new BackendApi.Callback<Void>() {
+                                                @Override public void onSuccess(Void result) { refresh.run(); }
+                                                @Override public void onError(BackendApi.ApiError error) {
+                                                    Toast.makeText(activity, "Đã xóa sản phẩm nhưng chưa ẩn topping: "
+                                                            + error.message, Toast.LENGTH_LONG).show();
+                                                    refresh.run();
+                                                }
+                                            });
+                                } else refresh.run();
                             }
                             @Override public void onError(BackendApi.ApiError error) { handleError(error); }
                         }));
@@ -268,10 +291,50 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
         EditText nameInput = form.findViewById(R.id.input_product_name);
         EditText priceInput = form.findViewById(R.id.input_product_price);
         EditText priceLInput = form.findViewById(R.id.input_product_price_l);
-        EditText priceXLInput = form.findViewById(R.id.input_product_price_xl);
         EditText descriptionInput = form.findViewById(R.id.input_product_description);
         EditText imageUrlInput = form.findViewById(R.id.input_product_image_url);
         CheckBox availableInput = form.findViewById(R.id.input_product_available);
+        CheckBox supportsSugarInput = form.findViewById(R.id.input_product_supports_sugar);
+        CheckBox supportsIceInput = form.findViewById(R.id.input_product_supports_ice);
+        CheckBox supportsToppingsInput = form.findViewById(R.id.input_product_supports_toppings);
+        final List<Product.ToppingOption> availableToppings = new ArrayList<>();
+        final boolean[] toppingOptionsLoaded = {false};
+        final boolean[] currentToppingsLoaded = {!editing};
+        final boolean[] availableToppingsLoaded = {false};
+        if (editing) {
+            supportsSugarInput.setChecked(product.supportsSugar);
+            supportsIceInput.setChecked(product.supportsIce);
+            supportsToppingsInput.setChecked(!product.toppings.isEmpty());
+        }
+        api.syncToppingCatalog(new BackendApi.Callback<List<Product.ToppingOption>>() {
+            @Override public void onSuccess(List<Product.ToppingOption> toppings) {
+                if (activity.findViewById(R.id.product_form_root) == null) return;
+                availableToppings.clear();
+                if (toppings != null) availableToppings.addAll(toppings);
+                availableToppingsLoaded[0] = true;
+                toppingOptionsLoaded[0] = currentToppingsLoaded[0];
+                supportsToppingsInput.setEnabled(!availableToppings.isEmpty());
+            }
+            @Override public void onError(BackendApi.ApiError error) {
+                if (activity.findViewById(R.id.product_form_root) != null) {
+                    Toast.makeText(activity, "Không tải được danh sách topping: " + error.message,
+                            Toast.LENGTH_LONG).show();
+                    toppingOptionsLoaded[0] = false;
+                }
+            }
+        });
+        if (editing) api.getProductToppings(product.id, new BackendApi.Callback<List<Product.ToppingOption>>() {
+            @Override public void onSuccess(List<Product.ToppingOption> toppings) {
+                if (activity.findViewById(R.id.product_form_root) == null) return;
+                supportsToppingsInput.setChecked(toppings != null && !toppings.isEmpty());
+                currentToppingsLoaded[0] = true;
+                toppingOptionsLoaded[0] = availableToppingsLoaded[0];
+            }
+            @Override public void onError(BackendApi.ApiError error) {
+                currentToppingsLoaded[0] = true;
+                toppingOptionsLoaded[0] = availableToppingsLoaded[0];
+            }
+        });
         View availableField = form.findViewById(R.id.product_available_field);
         if (availableField != null) {
             availableField.setVisibility(View.GONE);
@@ -283,6 +346,9 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
         TextView formTitle = form.findViewById(R.id.product_form_title);
         TextView formSubtitle = form.findViewById(R.id.product_form_subtitle);
         android.widget.Button submitButton = form.findViewById(R.id.product_form_submit);
+        View deleteButton = form.findViewById(R.id.product_form_delete);
+        deleteButton.setVisibility(editing ? View.VISIBLE : View.GONE);
+        deleteButton.setOnClickListener(v -> onDelete(product));
         formTitle.setText(editing ? "Sửa sản phẩm" : "Thêm sản phẩm");
         formSubtitle.setText(editing ? "Cập nhật thông tin món trong menu." : "Nhập thông tin món mới cho menu.");
         submitButton.setText(editing ? "Lưu sản phẩm" : "Thêm sản phẩm");
@@ -305,18 +371,16 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
         final java.util.List<Product.SizeOption> existingSizes = new java.util.ArrayList<>();
         if (editing) {
             nameInput.setText(product.name);
-            priceInput.setText(BigDecimal.valueOf(product.price).stripTrailingZeros().toPlainString());
+            Product.SizeOption sizeM = product.findSize("M");
+            boolean singlePrice = CategoryCodeGenerator.isToppingCategory(product.categoryCode, filterCategories);
+            double displayedPriceM = product.price + (!singlePrice && sizeM != null ? sizeM.priceAddition : 0);
+            priceInput.setText(BigDecimal.valueOf(displayedPriceM).stripTrailingZeros().toPlainString());
             descriptionInput.setText(product.description);
             availableInput.setChecked(product.available);
             existingSizes.addAll(product.sizes);
             Product.SizeOption sizeL = product.findSize("L");
-            Product.SizeOption sizeXL = product.findSize("XL");
             if (sizeL != null) {
                 priceLInput.setText(BigDecimal.valueOf(product.price + sizeL.priceAddition)
-                        .stripTrailingZeros().toPlainString());
-            }
-            if (sizeXL != null) {
-                priceXLInput.setText(BigDecimal.valueOf(product.price + sizeXL.priceAddition)
                         .stripTrailingZeros().toPlainString());
             }
             api.getProductSizes(product.id, new BackendApi.Callback<List<Product.SizeOption>>() {
@@ -328,15 +392,6 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                         for (Product.SizeOption s : sizes) {
                             if ("L".equalsIgnoreCase(s.size)) {
                                 priceLInput.setText(BigDecimal.valueOf(product.price + s.priceAddition)
-                                        .stripTrailingZeros().toPlainString());
-                                break;
-                            }
-                        }
-                    }
-                    if (priceXLInput.getText().toString().trim().isEmpty()) {
-                        for (Product.SizeOption s : sizes) {
-                            if ("XL".equalsIgnoreCase(s.size)) {
-                                priceXLInput.setText(BigDecimal.valueOf(product.price + s.priceAddition)
                                         .stripTrailingZeros().toPlainString());
                                 break;
                             }
@@ -355,6 +410,7 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                         : selectedCategory != null ? selectedCategory
                         : (!filterCategories.isEmpty() ? filterCategories.get(0).code : null)
         };
+        applyProductPriceMode(form, formCategoryCode[0]);
         if (chooseCategory) {
             if (filterCategories.isEmpty()) {
                 Toast.makeText(activity, "Hãy thêm danh mục trước khi thêm món.", Toast.LENGTH_LONG).show();
@@ -365,6 +421,7 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
             }
             categoryField.setOnClickListener(v -> showProductCategoryPicker(formCategoryCode[0], chosen -> {
                 formCategoryCode[0] = chosen.code;
+                applyProductPriceMode(form, chosen.code);
                 if (categoryValueText != null) {
                     categoryValueText.setText(chosen.name);
                 }
@@ -385,10 +442,17 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                 .start();
         submitButton.setOnClickListener(button -> {
                     String name = nameInput.getText().toString().trim();
+                    if (!toppingOptionsLoaded[0]) {
+                        Toast.makeText(activity, "Chờ tải danh sách topping thành công rồi lưu sản phẩm.",
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     String priceText = priceInput.getText().toString().trim().replace(',', '.');
                     String description = descriptionInput.getText().toString().trim();
                     String imageUrl = imageUrlInput.getText().toString().trim();
                     boolean available = editing ? product.available : true;
+                    boolean singlePrice = CategoryCodeGenerator.isToppingCategory(
+                            formCategoryCode[0], filterCategories);
 
                     if (name.isEmpty()) { nameInput.setError("Vui lòng nhập tên sản phẩm"); return; }
                     if (name.length() > 255) { nameInput.setError("Tên sản phẩm tối đa 255 ký tự"); return; }
@@ -403,7 +467,7 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                         return;
                     }
                     String priceLText = priceLInput.getText().toString().trim().replace(',', '.');
-                    final boolean hasSizeL = !priceLText.isEmpty();
+                    final boolean hasSizeL = !singlePrice && !priceLText.isEmpty();
                     double parsedPriceL = price;
                     if (hasSizeL) {
                         try { parsedPriceL = Double.parseDouble(priceLText); }
@@ -417,22 +481,6 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                         }
                     }
                     final double additionL = hasSizeL ? Math.max(0, parsedPriceL - price) : 0;
-                    String priceXLText = priceXLInput.getText().toString().trim().replace(',', '.');
-                    final boolean hasSizeXL = !priceXLText.isEmpty();
-                    double parsedPriceXL = price;
-                    if (hasSizeXL) {
-                        try { parsedPriceXL = Double.parseDouble(priceXLText); }
-                        catch (NumberFormatException exception) {
-                            priceXLInput.setError("Vui lòng nhập giá Size XL hợp lệ");
-                            return;
-                        }
-                        double minimumXL = hasSizeL ? parsedPriceL : price;
-                        if (!Double.isFinite(parsedPriceXL) || parsedPriceXL < minimumXL) {
-                            priceXLInput.setError("Giá Size XL phải lớn hơn hoặc bằng giá size nhỏ hơn");
-                            return;
-                        }
-                    }
-                    final double additionXL = hasSizeXL ? Math.max(0, parsedPriceXL - price) : 0;
                     if (imageUrl.length() > 255 || !isHttpUrlOrEmpty(imageUrl)) {
                         imageUrlInput.setError("Ảnh phải là URL HTTP/HTTPS tối đa 255 ký tự");
                         return;
@@ -457,12 +505,45 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                                 show();
                                 return;
                             }
-                            syncProductSizes(targetId, existingSizes, hasSizeL, additionL,
-                                    hasSizeXL, additionXL, () -> {
+                            syncProductSizes(targetId, existingSizes, singlePrice, hasSizeL, additionL, () -> {
                                 if (activity.findViewById(R.id.product_form_root) == null) return;
-                                Toast.makeText(activity, editing ? "Đã cập nhật sản phẩm" : "Đã thêm sản phẩm",
-                                        Toast.LENGTH_SHORT).show();
-                                show();
+                                List<Long> chosenToppings = new ArrayList<>();
+                                if (!singlePrice && supportsToppingsInput.isChecked()) {
+                                    for (Product.ToppingOption topping : availableToppings) chosenToppings.add(topping.id);
+                                }
+                                Runnable afterToppingLinks = () -> {
+                                    if (activity.findViewById(R.id.product_form_root) == null) return;
+                                    Runnable finishSave = () -> {
+                                        Toast.makeText(activity, editing ? "Đã cập nhật sản phẩm" : "Đã thêm sản phẩm",
+                                                Toast.LENGTH_SHORT).show();
+                                        show();
+                                    };
+                                    if ("TOPPING".equalsIgnoreCase(formCategoryCode[0])) {
+                                        api.syncToppingCatalog(new BackendApi.Callback<List<Product.ToppingOption>>() {
+                                            @Override public void onSuccess(List<Product.ToppingOption> ignored) {
+                                                if (editing && "TOPPING".equalsIgnoreCase(product.categoryCode)
+                                                        && !product.name.equalsIgnoreCase(name)) {
+                                                    api.setToppingAvailabilityByName(product.name, false,
+                                                            new BackendApi.Callback<Void>() {
+                                                                @Override public void onSuccess(Void result) { finishSave.run(); }
+                                                                @Override public void onError(BackendApi.ApiError error) {
+                                                                    Toast.makeText(activity, "Sản phẩm đã lưu nhưng chưa ẩn tên topping cũ: "
+                                                                            + error.message, Toast.LENGTH_LONG).show();
+                                                                    finishSave.run();
+                                                                }
+                                                            });
+                                                } else finishSave.run();
+                                            }
+                                            @Override public void onError(BackendApi.ApiError error) {
+                                                Toast.makeText(activity, "Sản phẩm đã lưu nhưng chưa đồng bộ topping: "
+                                                        + error.message, Toast.LENGTH_LONG).show();
+                                                finishSave.run();
+                                            }
+                                        });
+                                    } else finishSave.run();
+                                };
+                                if (singlePrice) afterToppingLinks.run();
+                                else syncProductToppings(targetId, chosenToppings, afterToppingLinks);
                             });
                         }
 
@@ -481,84 +562,172 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                         Toast.makeText(activity, "Vui lòng chọn danh mục cho món.", Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    boolean supportsSugar = !singlePrice && supportsSugarInput.isChecked();
+                    boolean supportsIce = !singlePrice && supportsIceInput.isChecked();
                     if (editing) api.updateProduct(product, categoryCode, name, price, description,
-                            imageUrl, available, callback);
-                    else api.createProduct(categoryCode, name, price, description, imageUrl, available, callback);
+                            imageUrl, available, supportsSugar, supportsIce, product.supportsTemperature, callback);
+                    else api.createProduct(categoryCode, name, price, description, imageUrl, available,
+                            supportsSugar, supportsIce, false, callback);
                 });
     }
 
+    private void syncProductToppings(int productId, List<Long> selectedIds, Runnable onDone) {
+        api.getProductToppings(productId, new BackendApi.Callback<List<Product.ToppingOption>>() {
+            @Override public void onSuccess(List<Product.ToppingOption> existing) {
+                java.util.Set<Long> oldIds = new java.util.HashSet<>();
+                if (existing != null) for (Product.ToppingOption t : existing) oldIds.add(t.id);
+                java.util.Set<Long> newIds = new java.util.HashSet<>(selectedIds);
+                int changes = 0;
+                for (Long id : newIds) if (!oldIds.contains(id)) changes++;
+                for (Long id : oldIds) if (!newIds.contains(id)) changes++;
+                if (changes == 0) { onDone.run(); return; }
+                final int[] remaining = {changes};
+                final String[] errorText = {null};
+                for (Long id : newIds) if (!oldIds.contains(id)) {
+                    api.addProductTopping(productId, id, new BackendApi.Callback<Void>() {
+                        @Override public void onSuccess(Void result) { finish(); }
+                        @Override public void onError(BackendApi.ApiError error) { errorText[0] = error.message; finish(); }
+                        private void finish() { if (--remaining[0] == 0) finishToppingSync(errorText[0], onDone); }
+                    });
+                }
+                for (Long id : oldIds) if (!newIds.contains(id)) {
+                    api.deleteProductTopping(productId, id, new BackendApi.Callback<Void>() {
+                        @Override public void onSuccess(Void result) { finish(); }
+                        @Override public void onError(BackendApi.ApiError error) { errorText[0] = error.message; finish(); }
+                        private void finish() { if (--remaining[0] == 0) finishToppingSync(errorText[0], onDone); }
+                    });
+                }
+            }
+            @Override public void onError(BackendApi.ApiError error) {
+                Toast.makeText(activity, "Món đã lưu nhưng không tải được topping hiện tại: " + error.message,
+                        Toast.LENGTH_LONG).show();
+                onDone.run();
+            }
+        });
+    }
+
+    private void finishToppingSync(String error, Runnable onDone) {
+        if (error != null) Toast.makeText(activity, "Món đã lưu nhưng chưa lưu đủ topping: " + error,
+                Toast.LENGTH_LONG).show();
+        onDone.run();
+    }
+
+    private void applyProductPriceMode(View form, String categoryCode) {
+        boolean singlePrice = CategoryCodeGenerator.isToppingCategory(categoryCode, filterCategories);
+        View customizationField = form.findViewById(R.id.product_customization_field);
+        if (customizationField != null) customizationField.setVisibility(singlePrice ? View.GONE : View.VISIBLE);
+        View sizeLField = form.findViewById(R.id.product_price_l_field);
+        if (sizeLField != null) sizeLField.setVisibility(singlePrice ? View.GONE : View.VISIBLE);
+        View sugarField = form.findViewById(R.id.input_product_supports_sugar);
+        if (sugarField != null) sugarField.setVisibility(singlePrice ? View.GONE : View.VISIBLE);
+        View iceField = form.findViewById(R.id.input_product_supports_ice);
+        if (iceField != null) iceField.setVisibility(singlePrice ? View.GONE : View.VISIBLE);
+        TextView priceMLabel = form.findViewById(R.id.product_price_m_label);
+        if (priceMLabel != null) {
+            priceMLabel.setText(singlePrice ? "Gi\u00e1 s\u1ea3n ph\u1ea9m" : "Gi\u00e1 Size M");
+        }
+        EditText priceMInput = form.findViewById(R.id.input_product_price);
+        if (priceMInput != null) {
+            priceMInput.setHint(singlePrice ? "Nh\u1eadp gi\u00e1 s\u1ea3n ph\u1ea9m" : "Nh\u1eadp gi\u00e1 Size M");
+        }
+    }
+
     private void syncProductSizes(int productId, List<Product.SizeOption> existingSizes,
-                                  boolean hasSizeL, double additionL,
-                                  boolean hasSizeXL, double additionXL, Runnable onDone) {
+                                  boolean singlePrice, boolean hasSizeL,
+                                  double additionL, Runnable onDone) {
         Product.SizeOption existingM = null;
         Product.SizeOption existingL = null;
-        Product.SizeOption existingXL = null;
-        for (Product.SizeOption s : existingSizes) {
-            if ("M".equalsIgnoreCase(s.size)) existingM = s;
-            else if ("L".equalsIgnoreCase(s.size)) existingL = s;
-            else if ("XL".equalsIgnoreCase(s.size)) existingXL = s;
+        for (Product.SizeOption size : existingSizes) {
+            if ("M".equalsIgnoreCase(size.size)) existingM = size;
+            else if ("L".equalsIgnoreCase(size.size)) existingL = size;
         }
 
         List<Runnable> tasks = new java.util.ArrayList<>();
         final int[] remaining = {0};
+        final String[] firstError = {null};
         Runnable stepDone = () -> {
             remaining[0]--;
-            if (remaining[0] <= 0) onDone.run();
+            if (remaining[0] <= 0) {
+                if (firstError[0] != null) {
+                    Toast.makeText(activity, "M\u00f3n \u0111\u00e3 l\u01b0u nh\u01b0ng ch\u01b0a l\u01b0u \u0111\u1ee7 size: " + firstError[0],
+                            Toast.LENGTH_LONG).show();
+                }
+                onDone.run();
+            }
         };
 
-        if (existingM == null) {
+        if (singlePrice) {
+            for (Product.SizeOption size : existingSizes) {
+                long sizeId = size.id;
+                tasks.add(() -> api.deleteProductSize(sizeId, new BackendApi.Callback<Void>() {
+                    @Override public void onSuccess(Void r) { stepDone.run(); }
+                    @Override public void onError(BackendApi.ApiError e) {
+                        if (firstError[0] == null) firstError[0] = e.message;
+                        stepDone.run();
+                    }
+                }));
+            }
+        } else {
+            if (existingM == null) {
                 tasks.add(() -> api.addProductSize(productId, "M", 0, new BackendApi.Callback<Product.SizeOption>() {
                     @Override public void onSuccess(Product.SizeOption r) { stepDone.run(); }
-                    @Override public void onError(BackendApi.ApiError e) { stepDone.run(); }
+                    @Override public void onError(BackendApi.ApiError e) {
+                        if (firstError[0] == null) firstError[0] = e.message;
+                        stepDone.run();
+                    }
                 }));
-        } else if (existingM.priceAddition != 0) {
+            } else if (existingM.priceAddition != 0) {
                 long mId = existingM.id;
                 tasks.add(() -> api.updateProductSize(mId, "M", 0, new BackendApi.Callback<Product.SizeOption>() {
                     @Override public void onSuccess(Product.SizeOption r) { stepDone.run(); }
-                    @Override public void onError(BackendApi.ApiError e) { stepDone.run(); }
+                    @Override public void onError(BackendApi.ApiError e) {
+                        if (firstError[0] == null) firstError[0] = e.message;
+                        stepDone.run();
+                    }
                 }));
-        }
+            }
 
-        if (hasSizeL) {
-            if (existingL == null) {
-                tasks.add(() -> api.addProductSize(productId, "L", additionL, new BackendApi.Callback<Product.SizeOption>() {
-                    @Override public void onSuccess(Product.SizeOption r) { stepDone.run(); }
-                    @Override public void onError(BackendApi.ApiError e) { stepDone.run(); }
-                }));
-            } else {
+            if (hasSizeL) {
+                if (existingL == null) {
+                    tasks.add(() -> api.addProductSize(productId, "L", additionL, new BackendApi.Callback<Product.SizeOption>() {
+                        @Override public void onSuccess(Product.SizeOption r) { stepDone.run(); }
+                        @Override public void onError(BackendApi.ApiError e) {
+                            if (firstError[0] == null) firstError[0] = e.message;
+                            stepDone.run();
+                        }
+                    }));
+                } else {
+                    long lId = existingL.id;
+                    tasks.add(() -> api.updateProductSize(lId, "L", additionL, new BackendApi.Callback<Product.SizeOption>() {
+                        @Override public void onSuccess(Product.SizeOption r) { stepDone.run(); }
+                        @Override public void onError(BackendApi.ApiError e) {
+                            if (firstError[0] == null) firstError[0] = e.message;
+                            stepDone.run();
+                        }
+                    }));
+                }
+            } else if (existingL != null) {
                 long lId = existingL.id;
-                tasks.add(() -> api.updateProductSize(lId, "L", additionL, new BackendApi.Callback<Product.SizeOption>() {
-                    @Override public void onSuccess(Product.SizeOption r) { stepDone.run(); }
-                    @Override public void onError(BackendApi.ApiError e) { stepDone.run(); }
+                tasks.add(() -> api.deleteProductSize(lId, new BackendApi.Callback<Void>() {
+                    @Override public void onSuccess(Void r) { stepDone.run(); }
+                    @Override public void onError(BackendApi.ApiError e) {
+                        if (firstError[0] == null) firstError[0] = e.message;
+                        stepDone.run();
+                    }
                 }));
             }
-        } else if (existingL != null) {
-            long lId = existingL.id;
-            tasks.add(() -> api.deleteProductSize(lId, new BackendApi.Callback<Void>() {
-                @Override public void onSuccess(Void r) { stepDone.run(); }
-                @Override public void onError(BackendApi.ApiError e) { stepDone.run(); }
-            }));
-        }
 
-        if (hasSizeXL) {
-            if (existingXL == null) {
-                tasks.add(() -> api.addProductSize(productId, "XL", additionXL, new BackendApi.Callback<Product.SizeOption>() {
-                    @Override public void onSuccess(Product.SizeOption r) { stepDone.run(); }
-                    @Override public void onError(BackendApi.ApiError e) { stepDone.run(); }
-                }));
-            } else {
-                long xlId = existingXL.id;
-                tasks.add(() -> api.updateProductSize(xlId, "XL", additionXL, new BackendApi.Callback<Product.SizeOption>() {
-                    @Override public void onSuccess(Product.SizeOption r) { stepDone.run(); }
-                    @Override public void onError(BackendApi.ApiError e) { stepDone.run(); }
+            for (Product.SizeOption size : existingSizes) {
+                if (!"XL".equalsIgnoreCase(size.size)) continue;
+                long sizeId = size.id;
+                tasks.add(() -> api.deleteProductSize(sizeId, new BackendApi.Callback<Void>() {
+                    @Override public void onSuccess(Void r) { stepDone.run(); }
+                    @Override public void onError(BackendApi.ApiError e) {
+                        if (firstError[0] == null) firstError[0] = e.message;
+                        stepDone.run();
+                    }
                 }));
             }
-        } else if (existingXL != null) {
-            long xlId = existingXL.id;
-            tasks.add(() -> api.deleteProductSize(xlId, new BackendApi.Callback<Void>() {
-                @Override public void onSuccess(Void r) { stepDone.run(); }
-                @Override public void onError(BackendApi.ApiError e) { stepDone.run(); }
-            }));
         }
 
         if (tasks.isEmpty()) {
@@ -986,7 +1155,6 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
 
     private void showAddCategoryDialog() {
         View form = LayoutInflater.from(activity).inflate(R.layout.category_form, null, false);
-        EditText codeInput = form.findViewById(R.id.input_category_code);
         EditText nameInput = form.findViewById(R.id.input_category_name);
         EditText descriptionInput = form.findViewById(R.id.input_category_description);
         CheckBox availableInput = form.findViewById(R.id.input_category_available);
@@ -1003,19 +1171,11 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
             android.widget.Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             positive.setTextColor(OrderUi.COFFEE);
             positive.setOnClickListener(button -> {
-                String code = codeInput.getText().toString().trim().toUpperCase(Locale.ROOT);
                 String name = nameInput.getText().toString().trim();
                 String description = descriptionInput.getText().toString().trim();
                 boolean available = true;
-                if (code.isEmpty()) { codeInput.setError("Vui lòng nhập mã danh mục"); return; }
-                if (code.length() > 50) { codeInput.setError("Mã danh mục tối đa 50 ký tự"); return; }
                 if (name.isEmpty()) { nameInput.setError("Vui lòng nhập tên danh mục"); return; }
-                for (Category existing : filterCategories) {
-                    if (existing.code != null && existing.code.equalsIgnoreCase(code)) {
-                        codeInput.setError("Mã danh mục đã tồn tại");
-                        return;
-                    }
-                }
+                String code = CategoryCodeGenerator.uniqueCode(name, filterCategories);
 
                 AdminDialogs.setSaving(dialog, submitLabel, true);
                 api.createCategory(code, name, description, available,
@@ -1047,8 +1207,6 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                                 if (error.statusCode == 401 || error.statusCode == 403) {
                                     dialog.dismiss();
                                     handleError(error);
-                                } else if (error.statusCode == 409) {
-                                    codeInput.setError(error.message);
                                 } else {
                                     Toast.makeText(activity, error.message, Toast.LENGTH_LONG).show();
                                 }

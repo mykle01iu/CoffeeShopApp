@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
+import java.text.NumberFormat;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -212,32 +214,89 @@ public final class BackendApi {
         request("GET", "orders/admin", null, body -> {
             JSONArray array = new JSONArray(body);
             List<Order> orders = new ArrayList<>();
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject item = array.getJSONObject(i);
-                JSONArray lines = item.optJSONArray("items");
-                List<Order.Item> orderItems = new ArrayList<>();
-                if (lines != null) for (int j = 0; j < lines.length(); j++) {
-                    JSONObject line = lines.optJSONObject(j);
-                    if (line == null) continue;
-                    int quantity = line.optInt("quantity");
-                    int unitPrice = (int) Math.round(line.optDouble("unitPrice"));
-                    if (quantity < 1) continue;
-                    orderItems.add(new Order.Item(line.optString("productName", "Sản phẩm"), quantity, unitPrice));
-                }
-                int total = (int) Math.round(item.optDouble("totalAmount"));
-                String status = displayOrderStatus(item.optString("status", "PENDING"));
-                String customerPhone = nullableString(item, "customerPhone");
-                if (customerPhone.isEmpty()) customerPhone = nullableString(item, "phone");
-                orders.add(new Order("#" + item.optLong("id"),
-                        item.optString("customerName", "Khách hàng"),
-                        item.optString("customerEmail", ""), customerPhone,
-                        item.optString("createdAt", ""),
-                        status, total,
-                        orderItems.toArray(new Order.Item[0])));
-            }
+            for (int i = 0; i < array.length(); i++) orders.add(parseOrder(array.getJSONObject(i)));
             return orders;
         }, callback);
     }
+
+    /** Gets the admin order page. Status and date bounds are the backend-supported filters. */
+    public void getAdminOrdersPage(String status, String fromDate, String toDate, int page, int size,
+                                   String sortBy, String direction, Callback<OrderPage> callback) {
+        Uri.Builder url = Uri.parse(BASE_URL + "orders/admin/page").buildUpon()
+                .appendQueryParameter("page", String.valueOf(Math.max(0, page)))
+                .appendQueryParameter("size", String.valueOf(Math.max(1, size)));
+        if (status != null && !status.isEmpty()) url.appendQueryParameter("status", status);
+        if (fromDate != null && !fromDate.isEmpty()) url.appendQueryParameter("fromDate", fromDate);
+        if (toDate != null && !toDate.isEmpty()) url.appendQueryParameter("toDate", toDate);
+        if (sortBy != null && !sortBy.isEmpty()) url.appendQueryParameter("sortBy", sortBy);
+        if (direction != null && !direction.isEmpty()) url.appendQueryParameter("direction", direction);
+        String path = url.build().toString().substring(BASE_URL.length());
+        request("GET", path, null, body -> {
+            JSONObject response = new JSONObject(body);
+            JSONArray content = response.optJSONArray("content");
+            List<Order> orders = new ArrayList<>();
+            if (content != null) for (int i = 0; i < content.length(); i++) orders.add(parseOrder(content.getJSONObject(i)));
+            return new OrderPage(orders, response.optLong("totalElements"), response.optInt("totalPages"), response.optInt("number"));
+        }, callback);
+    }
+
+    public static final class OrderPage {
+        public final List<Order> orders;
+        public final long totalElements;
+        public final int totalPages, page;
+        OrderPage(List<Order> orders, long totalElements, int totalPages, int page) {
+            this.orders = orders; this.totalElements = totalElements; this.totalPages = totalPages; this.page = page;
+        }
+    }
+
+    public void getAdminOrder(long id, Callback<Order> callback) {
+        request("GET", "orders/admin/" + id, null, body -> parseOrder(new JSONObject(body)), callback);
+    }
+
+    public void getAdminOrderByCode(String orderCode, Callback<Order> callback) {
+        request("GET", "orders/admin/by-code/" + Uri.encode(orderCode), null,
+                body -> parseOrder(new JSONObject(body)), callback);
+    }
+
+    private static Order parseOrder(JSONObject item) throws Exception {
+        JSONArray lines = item.optJSONArray("items");
+        List<Order.Item> orderItems = new ArrayList<>();
+        if (lines != null) for (int j = 0; j < lines.length(); j++) {
+            JSONObject line = lines.optJSONObject(j);
+            if (line == null) continue;
+            int quantity = line.optInt("quantity");
+            if (quantity < 1) continue;
+            JSONArray toppingRows = line.optJSONArray("toppings");
+            List<String> toppings = new ArrayList<>();
+            if (toppingRows != null) for (int t = 0; t < toppingRows.length(); t++) {
+                JSONObject topping = toppingRows.optJSONObject(t);
+                if (topping != null) toppings.add(topping.optString("name", "") + "  ·  "
+                        + NumberFormat.getNumberInstance(new Locale("vi", "VN"))
+                        .format(money(topping.optDouble("unitPrice"))) + " đ");
+            }
+            orderItems.add(new Order.Item(line.optString("productName", "Sản phẩm"), quantity,
+                    money(line.optDouble("unitPrice")), money(line.optDouble("lineTotal")),
+                    nullableString(line, "size"), line.optInt("sugarLevel"), nullableString(line, "iceLevel"),
+                    nullableString(line, "temperature"), line.optBoolean("warmUp"), nullableString(line, "note"), toppings));
+        }
+        long id = item.optLong("id");
+        return new Order(id, "#" + id, item.optString("customerName", "Khách hàng"),
+                item.optString("customerEmail", ""), nullableString(item, "customerPhone"),
+                item.optString("createdAt", ""), displayOrderStatus(item.optString("status", "PENDING")),
+                nullableString(item, "fulfillment"), nullableString(item, "shipAddress"),
+                nullableString(item, "paymentMethod"), nullableString(item, "note"),
+                money(item.optDouble("subtotal", -1)), money(item.optDouble("shippingFee")),
+                money(item.optDouble("discountAmount")), money(item.optDouble("tierDiscount")),
+                money(item.optDouble("totalAmount")), nullableString(item, "orderCode"),
+                nullableString(item, "shipName"), nullableString(item, "shipPhone"),
+                nullableString(item, "shipNote"), nullableString(item, "storeName"), nullableString(item, "tableNo"),
+                nullableString(item, "paymentStatus"), nullableString(item, "paymentReference"),
+                nullableString(item, "paymentNote"), nullableString(item, "cancelReason"),
+                nullableString(item, "updatedAt"), nullableString(item, "paymentConfirmedAt"),
+                nullableString(item, "paymentConfirmedBy"), orderItems.toArray(new Order.Item[0]));
+    }
+
+    private static int money(double value) { return (int) Math.round(value); }
 
     /** Loads aggregate and daily reporting for the administrator dashboard. */
     public void getAdminStatistics(Callback<AdminStatistics> callback) {
@@ -295,15 +354,40 @@ public final class BackendApi {
 
     /** Updates an order using a backend OrderStatus enum value. */
     public void updateOrderStatus(long orderId, String status, Callback<String> callback) {
+        updateOrderStatus(orderId, status, null, callback);
+    }
+
+    public void updateOrderStatus(long orderId, String status, String reason, Callback<String> callback) {
         JSONObject body = new JSONObject();
         try {
             body.put("status", status);
+            if (reason != null && !reason.trim().isEmpty()) body.put("reason", reason.trim());
         } catch (Exception exception) {
             callback.onError(new ApiError(0, exception.getMessage()));
             return;
         }
         request("PUT", "orders/" + orderId + "/status", body,
                 response -> new JSONObject(response).optString("toStatus", status), callback);
+    }
+
+    public void confirmOrderPayment(long orderId, String reference, String note, Callback<Order> callback) {
+        JSONObject body = new JSONObject();
+        try { if (reference != null) body.put("reference", reference.trim()); if (note != null) body.put("note", note.trim()); }
+        catch (Exception exception) { callback.onError(new ApiError(0, exception.getMessage())); return; }
+        request("POST", "orders/" + orderId + "/payment/confirm", body,
+                response -> parseOrder(new JSONObject(response)), callback);
+    }
+
+    public void refundOrder(long orderId, String reason, String refundReference, String idempotencyKey,
+                            Callback<Order> callback) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("reason", reason.trim());
+            if (refundReference != null) body.put("refundReference", refundReference.trim());
+            body.put("idempotencyKey", idempotencyKey);
+        } catch (Exception exception) { callback.onError(new ApiError(0, exception.getMessage())); return; }
+        request("POST", "orders/" + orderId + "/payment/refund", body,
+                response -> parseOrder(new JSONObject(response)), callback);
     }
 
     /** Loads status history for an order visible to the signed-in administrator. */
@@ -329,7 +413,10 @@ public final class BackendApi {
     private static String displayOrderStatus(String status) {
         switch (status) {
             case "PENDING": return "Chờ xác nhận";
+            case "CONFIRMED": return "Đã xác nhận";
             case "PREPARING": return "Đang chuẩn bị";
+            case "DELIVERING": return "Đang giao";
+            case "READY": return "Sẵn sàng nhận";
             case "COMPLETED": return "Hoàn thành";
             case "CANCELLED": return "Đã hủy";
             default: return status;
@@ -372,7 +459,14 @@ public final class BackendApi {
 
     public void createProduct(String categoryCode, String name, double price, String description,
                               String imageUrl, boolean available, Callback<Product> callback) {
-        JSONObject body = productBody(categoryCode, name, price, description, imageUrl, available);
+        createProduct(categoryCode, name, price, description, imageUrl, available, false, false, false, callback);
+    }
+
+    public void createProduct(String categoryCode, String name, double price, String description,
+                              String imageUrl, boolean available, boolean supportsSugar,
+                              boolean supportsIce, boolean supportsTemperature, Callback<Product> callback) {
+        JSONObject body = productBody(categoryCode, name, price, description, imageUrl, available,
+                supportsSugar, supportsIce, supportsTemperature);
         if (body == null) {
             callback.onError(new ApiError(0, "Không thể tạo dữ liệu sản phẩm."));
             return;
@@ -383,7 +477,16 @@ public final class BackendApi {
     public void updateProduct(Product product, String categoryCode, String name, double price,
                               String description, String imageUrl, boolean available,
                               Callback<Product> callback) {
-        JSONObject body = productBody(categoryCode, name, price, description, imageUrl, available);
+        updateProduct(product, categoryCode, name, price, description, imageUrl, available,
+                product.supportsSugar, product.supportsIce, product.supportsTemperature, callback);
+    }
+
+    public void updateProduct(Product product, String categoryCode, String name, double price,
+                              String description, String imageUrl, boolean available,
+                              boolean supportsSugar, boolean supportsIce, boolean supportsTemperature,
+                              Callback<Product> callback) {
+        JSONObject body = productBody(categoryCode, name, price, description, imageUrl, available,
+                supportsSugar, supportsIce, supportsTemperature);
         if (body == null) {
             callback.onError(new ApiError(0, "Không thể tạo dữ liệu sản phẩm."));
             return;
@@ -443,8 +546,187 @@ public final class BackendApi {
         request("DELETE", "admin/products/sizes/" + sizeId, null, body -> null, callback);
     }
 
+    public void getAvailableToppings(Callback<List<Product.ToppingOption>> callback) {
+        request("GET", "products/toppings", null, BackendApi::parseToppings, callback);
+    }
+
+    public void syncToppingCatalog(Callback<List<Product.ToppingOption>> callback) {
+        getProducts(new Callback<List<Product>>() {
+            @Override public void onSuccess(List<Product> products) {
+                getAdminToppings(new Callback<List<Product.ToppingOption>>() {
+                    @Override public void onSuccess(List<Product.ToppingOption> existing) {
+                        List<Product> sourceProducts = new ArrayList<>();
+                        if (products != null) for (Product product : products) {
+                            if ("TOPPING".equalsIgnoreCase(product.categoryCode)) sourceProducts.add(product);
+                        }
+                        syncToppingProducts(sourceProducts, existing == null ? new ArrayList<>() : existing,
+                                0, callback);
+                    }
+                    @Override public void onError(ApiError error) { callback.onError(error); }
+                });
+            }
+            @Override public void onError(ApiError error) { callback.onError(error); }
+        });
+    }
+
+    private void getAdminToppings(Callback<List<Product.ToppingOption>> callback) {
+        request("GET", "admin/toppings", null, BackendApi::parseToppings, callback);
+    }
+
+    private void syncToppingProducts(List<Product> products, List<Product.ToppingOption> existing,
+                                     int index, Callback<List<Product.ToppingOption>> callback) {
+        if (index >= products.size()) {
+            getAvailableToppings(new Callback<List<Product.ToppingOption>>() {
+                @Override public void onSuccess(List<Product.ToppingOption> activeToppings) {
+                    syncToppingsToEnabledProducts(activeToppings, callback);
+                }
+                @Override public void onError(ApiError error) { callback.onError(error); }
+            });
+            return;
+        }
+        Product product = products.get(index);
+        Product.ToppingOption match = null;
+        for (Product.ToppingOption topping : existing) {
+            if (topping.name.equalsIgnoreCase(product.name)) { match = topping; break; }
+        }
+        Callback<Product.ToppingOption> savedCallback = new Callback<Product.ToppingOption>() {
+            @Override public void onSuccess(Product.ToppingOption saved) {
+                if (saved != null) existing.add(saved);
+                syncToppingProducts(products, existing, index + 1, callback);
+            }
+            @Override public void onError(ApiError error) { callback.onError(error); }
+        };
+        if (match == null) createTopping(product.name, product.description, product.price,
+                product.available, savedCallback);
+        else updateTopping(match.id, product.name, product.description, product.price,
+                product.available, savedCallback);
+    }
+
+    private void syncToppingsToEnabledProducts(List<Product.ToppingOption> toppings,
+                                                Callback<List<Product.ToppingOption>> callback) {
+        getProducts(new Callback<List<Product>>() {
+            @Override public void onSuccess(List<Product> products) {
+                List<Product> enabledProducts = new ArrayList<>();
+                if (products != null) for (Product product : products) {
+                    if (!"TOPPING".equalsIgnoreCase(product.categoryCode) && !product.toppings.isEmpty()) {
+                        enabledProducts.add(product);
+                    }
+                }
+                syncProductToppings(enabledProducts, toppings, 0, callback);
+            }
+            @Override public void onError(ApiError error) { callback.onError(error); }
+        });
+    }
+
+    private void syncProductToppings(List<Product> products, List<Product.ToppingOption> toppings,
+                                     int index, Callback<List<Product.ToppingOption>> callback) {
+        if (index >= products.size()) { callback.onSuccess(toppings); return; }
+        Product product = products.get(index);
+        ensureProductHasToppings(product.id, toppings, new Callback<Void>() {
+            @Override public void onSuccess(Void result) {
+                syncProductToppings(products, toppings, index + 1, callback);
+            }
+            @Override public void onError(ApiError error) { callback.onError(error); }
+        });
+    }
+
+    private void ensureProductHasToppings(int productId, List<Product.ToppingOption> toppings,
+                                          Callback<Void> callback) {
+        getProductToppings(productId, new Callback<List<Product.ToppingOption>>() {
+            @Override public void onSuccess(List<Product.ToppingOption> existing) {
+                java.util.Set<Long> existingIds = new java.util.HashSet<>();
+                if (existing != null) for (Product.ToppingOption topping : existing) existingIds.add(topping.id);
+                ensureMissingProductToppings(productId, toppings, existingIds, 0, callback);
+            }
+            @Override public void onError(ApiError error) { callback.onError(error); }
+        });
+    }
+
+    private void ensureMissingProductToppings(int productId, List<Product.ToppingOption> toppings,
+                                              java.util.Set<Long> existingIds, int index,
+                                              Callback<Void> callback) {
+        if (index >= toppings.size()) { callback.onSuccess(null); return; }
+        Product.ToppingOption topping = toppings.get(index);
+        if (existingIds.contains(topping.id)) {
+            ensureMissingProductToppings(productId, toppings, existingIds, index + 1, callback);
+            return;
+        }
+        addProductTopping(productId, topping.id, new Callback<Void>() {
+            @Override public void onSuccess(Void result) {
+                existingIds.add(topping.id);
+                ensureMissingProductToppings(productId, toppings, existingIds, index + 1, callback);
+            }
+            @Override public void onError(ApiError error) {
+                if (error.statusCode == 409) {
+                    existingIds.add(topping.id);
+                    ensureMissingProductToppings(productId, toppings, existingIds, index + 1, callback);
+                } else callback.onError(error);
+            }
+        });
+    }
+
+    private void createTopping(String name, String description, double price, boolean available,
+                               Callback<Product.ToppingOption> callback) {
+        request("POST", "admin/toppings", toppingBody(name, description, price, available),
+                BackendApi::parseTopping, callback);
+    }
+
+    private void updateTopping(long id, String name, String description, double price, boolean available,
+                               Callback<Product.ToppingOption> callback) {
+        request("PUT", "admin/toppings/" + id, toppingBody(name, description, price, available),
+                BackendApi::parseTopping, callback);
+    }
+
+    public void setToppingAvailabilityByName(String name, boolean available, Callback<Void> callback) {
+        getAdminToppings(new Callback<List<Product.ToppingOption>>() {
+            @Override public void onSuccess(List<Product.ToppingOption> toppings) {
+                for (Product.ToppingOption topping : toppings) {
+                    if (!topping.name.equalsIgnoreCase(name)) continue;
+                    updateTopping(topping.id, topping.name, null, topping.price, available,
+                            new Callback<Product.ToppingOption>() {
+                                @Override public void onSuccess(Product.ToppingOption result) { callback.onSuccess(null); }
+                                @Override public void onError(ApiError error) { callback.onError(error); }
+                            });
+                    return;
+                }
+                callback.onSuccess(null);
+            }
+            @Override public void onError(ApiError error) { callback.onError(error); }
+        });
+    }
+
+    private static JSONObject toppingBody(String name, String description, double price, boolean available) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("name", name);
+            body.put("description", description == null ? JSONObject.NULL : description);
+            body.put("price", price);
+            body.put("available", available);
+        } catch (Exception ignored) { return null; }
+        return body;
+    }
+
+    public void getProductToppings(int productId, Callback<List<Product.ToppingOption>> callback) {
+        request("GET", "admin/products/" + productId + "/toppings", null,
+                BackendApi::parseToppings, callback);
+    }
+
+    public void addProductTopping(int productId, long toppingId, Callback<Void> callback) {
+        JSONObject body = new JSONObject();
+        try { body.put("toppingId", toppingId); }
+        catch (Exception exception) { callback.onError(new ApiError(0, exception.getMessage())); return; }
+        request("POST", "admin/products/" + productId + "/toppings", body, response -> null, callback);
+    }
+
+    public void deleteProductTopping(int productId, long toppingId, Callback<Void> callback) {
+        request("DELETE", "admin/products/" + productId + "/toppings/" + toppingId,
+                null, response -> null, callback);
+    }
+
     private static JSONObject productBody(String categoryCode, String name, double price,
-                                          String description, String imageUrl, boolean available) {
+                                          String description, String imageUrl, boolean available,
+                                          boolean supportsSugar, boolean supportsIce,
+                                          boolean supportsTemperature) {
         try {
             JSONObject body = new JSONObject();
             body.put("category", categoryCode);
@@ -454,6 +736,9 @@ public final class BackendApi {
             body.put("imageUrl", imageUrl == null || imageUrl.trim().isEmpty()
                     ? JSONObject.NULL : imageUrl.trim());
             body.put("available", available);
+            body.put("supportsSugar", supportsSugar);
+            body.put("supportsIce", supportsIce);
+            body.put("supportsTemperature", supportsTemperature);
             return body;
         } catch (Exception ignored) {
             return null;
@@ -531,10 +816,40 @@ public final class BackendApi {
                         s.optDouble("priceAddition", 0)));
             }
         }
+        JSONArray toppingsArray = item.optJSONArray("toppings");
+        List<Product.ToppingOption> toppings = toppingsArray == null
+                ? new ArrayList<>() : parseToppings(toppingsArray);
+        JSONObject options = item.optJSONObject("customizationOptions");
+        boolean supportsSugar = options != null && options.optJSONArray("sugarPercentages") != null
+                && options.optJSONArray("sugarPercentages").length() > 0;
+        boolean supportsIce = options != null && options.optJSONArray("iceLevels") != null
+                && options.optJSONArray("iceLevels").length() > 0;
+        boolean supportsTemperature = options != null && options.optJSONArray("temperatures") != null
+                && options.optJSONArray("temperatures").length() > 0;
         return new Product((int) item.optLong("id"), item.optString("category", ""),
                 item.optString("name"), item.optDouble("price"),
                 nullableString(item, "description"), nullableString(item, "imageUrl"),
-                item.optBoolean("available", true), sizes);
+                item.optBoolean("available", true), sizes, toppings, supportsSugar, supportsIce, supportsTemperature);
+    }
+
+    private static List<Product.ToppingOption> parseToppings(String body) throws Exception {
+        return parseToppings(new JSONArray(body));
+    }
+
+    private static List<Product.ToppingOption> parseToppings(JSONArray array) {
+        List<Product.ToppingOption> result = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject item = array.optJSONObject(i);
+            if (item != null) result.add(new Product.ToppingOption(item.optLong("id"),
+                    item.optString("name", "Topping"), item.optDouble("price", 0)));
+        }
+        return result;
+    }
+
+    private static Product.ToppingOption parseTopping(String body) throws Exception {
+        JSONObject item = new JSONObject(body);
+        return new Product.ToppingOption(item.optLong("id"), item.optString("name", "Topping"),
+                item.optDouble("price", 0));
     }
 
     private static Product.SizeOption parseSizeOption(String body) throws Exception {

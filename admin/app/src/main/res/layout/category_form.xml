@@ -12,37 +12,6 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/input_bg"
-        android:orientation="vertical"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="10dp">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Mã danh mục"
-            android:textColor="@color/muted"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-        <EditText
-            android:id="@+id/input_category_code"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:background="@android:color/transparent"
-            android:hint="Ví dụ: COFFEE"
-            android:inputType="textCapCharacters"
-            android:maxLength="50"
-            android:maxLines="1"
-            android:minHeight="34dp"
-            android:padding="0dp"
-            android:textColor="@color/ink"
-            android:textColorHint="#B5A69B"
-            android:textSize="15sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:background="@drawable/input_bg"
         android:orientation="vertical"
