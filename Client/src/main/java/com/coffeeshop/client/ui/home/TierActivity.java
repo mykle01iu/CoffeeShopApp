@@ -107,12 +107,27 @@ public class TierActivity extends AppCompatActivity {
         termsLink.setText(underlined);
         termsLink.setOnClickListener(v -> startActivity(new Intent(this, LegalActivity.class)));
 
-        currentBeans = repo.getBeansBalance();
-        currentTier = MemberTier.tierOf(currentBeans);
+        LoyaltyStore store = LoyaltyStore.getInstance();
+        currentBeans = store.getTierQualifyingBeans();
+        currentTier = store.getCurrentTier();
         viewedTier = currentTier;
 
         setupTabs();
         renderTier(viewedTier);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(this, () -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            LoyaltyStore store = LoyaltyStore.getInstance();
+            currentBeans = store.getTierQualifyingBeans();
+            currentTier = store.getCurrentTier();
+            viewedTier = currentTier;
+            setupTabs();
+            renderTier(viewedTier);
+        }));
     }
 
     private void setupTabs() {

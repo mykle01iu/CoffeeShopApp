@@ -26,6 +26,17 @@ public enum MemberTier {
     }
 
     @NonNull
+    public static MemberTier fromCode(@Nullable String code, int fallbackPoints) {
+        if (code != null) {
+            String upper = code.trim().toUpperCase(java.util.Locale.ROOT);
+            for (MemberTier t : values()) {
+                if (t.name().equals(upper)) return t;
+            }
+        }
+        return tierOf(fallbackPoints);
+    }
+
+    @NonNull
     public static MemberTier tierOf(int points) {
         int safe = Math.max(0, points);
         if (safe >= HOA_GAO.minPoints) return HOA_GAO;

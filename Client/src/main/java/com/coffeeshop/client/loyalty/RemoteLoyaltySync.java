@@ -115,8 +115,8 @@ public final class RemoteLoyaltySync {
             @Override
             public void onResponse(Call<MembershipDtos.MembershipDto> call,
                                    Response<MembershipDtos.MembershipDto> response) {
-                if (response.isSuccessful() && response.body() != null && response.body().beanBalance != null) {
-                    LoyaltyStore.getInstance().setBeansBalance(response.body().beanBalance);
+                if (response.isSuccessful() && response.body() != null) {
+                    LoyaltyStore.getInstance().updateMembershipFromServer(response.body());
                     if (onUpdated != null) onUpdated.run();
                 }
             }

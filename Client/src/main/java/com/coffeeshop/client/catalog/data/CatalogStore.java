@@ -80,6 +80,10 @@ public final class CatalogStore {
     private CatalogStore() { }
 
     public static boolean isLoaded() { return loaded; }
+
+    public static synchronized void invalidate() {
+        loaded = false;
+    }
     public static List<Product> getProducts() { return products; }
     public static List<CategoryItem> getCategories() { return categories; }
     public static List<ProductDto.ToppingDto> getServerToppings() { return serverToppings; }

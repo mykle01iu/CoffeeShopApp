@@ -56,7 +56,8 @@ public class RemoteReviewRepository implements ReviewRepository {
         Set<String> reviewedIds = reviewedOrderIds();
         List<Order> pending = new ArrayList<>();
         for (Order o : all) {
-            if (o != null && o.status == OrderStatus.COMPLETED && !reviewedIds.contains(o.id)) {
+            if (o != null && o.status == OrderStatus.COMPLETED
+                    && o.rating == null && !reviewedIds.contains(o.id)) {
                 pending.add(o);
             }
         }
@@ -65,6 +66,35 @@ public class RemoteReviewRepository implements ReviewRepository {
 
     @Override
     public List<OrderReview> getMyReviews() {
+        List<OrderReview> local = loadLocalReviews();
+        java.util.Map<String, OrderReview> localByOrder = new java.util.LinkedHashMap<>();
+        for (OrderReview r : local) {
+            if (r != null && r.orderId != null) localByOrder.put(r.orderId, r);
+        }
+        List<OrderReview> merged = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (Order o : OrderRepository.getOrders(appContext)) {
+            if (o != null && o.rating != null && o.rating > 0) {
+                OrderReview loc = localByOrder.get(o.id);
+                List<String> tags = loc != null ? loc.tags : java.util.Collections.emptyList();
+                String comment = o.reviewText != null ? o.reviewText.trim()
+                        : (loc != null ? loc.comment : "");
+                String date = (o.reviewedAt != null && !o.reviewedAt.isEmpty())
+                        ? o.reviewedAt
+                        : (loc != null && !loc.createdAt.isEmpty() ? loc.createdAt : o.createdAt);
+                merged.add(new OrderReview(o.id, o.rating, tags, comment, date, formatOrderSummary(o)));
+                seen.add(o.id);
+            }
+        }
+        for (OrderReview r : local) {
+            if (r != null && !seen.contains(r.orderId)) {
+                merged.add(r);
+            }
+        }
+        return merged;
+    }
+
+    private List<OrderReview> loadLocalReviews() {
         String raw = prefs.getString(KEY_REVIEWS, "[]");
         List<OrderReview> list = new ArrayList<>();
         try {
@@ -96,7 +126,17 @@ public class RemoteReviewRepository implements ReviewRepository {
     @Override
     public boolean hasReviewed(String orderId) {
         if (orderId == null || orderId.trim().isEmpty()) return false;
+        Order order = OrderRepository.getOrderById(orderId);
+        if (order != null && order.rating != null && order.rating > 0) return true;
         return reviewedOrderIds().contains(orderId);
+    }
+
+    public OrderReview getReviewForOrder(String orderId) {
+        if (orderId == null) return null;
+        for (OrderReview r : getMyReviews()) {
+            if (orderId.equals(r.orderId)) return r;
+        }
+        return null;
     }
 
     @Override
@@ -141,9 +181,10 @@ public class RemoteReviewRepository implements ReviewRepository {
                     @Override
                     public void onResponse(Call<Void> call, Response<Void> response) {
                         if (response.isSuccessful()) {
-                            List<OrderReview> current = getMyReviews();
+                            List<OrderReview> current = loadLocalReviews();
                             current.add(0, review);
                             saveAll(current);
+                            OrderRepository.markOrderReviewed(orderId, rating, safeComment, createdAt);
                             if (callback != null) callback.onSuccess(review);
                         } else {
                             if (callback != null) callback.onError(

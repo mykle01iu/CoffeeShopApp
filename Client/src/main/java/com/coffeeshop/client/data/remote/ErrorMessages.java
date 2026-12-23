@@ -53,6 +53,11 @@ public final class ErrorMessages {
             case "payment method is invalid": return "Phương thức thanh toán không hợp lệ.";
             case "fulfillment is invalid": return "Hình thức nhận hàng không hợp lệ.";
             case "product is not available": return "Sản phẩm hiện đang ngừng bán.";
+            case "order not found": return "Không tìm thấy đơn hàng.";
+            case "only completed orders can be reviewed": return "Chỉ đơn hàng đã hoàn thành mới có thể đánh giá.";
+            case "order has already been reviewed": return "Đơn hàng này đã được đánh giá rồi.";
+            case "rating must be from 1 to 5": return "Vui lòng chọn số sao từ 1 đến 5.";
+            case "only pending orders can be cancelled": return "Chỉ có thể huỷ đơn hàng đang chờ xác nhận.";
             default:
                 return hasVietnameseDiacritics(value) ? value : fallback;
         }

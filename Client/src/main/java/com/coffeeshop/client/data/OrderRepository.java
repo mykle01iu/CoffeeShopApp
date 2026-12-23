@@ -72,6 +72,17 @@ public final class OrderRepository {
         return null;
     }
     public static synchronized Order getOrderById(String id) { return getCachedOrder(id); }
+
+    public static synchronized void markOrderReviewed(String id, int rating, String reviewText, String reviewedAt) {
+        if (id == null) return;
+        for (int i = 0; i < ORDERS.size(); i++) {
+            Order existing = ORDERS.get(i);
+            if (id.equals(existing.id)) {
+                ORDERS.set(i, existing.withReview(rating, reviewText, reviewedAt));
+                break;
+            }
+        }
+    }
     public static synchronized long getBackendId(String displayId) {
         Long id = BACKEND_IDS.get(displayId);
         return id == null ? -1L : id;

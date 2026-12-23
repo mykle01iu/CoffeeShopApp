@@ -53,30 +53,7 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
             titleText.setTypeface(FontUtils.lora(getContext(), 600));
         }
 
-        int totalBeans = LoyaltyStore.getInstance().getBeansBalance();
-        MemberTier currentTier = MemberTier.tierOf(totalBeans);
-        MemberTier nextTier = currentTier.nextTier();
-
-        TextView pointsTotalText = view.findViewById(R.id.sheetPointsTotalText);
-        TextView tierChip = view.findViewById(R.id.sheetTierChip);
-        ProgressBar pointsProgressBar = view.findViewById(R.id.sheetPointsProgressBar);
-        TextView tierHintText = view.findViewById(R.id.sheetTierHintText);
-
-        pointsTotalText.setText(getString(R.string.points_beans_total_format, formatNumber(totalBeans)));
-        tierChip.setText(currentTier.titleWithEmoji());
-        tierChip.setOnClickListener(v -> {
-            startActivity(new Intent(requireContext(), TierActivity.class));
-            dismiss();
-        });
-        pointsProgressBar.setMax(100);
-        pointsProgressBar.setProgress(Math.round(MemberTier.progress(totalBeans) * 100));
-        if (nextTier == null) {
-            tierHintText.setText(R.string.more_bloomed_max);
-        } else {
-            int remaining = MemberTier.pointsToNext(totalBeans);
-            tierHintText.setText(getString(R.string.points_beans_to_next_format,
-                    formatNumber(remaining), nextTier.displayName));
-        }
+        renderMembershipHeader(view);
 
         chipAll = view.findViewById(R.id.chipAll);
         chipReceived = view.findViewById(R.id.chipReceived);
@@ -108,12 +85,51 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
         syncBeansHistoryFromServer();
     }
 
+    private void renderMembershipHeader(View view) {
+        if (view == null || !isAdded()) return;
+        LoyaltyStore store = LoyaltyStore.getInstance();
+        int totalBeans = store.getBeansBalance();
+        MemberTier currentTier = store.getCurrentTier();
+        MemberTier nextTier = currentTier.nextTier();
+
+        TextView pointsTotalText = view.findViewById(R.id.sheetPointsTotalText);
+        TextView tierChip = view.findViewById(R.id.sheetTierChip);
+        ProgressBar pointsProgressBar = view.findViewById(R.id.sheetPointsProgressBar);
+        TextView tierHintText = view.findViewById(R.id.sheetTierHintText);
+
+        pointsTotalText.setText(getString(R.string.points_beans_total_format, formatNumber(totalBeans)));
+        tierChip.setText(currentTier.titleWithEmoji());
+        tierChip.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), TierActivity.class));
+            dismiss();
+        });
+        pointsProgressBar.setMax(100);
+        pointsProgressBar.setProgress(Math.round(store.getTierProgress() * 100));
+        if (nextTier == null) {
+            tierHintText.setText(R.string.more_bloomed_max);
+        } else {
+            int remaining = store.getBeansToNext();
+            tierHintText.setText(getString(R.string.points_beans_to_next_format,
+                    formatNumber(remaining), nextTier.displayName));
+        }
+    }
+
     private void syncBeansHistoryFromServer() {
         if (getContext() == null) return;
         if (!com.coffeeshop.client.data.session.SessionManager.isLoggedIn(requireContext())
                 || !com.coffeeshop.client.ui.common.NetworkUtils.isOnline(requireContext())) {
             return;
         }
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(requireContext(), () -> {
+            if (isAdded() && getActivity() != null && getView() != null) {
+                getActivity().runOnUiThread(() -> {
+                    renderMembershipHeader(getView());
+                    if (getActivity() instanceof HomeActivity) {
+                        ((HomeActivity) getActivity()).refreshLoyaltyViews();
+                    }
+                });
+            }
+        });
         com.coffeeshop.client.data.remote.ApiClient.get(requireContext())
                 .getBeansHistory(0, 30)
                 .enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>>() {
@@ -128,9 +144,7 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
                         int idx = 1;
                         for (com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto dto : response.body().content) {
                             if (dto == null) continue;
-                            String title = (dto.note != null && !dto.note.trim().isEmpty())
-                                    ? dto.note.trim()
-                                    : (dto.type != null ? dto.type : "Giao dịch Hạt Mộc");
+                            String title = localizeBeanNote(dto);
                             int amt = dto.amount != null ? dto.amount : 0;
                             String date = formatIsoDate(dto.createdAt);
                             mapped.add(new PointTransaction(dto.id != null ? dto.id.intValue() : idx++, title, amt, date));
@@ -144,6 +158,44 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
                             retrofit2.Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>> call,
                             Throwable t) { }
                 });
+    }
+
+    private static String localizeBeanNote(com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto dto) {
+        String note = dto.note == null ? "" : dto.note.trim();
+        String lower = note.toLowerCase(Locale.ROOT);
+        String orderSuffix = (dto.orderId != null && dto.orderId > 0)
+                ? " (" + com.coffeeshop.client.model.OrderMapper.formatOrderId(dto.orderId) + ")"
+                : "";
+        if (lower.contains("full refund") || lower.contains("refund")) {
+            return "Thu hồi Hạt Mộc do hoàn tiền đơn hàng" + orderSuffix;
+        }
+        if (lower.startsWith("earned on completed")) {
+            return "Tích Hạt Mộc từ đơn hàng thành công" + orderSuffix;
+        }
+        if (lower.startsWith("redeemed") || lower.contains("redeem voucher")) {
+            return "Đổi Hạt Mộc lấy voucher";
+        }
+        if (lower.startsWith("reversed") || lower.startsWith("revoked")) {
+            return "Thu hồi Hạt Mộc" + orderSuffix;
+        }
+        if (lower.contains("expired") || lower.contains("expire")) {
+            return "Hạt Mộc hết hạn";
+        }
+        if (lower.startsWith("admin") || lower.startsWith("manual") || lower.contains("adjust")) {
+            return "Điều chỉnh Hạt Mộc từ quản trị" + orderSuffix;
+        }
+        if (!note.isEmpty()) {
+            return orderSuffix.isEmpty() || note.contains("#") ? note : (note + orderSuffix);
+        }
+        String type = dto.type == null ? "" : dto.type.trim().toUpperCase(Locale.ROOT);
+        switch (type) {
+            case "EARN": return "Tích Hạt Mộc từ đơn hàng thành công" + orderSuffix;
+            case "REDEEM": return "Đổi Hạt Mộc lấy voucher";
+            case "EXPIRE": return "Hạt Mộc hết hạn";
+            case "ADJUST": return "Điều chỉnh Hạt Mộc từ quản trị" + orderSuffix;
+            case "REVOKE": return "Thu hồi Hạt Mộc do hoàn tiền đơn hàng" + orderSuffix;
+            default: return "Giao dịch Hạt Mộc" + orderSuffix;
+        }
     }
 
     private static String formatIsoDate(String iso) {

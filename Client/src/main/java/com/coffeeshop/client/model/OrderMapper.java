@@ -121,10 +121,11 @@ public final class OrderMapper {
         String voucherCode = nonEmpty(dto.voucherCode, extras == null ? null : extras.voucherCode);
         boolean hasTotals = dto.subtotal != null || extras != null;
         int beansEarned = dto.beansEarned != null ? dto.beansEarned.intValue() : 0;
+        String reviewedAt = formatCreatedAt(dto.reviewedAt);
         return new Order(base.id, mappedItems, views, itemsSubtotal, shippingFee,
                 discount, base.total, voucherCode,
                 method, receiver, phone, address, note, base.createdAt, base.status, beansEarned, hasTotals,
-                itemsSubtotal);
+                itemsSubtotal, dto.rating, dto.reviewText, reviewedAt);
     }
 
     private static String nonEmpty(String primary, String fallback) {

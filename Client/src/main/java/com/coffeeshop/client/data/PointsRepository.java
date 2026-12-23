@@ -22,6 +22,10 @@ public final class PointsRepository {
         }
     }
 
+    public static synchronized void clear() {
+        TRANSACTIONS.clear();
+    }
+
     public static synchronized List<PointTransaction> getTransactions() {
         return Collections.unmodifiableList(new ArrayList<>(TRANSACTIONS));
     }

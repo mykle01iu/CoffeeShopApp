@@ -125,6 +125,46 @@ public class MoreFragment extends Fragment {
     public void onResume() {
         super.onResume();
         render();
+        syncMembership();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) {
+            render();
+            syncMembership();
+        }
+    }
+
+    public void refreshFromSync() {
+        if (isAdded() && getView() != null) {
+            render();
+        }
+    }
+
+    private void syncMembership() {
+        if (!isAdded()) return;
+        Context ctx = requireContext();
+        if (!SessionManager.isLoggedIn(ctx) || !com.coffeeshop.client.ui.common.NetworkUtils.isOnline(ctx)) {
+            return;
+        }
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(ctx, () -> {
+            if (isAdded() && getActivity() != null) {
+                getActivity().runOnUiThread(this::render);
+            }
+        });
+        com.coffeeshop.client.data.OrderRepository.fetchMyOrders(ctx, new com.coffeeshop.client.data.OrderRepository.OrdersCallback() {
+            @Override
+            public void onSuccess(java.util.List<com.coffeeshop.client.model.Order> orders) {
+                if (isAdded() && getActivity() != null) {
+                    getActivity().runOnUiThread(() -> render());
+                }
+            }
+
+            @Override
+            public void onError(String message, boolean authExpired) { }
+        });
     }
 
     public void setBottomNavInsetHeight(int heightPx) {
@@ -212,34 +252,37 @@ public class MoreFragment extends Fragment {
                 : storedName.trim();
         userNameText.setText(displayName);
 
-        int beans = repo.getBeansBalance();
+        LoyaltyStore store = LoyaltyStore.getInstance();
+        int beans = store.getBeansBalance();
+        int qualifyingBeans = store.getTierQualifyingBeans();
         beansPillText.setText(formatNumber(beans));
 
-        MemberTier currentTier = MemberTier.tierOf(beans);
+        MemberTier currentTier = store.getCurrentTier();
         tierTitleText.setText(currentTier.titleWithEmoji());
         tierIllustration.setImageResource(illustrationFor(currentTier));
 
         MemberTier next = currentTier.nextTier();
         if (next == null) {
-            m2ProgressLeft.setText(getString(R.string.more_m2_max_points_format, formatNumber(beans)));
+            m2ProgressLeft.setText(getString(R.string.more_m2_max_points_format, formatNumber(qualifyingBeans)));
             m2ProgressRight.setText(R.string.more_bloomed_max);
             pointsToNextText.setText(R.string.more_bloomed_max);
             levelUpGiftBtn.setText(getString(R.string.more_gift_level_up, currentTier.displayName));
             tierProgressBar.setProgress(100);
         } else {
             m2ProgressLeft.setText(getString(R.string.more_m2_progress_format,
-                    formatNumber(beans), formatNumber(next.minPoints)));
+                    formatNumber(qualifyingBeans), formatNumber(next.minPoints)));
             m2ProgressRight.setText(getString(R.string.more_m2_next_format, next.displayName));
-            int remaining = MemberTier.pointsToNext(beans);
+            int remaining = store.getBeansToNext();
             pointsToNextText.setText(getString(R.string.more_points_to_next, remaining, next.displayName));
             levelUpGiftBtn.setText(getString(R.string.more_gift_level_up, next.displayName));
-            int span = Math.max(1, next.minPoints - currentTier.minPoints);
-            int progress = Math.min(100, Math.max(8, Math.round(((beans - currentTier.minPoints) * 100f) / span)));
+            int progress = Math.min(100, Math.max(8, Math.round(store.getTierProgress() * 100f)));
             tierProgressBar.setProgress(progress);
         }
 
-        animateProgressBar(MemberTier.progress(beans));
-        checkLevelUp(currentTier);
+        animateProgressBar(store.getTierProgress());
+        if (com.coffeeshop.client.loyalty.LoyaltyStore.getInstance().isMembershipLoaded()) {
+            checkLevelUp(currentTier);
+        }
 
         MemberTier[] allTiers = MemberTier.values();
         int activeText = ContextCompat.getColor(requireContext(), R.color.mm_brown_text);
@@ -294,8 +337,11 @@ public class MoreFragment extends Fragment {
     }
 
     private void checkLevelUp(MemberTier currentTier) {
+        String email = SessionManager.getEmail(requireContext());
+        if (email == null || email.trim().isEmpty()) return;
+        String key = KEY_LAST_TIER + "_" + email.trim().toLowerCase(Locale.ROOT);
         SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_LOYALTY, Context.MODE_PRIVATE);
-        String saved = prefs.getString(KEY_LAST_TIER, null);
+        String saved = prefs.getString(key, null);
         if (saved != null) {
             try {
                 MemberTier last = MemberTier.valueOf(saved);
@@ -319,7 +365,7 @@ public class MoreFragment extends Fragment {
             } catch (IllegalArgumentException ignored) {
             }
         }
-        prefs.edit().putString(KEY_LAST_TIER, currentTier.name()).apply();
+        prefs.edit().putString(key, currentTier.name()).apply();
     }
 
     @DrawableRes

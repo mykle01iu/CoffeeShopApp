@@ -120,6 +120,12 @@ public class DealsFragment extends Fragment {
         super.onHiddenChanged(hidden);
         if (!hidden) {
             render();
+            com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(
+                    requireContext(), () -> {
+                        if (isAdded() && getActivity() != null) {
+                            getActivity().runOnUiThread(this::render);
+                        }
+                    });
         }
     }
 
