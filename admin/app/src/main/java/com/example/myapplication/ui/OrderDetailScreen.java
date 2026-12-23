@@ -277,28 +277,15 @@ public class OrderDetailScreen {
     }
 
     private void confirmPayment() {
-        android.widget.EditText reference = new android.widget.EditText(activity);
-        reference.setHint("Mã tham chiếu (không bắt buộc)");
-        reference.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)});
-        android.widget.EditText note = new android.widget.EditText(activity);
-        note.setHint("Ghi chú (không bắt buộc)");
-        note.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(500)});
-        LinearLayout form = OrderUi.column(activity);
-        form.setPadding(OrderUi.dp(activity, 20), OrderUi.dp(activity, 4), OrderUi.dp(activity, 20), 0);
-        form.addView(reference);
-        form.addView(note);
-        new androidx.appcompat.app.AlertDialog.Builder(activity).setTitle("Xác nhận thanh toán")
-                .setView(form).setNegativeButton("Đóng", null).setPositiveButton("Xác nhận", (d, w) ->
-                        backendApi.confirmOrderPayment(orderId(), reference.getText().toString(), note.getText().toString(),
-                                new BackendApi.Callback<Order>() {
-                                    @Override public void onSuccess(Order updated) {
-                                        Toast.makeText(activity, "Đã xác nhận thanh toán.", Toast.LENGTH_SHORT).show();
-                                        navigator.showOrderDetail(updated);
-                                    }
-                                    @Override public void onError(BackendApi.ApiError error) {
-                                        Toast.makeText(activity, "Không xác nhận được: " + error.message, Toast.LENGTH_LONG).show();
-                                    }
-                                })).show();
+        backendApi.confirmOrderPayment(orderId(), "", "", new BackendApi.Callback<Order>() {
+            @Override public void onSuccess(Order updated) {
+                Toast.makeText(activity, "thanh toán thành công", Toast.LENGTH_SHORT).show();
+                navigator.showOrderDetail(updated);
+            }
+            @Override public void onError(BackendApi.ApiError error) {
+                Toast.makeText(activity, "Không xác nhận được: " + error.message, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void refundPayment() {

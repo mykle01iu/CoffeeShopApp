@@ -58,8 +58,6 @@ public class OrderScreen {
     private int totalPages = 1;
     private TextView pageLabel, previousPage, nextPage;
     private boolean locallyPaged;
-    private String selectedDate;
-    private TextView dateFilterButton;
 
     public OrderScreen(Activity activity, Navigator navigator, BackendApi backendApi) {
         this(activity, navigator, backendApi, false);
@@ -165,35 +163,6 @@ public class OrderScreen {
         horizontal.addView(filters, filterParams);
         root.addView(horizontal);
 
-        dateFilterButton = OrderUi.text(activity, "Chọn ngày", 12, OrderUi.COFFEE, true);
-        dateFilterButton.setGravity(Gravity.CENTER);
-        dateFilterButton.setPadding(OrderUi.dp(activity, 14), OrderUi.dp(activity, 9),
-                OrderUi.dp(activity, 14), OrderUi.dp(activity, 9));
-        dateFilterButton.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 18)));
-        LinearLayout.LayoutParams dateParams = OrderUi.params(-2, -2);
-        dateParams.topMargin = OrderUi.dp(activity, 10);
-        root.addView(dateFilterButton, dateParams);
-        dateFilterButton.setOnClickListener(v -> {
-            if (selectedDate == null) chooseDate();
-            else new AlertDialog.Builder(activity).setItems(new String[]{"Đổi ngày", "Bỏ lọc ngày"}, (dialog, which) -> {
-                if (which == 0) chooseDate();
-                else {
-                    selectedDate = null;
-                    dateFilterButton.setText("Chọn ngày");
-                    page = 0;
-                    loadOrders();
-                }
-            }).show();
-        });
-        dateFilterButton.setOnLongClickListener(v -> {
-            selectedDate = null;
-            dateFilterButton.setText("Chọn ngày");
-            page = 0;
-            loadOrders();
-            Toast.makeText(activity, "Đã bỏ lọc ngày.", Toast.LENGTH_SHORT).show();
-            return true;
-        });
-
         orderList = OrderUi.column(activity);
         LinearLayout.LayoutParams listParams = OrderUi.params(-1, -2);
         listParams.topMargin = OrderUi.dp(activity, 14);
@@ -272,8 +241,7 @@ public class OrderScreen {
         }
         locallyPaged = false;
         String backendStatus = statusCodeForFilter(selected);
-        String date = selectedDate != null ? selectedDate
-                : todayOnly ? java.time.LocalDate.now().toString() : null;
+        String date = todayOnly ? java.time.LocalDate.now().toString() : null;
         backendApi.getAdminOrdersPage(backendStatus, date, date, page, 50, "createdAt", "desc",
                 new BackendApi.Callback<BackendApi.OrderPage>() {
             @Override public void onSuccess(BackendApi.OrderPage result) {
@@ -303,23 +271,6 @@ public class OrderScreen {
     private void updatePageButtons() {
         if (previousPage != null) previousPage.setEnabled(!loading && page > 0);
         if (nextPage != null) nextPage.setEnabled(!loading && page + 1 < totalPages);
-    }
-
-    private void chooseDate() {
-        java.util.Calendar calendar = java.util.Calendar.getInstance();
-        if (selectedDate != null) {
-            try {
-                java.time.LocalDate date = java.time.LocalDate.parse(selectedDate);
-                calendar.set(date.getYear(), date.getMonthValue() - 1, date.getDayOfMonth());
-            } catch (RuntimeException ignored) { }
-        }
-        new android.app.DatePickerDialog(activity, (picker, year, month, day) -> {
-            selectedDate = String.format(Locale.ROOT, "%04d-%02d-%02d", year, month + 1, day);
-            dateFilterButton.setText("Ngày " + String.format(Locale.ROOT, "%02d/%02d/%04d", day, month + 1, year));
-            page = 0;
-            loadOrders();
-        }, calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH),
-                calendar.get(java.util.Calendar.DAY_OF_MONTH)).show();
     }
 
     private String statusCodeForFilter(String filter) {
@@ -608,8 +559,7 @@ public class OrderScreen {
     }
 
     private List<Order> visibleOrders() {
-        String date = selectedDate;
-        if (date == null && todayOnly) date = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date());
+        String date = todayOnly ? new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date()) : null;
         if (date == null) return orders;
         List<Order> result = new ArrayList<>();
         for (Order order : orders) {

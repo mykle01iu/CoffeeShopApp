@@ -127,7 +127,7 @@ public class DashboardScreen {
         LinearLayout right = OrderUi.card(activity);
         right.setClickable(true);
         right.setFocusable(true);
-        right.setOnClickListener(v -> navigator.showTodayOrders());
+        right.setOnClickListener(v -> navigator.showOrders("Cần xử lý"));
 
         TextView rightTitle = OrderUi.text(activity, "Đơn hàng", 15, OrderUi.INK, true);
         right.addView(rightTitle);
