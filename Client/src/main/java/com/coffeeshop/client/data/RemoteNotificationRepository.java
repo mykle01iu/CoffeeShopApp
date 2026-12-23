@@ -37,6 +37,7 @@ public class RemoteNotificationRepository implements NotificationRepository {
     private static final String PREF_NAME = "mm_notifications";
     private static final String KEY_ITEMS = "items_json";
     private static final String KEY_READ_IDS = "read_ids";
+    private static final String KEY_REMOTE_UNREAD = "remote_unread_count";
     private static final Set<String> IN_FLIGHT_READ_IDS = Collections.synchronizedSet(new HashSet<>());
     private static volatile boolean IN_FLIGHT_MARK_ALL = false;
     private static volatile Runnable onPendingUpdatesSettled;
@@ -97,11 +98,44 @@ public class RemoteNotificationRepository implements NotificationRepository {
         return count;
     }
 
+    public boolean hasCachedRemoteUnreadCount() {
+        return prefs.getInt(KEY_REMOTE_UNREAD, -1) >= 0;
+    }
+
+    public int getEffectiveUnreadCount() {
+        if (SessionManager.isLoggedIn(appContext)) {
+            int remote = prefs.getInt(KEY_REMOTE_UNREAD, -1);
+            if (remote >= 0) return remote;
+        }
+        return getUnreadCount();
+    }
+
+    public void setCachedRemoteUnreadCount(int count) {
+        int normalized = Math.max(0, count);
+        prefs.edit().putInt(KEY_REMOTE_UNREAD, normalized).apply();
+        if (normalized == 0) {
+            List<AppNotification> list = loadAll();
+            Set<String> readIds = new HashSet<>(prefs.getStringSet(KEY_READ_IDS, Collections.emptySet()));
+            boolean changed = false;
+            for (int i = 0; i < list.size(); i++) {
+                AppNotification n = list.get(i);
+                readIds.add(n.id);
+                if (!n.read) {
+                    list.set(i, n.withRead(true));
+                    changed = true;
+                }
+            }
+            prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply();
+            if (changed) saveAll(list);
+        }
+    }
+
     @Override
     public void markRead(String id) {
         if (id == null || id.isEmpty()) return;
         Set<String> readIds = new HashSet<>(prefs.getStringSet(KEY_READ_IDS, Collections.emptySet()));
-        if (readIds.add(id)) {
+        boolean added = readIds.add(id);
+        if (added) {
             prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply();
         }
         List<AppNotification> list = loadAll();
@@ -114,6 +148,12 @@ public class RemoteNotificationRepository implements NotificationRepository {
             }
         }
         if (changed) saveAll(list);
+        if (added || changed) {
+            int cached = prefs.getInt(KEY_REMOTE_UNREAD, -1);
+            if (cached > 0) {
+                prefs.edit().putInt(KEY_REMOTE_UNREAD, cached - 1).apply();
+            }
+        }
         try {
             long remoteId = Long.parseLong(id);
             if (remoteId > 0 && SessionManager.isLoggedIn(appContext) && NetworkUtils.isOnline(appContext)) {
@@ -145,7 +185,7 @@ public class RemoteNotificationRepository implements NotificationRepository {
                 changed = true;
             }
         }
-        prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply();
+        prefs.edit().putStringSet(KEY_READ_IDS, readIds).putInt(KEY_REMOTE_UNREAD, 0).apply();
         if (changed) saveAll(list);
         if (SessionManager.isLoggedIn(appContext) && NetworkUtils.isOnline(appContext)) {
             IN_FLIGHT_MARK_ALL = true;
@@ -207,6 +247,7 @@ public class RemoteNotificationRepository implements NotificationRepository {
                             }
                             boolean isRead = IN_FLIGHT_MARK_ALL
                                     || IN_FLIGHT_READ_IDS.contains(idStr)
+                                    || readIds.contains(idStr)
                                     || Boolean.TRUE.equals(dto.read);
                             if (isRead) readIds.add(idStr);
                             long createdMs = parseCreatedAtMs(dto.createdAt);

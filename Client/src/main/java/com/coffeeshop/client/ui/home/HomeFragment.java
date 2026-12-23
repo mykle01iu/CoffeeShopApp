@@ -207,14 +207,17 @@ public class HomeFragment extends Fragment {
         if (bellBadge != null) {
             com.coffeeshop.client.data.RemoteNotificationRepository notifRepo =
                     new com.coffeeshop.client.data.RemoteNotificationRepository(requireContext());
-            int unread = notifRepo.getUnreadCount();
-            String badge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(unread);
-            bellBadge.setVisibility(badge.isEmpty() ? View.GONE : View.VISIBLE);
-            bellBadge.setText(badge);
+            boolean loggedInOnline = SessionManager.isLoggedIn(requireContext()) && NetworkUtils.isOnline(requireContext());
+            if (!loggedInOnline || notifRepo.hasCachedRemoteUnreadCount()) {
+                int unread = notifRepo.getEffectiveUnreadCount();
+                String badge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(unread);
+                bellBadge.setVisibility(badge.isEmpty() ? View.GONE : View.VISIBLE);
+                bellBadge.setText(badge);
+            }
             notifRepo.syncFromServer(() -> {
                 if (getView() == null || !isAdded()) return;
                 if (!SessionManager.isLoggedIn(requireContext()) || !NetworkUtils.isOnline(requireContext())) {
-                    int synced = notifRepo.getUnreadCount();
+                    int synced = notifRepo.getEffectiveUnreadCount();
                     String syncedBadge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(synced);
                     bellBadge.setVisibility(syncedBadge.isEmpty() ? View.GONE : View.VISIBLE);
                     bellBadge.setText(syncedBadge);
@@ -254,7 +257,10 @@ public class HomeFragment extends Fragment {
                             return;
                         }
                         long c = Math.max(response.body().unreadCount, response.body().count);
-                        String remoteBadge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount((int) Math.min(Integer.MAX_VALUE, c));
+                        int countInt = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, c));
+                        new com.coffeeshop.client.data.RemoteNotificationRepository(requireContext())
+                                .setCachedRemoteUnreadCount(countInt);
+                        String remoteBadge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(countInt);
                         bellBadge.setVisibility(remoteBadge.isEmpty() ? View.GONE : View.VISIBLE);
                         bellBadge.setText(remoteBadge);
                     }
