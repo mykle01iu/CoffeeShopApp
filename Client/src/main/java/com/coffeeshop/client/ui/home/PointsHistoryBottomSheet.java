@@ -53,30 +53,7 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
             titleText.setTypeface(FontUtils.lora(getContext(), 600));
         }
 
-        int totalBeans = LoyaltyStore.getInstance().getBeansBalance();
-        MemberTier currentTier = MemberTier.tierOf(totalBeans);
-        MemberTier nextTier = currentTier.nextTier();
-
-        TextView pointsTotalText = view.findViewById(R.id.sheetPointsTotalText);
-        TextView tierChip = view.findViewById(R.id.sheetTierChip);
-        ProgressBar pointsProgressBar = view.findViewById(R.id.sheetPointsProgressBar);
-        TextView tierHintText = view.findViewById(R.id.sheetTierHintText);
-
-        pointsTotalText.setText(getString(R.string.points_beans_total_format, formatNumber(totalBeans)));
-        tierChip.setText(currentTier.titleWithEmoji());
-        tierChip.setOnClickListener(v -> {
-            startActivity(new Intent(requireContext(), TierActivity.class));
-            dismiss();
-        });
-        pointsProgressBar.setMax(100);
-        pointsProgressBar.setProgress(Math.round(MemberTier.progress(totalBeans) * 100));
-        if (nextTier == null) {
-            tierHintText.setText(R.string.more_bloomed_max);
-        } else {
-            int remaining = MemberTier.pointsToNext(totalBeans);
-            tierHintText.setText(getString(R.string.points_beans_to_next_format,
-                    formatNumber(remaining), nextTier.displayName));
-        }
+        renderMembershipHeader(view);
 
         chipAll = view.findViewById(R.id.chipAll);
         chipReceived = view.findViewById(R.id.chipReceived);
@@ -108,12 +85,45 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
         syncBeansHistoryFromServer();
     }
 
+    private void renderMembershipHeader(View view) {
+        if (view == null || !isAdded()) return;
+        int totalBeans = LoyaltyStore.getInstance().getBeansBalance();
+        MemberTier currentTier = MemberTier.tierOf(totalBeans);
+        MemberTier nextTier = currentTier.nextTier();
+
+        TextView pointsTotalText = view.findViewById(R.id.sheetPointsTotalText);
+        TextView tierChip = view.findViewById(R.id.sheetTierChip);
+        ProgressBar pointsProgressBar = view.findViewById(R.id.sheetPointsProgressBar);
+        TextView tierHintText = view.findViewById(R.id.sheetTierHintText);
+
+        pointsTotalText.setText(getString(R.string.points_beans_total_format, formatNumber(totalBeans)));
+        tierChip.setText(currentTier.titleWithEmoji());
+        tierChip.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), TierActivity.class));
+            dismiss();
+        });
+        pointsProgressBar.setMax(100);
+        pointsProgressBar.setProgress(Math.round(MemberTier.progress(totalBeans) * 100));
+        if (nextTier == null) {
+            tierHintText.setText(R.string.more_bloomed_max);
+        } else {
+            int remaining = MemberTier.pointsToNext(totalBeans);
+            tierHintText.setText(getString(R.string.points_beans_to_next_format,
+                    formatNumber(remaining), nextTier.displayName));
+        }
+    }
+
     private void syncBeansHistoryFromServer() {
         if (getContext() == null) return;
         if (!com.coffeeshop.client.data.session.SessionManager.isLoggedIn(requireContext())
                 || !com.coffeeshop.client.ui.common.NetworkUtils.isOnline(requireContext())) {
             return;
         }
+        com.coffeeshop.client.loyalty.RemoteLoyaltySync.syncMembershipAndVouchers(requireContext(), () -> {
+            if (isAdded() && getActivity() != null && getView() != null) {
+                getActivity().runOnUiThread(() -> renderMembershipHeader(getView()));
+            }
+        });
         com.coffeeshop.client.data.remote.ApiClient.get(requireContext())
                 .getBeansHistory(0, 30)
                 .enqueue(new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>>() {
