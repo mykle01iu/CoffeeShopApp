@@ -197,6 +197,13 @@ public class RemoteNotificationRepository implements NotificationRepository {
     private static long parseCreatedAtMs(String iso) {
         if (iso == null || iso.trim().isEmpty()) return System.currentTimeMillis();
         String s = iso.trim();
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})\\.(\\d+)(.*)$")
+                .matcher(s);
+        if (m.matches()) {
+            String frac = (m.group(2) + "000").substring(0, 3);
+            s = m.group(1) + "." + frac + m.group(3);
+        }
         java.util.TimeZone vnTz = java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
         String[] patterns = {
                 "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
