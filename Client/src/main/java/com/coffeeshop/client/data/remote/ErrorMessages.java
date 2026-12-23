@@ -58,7 +58,30 @@ public final class ErrorMessages {
             case "order has already been reviewed": return "Đơn hàng này đã được đánh giá rồi.";
             case "rating must be from 1 to 5": return "Vui lòng chọn số sao từ 1 đến 5.";
             case "only pending orders can be cancelled": return "Chỉ có thể huỷ đơn hàng đang chờ xác nhận.";
+            case "birthday must be in the past": return "Ngày sinh phải là ngày trong quá khứ.";
+            case "gender must be at most 30 characters":
+            case "invalid gender": return "Giới tính không hợp lệ.";
+            case "phone changes require a future verified-sms flow and cannot be made through profile update":
+                return "Không thể thay đổi số điện thoại tại đây.";
+            case "avatar url must be at most 500 characters": return "Đường dẫn ảnh đại diện quá dài.";
+            case "voucher not found":
+            case "user voucher not found": return "Không tìm thấy voucher.";
+            case "voucher is not active":
+            case "voucher has expired":
+            case "voucher expired": return "Voucher đã hết hạn hoặc không còn hiệu lực.";
+            case "voucher already claimed":
+            case "already claimed": return "Bạn đã nhận voucher này rồi.";
+            case "voucher out of stock": return "Voucher đã hết lượt nhận.";
+            case "insufficient beans":
+            case "not enough beans": return "Bạn không đủ Hạt Mộc để đổi voucher này.";
+            case "order total does not meet voucher minimum":
+                return "Đơn hàng chưa đạt giá trị tối thiểu để áp dụng voucher.";
+            case "voucher has already been used": return "Voucher này đã được sử dụng.";
             default:
+                if (key.contains("voucher")) return "Voucher không hợp lệ hoặc không thể áp dụng.";
+                if (key.contains("birthday")) return "Ngày sinh không hợp lệ.";
+                if (key.contains("gender")) return "Giới tính không hợp lệ.";
+                if (key.contains("beans")) return "Số dư Hạt Mộc không đủ.";
                 return hasVietnameseDiacritics(value) ? value : fallback;
         }
     }
