@@ -65,6 +65,22 @@ public final class HomeStaticContent {
     }
 
     public static List<StoryItem> getNews(Context context) {
-        return Collections.emptyList();
+        return getRecruitmentItems();
+    }
+
+    public static List<StoryItem> getRecruitmentItems() {
+        List<StoryItem> items = new ArrayList<>();
+        items.add(new StoryItem(
+                com.coffeeshop.client.R.drawable.img_home_recruitment_1,
+                null,
+                "Mộc Miên tuyển gấp đồng đội: Pha chế, Phục vụ, Thu ngân",
+                "Mộc Miên Coffee House tuyển dụng",
+                "Mộc Miên tuyển gấp đồng đội: Pha chế, Phục vụ, Thu ngân.\n"
+                        + "• Part-time & Full-time · Từ 18 tuổi\n"
+                        + "• Ca linh hoạt · Được đào tạo từ đầu\n"
+                        + "• Nộp hồ sơ trực tiếp tại quán hoặc nhắn fanpage.",
+                ""
+        ));
+        return items;
     }
 }

@@ -463,7 +463,7 @@ public class HomeFragment extends Fragment {
 
         RecyclerView newsRv = root.findViewById(R.id.homeNewsRecyclerView);
         newsRv.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
-        newsRv.setAdapter(new HomeStoryAdapter(java.util.Collections.emptyList(), this::showStoryDetail));
+        newsRv.setAdapter(new HomeStoryAdapter(HomeStaticContent.getRecruitmentItems(), this::showStoryDetail));
 
         root.findViewById(R.id.homeEventsSeeMore).setOnClickListener(v -> showComingSoon());
         root.findViewById(R.id.homeNewsSeeMore).setOnClickListener(v -> showComingSoon());
@@ -482,8 +482,13 @@ public class HomeFragment extends Fragment {
                             com.coffeeshop.client.data.remote.dto.HomeDtos.HomeResponseDto body = response.body();
                             eventsRv.setAdapter(new HomeStoryAdapter(
                                     HomeStaticContent.fromPosts(body.events, true), HomeFragment.this::showStoryDetail));
+                            java.util.List<HomeStaticContent.StoryItem> newsItems =
+                                    HomeStaticContent.fromPosts(body.news, false);
+                            if (newsItems.isEmpty()) {
+                                newsItems = HomeStaticContent.getRecruitmentItems();
+                            }
                             newsRv.setAdapter(new HomeStoryAdapter(
-                                    HomeStaticContent.fromPosts(body.news, false), HomeFragment.this::showStoryDetail));
+                                    newsItems, HomeFragment.this::showStoryDetail));
                         }
 
                         @Override
