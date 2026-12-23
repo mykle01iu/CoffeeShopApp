@@ -40,6 +40,7 @@ public final class OrderRepository {
     private static Order completedOrderPendingCheckout;
     private static Object checkoutListenerOwner;
     private static PlaceOrderCallback checkoutListener;
+    private static Call<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto> activePreviewCall;
     private OrderRepository() { }
 
     public interface PlaceOrderCallback { void onSuccess(Order order); void onError(String message, boolean authExpired); }
@@ -159,6 +160,12 @@ public final class OrderRepository {
     public static void previewOrderRemote(Context context, PaymentMethod method, Address delivery,
                                           String note, String voucherCode, PreviewCallback callback) {
         Context app = context.getApplicationContext();
+        synchronized (OrderRepository.class) {
+            if (activePreviewCall != null) {
+                activePreviewCall.cancel();
+                activePreviewCall = null;
+            }
+        }
         if (!SessionManager.isLoggedIn(app)) {
             if (callback != null) callback.onError(app.getString(R.string.session_expired_message));
             return;
@@ -181,19 +188,31 @@ public final class OrderRepository {
                     if (callback != null) callback.onError(app.getString(R.string.checkout_no_selected_items));
                     return;
                 }
-                ApiClient.get(app).previewOrder(body).enqueue(
+                Call<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto> call =
+                        ApiClient.get(app).previewOrder(body);
+                synchronized (OrderRepository.class) {
+                    if (activePreviewCall != null) activePreviewCall.cancel();
+                    activePreviewCall = call;
+                }
+                call.enqueue(
                         new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto>() {
                             @Override
                             public void onResponse(
                                     Call<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto> call,
                                     Response<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto> response) {
+                                if (call.isCanceled()) return;
                                 if (response.code() == 404 && delivery != null && addressId != null) {
                                     recreateAddressForCurrentUser(app, delivery, new AddressIdCallback() {
                                         @Override
                                         public void onReady(Long newId) {
                                             CreateOrderRequestDto retryBody = buildOrderRequest(
                                                     cartItems, lines, method, delivery, newId, note, voucherCode);
-                                            ApiClient.get(app).previewOrder(retryBody).enqueue(
+                                            Call<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto> retryCall =
+                                                    ApiClient.get(app).previewOrder(retryBody);
+                                            synchronized (OrderRepository.class) {
+                                                activePreviewCall = retryCall;
+                                            }
+                                            retryCall.enqueue(
                                                     new retrofit2.Callback<com.coffeeshop.client.data.remote.dto.OrderActionDtos.OrderPreviewResponseDto>() {
                                                         @Override
                                                         public void onResponse(

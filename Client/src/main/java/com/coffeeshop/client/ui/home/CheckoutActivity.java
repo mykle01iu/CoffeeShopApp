@@ -320,8 +320,8 @@ public class CheckoutActivity extends AppCompatActivity {
         previewInFlight = true;
         previewReady = false;
         shippingText.setText(R.string.checkout_calculating_fee);
-        discountText.setText("--");
-        totalText.setText("--");
+        discountText.setText(R.string.checkout_calculating_fee);
+        totalText.setText(R.string.checkout_calculating_fee);
         updatePlaceOrderButtonState();
 
         PaymentMethod method = selectedPaymentMethod();
@@ -462,7 +462,7 @@ public class CheckoutActivity extends AppCompatActivity {
                                         startPlacingState();
                                         submitOrderToBackend(finalMethod, finalNote, shipFee, disc, voucherCode);
                                     })
-                                    .setNegativeButton(android.R.string.cancel, null)
+                                    .setNegativeButton(android.R.string.cancel, (d, w) -> calculateSummary())
                                     .show();
                             return;
                         }

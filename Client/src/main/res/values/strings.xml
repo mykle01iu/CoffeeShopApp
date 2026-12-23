@@ -212,7 +212,7 @@
     <string name="checkout_total_label">Cần thanh toán</string>
     <string name="order_items_amount_label">Tiền món</string>
     <string name="order_payable_label">Cần thanh toán</string>
-    <string name="order_local_totals_note">Phụ thu tuỳ chọn, phí giao và giảm giá tính trên ứng dụng</string>
+    <string name="order_local_totals_note">Phí giao hàng và ưu đãi được tính trực tiếp từ hệ thống</string>
     <string name="checkout_place_order_button">Đặt hàng</string>
 
     <string name="order_success_title">Đặt hàng thành công!</string>
