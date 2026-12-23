@@ -331,7 +331,7 @@
     <string name="profile_guest_name">Khách</string>
     <string name="profile_login_to_sync">Đăng nhập để đồng bộ đơn hàng</string>
     <string name="profile_email_immutable">Email đăng nhập, không thể thay đổi</string>
-    <string name="profile_local_fields_note">Các thông tin khác chỉ lưu trên thiết bị này</string>
+    <string name="profile_not_updated">Chưa cập nhật</string>
     <string name="profile_password_coming_soon">Tính năng đang phát triển</string>
     <string name="orders_processing">Đang xử lý</string>
     <string name="orders_login_prompt">Đăng nhập để xem đơn hàng</string>

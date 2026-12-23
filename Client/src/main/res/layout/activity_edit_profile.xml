@@ -222,7 +222,7 @@
                 android:background="@drawable/bg_input"
                 android:clickable="true"
                 android:focusable="false"
-                android:hint="dd/MM/yyyy"
+                android:hint="@string/profile_not_updated"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:textColor="@color/coffee_text"
@@ -276,14 +276,6 @@
                     android:textColor="@color/coffee_text"
                     android:textSize="14sp" />
             </RadioGroup>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/profile_local_fields_note"
-                android:textColor="@color/coffee_muted"
-                android:textSize="12sp" />
 
             <!-- Nút Lưu thay đổi -->
             <Button

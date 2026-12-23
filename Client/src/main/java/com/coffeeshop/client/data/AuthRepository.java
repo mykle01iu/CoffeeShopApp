@@ -69,10 +69,19 @@ public final class AuthRepository {
 
     /** POST /api/auth/register hỗ trợ thêm trường phone tuỳ chọn. */
     public static void register(Context context, String name, String email, String phone, String password, Callback callback) {
+        register(context, name, email, phone, password, null, null, callback);
+    }
+
+    /** POST /api/auth/register gửi kèm phone, birthday (yyyy-MM-dd) và gender lên Backend. */
+    public static void register(Context context, String name, String email, String phone, String password,
+                                String birthday, String gender, Callback callback) {
         Context app = context.getApplicationContext();
         if (!NetworkUtils.isOnline(app)) { callback.onError(app.getString(R.string.offline_message)); return; }
         String cleanPhone = (phone == null || phone.trim().isEmpty()) ? null : phone.trim();
-        ApiClient.get(app).register(new RegisterRequestDto(name.trim(), email.trim(), cleanPhone, password))
+        String isoBirthday = ProfileRepository.toIsoDate(birthday);
+        String cleanGender = (gender == null || gender.trim().isEmpty()) ? null : gender.trim();
+        ApiClient.get(app).register(new RegisterRequestDto(
+                        name.trim(), email.trim(), cleanPhone, password, isoBirthday, cleanGender))
                 .enqueue(new retrofit2.Callback<RegisterResponseDto>() {
                     @Override
                     public void onResponse(Call<RegisterResponseDto> call, Response<RegisterResponseDto> response) {
@@ -100,6 +109,7 @@ public final class AuthRepository {
     public static void logout(Context context) {
         CartRepository.clear(context);
         OrderRepository.clearCache();
+        UserRepository.clearCache(context);
         SessionManager.clear(context);
         com.coffeeshop.client.ui.common.AvatarProvider.clearCurrentUserId(context);
         LocalAuthRepository.logout(context);
