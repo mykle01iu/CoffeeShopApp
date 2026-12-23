@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -34,12 +36,12 @@ public class CafeTable {
     private LocalDateTime updatedAt;
 
     @PrePersist void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         if (createdAt == null) createdAt = now;
         if (updatedAt == null) updatedAt = now;
         if (available == null) available = true;
         if (serviceStatus == null) serviceStatus = Boolean.TRUE.equals(available) ? "AVAILABLE" : "INACTIVE";
         if (qrCode == null) qrCode = "MM:TABLE:" + java.util.UUID.randomUUID().toString().replace("-", "").toUpperCase(java.util.Locale.ROOT);
     }
-    @PreUpdate void onUpdate() { updatedAt = LocalDateTime.now(); }
+    @PreUpdate void onUpdate() { updatedAt = VietnamTime.now(); }
 }

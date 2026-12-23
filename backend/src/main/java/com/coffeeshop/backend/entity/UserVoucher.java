@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,5 +24,5 @@ public class UserVoucher {
     @Column(name = "expires_at") private LocalDateTime expiresAt;
     @Column(name = "granted_by", length = 150) private String grantedBy;
     @Column(name="redeem_idempotency_key",length=140,unique=true) private String redeemIdempotencyKey;
-    @PrePersist void beforeInsert() { if(claimedAt==null) claimedAt=LocalDateTime.now(); }
+    @PrePersist void beforeInsert() { if(claimedAt==null) claimedAt=VietnamTime.now(); }
 }

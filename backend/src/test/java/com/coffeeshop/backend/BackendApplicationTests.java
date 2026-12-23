@@ -27,6 +27,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.security.SecureRandom;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -407,6 +410,84 @@ class BackendApplicationTests {
     private static User legacyUser(String email) {
         return User.builder().name("Legacy account").email(email)
                 .password("already-encoded-test-hash").role(com.coffeeshop.backend.entity.Role.USER).build();
+    }
+
+    @Test
+    void orderTimestampsSerializeWithCorrectTimeZoneOffset() throws Exception {
+        // Regression test: API wall-clock value, offset, and instant must agree under any JVM zone.
+
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String adminEmail = "tz-admin-" + suffix + "@test";
+        String customerEmail = "tz-customer-" + suffix + "@test";
+
+        RegisterRequest adminReq = new RegisterRequest();
+        adminReq.setName("Admin");
+        adminReq.setEmail(adminEmail);
+        adminReq.setPhone("0901234567");
+        adminReq.setPassword(TEST_PASSWORD);
+        authService.register(adminReq);
+
+        User admin = userRepository.findByEmail(adminEmail).orElseThrow();
+        admin.setRole(Role.ADMIN);
+        userRepository.saveAndFlush(admin);
+
+        RegisterRequest custReq = new RegisterRequest();
+        custReq.setName("Customer");
+        custReq.setEmail(customerEmail);
+        custReq.setPhone("0902234567");
+        custReq.setPassword(TEST_PASSWORD);
+        authService.register(custReq);
+
+        User customer = userRepository.findByEmail(customerEmail).orElseThrow();
+
+        String token = jwtService.generateToken(admin);
+
+        // Create new order
+        Order order = new Order(customer);
+        order.setCustomerName("Test Customer");
+        order.setCustomerPhone("0902234567");
+        order.setStatus("COMPLETED");
+        order.setTotalAmount(new BigDecimal("99.99"));
+        order.setSubtotal(new BigDecimal("99.99"));
+        Instant beforeCreate = Instant.now();
+        orderRepository.saveAndFlush(order);
+        Instant afterCreate = Instant.now();
+
+        // Fetch via API (uses actual Spring Boot ObjectMapper, not custom one)
+        String response = mockMvc.perform(get("/api/orders/admin/page?page=0&size=20&sortBy=createdAt&direction=desc")
+                .header("Authorization", "Bearer " + token))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        var page = JsonMapper.builder().build().readTree(response);
+        var orders = page.get("content");
+
+        // Find our order
+        var testOrder = java.util.stream.StreamSupport.stream(orders.spliterator(), false)
+                .filter(o -> o.get("id").asLong() == order.getId())
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Order not found in response"));
+
+        // Verify both the wall-clock value and its offset preserve the creation instant.
+        String createdAt = testOrder.get("createdAt").asText();
+        OffsetDateTime createdAtValue = OffsetDateTime.parse(createdAt);
+        assertEquals(ZoneOffset.ofHours(7), createdAtValue.getOffset(),
+                "createdAt must be serialized with Vietnam's +07:00 offset: " + createdAt);
+        assertFalse(createdAtValue.toInstant().isBefore(beforeCreate.minusSeconds(1)),
+                "createdAt instant predates order creation: " + createdAt);
+        assertFalse(createdAtValue.toInstant().isAfter(afterCreate.plusSeconds(1)),
+                "createdAt instant is later than order creation: " + createdAt);
+        assertEquals(createdAtValue.toInstant().atOffset(ZoneOffset.ofHours(7)).toLocalDateTime(),
+                createdAtValue.toLocalDateTime(), "createdAt wall-clock hour must match its instant at +07:00");
+
+        String updatedAt = testOrder.get("updatedAt").asText();
+        OffsetDateTime updatedAtValue = OffsetDateTime.parse(updatedAt);
+        assertEquals(ZoneOffset.ofHours(7), updatedAtValue.getOffset(),
+                "updatedAt must be serialized with Vietnam's +07:00 offset: " + updatedAt);
+        assertEquals(createdAtValue.toInstant(), updatedAtValue.toInstant(),
+                "new orders must initially have matching createdAt and updatedAt instants");
+        System.out.println("TIMEZONE_REGRESSION_JSON={\"createdAt\":\"" + createdAt
+                + "\",\"updatedAt\":\"" + updatedAt + "\"}");
     }
 
     private static String createTestJwtKey() {

@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,6 +24,6 @@ public class AppConfig {
     @Column(name="loyalty_policy",columnDefinition="TEXT") private String loyaltyPolicy;
     @Column(name="minimum_app_version",length=30) private String minimumAppVersion;
     @Column(name="maintenance_message",columnDefinition="TEXT") private String maintenanceMessage;
-    @Column(name="updated_at") private LocalDateTime updatedAt=LocalDateTime.now();
-    @PreUpdate @PrePersist void touch(){updatedAt=LocalDateTime.now();if(shippingFee==null)shippingFee=new BigDecimal("15000.00");if(freeShippingThreshold==null)freeShippingThreshold=new BigDecimal("99000.00");}
+    @Column(name="updated_at") private LocalDateTime updatedAt=VietnamTime.now();
+    @PreUpdate @PrePersist void touch(){updatedAt=VietnamTime.now();if(shippingFee==null)shippingFee=new BigDecimal("15000.00");if(freeShippingThreshold==null)freeShippingThreshold=new BigDecimal("99000.00");}
 }

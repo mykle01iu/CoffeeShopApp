@@ -1,6 +1,8 @@
 
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -65,7 +67,7 @@ public class OrderStatusHistory {
     @PrePersist
     public void prePersist() {
         if (changedAt == null) {
-            changedAt = LocalDateTime.now();
+            changedAt = VietnamTime.now();
         }
     }
 }

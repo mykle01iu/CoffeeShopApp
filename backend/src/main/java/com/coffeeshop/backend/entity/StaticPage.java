@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +16,7 @@ public class StaticPage {
     @Column(nullable=false,columnDefinition="TEXT") private String content;
     @Column(nullable=false) private Boolean available=true;
     @Column(name="review_confirmed",nullable=false) private Boolean reviewConfirmed=false;
-    @Column(name="created_at") private LocalDateTime createdAt=LocalDateTime.now();
-    @Column(name="updated_at") private LocalDateTime updatedAt=LocalDateTime.now();
-    @PreUpdate @PrePersist void touch(){updatedAt=LocalDateTime.now();if(available==null)available=true;if(reviewConfirmed==null)reviewConfirmed=false;}
+    @Column(name="created_at") private LocalDateTime createdAt=VietnamTime.now();
+    @Column(name="updated_at") private LocalDateTime updatedAt=VietnamTime.now();
+    @PreUpdate @PrePersist void touch(){updatedAt=VietnamTime.now();if(available==null)available=true;if(reviewConfirmed==null)reviewConfirmed=false;}
 }

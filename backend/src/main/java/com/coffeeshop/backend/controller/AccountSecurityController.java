@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.controller;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.dto.ChangePasswordRequest;
 import com.coffeeshop.backend.dto.RequestEmailChangeRequest;
 import com.coffeeshop.backend.dto.ConfirmEmailChangeRequest;
@@ -46,7 +48,7 @@ public class AccountSecurityController {
         if (passwordEncoder.matches(request.newPassword(), user.getPassword()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New password must differ");
         user.setPassword(passwordEncoder.encode(request.newPassword()));
-        user.setPasswordChangedAt(LocalDateTime.now());
+        user.setPasswordChangedAt(VietnamTime.now());
         user.setSecurityVersion((user.getSecurityVersion() == null ? 0 : user.getSecurityVersion()) + 1);
         users.saveAndFlush(user);
         securityTokens.revokeUserSessions(user.getId());

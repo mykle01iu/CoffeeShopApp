@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -182,7 +184,7 @@ public class Order {
 
     @PrePersist
     public void prePersist() {
-        if (createdAt == null) createdAt = LocalDateTime.now();
+        if (createdAt == null) createdAt = VietnamTime.now();
         if (updatedAt == null) updatedAt = createdAt;
         if (orderCode == null) orderCode = "MM-" + UUID.randomUUID().toString().toUpperCase(Locale.ROOT);
         if (subtotal == null) subtotal = totalAmount == null ? BigDecimal.ZERO : totalAmount;
@@ -198,6 +200,6 @@ public class Order {
 
     @PreUpdate
     public void preUpdate() {
-        updatedAt = LocalDateTime.now();
+        updatedAt = VietnamTime.now();
     }
 }

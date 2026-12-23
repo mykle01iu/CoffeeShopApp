@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.entity.UserVoucherStatus;
 import com.coffeeshop.backend.repository.UserVoucherRepository;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -13,5 +15,5 @@ public class VoucherExpiryJob {
     public VoucherExpiryJob(UserVoucherRepository vouchers){this.vouchers=vouchers;}
     @Scheduled(cron="0 15 0 * * *",zone="Asia/Ho_Chi_Minh")
     @Transactional
-    public void expireAvailable(){vouchers.expireAvailable(UserVoucherStatus.AVAILABLE,UserVoucherStatus.EXPIRED,LocalDateTime.now());}
+    public void expireAvailable(){vouchers.expireAvailable(UserVoucherStatus.AVAILABLE,UserVoucherStatus.EXPIRED,VietnamTime.now());}
 }

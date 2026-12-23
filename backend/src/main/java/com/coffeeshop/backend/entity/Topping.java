@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -43,15 +45,15 @@ public class Topping {
             available = true;
         }
         if (createdAt == null) {
-            createdAt = LocalDateTime.now();
+            createdAt = VietnamTime.now();
         }
         if (updatedAt == null) {
-            updatedAt = LocalDateTime.now();
+            updatedAt = VietnamTime.now();
         }
     }
 
     @PreUpdate
     public void preUpdate() {
-        updatedAt = LocalDateTime.now();
+        updatedAt = VietnamTime.now();
     }
 }

@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,7 +35,7 @@ public class Voucher {
     @Column(name = "updated_by", length = 150) private String updatedBy;
     @Column(name = "created_at", nullable = false) private LocalDateTime createdAt;
     @Column(name = "updated_at", nullable = false) private LocalDateTime updatedAt;
-    @PrePersist void beforeInsert() { LocalDateTime now=LocalDateTime.now(); if(createdAt==null) createdAt=now; if(updatedAt==null) updatedAt=now; code=normalize(code); }
-    @PreUpdate void beforeUpdate() { updatedAt=LocalDateTime.now(); code=normalize(code); }
+    @PrePersist void beforeInsert() { LocalDateTime now=VietnamTime.now(); if(createdAt==null) createdAt=now; if(updatedAt==null) updatedAt=now; code=normalize(code); }
+    @PreUpdate void beforeUpdate() { updatedAt=VietnamTime.now(); code=normalize(code); }
     private static String normalize(String code) { return code == null ? null : code.trim().toUpperCase(java.util.Locale.ROOT); }
 }

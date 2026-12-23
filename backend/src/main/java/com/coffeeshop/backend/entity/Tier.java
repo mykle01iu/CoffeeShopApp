@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
@@ -37,10 +39,10 @@ public class Tier {
     private LocalDateTime updatedAt;
 
     @PrePersist void beforeInsert() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         if (createdAt == null) createdAt = now;
         if (updatedAt == null) updatedAt = now;
         if (available == null) available = true;
     }
-    @PreUpdate void beforeUpdate() { updatedAt = LocalDateTime.now(); }
+    @PreUpdate void beforeUpdate() { updatedAt = VietnamTime.now(); }
 }

@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.entity.RefreshToken;
 import com.coffeeshop.backend.entity.User;
 import com.coffeeshop.backend.repository.RefreshTokenRepository;
@@ -42,7 +44,7 @@ public class SecurityTokenService {
     public String issueRefreshToken(User user) {
         String raw = randomToken();
         RefreshToken token = new RefreshToken(user, hash(raw), UUID.randomUUID().toString(),
-                LocalDateTime.now().plusDays(refreshExpirationDays));
+                VietnamTime.now().plusDays(refreshExpirationDays));
         refreshTokens.save(token);
         return raw;
     }
@@ -52,7 +54,7 @@ public class SecurityTokenService {
         String hash = hash(raw);
         RefreshToken current = refreshTokens.findByTokenHashForUpdate(hash)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token is invalid"));
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         if (current.getRevokedAt() != null) {
             replayRevocationService.revokeCommitted(current.getTokenFamily());
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token replay detected");
@@ -84,13 +86,13 @@ public class SecurityTokenService {
     public void revokeUserSessions(Long userId) {
         List<RefreshToken> tokens = refreshTokens.findAll().stream()
                 .filter(t -> t.getUser() != null && t.getUser().getId().equals(userId)).toList();
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         tokens.forEach(t -> t.setRevokedAt(now));
         refreshTokens.saveAll(tokens);
     }
 
     private void revokeFamily(String family) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         for (RefreshToken token : refreshTokens.findByTokenFamily(family)) {
             if (token.getRevokedAt() == null) token.setRevokedAt(now);
         }

@@ -1,10 +1,13 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.config.LoyaltyProperties;
 import com.coffeeshop.backend.dto.*;
 import com.coffeeshop.backend.entity.*;
 import com.coffeeshop.backend.repository.*;
 import com.coffeeshop.backend.util.PageableFactory;
+import com.coffeeshop.backend.util.TimestampMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -157,7 +160,7 @@ public class LoyaltyService {
         user.setBeanBalance(balance);
         user.setTierQualifyingBeans(qualifying);
         Tier promoted = highestEligibleTier(qualifying);
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         if (promoted != null && promoted.getSortOrder() > current.getSortOrder()) {
             user.setTier(promoted.getCode());
             user.setTierSince(now);
@@ -278,7 +281,7 @@ public class LoyaltyService {
     private BeanTransactionResponse response(BeanTransaction tx) {
         return new BeanTransactionResponse(tx.getId(), tx.getOrder() == null ? null : tx.getOrder().getId(), tx.getAmount(),
                 safe(tx.getBalanceAfter()) - tx.getAmount(), tx.getBalanceAfter(), tx.getType().name(), tx.getReferenceId(),
-                tx.getNote(), tx.getPerformedBy(), tx.getCreatedAt());
+                tx.getNote(), tx.getPerformedBy(), TimestampMapper.toOffsetDateTime(tx.getCreatedAt()));
     }
     private BigDecimal progress(long current, long next, long qualifying) {
         long distance = next - current;

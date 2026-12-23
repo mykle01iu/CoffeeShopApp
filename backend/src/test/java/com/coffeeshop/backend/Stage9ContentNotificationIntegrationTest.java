@@ -1,5 +1,7 @@
 package com.coffeeshop.backend;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.dto.RegisterRequest;
 import com.coffeeshop.backend.entity.Post;
 import com.coffeeshop.backend.entity.Role;
@@ -46,7 +48,7 @@ class Stage9ContentNotificationIntegrationTest {
     }
 
     @Test void unpublishedPostIsNotPublic() throws Exception{
-        Post p=new Post();p.setSlug("draft");p.setTitle("Draft");p.setContent("Draft content");p.setType("NEWS");p.setAvailable(true);p.setPublishedAt(LocalDateTime.now().plusDays(1));posts.save(p);
+        Post p=new Post();p.setSlug("draft");p.setTitle("Draft");p.setContent("Draft content");p.setType("NEWS");p.setAvailable(true);p.setPublishedAt(VietnamTime.now().plusDays(1));posts.save(p);
         mvc.perform(get("/api/posts/draft")).andExpect(status().isNotFound());
     }
 

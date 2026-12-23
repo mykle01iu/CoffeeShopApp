@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter; import lombok.NoArgsConstructor; import lombok.Setter;
 import java.time.LocalDateTime;
@@ -16,5 +18,5 @@ public class Notification {
     @Column(name="reference_id",length=100) private String referenceId;
     @Column(name="event_key",length=150,unique=true) private String eventKey;
     @Column(name="audience_tier",length=30) private String audienceTier;
-    @Column(name="created_at",nullable=false) private LocalDateTime createdAt=LocalDateTime.now();
+    @Column(name="created_at",nullable=false) private LocalDateTime createdAt=VietnamTime.now();
 }

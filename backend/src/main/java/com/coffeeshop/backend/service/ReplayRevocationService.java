@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.entity.RefreshToken;
 import com.coffeeshop.backend.repository.RefreshTokenRepository;
 import org.springframework.stereotype.Service;
@@ -20,7 +22,7 @@ public class ReplayRevocationService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void revokeCommitted(String family) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         for (RefreshToken token : refreshTokens.findByTokenFamily(family)) {
             if (token.getRevokedAt() == null) token.setRevokedAt(now);
             audit.record(token.getUser().getId(), "REFRESH_TOKEN_REPLAY", "Token family revoked");

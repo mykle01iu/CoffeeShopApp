@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.dto.ResetPasswordRequest;
 import com.coffeeshop.backend.entity.OtpCode;
 import com.coffeeshop.backend.entity.User;
@@ -59,7 +61,7 @@ public class PasswordResetService {
     public void request(String identifier) {
         User user = findForResetForOtpUpdate(identifier);
         if (user == null || !Boolean.TRUE.equals(user.getEnabled())) return;
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(user.getId(), "PASSWORD_RESET")
                 .ifPresent(latest -> {
                     if (latest.getCreatedAt().isAfter(now.minusSeconds(otpResendCooldownSeconds))) {
@@ -91,7 +93,7 @@ public class PasswordResetService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
         OtpCode code = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(user.getId(), "PASSWORD_RESET")
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP"));
-        if (code.getExpiresAt().isBefore(LocalDateTime.now()) || code.getUsedAt() != null)
+        if (code.getExpiresAt().isBefore(VietnamTime.now()) || code.getUsedAt() != null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
         if (code.getAttemptCount() >= 5)
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many OTP attempts");
@@ -106,15 +108,15 @@ public class PasswordResetService {
             OtpCode lockedCode = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(
                             lockedUser.getId(), "PASSWORD_RESET")
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP"));
-            if (lockedCode.getExpiresAt().isBefore(LocalDateTime.now())
+            if (lockedCode.getExpiresAt().isBefore(VietnamTime.now())
                     || lockedCode.getUsedAt() != null
                     || lockedCode.getAttemptCount() >= 5
                     || !hmac(request.otp()).equals(lockedCode.getOtpHash()))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
-            if (otpCodes.claimForUse(lockedCode.getId(), LocalDateTime.now(), LocalDateTime.now()) != 1)
+            if (otpCodes.claimForUse(lockedCode.getId(), VietnamTime.now(), VietnamTime.now()) != 1)
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
             lockedUser.setPassword(passwordEncoder.encode(request.newPassword()));
-            lockedUser.setPasswordChangedAt(LocalDateTime.now());
+            lockedUser.setPasswordChangedAt(VietnamTime.now());
             lockedUser.setSecurityVersion((lockedUser.getSecurityVersion() == null ? 0 : lockedUser.getSecurityVersion()) + 1);
             users.saveAndFlush(lockedUser);
             securityTokens.revokeUserSessions(lockedUser.getId());

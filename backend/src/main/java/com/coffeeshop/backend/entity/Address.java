@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -67,12 +69,12 @@ public class Address {
     @PrePersist
     void beforeInsert() {
         if (isDefault == null) isDefault = false;
-        if (createdAt == null) createdAt = LocalDateTime.now();
+        if (createdAt == null) createdAt = VietnamTime.now();
         if (updatedAt == null) updatedAt = createdAt;
     }
 
     @PreUpdate
     void beforeUpdate() {
-        updatedAt = LocalDateTime.now();
+        updatedAt = VietnamTime.now();
     }
 }

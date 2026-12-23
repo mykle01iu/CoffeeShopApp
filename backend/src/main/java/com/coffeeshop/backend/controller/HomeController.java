@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.controller;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.entity.*;
 import com.coffeeshop.backend.repository.*;
 import com.coffeeshop.backend.service.ContentService;
@@ -20,7 +22,7 @@ public class HomeController {
 
     @GetMapping
     public Map<String,Object> home(){
-        LocalDateTime now=LocalDateTime.now();
+        LocalDateTime now=VietnamTime.now();
         List<Product> available=products.findByAvailableTrue();
         List<Product> newProducts=available.stream().filter(p->Boolean.TRUE.equals(p.getIsNew())).limit(12).toList();
         List<Product> bestSellers=available.stream().filter(p->Boolean.TRUE.equals(p.getIsBestseller())).limit(12).toList();
@@ -42,7 +44,7 @@ public class HomeController {
         Map<Long,Product> byId=new HashMap<>();
         available.forEach(p->byId.put(p.getId(),p));
         List<Product> result=new ArrayList<>();
-        for(Object[] row:orders.findTopSellingSince(LocalDateTime.now().minusDays(30))){
+        for(Object[] row:orders.findTopSellingSince(VietnamTime.now().minusDays(30))){
             Product p=byId.get(((Number)row[0]).longValue());
             if(p!=null){result.add(p);if(result.size()==12)break;}
         }

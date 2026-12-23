@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -21,5 +23,5 @@ public class TierHistory {
     private String reason;
     @Column(name = "changed_at", nullable = false)
     private LocalDateTime changedAt;
-    @PrePersist void beforeInsert() { if (changedAt == null) changedAt = LocalDateTime.now(); }
+    @PrePersist void beforeInsert() { if (changedAt == null) changedAt = VietnamTime.now(); }
 }
