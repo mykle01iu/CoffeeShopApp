@@ -128,9 +128,7 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
                         int idx = 1;
                         for (com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto dto : response.body().content) {
                             if (dto == null) continue;
-                            String title = (dto.note != null && !dto.note.trim().isEmpty())
-                                    ? dto.note.trim()
-                                    : (dto.type != null ? dto.type : "Giao dịch Hạt Mộc");
+                            String title = localizeBeanNote(dto);
                             int amt = dto.amount != null ? dto.amount : 0;
                             String date = formatIsoDate(dto.createdAt);
                             mapped.add(new PointTransaction(dto.id != null ? dto.id.intValue() : idx++, title, amt, date));
@@ -144,6 +142,38 @@ public class PointsHistoryBottomSheet extends BottomSheetDialogFragment {
                             retrofit2.Call<com.coffeeshop.client.data.remote.dto.NotificationDtos.SpringPageDto<com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto>> call,
                             Throwable t) { }
                 });
+    }
+
+    private static String localizeBeanNote(com.coffeeshop.client.data.remote.dto.MembershipDtos.BeanHistoryItemDto dto) {
+        String note = dto.note == null ? "" : dto.note.trim();
+        String lower = note.toLowerCase(Locale.ROOT);
+        String orderSuffix = (dto.orderId != null && dto.orderId > 0)
+                ? " (#" + String.format(Locale.ROOT, "%06d", dto.orderId) + ")"
+                : "";
+        if (lower.startsWith("earned on completed")) {
+            return "Tích Hạt Mộc từ đơn hàng" + orderSuffix;
+        }
+        if (lower.startsWith("redeemed")) {
+            return "Đổi Hạt Mộc lấy voucher";
+        }
+        if (lower.startsWith("reversed") || lower.startsWith("revoked") || lower.startsWith("refund")) {
+            return "Thu hồi / hoàn Hạt Mộc" + orderSuffix;
+        }
+        if (lower.startsWith("admin") || lower.startsWith("manual")) {
+            return "Điều chỉnh Hạt Mộc từ quản trị";
+        }
+        if (!note.isEmpty()) {
+            return note;
+        }
+        String type = dto.type == null ? "" : dto.type.trim().toUpperCase(Locale.ROOT);
+        switch (type) {
+            case "EARN": return "Tích Hạt Mộc" + orderSuffix;
+            case "REDEEM": return "Đổi Hạt Mộc lấy voucher";
+            case "EXPIRE": return "Hạt Mộc hết hạn";
+            case "ADJUST": return "Điều chỉnh Hạt Mộc";
+            case "REVOKE": return "Thu hồi Hạt Mộc" + orderSuffix;
+            default: return "Giao dịch Hạt Mộc";
+        }
     }
 
     private static String formatIsoDate(String iso) {
