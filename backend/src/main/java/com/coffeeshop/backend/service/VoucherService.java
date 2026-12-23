@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.dto.*;
 import com.coffeeshop.backend.entity.*;
 import com.coffeeshop.backend.repository.*;
@@ -35,7 +37,7 @@ public class VoucherService {
 
     @Transactional
     public Page<UserVoucherResponse> myVouchers(String email,String status,Integer page,Integer size){
-        userVouchers.expireAvailable(UserVoucherStatus.AVAILABLE,UserVoucherStatus.EXPIRED,LocalDateTime.now());
+        userVouchers.expireAvailable(UserVoucherStatus.AVAILABLE,UserVoucherStatus.EXPIRED,VietnamTime.now());
         User user=user(email); UserVoucherStatus parsed=null;
         if(status!=null&&!status.isBlank()) try{parsed=UserVoucherStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));}catch(IllegalArgumentException ex){throw bad("Voucher status is invalid");}
         Pageable pageable=PageableFactory.create(page,size,"claimedAt","desc",Set.of("id","claimedAt","expiresAt","usedAt"));
@@ -43,7 +45,7 @@ public class VoucherService {
         return found.map(uv->response(uv,walletEligibility(user,uv)));
     }
     @Transactional
-    public UserVoucherResponse myVoucher(String email,Long id){userVouchers.expireAvailable(UserVoucherStatus.AVAILABLE,UserVoucherStatus.EXPIRED,LocalDateTime.now());User u=user(email);UserVoucher uv=userVouchers.findByIdAndUser_Id(id,u.getId()).orElseThrow(()->missing("Voucher not found"));return response(uv,walletEligibility(u,uv));}
+    public UserVoucherResponse myVoucher(String email,Long id){userVouchers.expireAvailable(UserVoucherStatus.AVAILABLE,UserVoucherStatus.EXPIRED,VietnamTime.now());User u=user(email);UserVoucher uv=userVouchers.findByIdAndUser_Id(id,u.getId()).orElseThrow(()->missing("Voucher not found"));return response(uv,walletEligibility(u,uv));}
     @Transactional
     public UserVoucherResponse claim(String email,String code){
         User found=user(email); User u=users.findByIdForOrderUpdate(found.getId()).orElseThrow(()->missing("User not found"));
@@ -89,8 +91,8 @@ public class VoucherService {
         if(uv==null||uv.getStatus()!=UserVoucherStatus.USED)return;
         VoucherUsage use=usages.findUsedForUpdate(uv.getId(),order.getId(),VoucherUsageStatus.USED).orElse(null);
         if(use==null)return;
-        use.setStatus(VoucherUsageStatus.RESTORED);use.setRestoredAt(LocalDateTime.now());
-        Voucher v=uv.getVoucher();LocalDateTime now=LocalDateTime.now();
+        use.setStatus(VoucherUsageStatus.RESTORED);use.setRestoredAt(VietnamTime.now());
+        Voucher v=uv.getVoucher();LocalDateTime now=VietnamTime.now();
         uv.setStatus(Boolean.TRUE.equals(v.getAvailable())&&v.getEndAt().isAfter(now)&& (uv.getExpiresAt()==null||uv.getExpiresAt().isAfter(now))?UserVoucherStatus.AVAILABLE:UserVoucherStatus.EXPIRED);
         audits.save(new VoucherAuditLog(v,"RESTORE", "SYSTEM", "Order cancelled: "+order.getOrderCode()));
     }
@@ -98,7 +100,7 @@ public class VoucherService {
     public void markUsed(UserVoucher uv,Order order,BigDecimal discount){
         if(uv==null)return;
         if(uv.getStatus()!=UserVoucherStatus.AVAILABLE)throw conflict("Voucher is no longer available");
-        uv.setStatus(UserVoucherStatus.USED);uv.setUsedOrder(order);uv.setUsedAt(LocalDateTime.now());
+        uv.setStatus(UserVoucherStatus.USED);uv.setUsedOrder(order);uv.setUsedAt(VietnamTime.now());
         usages.save(new VoucherUsage(uv,order,discount));
     }
 
@@ -142,7 +144,7 @@ public class VoucherService {
         };
     }
     private Eligibility eligibility(User u,Voucher v,UserVoucher uv,String fulfillment,Map<Long,BigDecimal> productLines,BigDecimal subtotal,BigDecimal shipping,boolean checkUsage){
-        LocalDateTime now=LocalDateTime.now();if(!Boolean.TRUE.equals(v.getAvailable()))return Eligibility.no("Voucher is unavailable");
+        LocalDateTime now=VietnamTime.now();if(!Boolean.TRUE.equals(v.getAvailable()))return Eligibility.no("Voucher is unavailable");
         if(now.isBefore(v.getStartAt()))return Eligibility.no("Voucher has not started");if(now.isAfter(v.getEndAt()))return Eligibility.no("Voucher has expired");
         if(uv!=null&&(uv.getStatus()!=UserVoucherStatus.AVAILABLE||uv.getExpiresAt()!=null&&now.isAfter(uv.getExpiresAt())))return Eligibility.no("Voucher is not available in the wallet");
         if(subtotal.compareTo(v.getMinOrder())<0)return Eligibility.no("Order subtotal is below voucher minimum");
@@ -154,7 +156,7 @@ public class VoucherService {
         return Eligibility.ok();
     }
     private void checkUsage(Voucher v,User u){long global=usages.countByUserVoucher_Voucher_IdAndStatus(v.getId(),VoucherUsageStatus.USED);long per=usages.countByUserVoucher_Voucher_IdAndUserVoucher_User_IdAndStatus(v.getId(),u.getId(),VoucherUsageStatus.USED);if(v.getUsageLimit()!=null&&global>=v.getUsageLimit()||v.getUsageLimitPerUser()!=null&&per>=v.getUsageLimitPerUser())throw conflict("Voucher usage limit has been reached");}
-    private void ensureCampaignOpen(Voucher v){LocalDateTime now=LocalDateTime.now();if(!Boolean.TRUE.equals(v.getAvailable()))throw conflict("Voucher is unavailable");if(now.isBefore(v.getStartAt()))throw conflict("Voucher has not started");if(now.isAfter(v.getEndAt()))throw conflict("Voucher has expired");}
+    private void ensureCampaignOpen(Voucher v){LocalDateTime now=VietnamTime.now();if(!Boolean.TRUE.equals(v.getAvailable()))throw conflict("Voucher is unavailable");if(now.isBefore(v.getStartAt()))throw conflict("Voucher has not started");if(now.isAfter(v.getEndAt()))throw conflict("Voucher has expired");}
     private void ensureTier(User u,Voucher v){if(v.getTierRequired()==null)return;Tier required=tiers.findByCodeIgnoreCase(v.getTierRequired()).orElseThrow(()->bad("Required tier is invalid"));Tier current=tiers.findByCodeIgnoreCase(u.getTier()).orElseThrow(()->conflict("Member tier is unavailable"));if(current.getSortOrder()<required.getSortOrder())throw conflict("Member tier does not qualify");}
     private UserVoucher grant(User u,Voucher v,VoucherSource source,String actor){UserVoucher uv=new UserVoucher();uv.setUser(u);uv.setVoucher(v);uv.setSource(source);uv.setStatus(UserVoucherStatus.AVAILABLE);uv.setExpiresAt(v.getEndAt());uv.setGrantedBy(actor==null?null:actorName(actor));return userVouchers.saveAndFlush(uv);}
     private void validate(VoucherRequest r,Long id){
@@ -174,8 +176,8 @@ public class VoucherService {
     private void apply(Voucher v,VoucherRequest r,String actor){v.setCode(normalizeCode(r.code()));v.setTitle(r.title().trim());v.setDescription(trim(r.description()));v.setImageUrl(trim(r.imageUrl()));v.setType(r.type());v.setValue(scale(r.value()));v.setMaxDiscount(scale(r.maxDiscount()));v.setMinOrder(scale(r.minOrder()));v.setStartAt(r.startAt());v.setEndAt(r.endAt());v.setUsageLimit(r.usageLimit());v.setUsageLimitPerUser(r.usageLimitPerUser());v.setBeanCost(r.beanCost());v.setTierRequired(trim(r.tierRequired())==null?null:r.tierRequired().trim().toUpperCase(Locale.ROOT));v.setFirstOrderOnly(r.firstOrderOnly());v.setFreeProduct(r.freeProductId()==null?null:products.findById(r.freeProductId()).orElseThrow());v.setAvailable(r.available());v.setUpdatedBy(actorName(actor));}
     private UserVoucherResponse response(UserVoucher uv,Eligibility e){Voucher v=uv==null?null:uv.getVoucher();if(v==null)return null;return new UserVoucherResponse(uv.getId(),v.getId(),v.getCode(),v.getTitle(),v.getDescription(),v.getImageUrl(),v.getType(),v.getValue(),v.getMaxDiscount(),v.getMinOrder(),v.getBeanCost(),v.getTierRequired(),v.getStartAt(),uv.getExpiresAt(),uv.getStatus(),uv.getSource(),uv.getUsedOrder()==null?null:uv.getUsedOrder().getId(),e.eligible,e.reason,uv.getClaimedAt(),uv.getUsedAt());}
     private UserVoucherResponse catalogResponse(User u,Voucher v){Eligibility e=redeemEligibility(u,v);return new UserVoucherResponse(null,v.getId(),v.getCode(),v.getTitle(),v.getDescription(),v.getImageUrl(),v.getType(),v.getValue(),v.getMaxDiscount(),v.getMinOrder(),v.getBeanCost(),v.getTierRequired(),v.getStartAt(),v.getEndAt(),null,null,null,e.eligible,e.reason,null,null);}
-    private Eligibility walletEligibility(User u,UserVoucher uv){if(uv.getStatus()!=UserVoucherStatus.AVAILABLE)return Eligibility.no("Voucher is not available in the wallet");LocalDateTime now=LocalDateTime.now();if(uv.getExpiresAt()!=null&&now.isAfter(uv.getExpiresAt()))return Eligibility.no("Voucher has expired");if(!Boolean.TRUE.equals(uv.getVoucher().getAvailable()))return Eligibility.no("Voucher is unavailable");if(now.isBefore(uv.getVoucher().getStartAt()))return Eligibility.no("Voucher has not started");if(uv.getVoucher().getTierRequired()!=null){try{ensureTier(u,uv.getVoucher());}catch(ResponseStatusException ex){return Eligibility.no("Member tier does not qualify");}}return Eligibility.ok();}
-    private Eligibility redeemEligibility(User u,Voucher v){LocalDateTime now=LocalDateTime.now();if(!Boolean.TRUE.equals(v.getAvailable()))return Eligibility.no("Voucher is unavailable");if(now.isBefore(v.getStartAt()))return Eligibility.no("Voucher has not started");if(now.isAfter(v.getEndAt()))return Eligibility.no("Voucher has expired");if(v.getBeanCost()==null||v.getBeanCost()<=0)return Eligibility.no("Voucher is not redeemable with beans");if(v.getBeanCost()>safe(u.getBeanBalance()))return Eligibility.no("Not enough beans to redeem");if(userVouchers.existsByUser_IdAndVoucher_Id(u.getId(),v.getId()))return Eligibility.no("Voucher is already in the member wallet");if(v.getTierRequired()!=null)try{ensureTier(u,v);}catch(ResponseStatusException ex){return Eligibility.no("Member tier does not qualify");}return Eligibility.ok();}
+    private Eligibility walletEligibility(User u,UserVoucher uv){if(uv.getStatus()!=UserVoucherStatus.AVAILABLE)return Eligibility.no("Voucher is not available in the wallet");LocalDateTime now=VietnamTime.now();if(uv.getExpiresAt()!=null&&now.isAfter(uv.getExpiresAt()))return Eligibility.no("Voucher has expired");if(!Boolean.TRUE.equals(uv.getVoucher().getAvailable()))return Eligibility.no("Voucher is unavailable");if(now.isBefore(uv.getVoucher().getStartAt()))return Eligibility.no("Voucher has not started");if(uv.getVoucher().getTierRequired()!=null){try{ensureTier(u,uv.getVoucher());}catch(ResponseStatusException ex){return Eligibility.no("Member tier does not qualify");}}return Eligibility.ok();}
+    private Eligibility redeemEligibility(User u,Voucher v){LocalDateTime now=VietnamTime.now();if(!Boolean.TRUE.equals(v.getAvailable()))return Eligibility.no("Voucher is unavailable");if(now.isBefore(v.getStartAt()))return Eligibility.no("Voucher has not started");if(now.isAfter(v.getEndAt()))return Eligibility.no("Voucher has expired");if(v.getBeanCost()==null||v.getBeanCost()<=0)return Eligibility.no("Voucher is not redeemable with beans");if(v.getBeanCost()>safe(u.getBeanBalance()))return Eligibility.no("Not enough beans to redeem");if(userVouchers.existsByUser_IdAndVoucher_Id(u.getId(),v.getId()))return Eligibility.no("Voucher is already in the member wallet");if(v.getTierRequired()!=null)try{ensureTier(u,v);}catch(ResponseStatusException ex){return Eligibility.no("Member tier does not qualify");}return Eligibility.ok();}
     private VoucherResponse response(Voucher v){return new VoucherResponse(v.getId(),v.getCode(),v.getTitle(),v.getDescription(),v.getImageUrl(),v.getType(),v.getValue(),v.getMaxDiscount(),v.getMinOrder(),v.getStartAt(),v.getEndAt(),v.getUsageLimit(),v.getUsageLimitPerUser(),v.getBeanCost(),v.getTierRequired(),v.getFirstOrderOnly(),v.getFreeProduct()==null?null:v.getFreeProduct().getId(),v.getAvailable(),v.getCreatedAt(),v.getUpdatedAt());}
     private User user(String email){return users.findByEmail(email).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED,"User not found"));}
     private String normalizeCode(String code){if(code==null)throw bad("Voucher code is required");return code.trim().toUpperCase(Locale.ROOT);}

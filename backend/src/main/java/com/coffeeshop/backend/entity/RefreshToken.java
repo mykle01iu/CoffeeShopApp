@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -44,7 +46,7 @@ public class RefreshToken {
         this.user = user;
         this.tokenHash = tokenHash;
         this.tokenFamily = tokenFamily == null ? UUID.randomUUID().toString() : tokenFamily;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = VietnamTime.now();
         this.expiresAt = expiresAt;
     }
 }

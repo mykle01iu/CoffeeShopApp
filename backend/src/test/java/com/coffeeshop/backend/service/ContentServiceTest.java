@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.entity.Banner;
 import com.coffeeshop.backend.entity.Popup;
 import com.coffeeshop.backend.repository.BannerRepository;
@@ -17,7 +19,7 @@ class ContentServiceTest {
     @Test void filtersBannerAndPopupWindowsAndPopupPriority(){
         BannerRepository banners=mock(BannerRepository.class);
         PopupRepository popups=mock(PopupRepository.class);
-        LocalDateTime now=LocalDateTime.now();
+        LocalDateTime now=VietnamTime.now();
         Banner active=new Banner();active.setAvailable(true);active.setStartAt(now.minusDays(1));active.setEndAt(now.plusDays(1));
         Banner future=new Banner();future.setAvailable(true);future.setStartAt(now.plusDays(1));
         Banner expired=new Banner();expired.setAvailable(true);expired.setEndAt(now.minusDays(1));

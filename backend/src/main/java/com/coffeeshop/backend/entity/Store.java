@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -33,11 +35,11 @@ public class Store {
     private LocalDateTime updatedAt;
 
     @PrePersist void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         if (createdAt == null) createdAt = now;
         if (updatedAt == null) updatedAt = now;
         if (isOpen == null) isOpen = true;
         if (available == null) available = true;
     }
-    @PreUpdate void onUpdate() { updatedAt = LocalDateTime.now(); }
+    @PreUpdate void onUpdate() { updatedAt = VietnamTime.now(); }
 }

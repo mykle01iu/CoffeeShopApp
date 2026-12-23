@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter; import lombok.NoArgsConstructor; import lombok.Setter;
 import java.time.LocalDateTime;
@@ -18,6 +20,6 @@ public class Post {
     @Column(nullable=false) private Boolean available=true;
     @Column(name="created_at",nullable=false) private LocalDateTime createdAt;
     @Column(name="updated_at",nullable=false) private LocalDateTime updatedAt;
-    @PrePersist void prePersist(){createdAt=LocalDateTime.now();updatedAt=createdAt;if(available==null)available=true;}
-    @PreUpdate void preUpdate(){updatedAt=LocalDateTime.now();}
+    @PrePersist void prePersist(){createdAt=VietnamTime.now();updatedAt=createdAt;if(available==null)available=true;}
+    @PreUpdate void preUpdate(){updatedAt=VietnamTime.now();}
 }

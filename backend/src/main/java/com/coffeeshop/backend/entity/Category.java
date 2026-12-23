@@ -1,6 +1,8 @@
 
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -42,7 +44,7 @@ public class Category {
         }
 
         if (createdAt == null) {
-            createdAt = LocalDateTime.now();
+            createdAt = VietnamTime.now();
         }
     }
 }

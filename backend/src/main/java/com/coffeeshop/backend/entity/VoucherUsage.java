@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,5 +18,5 @@ public class VoucherUsage {
     @Enumerated(EnumType.STRING) @Column(nullable=false,length=20) private VoucherUsageStatus status=VoucherUsageStatus.USED;
     @Column(name="used_at",nullable=false) private LocalDateTime usedAt;
     @Column(name="restored_at") private LocalDateTime restoredAt;
-    public VoucherUsage(UserVoucher userVoucher,Order order,BigDecimal discountAmount){this.userVoucher=userVoucher;this.order=order;this.discountAmount=discountAmount;this.usedAt=LocalDateTime.now();}
+    public VoucherUsage(UserVoucher userVoucher,Order order,BigDecimal discountAmount){this.userVoucher=userVoucher;this.order=order;this.discountAmount=discountAmount;this.usedAt=VietnamTime.now();}
 }

@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.dto.ConfirmPaymentRequest;
 import com.coffeeshop.backend.entity.Order;
 import com.coffeeshop.backend.repository.OrderRepository;
@@ -48,7 +50,7 @@ public class PaymentService {
         if (reference != null && reference.length() > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Payment reference is too long");
         if (note != null && note.length() > 500) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Payment note is too long");
         order.setPaymentStatus("PAID");
-        order.setPaymentConfirmedAt(LocalDateTime.now());
+        order.setPaymentConfirmedAt(VietnamTime.now());
         order.setPaymentConfirmedBy(authentication.getName());
         order.setPaymentReference(reference);
         order.setPaymentNote(note);
@@ -78,7 +80,7 @@ public class PaymentService {
         String key=request.idempotencyKey().trim();
         order.setPaymentStatus("REFUNDED");
         order.setRefundAmount(order.getTotalAmount());
-        order.setRefundConfirmedAt(LocalDateTime.now());
+        order.setRefundConfirmedAt(VietnamTime.now());
         order.setRefundConfirmedBy(authentication.getName());
         order.setRefundReference(request.refundReference()==null?null:request.refundReference().trim());
         order.setRefundReason(request.reason().trim());

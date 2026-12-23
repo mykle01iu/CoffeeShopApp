@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.config.OrderPricingProperties;
 import com.coffeeshop.backend.dto.*;
 import com.coffeeshop.backend.entity.*;
@@ -251,7 +253,7 @@ public class OrderService {
         if (comment != null && comment.isEmpty()) comment = null;
         order.setRating(request.rating());
         order.setReviewText(comment);
-        order.setReviewedAt(LocalDateTime.now());
+        order.setReviewedAt(VietnamTime.now());
         return toResponse(order, false);
     }
 

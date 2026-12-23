@@ -1,5 +1,7 @@
 package com.coffeeshop.backend;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.dto.*;
 import com.coffeeshop.backend.entity.*;
 import com.coffeeshop.backend.repository.*;
@@ -65,11 +67,11 @@ class Stage6VoucherIntegrationTest {
         mvc.perform(post("/api/me/vouchers/claim").header("Authorization",bearer(mt)).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\""+v.getCode()+"\"}"))
                 .andExpect(status().isConflict());
         Voucher expired=createVoucher("old-"+tag(),VoucherType.FIXED,new BigDecimal("100"),null,null,0,null,false,null);
-        expired.setStartAt(LocalDateTime.now().minusDays(3));expired.setEndAt(LocalDateTime.now().minusDays(2));vouchers.saveAndFlush(expired);
+        expired.setStartAt(VietnamTime.now().minusDays(3));expired.setEndAt(VietnamTime.now().minusDays(2));vouchers.saveAndFlush(expired);
         mvc.perform(post("/api/me/vouchers/claim").header("Authorization",bearer(mt)).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\""+expired.getCode()+"\"}"))
                 .andExpect(status().isConflict());
         Voucher future=createVoucher("future-"+tag(),VoucherType.FIXED,new BigDecimal("100"),null,null,0,null,false,null);
-        future.setStartAt(LocalDateTime.now().plusHours(1));future.setEndAt(LocalDateTime.now().plusDays(2));vouchers.saveAndFlush(future);
+        future.setStartAt(VietnamTime.now().plusHours(1));future.setEndAt(VietnamTime.now().plusDays(2));vouchers.saveAndFlush(future);
         mvc.perform(post("/api/me/vouchers/claim").header("Authorization",bearer(mt)).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\""+future.getCode()+"\"}"))
                 .andExpect(status().isConflict());
         JsonNode gift=json.readTree(mvc.perform(post("/api/admin/vouchers/gift").header("Authorization",bearer(at)).contentType(MediaType.APPLICATION_JSON)
@@ -183,7 +185,7 @@ class Stage6VoucherIntegrationTest {
 
     @Test void expiryJobAndApiDoNotReportExpiredWalletVoucherAsAvailable() throws Exception {
         User member=user("expired-wallet");String token=jwt.generateToken(member);Voucher v=createVoucher("expwallet-"+tag(),VoucherType.FIXED,new BigDecimal("100"),null,null,0,null,false,null);long id=claim(token,v.getCode());
-        UserVoucher uv=userVouchers.findById(id).orElseThrow();uv.setExpiresAt(LocalDateTime.now().minusSeconds(1));userVouchers.saveAndFlush(uv);
+        UserVoucher uv=userVouchers.findById(id).orElseThrow();uv.setExpiresAt(VietnamTime.now().minusSeconds(1));userVouchers.saveAndFlush(uv);
         JsonNode page=json.readTree(mvc.perform(get("/api/me/vouchers").header("Authorization",bearer(token)).param("status","EXPIRED"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         assertEquals(1,page.get("totalElements").asInt());assertEquals("EXPIRED",page.get("content").get(0).get("status").asText());
@@ -228,9 +230,9 @@ class Stage6VoucherIntegrationTest {
         assertEquals(2L,users.findById(member.getId()).orElseThrow().getBeanBalance());
     }
 
-    private VoucherRequest request(String code,VoucherType type,BigDecimal value,BigDecimal cap,Long freeId,long cost,String tier,boolean first,Integer limit){return new VoucherRequest(code,"Voucher "+code,"Description",null,type,value,cap,BigDecimal.ZERO,LocalDateTime.now().minusHours(1),LocalDateTime.now().plusDays(2),limit,1,cost,tier,first,freeId,true);}
+    private VoucherRequest request(String code,VoucherType type,BigDecimal value,BigDecimal cap,Long freeId,long cost,String tier,boolean first,Integer limit){return new VoucherRequest(code,"Voucher "+code,"Description",null,type,value,cap,BigDecimal.ZERO,VietnamTime.now().minusHours(1),VietnamTime.now().plusDays(2),limit,1,cost,tier,first,freeId,true);}
     private String voucherJson(VoucherRequest r){return "{\"code\":\""+r.code()+"\",\"title\":\""+r.title()+"\",\"description\":\"Description\",\"type\":\""+r.type()+"\",\"value\":"+(r.value()==null?"null":r.value())+",\"maxDiscount\":"+(r.maxDiscount()==null?"null":r.maxDiscount())+",\"minOrder\":"+r.minOrder()+",\"startAt\":\""+r.startAt()+"\",\"endAt\":\""+r.endAt()+"\",\"usageLimit\":"+(r.usageLimit()==null?"null":r.usageLimit())+",\"usageLimitPerUser\":1,\"beanCost\":"+r.beanCost()+",\"tierRequired\":"+(r.tierRequired()==null?"null":"\""+r.tierRequired()+"\"")+",\"firstOrderOnly\":"+r.firstOrderOnly()+",\"freeProductId\":"+(r.freeProductId()==null?"null":r.freeProductId())+",\"available\":true}";}
-    private Voucher createVoucher(String code,VoucherType type,BigDecimal value,BigDecimal cap,Long freeId,long cost,String tier,boolean first,Integer limit){Product free=freeId==null?null:products.findById(freeId).orElseThrow();Voucher v=new Voucher();v.setCode(code.toUpperCase(Locale.ROOT));v.setTitle("Voucher "+code);v.setType(type);v.setValue(value);v.setMaxDiscount(cap);v.setMinOrder(BigDecimal.ZERO);v.setStartAt(LocalDateTime.now().minusHours(1));v.setEndAt(LocalDateTime.now().plusDays(2));v.setUsageLimit(limit);v.setUsageLimitPerUser(1);v.setBeanCost(cost);v.setTierRequired(tier);v.setFirstOrderOnly(first);v.setFreeProduct(free);v.setAvailable(true);return vouchers.saveAndFlush(v);}
+    private Voucher createVoucher(String code,VoucherType type,BigDecimal value,BigDecimal cap,Long freeId,long cost,String tier,boolean first,Integer limit){Product free=freeId==null?null:products.findById(freeId).orElseThrow();Voucher v=new Voucher();v.setCode(code.toUpperCase(Locale.ROOT));v.setTitle("Voucher "+code);v.setType(type);v.setValue(value);v.setMaxDiscount(cap);v.setMinOrder(BigDecimal.ZERO);v.setStartAt(VietnamTime.now().minusHours(1));v.setEndAt(VietnamTime.now().plusDays(2));v.setUsageLimit(limit);v.setUsageLimitPerUser(1);v.setBeanCost(cost);v.setTierRequired(tier);v.setFirstOrderOnly(first);v.setFreeProduct(free);v.setAvailable(true);return vouchers.saveAndFlush(v);}
     private long claim(String token,String code)throws Exception {JsonNode n=json.readTree(mvc.perform(post("/api/me/vouchers/claim").header("Authorization",bearer(token)).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\""+code+"\"}"))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());return n.get("userVoucherId").asLong();}
     private int claimStatus(String token,String code)throws Exception{return mvc.perform(post("/api/me/vouchers/claim").header("Authorization",bearer(token)).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\""+code+"\"}")).andReturn().getResponse().getStatus();}

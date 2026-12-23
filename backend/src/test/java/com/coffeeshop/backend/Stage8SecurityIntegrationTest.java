@@ -1,5 +1,7 @@
 package com.coffeeshop.backend;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.dto.LoginRequest;
 import com.coffeeshop.backend.dto.RegisterRequest;
 import com.coffeeshop.backend.entity.RefreshToken;
@@ -171,12 +173,12 @@ class Stage8SecurityIntegrationTest {
         code.setUser(user);
         code.setPurpose("PASSWORD_RESET");
         code.setOtpHash("0".repeat(64));
-        code.setCreatedAt(LocalDateTime.now());
-        code.setExpiresAt(LocalDateTime.now().plusMinutes(5));
+        code.setCreatedAt(VietnamTime.now());
+        code.setExpiresAt(VietnamTime.now().plusMinutes(5));
         code.setAttemptCount(0);
         code = otpCodes.saveAndFlush(code);
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         assertEquals(1, otpCodes.claimForUse(code.getId(), now, now));
         assertEquals(0, otpCodes.claimForUse(code.getId(), now, now));
     }
@@ -191,7 +193,7 @@ class Stage8SecurityIntegrationTest {
         String oldOtp = mockEmailSender.consumeEmailChangeOtp();
         OtpCode oldCode = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(
                 user.getId(), "EMAIL_CHANGE:" + newEmail).orElseThrow();
-        oldCode.setCreatedAt(LocalDateTime.now().minusMinutes(2));
+        oldCode.setCreatedAt(VietnamTime.now().minusMinutes(2));
         otpCodes.saveAndFlush(oldCode);
 
         emailChanges.request(authentication, new RequestEmailChangeRequest(newEmail, "Stage8Password123"));
@@ -462,7 +464,7 @@ class Stage8SecurityIntegrationTest {
     private void makeLatestOtpEligibleForResend(Long userId, String purpose) {
         OtpCode code = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(userId, purpose)
                 .orElseThrow();
-        code.setCreatedAt(LocalDateTime.now().minusMinutes(2));
+        code.setCreatedAt(VietnamTime.now().minusMinutes(2));
         otpCodes.saveAndFlush(code);
     }
 
@@ -687,8 +689,8 @@ class Stage8SecurityIntegrationTest {
         code.setUser(user);
         code.setPurpose("PASSWORD_RESET");
         code.setOtpHash("0".repeat(64));
-        code.setCreatedAt(LocalDateTime.now());
-        code.setExpiresAt(LocalDateTime.now().plusMinutes(5));
+        code.setCreatedAt(VietnamTime.now());
+        code.setExpiresAt(VietnamTime.now().plusMinutes(5));
         code.setAttemptCount(0);
         return otpCodes.saveAndFlush(code);
     }

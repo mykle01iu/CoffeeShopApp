@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.dto.AdminStatisticsResponse;
 import com.coffeeshop.backend.dto.DailyOrderStatistics;
 import com.coffeeshop.backend.repository.OrderRepository;
@@ -114,7 +116,7 @@ public class StatisticsService {
     }
     public Map<String,Object> products(){
         Map<String,Object> r=new LinkedHashMap<>();r.put("active",productRepository.countByAvailableTrue());r.put("inactive",productRepository.countByAvailableFalse());
-        r.put("topSelling",orderRepository.findTopSellingSince(LocalDateTime.now().minusDays(30)));return r;
+        r.put("topSelling",orderRepository.findTopSellingSince(VietnamTime.now().minusDays(30)));return r;
     }
     public Map<String,Object> customers(){return Map.of("total",userRepository.count(),"newToday",userRepository.countByCreatedAtAfter(LocalDate.now().atStartOfDay()));}
     public Map<String,Object> membership(){Map<String,Object> r=new LinkedHashMap<>();for(String t:List.of("SEED","SPROUT","GREEN_LEAF","FLOWER"))r.put(t,userRepository.countByTierIgnoreCase(t));return r;}

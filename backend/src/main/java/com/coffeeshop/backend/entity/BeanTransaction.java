@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.entity;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -33,5 +35,5 @@ public class BeanTransaction {
     private String idempotencyKey;
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-    @PrePersist void beforeInsert() { if (createdAt == null) createdAt = LocalDateTime.now(); }
+    @PrePersist void beforeInsert() { if (createdAt == null) createdAt = VietnamTime.now(); }
 }

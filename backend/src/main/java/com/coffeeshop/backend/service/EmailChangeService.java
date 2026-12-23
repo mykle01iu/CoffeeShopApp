@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.service;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import com.coffeeshop.backend.dto.ConfirmEmailChangeRequest;
 import com.coffeeshop.backend.dto.RequestEmailChangeRequest;
 import com.coffeeshop.backend.entity.OtpCode;
@@ -70,7 +72,7 @@ public class EmailChangeService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New email must differ");
         if (users.existsByEmail(email))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already in use");
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = VietnamTime.now();
         String purpose = "EMAIL_CHANGE:" + email;
         otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(user.getId(), purpose)
                 .ifPresent(latest -> {
@@ -102,7 +104,7 @@ public class EmailChangeService {
         String email = request.newEmail().trim().toLowerCase(Locale.ROOT);
         OtpCode code = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(user.getId(), "EMAIL_CHANGE:" + email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP"));
-        if (code.getExpiresAt().isBefore(LocalDateTime.now()))
+        if (code.getExpiresAt().isBefore(VietnamTime.now()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
         if (code.getAttemptCount() >= 5)
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many OTP attempts");
@@ -116,13 +118,13 @@ public class EmailChangeService {
             OtpCode lockedCode = otpCodes.findTopByUser_IdAndPurposeAndUsedAtIsNullOrderByCreatedAtDesc(
                             lockedUser.getId(), "EMAIL_CHANGE:" + email)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP"));
-            if (lockedCode.getExpiresAt().isBefore(LocalDateTime.now())
+            if (lockedCode.getExpiresAt().isBefore(VietnamTime.now())
                     || lockedCode.getAttemptCount() >= 5
                     || !hmac(request.otp()).equals(lockedCode.getOtpHash()))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
             if (users.existsByEmail(email))
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already in use");
-            if (otpCodes.claimForUse(lockedCode.getId(), LocalDateTime.now(), LocalDateTime.now()) != 1)
+            if (otpCodes.claimForUse(lockedCode.getId(), VietnamTime.now(), VietnamTime.now()) != 1)
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired OTP");
             lockedUser.setEmail(email);
             lockedUser.setSecurityVersion((lockedUser.getSecurityVersion() == null ? 0 : lockedUser.getSecurityVersion()) + 1);

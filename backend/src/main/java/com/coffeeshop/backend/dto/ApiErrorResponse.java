@@ -1,5 +1,7 @@
 package com.coffeeshop.backend.dto;
 
+import com.coffeeshop.backend.util.VietnamTime;
+
 import org.springframework.http.HttpStatus;
 
 import java.time.LocalDateTime;
@@ -18,7 +20,7 @@ public record ApiErrorResponse(
     public static ApiErrorResponse of(int status, String error,
                                       String message, String path) {
         return new ApiErrorResponse(
-                LocalDateTime.now().toString(),
+                VietnamTime.now().toString(),
                 status,
                 error,
                 message,
