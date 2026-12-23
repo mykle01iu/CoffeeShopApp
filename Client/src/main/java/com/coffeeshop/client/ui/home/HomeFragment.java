@@ -213,10 +213,12 @@ public class HomeFragment extends Fragment {
             bellBadge.setText(badge);
             notifRepo.syncFromServer(() -> {
                 if (getView() == null || !isAdded()) return;
-                int synced = notifRepo.getUnreadCount();
-                String syncedBadge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(synced);
-                bellBadge.setVisibility(syncedBadge.isEmpty() ? View.GONE : View.VISIBLE);
-                bellBadge.setText(syncedBadge);
+                if (!SessionManager.isLoggedIn(requireContext()) || !NetworkUtils.isOnline(requireContext())) {
+                    int synced = notifRepo.getUnreadCount();
+                    String syncedBadge = com.coffeeshop.client.data.NotificationDateHelper.formatBadgeCount(synced);
+                    bellBadge.setVisibility(syncedBadge.isEmpty() ? View.GONE : View.VISIBLE);
+                    bellBadge.setText(syncedBadge);
+                }
             });
             if (SessionManager.isLoggedIn(requireContext()) && NetworkUtils.isOnline(requireContext())) {
                 ApiClient.get(requireContext()).getUnreadNotificationCount()

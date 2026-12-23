@@ -149,7 +149,7 @@ public class RemoteNotificationRepository implements NotificationRepository {
             return;
         }
         ApiClient.get(appContext)
-                .getMyNotifications(0, 20)
+                .getMyNotifications(0, 50)
                 .enqueue(new Callback<NotificationDtos.SpringPageDto<NotificationDtos.NotificationItemDto>>() {
                     @Override
                     public void onResponse(
