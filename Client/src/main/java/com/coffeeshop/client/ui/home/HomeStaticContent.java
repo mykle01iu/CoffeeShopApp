@@ -14,15 +14,26 @@ public final class HomeStaticContent {
         public final int imageRes;
         public final String imageUrl;
         public final String title;
+        public final String detailTitle;
+        public final String content;
+        public final String publishedAt;
 
         public StoryItem(int imageRes, String title) {
-            this(imageRes, null, title);
+            this(imageRes, null, title, title, "", "");
         }
 
         public StoryItem(int imageRes, String imageUrl, String title) {
+            this(imageRes, imageUrl, title, title, "", "");
+        }
+
+        public StoryItem(int imageRes, String imageUrl, String title,
+                         String detailTitle, String content, String publishedAt) {
             this.imageRes = imageRes;
             this.imageUrl = imageUrl;
             this.title = title;
+            this.detailTitle = detailTitle;
+            this.content = content;
+            this.publishedAt = publishedAt;
         }
     }
 
@@ -37,9 +48,14 @@ public final class HomeStaticContent {
         List<StoryItem> items = new ArrayList<>();
         for (HomeDtos.PostDto post : posts) {
             if (post == null) continue;
-            String rawText = useContent ? post.content : post.title;
-            String text = rawText == null ? "" : rawText.trim();
-            items.add(new StoryItem(0, post.imageUrl, text));
+            String titleStr = post.title == null ? "" : post.title.trim();
+            String contentStr = post.content == null ? "" : post.content.trim();
+            String summaryStr = post.summary == null ? "" : post.summary.trim();
+            String cardText = useContent ? contentStr : titleStr;
+            String detailTitle = useContent ? "" : titleStr;
+            String detailBody = !contentStr.isEmpty() ? contentStr : summaryStr;
+            String date = com.coffeeshop.client.model.OrderMapper.formatCreatedAt(post.publishedAt);
+            items.add(new StoryItem(0, post.imageUrl, cardText, detailTitle, detailBody, date == null ? "" : date));
         }
         return items;
     }

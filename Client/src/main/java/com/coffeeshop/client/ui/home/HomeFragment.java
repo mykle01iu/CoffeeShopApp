@@ -459,11 +459,11 @@ public class HomeFragment extends Fragment {
     private void setupStories(View root) {
         RecyclerView eventsRv = root.findViewById(R.id.homeEventsRecyclerView);
         eventsRv.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
-        eventsRv.setAdapter(new HomeStoryAdapter(java.util.Collections.emptyList(), item -> showComingSoon()));
+        eventsRv.setAdapter(new HomeStoryAdapter(java.util.Collections.emptyList(), this::showStoryDetail));
 
         RecyclerView newsRv = root.findViewById(R.id.homeNewsRecyclerView);
         newsRv.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
-        newsRv.setAdapter(new HomeStoryAdapter(java.util.Collections.emptyList(), item -> showComingSoon()));
+        newsRv.setAdapter(new HomeStoryAdapter(java.util.Collections.emptyList(), this::showStoryDetail));
 
         root.findViewById(R.id.homeEventsSeeMore).setOnClickListener(v -> showComingSoon());
         root.findViewById(R.id.homeNewsSeeMore).setOnClickListener(v -> showComingSoon());
@@ -481,9 +481,9 @@ public class HomeFragment extends Fragment {
                             }
                             com.coffeeshop.client.data.remote.dto.HomeDtos.HomeResponseDto body = response.body();
                             eventsRv.setAdapter(new HomeStoryAdapter(
-                                    HomeStaticContent.fromPosts(body.events, true), item -> showComingSoon()));
+                                    HomeStaticContent.fromPosts(body.events, true), HomeFragment.this::showStoryDetail));
                             newsRv.setAdapter(new HomeStoryAdapter(
-                                    HomeStaticContent.fromPosts(body.news, false), item -> showComingSoon()));
+                                    HomeStaticContent.fromPosts(body.news, false), HomeFragment.this::showStoryDetail));
                         }
 
                         @Override
@@ -530,6 +530,102 @@ public class HomeFragment extends Fragment {
                         }
                     });
         });
+    }
+
+    private void showStoryDetail(HomeStaticContent.StoryItem item) {
+        if (!isAdded() || item == null) return;
+        android.content.Context ctx = requireContext();
+        float dp = getResources().getDisplayMetrics().density;
+        com.google.android.material.bottomsheet.BottomSheetDialog dialog =
+                new com.google.android.material.bottomsheet.BottomSheetDialog(ctx);
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
+        scroll.setBackgroundColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.mm_home_card));
+
+        android.widget.LinearLayout container = new android.widget.LinearLayout(ctx);
+        container.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = Math.round(20 * dp);
+        container.setPadding(pad, pad, pad, Math.round(28 * dp));
+
+        com.google.android.material.card.MaterialCardView imgCard =
+                new com.google.android.material.card.MaterialCardView(ctx);
+        android.widget.LinearLayout.LayoutParams cardLp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.round(200 * dp));
+        imgCard.setLayoutParams(cardLp);
+        imgCard.setRadius(14 * dp);
+        imgCard.setCardElevation(0f);
+        imgCard.setStrokeWidth(0);
+
+        android.widget.ImageView iv = new android.widget.ImageView(ctx);
+        iv.setLayoutParams(new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        if (item.imageUrl != null && !item.imageUrl.trim().isEmpty()) {
+            com.bumptech.glide.Glide.with(iv)
+                    .load(item.imageUrl)
+                    .placeholder(R.drawable.ic_menu)
+                    .error(R.drawable.ic_menu)
+                    .centerCrop()
+                    .into(iv);
+        } else if (item.imageRes != 0) {
+            iv.setImageResource(item.imageRes);
+        } else {
+            iv.setImageResource(R.drawable.ic_menu);
+        }
+        imgCard.addView(iv);
+        container.addView(imgCard);
+
+        if (item.publishedAt != null && !item.publishedAt.isEmpty()) {
+            TextView dateTv = new TextView(ctx);
+            dateTv.setText(item.publishedAt);
+            dateTv.setTextSize(12f);
+            dateTv.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.mm_home_muted));
+            dateTv.setPadding(0, Math.round(12 * dp), 0, 0);
+            container.addView(dateTv);
+        }
+
+        if (item.detailTitle != null && !item.detailTitle.isEmpty()) {
+            TextView titleTv = new TextView(ctx);
+            titleTv.setText(item.detailTitle);
+            titleTv.setTextSize(18f);
+            titleTv.setTypeface(FontUtils.beVietnamPro(ctx, 700));
+            titleTv.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.mm_home_title));
+            titleTv.setPadding(0, Math.round(8 * dp), 0, 0);
+            container.addView(titleTv);
+        }
+
+        String bodyText = (item.content != null && !item.content.isEmpty()) ? item.content : item.title;
+        if (bodyText != null && !bodyText.isEmpty()) {
+            TextView bodyTv = new TextView(ctx);
+            bodyTv.setText(bodyText);
+            bodyTv.setTextSize(15f);
+            bodyTv.setLineSpacing(4 * dp, 1f);
+            bodyTv.setTypeface(FontUtils.beVietnamPro(ctx, 500));
+            bodyTv.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.mm_home_title));
+            bodyTv.setPadding(0, Math.round(10 * dp), 0, 0);
+            container.addView(bodyTv);
+        }
+
+        com.google.android.material.button.MaterialButton closeBtn =
+                new com.google.android.material.button.MaterialButton(ctx);
+        android.widget.LinearLayout.LayoutParams btnLp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        btnLp.topMargin = Math.round(18 * dp);
+        closeBtn.setLayoutParams(btnLp);
+        closeBtn.setText("Đóng");
+        closeBtn.setAllCaps(false);
+        closeBtn.setCornerRadius(Math.round(12 * dp));
+        closeBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(ctx, R.color.mm_brown_accent)));
+        closeBtn.setTextColor(android.graphics.Color.WHITE);
+        closeBtn.setOnClickListener(v -> dialog.dismiss());
+        container.addView(closeBtn);
+
+        scroll.addView(container);
+        dialog.setContentView(scroll);
+        dialog.show();
     }
 
     private void showComingSoon() {
