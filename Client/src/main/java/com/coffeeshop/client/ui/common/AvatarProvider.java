@@ -53,6 +53,11 @@ public final class AvatarProvider {
         return null;
     }
 
+    public static long getCurrentUserId(Context context) {
+        if (context == null) return -1L;
+        return prefs(context).getLong(KEY_USER_ID, -1L);
+    }
+
     public static void saveCurrentUserId(Context context, @Nullable Long userId) {
         if (context == null || userId == null || userId <= 0L) return;
         prefs(context).edit().putLong(KEY_USER_ID, userId).apply();
@@ -61,6 +66,18 @@ public final class AvatarProvider {
     public static void clearCurrentUserId(Context context) {
         if (context == null) return;
         prefs(context).edit().remove(KEY_USER_ID).apply();
+    }
+
+    public static void clearSalutation(Context context, @Nullable Long userId, @Nullable String email) {
+        if (context == null) return;
+        SharedPreferences.Editor editor = prefs(context).edit();
+        if (userId != null && userId > 0L) {
+            editor.remove(KEY_SALUTATION_PREFIX + userId);
+        }
+        if (email != null && !email.trim().isEmpty()) {
+            editor.remove(KEY_SALUTATION_PREFIX + email.trim().toLowerCase(Locale.ROOT));
+        }
+        editor.apply();
     }
 
     @Nullable

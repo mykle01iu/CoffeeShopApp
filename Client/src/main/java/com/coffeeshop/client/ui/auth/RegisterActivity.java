@@ -315,7 +315,8 @@ public class RegisterActivity extends AppCompatActivity {
 
             // TODO(backend): When POST /api/auth/register/send-otp is implemented on backend,
             // call OtpRepository.sendRegisterOtp(identifier) and open PasswordActivity with MODE_REGISTER.
-            AuthRepository.register(this, name, identifier, phone, password, new AuthRepository.Callback() {
+            String backendGender = com.coffeeshop.client.ui.common.AvatarProvider.toBackendGender(selectedSalutation);
+            AuthRepository.register(this, name, identifier, phone, password, birthDate, backendGender, new AuthRepository.Callback() {
                 @Override
                 public void onSuccess() {
                     if (!UiGuard.isAlive(RegisterActivity.this)) return;
@@ -326,17 +327,7 @@ public class RegisterActivity extends AppCompatActivity {
                         com.coffeeshop.client.ui.common.AvatarProvider.saveSalutation(
                                 RegisterActivity.this, phone, selectedSalutation);
                     }
-                    com.coffeeshop.client.data.ProfileRepository.updateProfile(
-                            getApplicationContext(),
-                            name,
-                            phone.isEmpty() ? null : phone,
-                            birthDate,
-                            com.coffeeshop.client.ui.common.AvatarProvider.toBackendGender(selectedSalutation),
-                            null);
-                    getSharedPreferences(PREFS_PROFILE_LOCAL, MODE_PRIVATE).edit()
-                            .putString("salutation", selectedSalutation)
-                            .putString("birth_date", birthDate)
-                            .apply();
+                    com.coffeeshop.client.data.ProfileRepository.fetchMe(getApplicationContext(), null);
                     if (getIntent().getBooleanExtra(LoginActivity.EXTRA_RETURN_AFTER_LOGIN, false)) {
                         setResult(RESULT_OK);
                         finish();

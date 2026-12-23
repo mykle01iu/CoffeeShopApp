@@ -39,7 +39,7 @@ public final class ProfileRepository {
         request(context, name, phone, toIsoDate(birthday), gender, true, callback);
     }
 
-    private static String toIsoDate(String raw) {
+    public static String toIsoDate(String raw) {
         if (raw == null) return null;
         String s = raw.trim();
         if (s.matches("\\d{4}-\\d{2}-\\d{2}")) return s;
@@ -81,9 +81,12 @@ public final class ProfileRepository {
                 SessionManager.updateName(app, dto.name);
                 SessionManager.updatePhone(app, dto.phone);
                 com.coffeeshop.client.ui.common.AvatarProvider.saveCurrentUserId(app, dto.id);
-                if (dto.gender != null) {
+                UserRepository.cacheFromDto(app, dto);
+                if (dto.gender != null && !dto.gender.trim().isEmpty()) {
                     com.coffeeshop.client.ui.common.AvatarProvider.saveSalutationForIdAndEmail(
                             app, dto.id, dto.email, dto.gender);
+                } else {
+                    com.coffeeshop.client.ui.common.AvatarProvider.clearSalutation(app, dto.id, dto.email);
                 }
                 LocalAuthRepository.saveRemoteSession(app, dto.name, dto.email);
                 if (callback != null) callback.onSuccess(dto);

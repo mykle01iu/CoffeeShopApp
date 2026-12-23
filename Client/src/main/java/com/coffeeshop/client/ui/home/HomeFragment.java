@@ -358,6 +358,7 @@ public class HomeFragment extends Fragment {
             Address current = AddressRepository.get(requireContext()).getSelected();
             AddressDialogs.showPicker(requireActivity(), current, selected -> updateAddressText());
         });
+        AddressRepository.get(requireContext()).syncFromServer(requireContext(), this::updateAddressText);
     }
 
     private void updateAddressText() {

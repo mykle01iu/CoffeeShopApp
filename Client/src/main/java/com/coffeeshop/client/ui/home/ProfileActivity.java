@@ -169,6 +169,12 @@ public class ProfileActivity extends AppCompatActivity {
                 if (profile != null) {
                     nameText.setText(profile.name == null ? "" : profile.name);
                     emailText.setText(profile.email == null ? "" : profile.email);
+                    ImageView avatarImage = findViewById(R.id.profileAvatarImage);
+                    if (avatarImage != null) {
+                        com.coffeeshop.client.ui.common.AvatarProvider.bindProfileAvatar(
+                                ProfileActivity.this, avatarImage,
+                                UserRepository.getProfile(ProfileActivity.this).avatarUri);
+                    }
                 }
                 profileState.showContent();
                 findViewById(R.id.profileContent).setVisibility(View.VISIBLE);

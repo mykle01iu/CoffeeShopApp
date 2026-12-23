@@ -423,7 +423,8 @@ public class DealsFragment extends Fragment {
                 actionBtn.setClickable(true);
                 actionBtn.setOnClickListener(v -> confirmRedeem(item, index));
             } else if (!item.eligible && item.ineligibleReason != null && !item.ineligibleReason.trim().isEmpty()) {
-                actionBtn.setText(item.ineligibleReason.trim());
+                actionBtn.setText(com.coffeeshop.client.data.remote.ApiErrors.translate(
+                        item.ineligibleReason.trim(), "Không đủ điều kiện"));
                 actionBtn.setTextColor(ContextCompat.getColor(requireContext(), R.color.mm_brown_hint));
                 actionBtn.setEnabled(false);
                 actionBtn.setClickable(false);

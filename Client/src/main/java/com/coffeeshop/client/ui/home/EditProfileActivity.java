@@ -40,7 +40,7 @@ public class EditProfileActivity extends Activity {
     private ImageView avatarImage;
     private EditText nameInput, phoneInput, emailInput, birthdayInput;
     private TextView nameError, emailError;
-    private TextView phoneError;
+    private TextView phoneError, genderNotUpdated;
     private RadioGroup genderRadioGroup;
     private RadioButton radioFemale, radioMale, radioOther;
     private Button saveButton;
@@ -75,9 +75,15 @@ public class EditProfileActivity extends Activity {
         phoneError = findViewById(R.id.editPhoneError);
 
         genderRadioGroup = findViewById(R.id.editGenderRadioGroup);
+        genderNotUpdated = findViewById(R.id.editGenderNotUpdated);
         radioFemale = findViewById(R.id.radioGenderFemale);
         radioMale = findViewById(R.id.radioGenderMale);
         radioOther = findViewById(R.id.radioGenderOther);
+        genderRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (genderNotUpdated != null) {
+                genderNotUpdated.setVisibility(checkedId == -1 ? View.VISIBLE : View.GONE);
+            }
+        });
 
         saveButton = findViewById(R.id.btnSaveProfile);
 
@@ -115,18 +121,11 @@ public class EditProfileActivity extends Activity {
         nameInput.setText(currentName);
         phoneInput.setText(currentPhone);
         emailInput.setText(SessionManager.getEmail(this));
-        birthdayInput.setText(user.birthday);
+        birthdayInput.setText(UserRepository.formatBirthdayDisplay(user.birthday));
+        applyGenderSelection(UserRepository.formatGenderDisplay(user.gender));
 
         currentAvatarUri = user.avatarUri;
         com.coffeeshop.client.ui.common.AvatarProvider.bindProfileAvatar(this, avatarImage, currentAvatarUri);
-
-        if ("Nam".equalsIgnoreCase(user.gender)) {
-            radioMale.setChecked(true);
-        } else if ("Khác".equalsIgnoreCase(user.gender)) {
-            radioOther.setChecked(true);
-        } else {
-            radioFemale.setChecked(true);
-        }
 
         validateForm();
 
@@ -134,11 +133,17 @@ public class EditProfileActivity extends Activity {
             ProfileRepository.fetchMe(this, new ProfileRepository.Callback() {
                 @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
                     if (!UiGuard.isAlive(EditProfileActivity.this) || profile == null) return;
-                    if (profile.name != null && !profile.name.trim().isEmpty()) {
-                        nameInput.setText(profile.name.trim());
+                    nameInput.setText(profile.name == null ? "" : profile.name.trim());
+                    phoneInput.setText(profile.phone == null ? "" : profile.phone.trim());
+                    if (profile.email != null && !profile.email.trim().isEmpty()) {
+                        emailInput.setText(profile.email.trim());
                     }
-                    if (profile.phone != null) {
-                        phoneInput.setText(profile.phone.trim());
+                    birthdayInput.setText(UserRepository.formatBirthdayDisplay(profile.birthday));
+                    applyGenderSelection(UserRepository.formatGenderDisplay(profile.gender));
+                    if (profile.avatarUrl != null && !profile.avatarUrl.trim().isEmpty()) {
+                        currentAvatarUri = profile.avatarUrl.trim();
+                        com.coffeeshop.client.ui.common.AvatarProvider.bindProfileAvatar(
+                                EditProfileActivity.this, avatarImage, currentAvatarUri);
                     }
                     validateForm();
                 }
@@ -148,6 +153,22 @@ public class EditProfileActivity extends Activity {
                     }
                 }
             });
+        }
+    }
+
+    private void applyGenderSelection(String displayGender) {
+        if ("Nam".equalsIgnoreCase(displayGender)) {
+            radioMale.setChecked(true);
+            if (genderNotUpdated != null) genderNotUpdated.setVisibility(View.GONE);
+        } else if ("Nữ".equalsIgnoreCase(displayGender)) {
+            radioFemale.setChecked(true);
+            if (genderNotUpdated != null) genderNotUpdated.setVisibility(View.GONE);
+        } else if ("Khác".equalsIgnoreCase(displayGender)) {
+            radioOther.setChecked(true);
+            if (genderNotUpdated != null) genderNotUpdated.setVisibility(View.GONE);
+        } else {
+            genderRadioGroup.clearCheck();
+            if (genderNotUpdated != null) genderNotUpdated.setVisibility(View.VISIBLE);
         }
     }
 
@@ -223,37 +244,57 @@ public class EditProfileActivity extends Activity {
         String email = SessionManager.getEmail(this);
         String birthday = birthdayInput.getText().toString().trim();
 
-        String gender = "Nữ";
-        if (radioMale.isChecked()) {
+        String gender = "";
+        if (radioFemale.isChecked()) {
+            gender = "Nữ";
+        } else if (radioMale.isChecked()) {
             gender = "Nam";
         } else if (radioOther.isChecked()) {
             gender = "Khác";
         }
 
-        UserProfile oldUser = UserRepository.getProfile(this);
         AuthValidation.Error nameValidation = AuthValidation.validateName(name);
         if (nameValidation != null) { nameError.setText(AuthValidation.messageRes(nameValidation)); nameError.setVisibility(View.VISIBLE); return; }
         if (AuthValidation.validatePhone(phone, false) != null) { phoneError.setText(AuthValidation.messageRes(AuthValidation.Error.PHONE_INVALID)); phoneError.setVisibility(View.VISIBLE); return; }
         phoneError.setVisibility(View.GONE);
-        UserProfile updated = new UserProfile(name, phone, email, birthday, gender, currentAvatarUri, oldUser.points, oldUser.tier);
-        com.coffeeshop.client.ui.common.AvatarProvider.saveSalutation(this, email, gender);
-        if (currentAvatarUri != null && !currentAvatarUri.isEmpty()) {
-            com.coffeeshop.client.ui.common.AvatarProvider.saveAvatarUrl(this, null, email, currentAvatarUri);
-        }
         if (!NetworkUtils.isOnline(this)) {
             com.coffeeshop.client.ui.common.Snack.show(findViewById(android.R.id.content), R.string.offline_message, Snackbar.LENGTH_LONG).show();
             return;
         }
         saveButton.setEnabled(false); saveButton.setText(R.string.profile_saving);
         savingProfile = true;
-        String backendGender = com.coffeeshop.client.ui.common.AvatarProvider.toBackendGender(gender);
-        ProfileRepository.updateProfile(this, name, null, birthday, backendGender, new ProfileRepository.Callback() {
+        final String selectedGender = gender;
+        String backendGender = selectedGender.isEmpty()
+                ? null
+                : com.coffeeshop.client.ui.common.AvatarProvider.toBackendGender(selectedGender);
+        String birthdayArg = birthday.isEmpty() ? null : birthday;
+        ProfileRepository.updateProfile(this, name, null, birthdayArg, backendGender, new ProfileRepository.Callback() {
             @Override public void onSuccess(com.coffeeshop.client.data.remote.dto.UserProfileDto profile) {
                 if (!UiGuard.isAlive(EditProfileActivity.this)) return;
                 savingProfile = false;
-                UserRepository.saveProfile(EditProfileActivity.this, updated);
-                LocalAuthRepository.updateUserProfile(EditProfileActivity.this, name, phone, null);
-                Toast.makeText(EditProfileActivity.this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish();
+                if (!selectedGender.isEmpty()) {
+                    com.coffeeshop.client.ui.common.AvatarProvider.saveSalutation(
+                            EditProfileActivity.this, email, selectedGender);
+                }
+                if (currentAvatarUri != null && !currentAvatarUri.isEmpty()) {
+                    com.coffeeshop.client.ui.common.AvatarProvider.saveAvatarUrl(
+                            EditProfileActivity.this, profile != null ? profile.id : null, email, currentAvatarUri);
+                }
+                UserProfile oldUser = UserRepository.getProfile(EditProfileActivity.this);
+                String savedBirthday = profile != null
+                        ? UserRepository.formatBirthdayDisplay(profile.birthday)
+                        : birthday;
+                String savedGender = profile != null
+                        ? UserRepository.formatGenderDisplay(profile.gender)
+                        : selectedGender;
+                String savedName = (profile != null && profile.name != null) ? profile.name.trim() : name;
+                String savedPhone = (profile != null && profile.phone != null) ? profile.phone.trim() : phone;
+                UserRepository.saveProfile(EditProfileActivity.this, new UserProfile(
+                        savedName, savedPhone, email, savedBirthday, savedGender,
+                        currentAvatarUri, oldUser.points, oldUser.tier));
+                LocalAuthRepository.updateUserProfile(EditProfileActivity.this, savedName, savedPhone, null);
+                Toast.makeText(EditProfileActivity.this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
+                finish();
             }
             @Override public void onError(String message, boolean authExpired) {
                 if (!UiGuard.isAlive(EditProfileActivity.this)) return;
