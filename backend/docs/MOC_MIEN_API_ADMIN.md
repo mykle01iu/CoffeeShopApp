@@ -1,5 +1,7 @@
 # Má»™c MiÃªn Admin API
 
+> Payment update: new VIETQR/Banking orders use PENDING and SePay automatic settlement. See [SePay API and configuration](SEPAY_PAYMENT_HANDOVER.md); it supersedes the older static/manual VietQR descriptions below. COD/CASH behavior is unchanged.
+
 All routes below require an ADMIN bearer JWT. Amounts are decimal VND values.
 
 ## Toppings

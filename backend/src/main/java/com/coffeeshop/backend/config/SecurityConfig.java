@@ -62,6 +62,7 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/payments/webhook/sepay").permitAll()
 
                         // Cho phep request noi bo cua Spring
                         .dispatcherTypeMatchers(

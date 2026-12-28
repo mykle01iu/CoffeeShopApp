@@ -149,6 +149,15 @@ public class OrderService {
         order.setRequestHash(requestHash);
         order.recalculateTotal();
         if (order.getTotalAmount().signum() < 0) throw badRequest("Order total cannot be negative");
+        if ("VIETQR".equals(order.getPaymentMethod())) {
+            if (order.getTotalAmount().signum() <= 0 || order.getTotalAmount().stripTrailingZeros().scale() > 0)
+                throw badRequest("Bank transfer requires a positive whole VND amount");
+            byte[] paymentRandom = new byte[15];
+            new java.security.SecureRandom().nextBytes(paymentRandom);
+            order.setPaymentCode("MM" + HexFormat.of().withUpperCase().formatHex(paymentRandom));
+            order.setPaymentExpiresAt(VietnamTime.now().plusMinutes(15));
+            order.setPaymentStatus("PENDING");
+        }
 
         for (PreparedItem prepared : quote.preparedItems) {
             OrderDetail detail = new OrderDetail(prepared.product.getId(), prepared.product.getName(),
@@ -437,7 +446,10 @@ public class OrderService {
                 TimestampMapper.toOffsetDateTime(order.getUpdatedAt()), order.getRating(), order.getReviewText(), TimestampMapper.toOffsetDateTime(order.getReviewedAt()),
                 order.getUserVoucher()==null?null:order.getUserVoucher().getId(),order.getVoucherCode(),order.getVoucherTitle(),order.getVoucherType(),
                 "VIETQR".equalsIgnoreCase(order.getPaymentMethod()) && vietQrService != null
-                        ? vietQrService.imageUrl(order.getOrderCode(), order.getTotalAmount()) : null,
+                        && !"CANCELLED".equals(order.getStatus())
+                        && (order.getPaymentCode() == null || ("PENDING".equals(order.getPaymentStatus())
+                        && VietnamTime.now().isBefore(order.getPaymentExpiresAt())))
+                        ? vietQrService.imageUrl(order.getPaymentCode() == null ? order.getOrderCode() : order.getPaymentCode(), order.getTotalAmount()) : null,
                 TimestampMapper.toOffsetDateTime(order.getPaymentConfirmedAt()), order.getPaymentConfirmedBy(), order.getPaymentReference(), order.getPaymentNote());
     }
 
@@ -475,6 +487,7 @@ public class OrderService {
 
     private String normalizePaymentMethod(String value) {
         String normalized = value == null || value.isBlank() ? "CASH" : value.trim().toUpperCase(Locale.ROOT);
+        if ("BANKING".equals(normalized)) normalized = "VIETQR";
         if (!Set.of("CASH", "COD", "VIETQR").contains(normalized)) throw badRequest("Payment method is invalid");
         return normalized;
     }
@@ -537,7 +550,7 @@ public class OrderService {
                             item.request.sugarLevel(), item.iceLevel, item.temperature,
                             Boolean.TRUE.equals(item.request.warmUp()), item.request.note(), item.lineTotal)).toList();
             return new OrderPreviewResponse(items, subtotal, shippingFee, discountAmount, tierDiscount,
-                    total, fulfillment, paymentMethod, "UNPAID",userVoucher==null?null:userVoucher.getId(),
+                    total, fulfillment, paymentMethod, "VIETQR".equals(paymentMethod) ? "PENDING" : "UNPAID",userVoucher==null?null:userVoucher.getId(),
                     voucher==null?null:voucher.getCode(),voucher==null?null:voucher.getTitle(),voucher==null?null:voucher.getType().name());
         }
     }

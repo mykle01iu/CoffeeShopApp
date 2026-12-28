@@ -37,6 +37,10 @@ public interface OrderRepository
     @EntityGraph(attributePaths = {"user", "details", "details.toppings"})
     Optional<Order> findByOrderCode(String orderCode);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM CoffeeOrder o WHERE o.paymentCode = :code")
+    Optional<Order> findByPaymentCodeForUpdate(@Param("code") String code);
+
     boolean existsByStoreId(Long storeId);
     boolean existsByTableId(Long tableId);
     boolean existsByUser_IdAndStatusNotIn(Long userId, List<String> statuses);

@@ -16,9 +16,19 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final OrderService orderService;
 
-    public PaymentController(PaymentService paymentService, OrderService orderService) {
+    private final com.coffeeshop.backend.service.PaymentInformationService information;
+
+    @GetMapping("/{id}/payment")
+    public com.coffeeshop.backend.service.PaymentInformationService.Information information(
+            @PathVariable Long id, Authentication authentication) {
+        return information.get(id, authentication);
+    }
+
+    public PaymentController(PaymentService paymentService, OrderService orderService,
+                             com.coffeeshop.backend.service.PaymentInformationService information) {
         this.paymentService = paymentService;
         this.orderService = orderService;
+        this.information = information;
     }
 
     @PostMapping("/{id}/payment/confirm")

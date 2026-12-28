@@ -89,7 +89,7 @@ class OrderCheckoutIntegrationTest {
         assertEquals(user.getPhone(), created.get("customerPhone").asText());
         assertEquals("0900000000", created.get("shipPhone").asText());
         assertEquals("VIETQR", created.get("paymentMethod").asText());
-        assertEquals("UNPAID", created.get("paymentStatus").asText());
+        assertEquals("PENDING", created.get("paymentStatus").asText());
         assertEquals(2, created.get("items").size());
         assertEquals("M", created.get("items").get(0).get("size").asText());
         assertEquals("L", created.get("items").get(1).get("size").asText());
