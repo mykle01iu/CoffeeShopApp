@@ -40,6 +40,9 @@ public final class ErrorMessages {
             case "so dien thoai da ton tai": return "Số điện thoại đã tồn tại";
             case "so dien thoai viet nam khong hop le": return "Số điện thoại Việt Nam không hợp lệ";
             case "email/so dien thoai hoac mat khau khong dung": return "Email/SĐT hoặc mật khẩu chưa đúng";
+            case "current password is incorrect": return "Mật khẩu hiện tại không đúng";
+            case "new password must differ": return "Mật khẩu mới không được trùng với mật khẩu hiện tại.";
+            case "authentication required": return "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.";
             case "address not found": return "Không tìm thấy địa chỉ giao hàng.";
             case "addressid is required for delivery": return "Vui lòng chọn địa chỉ giao hàng.";
             case "this product does not support a size": return "Món này không hỗ trợ chọn size.";

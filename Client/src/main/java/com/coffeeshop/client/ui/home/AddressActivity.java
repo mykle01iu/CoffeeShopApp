@@ -74,7 +74,10 @@ public class AddressActivity extends AppCompatActivity implements AddressReposit
     @Override
     protected void onResume() {
         super.onResume();
-        if (repo != null) repo.addListener(this);
+        if (repo != null) {
+            repo.addListener(this);
+            repo.syncFromServer(this, this::render);
+        }
         render();
     }
 

@@ -49,6 +49,9 @@ public interface ApiService {
     @POST("auth/reset-password")
     Call<Void> resetPassword(@Body AuthSecurityDtos.ResetPasswordRequestDto request);
 
+    @POST("me/change-password")
+    Call<Void> changePassword(@Body AuthSecurityDtos.ChangePasswordRequestDto request);
+
     @GET("categories")
     Call<List<CategoryDto>> getCategories();
 
