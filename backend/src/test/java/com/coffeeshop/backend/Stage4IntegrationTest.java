@@ -198,7 +198,12 @@ class Stage4IntegrationTest {
     }
 
     private long create(CreateOrderRequest request, String token, String key) throws Exception {
+        JsonNode quote = json.readTree(mvc.perform(post("/api/orders/preview").header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         JsonNode response = json.readTree(mvc.perform(post("/api/orders").header("Authorization", bearer(token))
+                        .header("X-Confirmed-Shipping-Fee", quote.get("shippingFee").asText())
+                        .header("X-Confirmed-Total-Amount", quote.get("totalAmount").asText())
                         .header("Idempotency-Key", key).contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(request))).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString());

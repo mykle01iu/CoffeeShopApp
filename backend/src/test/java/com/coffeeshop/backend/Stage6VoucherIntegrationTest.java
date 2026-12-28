@@ -95,6 +95,7 @@ class Stage6VoucherIntegrationTest {
         assertEquals(0,new BigDecimal("3000.00").compareTo(preview.get("discountAmount").decimalValue()));assertEquals(0,new BigDecimal("17000.00").compareTo(preview.get("totalAmount").decimalValue()));
         assertEquals(UserVoucherStatus.AVAILABLE,userVouchers.findById(uvId).orElseThrow().getStatus());
         JsonNode placed=json.readTree(mvc.perform(post("/api/orders").header("Authorization",bearer(token)).header("Idempotency-Key","voucher-order-"+tag())
+                        .header("X-Confirmed-Shipping-Fee", preview.get("shippingFee").asText()).header("X-Confirmed-Total-Amount", preview.get("totalAmount").asText())
                         .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
         long orderId=placed.get("id").asLong();assertEquals("PERCENT",placed.get("voucherType").asText());assertEquals(0,new BigDecimal("17000.00").compareTo(placed.get("totalAmount").decimalValue()));
@@ -127,6 +128,34 @@ class Stage6VoucherIntegrationTest {
         JsonNode itemPreview=preview(token,orderRequest(free,itemId,"M"));assertEquals(0,new BigDecimal("12000.00").compareTo(itemPreview.get("discountAmount").decimalValue()));assertEquals(0,new BigDecimal("5000.00").compareTo(itemPreview.get("totalAmount").decimalValue()));
     }
 
+    @Test void changedQuoteDoesNotConsumeVoucherOrChangeBeansAndConfirmedRetrySucceeds() throws Exception {
+        User member=user("quote-voucher");String token=jwt.generateToken(member);Product p=product("20000.00");
+        Voucher v=createVoucher("quote-"+tag(),VoucherType.FIXED,new BigDecimal("3000"),null,null,0,null,false,null);
+        long uv=claim(token,v.getCode());CreateOrderRequest request=orderRequest(p,uv,null);
+        JsonNode old=preview(token,request);
+        p.setPrice(new BigDecimal("22000.00"));products.saveAndFlush(p);
+        long before=orders.count();String key="quote-voucher-"+tag();
+        JsonNode error=json.readTree(mvc.perform(post("/api/orders").header("Authorization",bearer(token))
+                        .header("Idempotency-Key",key).header("X-Confirmed-Shipping-Fee",old.get("shippingFee").asText())
+                        .header("X-Confirmed-Total-Amount",old.get("totalAmount").asText())
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request)))
+                .andExpect(status().isConflict()).andReturn().getResponse().getContentAsString());
+        assertEquals("QUOTE_CHANGED",error.get("code").asText());
+        assertEquals(before,orders.count());
+        assertEquals(UserVoucherStatus.AVAILABLE,userVouchers.findById(uv).orElseThrow().getStatus());
+        assertEquals(0,usages.countByUserVoucher_Voucher_IdAndStatus(v.getId(),VoucherUsageStatus.USED));
+        User unchanged=users.findById(member.getId()).orElseThrow();
+        assertEquals(member.getBeanBalance(),unchanged.getBeanBalance());
+        assertEquals(member.getTierQualifyingBeans(),unchanged.getTierQualifyingBeans());
+        mvc.perform(post("/api/orders").header("Authorization",bearer(token)).header("Idempotency-Key",key)
+                        .header("X-Confirmed-Shipping-Fee",error.get("quote").get("shippingFee").asText())
+                        .header("X-Confirmed-Total-Amount",error.get("quote").get("totalAmount").asText())
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+        assertEquals(UserVoucherStatus.USED,userVouchers.findById(uv).orElseThrow().getStatus());
+        assertEquals(before+1,orders.count());
+    }
+
     @Test void beanRedemptionIsAtomicIdempotentAndDoesNotLowerQualifyingBeans() throws Exception {
         User member=user("bean-voucher");member.setBeanBalance(20L);member.setTierQualifyingBeans(80L);users.saveAndFlush(member);String token=jwt.generateToken(member);
         Voucher v=createVoucher("redeem-"+tag(),VoucherType.FIXED,new BigDecimal("10000"),null,null,10,null,false,null);
@@ -146,7 +175,9 @@ class Stage6VoucherIntegrationTest {
         User one=user("limit-one"),two=user("limit-two");String t1=jwt.generateToken(one),t2=jwt.generateToken(two);Product p=product("10000.00");
         Voucher v=createVoucher("limit-"+tag(),VoucherType.FIXED,new BigDecimal("1000"),null,null,0,null,false,1);
         long u1=claim(t1,v.getCode()),u2=claim(t2,v.getCode());
-        mvc.perform(post("/api/orders").header("Authorization",bearer(t1)).header("Idempotency-Key","limit-a-"+tag()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(orderRequest(p,u1,null))))
+        mvc.perform(post("/api/orders").header("Authorization",bearer(t1)).header("Idempotency-Key","limit-a-"+tag())
+                        .header("X-Confirmed-Shipping-Fee", "0").header("X-Confirmed-Total-Amount", "9000")
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(orderRequest(p,u1,null))))
                 .andExpect(status().isCreated());
         mvc.perform(post("/api/orders").header("Authorization",bearer(t2)).header("Idempotency-Key","limit-b-"+tag()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(orderRequest(p,u2,null))))
                 .andExpect(status().isConflict());
@@ -203,6 +234,7 @@ class Stage6VoucherIntegrationTest {
         mvc.perform(post("/api/orders/preview").header("Authorization",bearer(mt)).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(orderRequest(p,minimumId,null))))
                 .andExpect(status().isConflict());
         mvc.perform(post("/api/orders").header("Authorization",bearer(mt)).header("Idempotency-Key","prior-"+tag()).contentType(MediaType.APPLICATION_JSON)
+                        .header("X-Confirmed-Shipping-Fee", "0").header("X-Confirmed-Total-Amount", p.getPrice().toPlainString())
                         .content(json.writeValueAsString(orderRequestNoVoucher(p)))).andExpect(status().isCreated());
         Voucher first=createVoucher("first-"+tag(),VoucherType.FIXED,new BigDecimal("1000"),null,null,0,null,true,null);long firstId=claim(mt,first.getCode());
         mvc.perform(post("/api/orders/preview").header("Authorization",bearer(mt)).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(orderRequest(p,firstId,null))))
@@ -223,7 +255,9 @@ class Stage6VoucherIntegrationTest {
         User member=user("ship-earner"),admin=admin("ship-completer");String token=jwt.generateToken(member),at=jwt.generateToken(admin);Product p=product("20000.00");
         Voucher ship=createVoucher("earnship-"+tag(),VoucherType.FREESHIP,new BigDecimal("15000"),null,null,0,null,false,null);long uv=claim(token,ship.getCode());
         CreateOrderRequest body=new CreateOrderRequest(List.of(new CreateOrderRequest.Item(p.getId(),1)),"DELIVERY",address(member).getId(),null,null,null,"CASH",null,null,null,uv);
-        JsonNode made=json.readTree(mvc.perform(post("/api/orders").header("Authorization",bearer(token)).header("Idempotency-Key","earn-ship-"+tag()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
+        JsonNode made=json.readTree(mvc.perform(post("/api/orders").header("Authorization",bearer(token)).header("Idempotency-Key","earn-ship-"+tag())
+                        .header("X-Confirmed-Shipping-Fee", "15000").header("X-Confirmed-Total-Amount", "20000")
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
         long orderId=made.get("id").asLong();Order order=orders.findById(orderId).orElseThrow();order.setPaymentStatus("PAID");orders.saveAndFlush(order);
         transition(orderId,at,"CONFIRMED");transition(orderId,at,"PREPARING");transition(orderId,at,"DELIVERING");transition(orderId,at,"COMPLETED");
@@ -236,7 +270,9 @@ class Stage6VoucherIntegrationTest {
     private long claim(String token,String code)throws Exception {JsonNode n=json.readTree(mvc.perform(post("/api/me/vouchers/claim").header("Authorization",bearer(token)).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\""+code+"\"}"))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());return n.get("userVoucherId").asLong();}
     private int claimStatus(String token,String code)throws Exception{return mvc.perform(post("/api/me/vouchers/claim").header("Authorization",bearer(token)).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\""+code+"\"}")).andReturn().getResponse().getStatus();}
-    private int createStatus(String token,String key,CreateOrderRequest request)throws Exception{return mvc.perform(post("/api/orders").header("Authorization",bearer(token)).header("Idempotency-Key",key).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request))).andReturn().getResponse().getStatus();}
+    private int createStatus(String token,String key,CreateOrderRequest request)throws Exception{return mvc.perform(post("/api/orders").header("Authorization",bearer(token)).header("Idempotency-Key",key)
+            .header("X-Confirmed-Shipping-Fee", "0").header("X-Confirmed-Total-Amount", "9000")
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request))).andReturn().getResponse().getStatus();}
     private void transition(long orderId,String token,String status)throws Exception{mvc.perform(put("/api/orders/{id}/status",orderId).header("Authorization",bearer(token)).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\""+status+"\"}")).andExpect(status().isOk());}
     private JsonNode preview(String token,CreateOrderRequest request)throws Exception{return json.readTree(mvc.perform(post("/api/orders/preview").header("Authorization",bearer(token)).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());}
     private CreateOrderRequest orderRequest(Product p,long uv,String size){return new CreateOrderRequest(List.of(new CreateOrderRequest.Item(p.getId(),1,size,null,null,null,null,null,null)),null,null,null,null,null,"CASH",null,null,null,uv);}

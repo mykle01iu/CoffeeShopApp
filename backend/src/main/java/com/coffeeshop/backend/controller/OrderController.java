@@ -13,12 +13,12 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @RestController
@@ -36,12 +36,14 @@ public class OrderController {
     public ResponseEntity<OrderResponse> createOrder(
             @Valid @RequestBody CreateOrderRequest request,
             @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
+            @RequestHeader(name = "X-Confirmed-Shipping-Fee", required = false) BigDecimal confirmedShippingFee,
+            @RequestHeader(name = "X-Confirmed-Total-Amount", required = false) BigDecimal confirmedTotalAmount,
             Authentication authentication) {
 
         OrderResponse response = orderService.createOrder(
                 authentication.getName(),
                 request,
-                idempotencyKey
+                idempotencyKey, confirmedShippingFee, confirmedTotalAmount
         );
 
         return ResponseEntity
@@ -94,9 +96,12 @@ public class OrderController {
     @PostMapping("/my/{id}/reorder")
     public ResponseEntity<OrderResponse> reorder(@PathVariable Long id,
                                                  @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
+                                                 @RequestHeader(name = "X-Confirmed-Shipping-Fee", required = false) BigDecimal confirmedShippingFee,
+                                                 @RequestHeader(name = "X-Confirmed-Total-Amount", required = false) BigDecimal confirmedTotalAmount,
                                                  Authentication authentication) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(orderService.reorder(authentication.getName(), id, idempotencyKey));
+                .body(orderService.reorder(authentication.getName(), id, idempotencyKey,
+                        confirmedShippingFee, confirmedTotalAmount));
     }
 
     @PostMapping("/my/{id}/review")

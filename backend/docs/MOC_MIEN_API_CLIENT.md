@@ -67,6 +67,14 @@ Create/update JSON fields are `label` (`HOME`, `WORK`, `OTHER`), `customLabel`, 
 
 ## Orders and checkout (Phase 3)
 
+**Shipping/quote contract update (2026-12-25):** new orders and reorders require
+`X-Confirmed-Shipping-Fee` and `X-Confirmed-Total-Amount` headers containing the amounts the customer confirmed.
+Missing confirmation returns 409 `QUOTE_CONFIRMATION_REQUIRED`; changed amounts return 409 `QUOTE_CHANGED`.
+Both include the current preview in `quote`. Display it and obtain explicit confirmation before retrying with
+the same body/key and updated headers. Old clients must integrate this before rollout.
+See [Shipping config and quote confirmation handover](SHIPPING_CONFIG_SYNC_HANDOVER.md) for examples,
+reorder handling, idempotency and compatibility limits.
+
 - `POST /api/orders/preview` calculates a quote without creating an order.
 - `POST /api/orders` creates an order. Send an `Idempotency-Key` header (1 to 100 printable characters); repeating the same key and payload for the same user returns the same order. Reusing the key for another payload returns 409.
 - `GET /api/orders/my`, `GET /api/orders/my/page`, and `GET /api/orders/my/{id}` list or read only the signed-in user's orders.
@@ -85,7 +93,7 @@ Checkout request example:
 
 `fulfillment` supports `DELIVERY`, `PICKUP`, and `DINE_IN`; omitted fulfillment defaults to `PICKUP`. Delivery requires an address belonging to the caller. Receiver name, normalized phone, and the full address are copied into the order so later edits do not change the receipt. Pickup and dine-in reject address IDs. Dine-in store and table validation, plus QR lookup, are defined in the Phase 4 section below.
 
-Prices come from current server product, size, and assigned topping records. A sized product requires an available configured size (M or L); products without size records reject a size. Custom options are validated against per-product capabilities, regardless of category. Duplicate product lines are allowed. Default delivery fee is VND 15,000 below VND 99,000 subtotal; pickup/dine-in fee is zero. Configure `ORDER_SHIPPING_FEE` and `ORDER_FREE_SHIPPING_THRESHOLD`. Checkout discounts are zero; bean earning is described in the Phase 5 section below. `CASH`, `COD`, and `VIETQR` all begin as `UNPAID`.
+Prices come from current server product, size, and assigned topping records. A sized product requires an available configured size (M or L); products without size records reject a size. Custom options are validated against per-product capabilities, regardless of category. Duplicate product lines are allowed. Delivery pricing comes from `app_config` via the Admin config API; absent values default to VND 15,000 below VND 99,000 subtotal. At or above the threshold shipping is free; pickup/dine-in fee is always zero. Zero config values are valid and negative values are rejected. Changes apply to new quotes/orders immediately, while saved orders retain their snapshots. The old shipping environment overrides are no longer used. Voucher discounts and bean earning retain the Phase 5/6 rules below. `CASH`, `COD`, and `VIETQR` all begin as `UNPAID`.
 
 Order responses preserve legacy fields (`id`, `userId`, `customerName`, `customerEmail`, `status`, `totalAmount`, `createdAt`, `items`, `customerPhone`) and add order code, fulfillment/address snapshots, server totals, payment state, notes, and item option/topping snapshots. `lineTotal` includes selected size, toppings, and quantity. Historical snapshots remain unchanged after catalog or address edits.
 

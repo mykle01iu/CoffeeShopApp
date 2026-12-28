@@ -4,6 +4,19 @@
 
 All routes below require an ADMIN bearer JWT. Amounts are decimal VND values.
 
+## Shipping configuration (2026-12-25)
+
+`GET/PUT /api/admin/app-config` and OrderService now share `app_config` (`id=1`).
+`shippingFee` and `freeShippingThreshold` default to 15000.00/99000.00 when absent/null;
+zero is valid, negative or out-of-range values return 400. Save the full config returned by GET
+with edited fields (PUT is replacement, not PATCH). Successful writes apply immediately to new
+quotes/orders without restart; existing order snapshots stay unchanged. Old shipping environment
+overrides no longer apply. Anonymous requests return 401 and non-admin requests return 403.
+The public `GET /api/app-config` uses the same effective values.
+
+New orders/reorders require client price confirmation and can return 409 with a refreshed quote.
+See [Shipping config and quote confirmation handover](SHIPPING_CONFIG_SYNC_HANDOVER.md).
+
 ## Toppings
 
 - `GET /api/admin/toppings`

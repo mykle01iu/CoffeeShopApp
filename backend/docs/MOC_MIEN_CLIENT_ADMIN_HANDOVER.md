@@ -4,6 +4,11 @@
 
 ## Client
 
+- Shipping update (2026-12-25): all new orders/reorders need `X-Confirmed-Shipping-Fee` and
+  `X-Confirmed-Total-Amount`. Handle 409 `QUOTE_CHANGED` / `QUOTE_CONFIRMATION_REQUIRED` by displaying
+  `quote` and asking the customer to confirm before retry. This needs Client integration before Backend rollout.
+  See [full contract, test results and production read-only verification](SHIPPING_CONFIG_SYNC_HANDOVER.md).
+
 - Keep existing login fields; login response retains `token`, `name`, `email`, `role` and adds `refreshToken`.
 - Use `GET /api/home`, `GET /api/posts`, `/api/me/notifications`, and `/api/me/devices`.
 - Static content uses `imageUrl` URL; do not send Base64 or Railway filesystem paths.
@@ -21,5 +26,7 @@
   - `/orders`, `/products`, `/customers`, `/membership`, `/vouchers`, `/tables`
 - `POST /api/orders/{id}/payment/refund` confirms full manual refund: `{"reason":"...","refundReference":"...","idempotencyKey":"..."}`.
 - App config: `GET /api/app-config`, `GET /api/admin/app-config`, `PUT /api/admin/app-config`.
+- Shipping pricing uses `app_config` immediately after successful save; defaults 15000.00/99000.00,
+  zero valid, negatives rejected. Preserve the full config in PUT. Existing order fees stay unchanged.
 - Static pages: `GET /api/pages/{slug}`, `GET/POST/PUT /api/admin/pages`.
 - Admin routes require ROLE_ADMIN.
