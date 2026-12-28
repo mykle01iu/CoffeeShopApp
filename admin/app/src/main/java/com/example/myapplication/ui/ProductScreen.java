@@ -75,9 +75,11 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
     }
 
     public void show() {
-        activity.setContentView(R.layout.products);
+        navigator.clearSubScreenBack();
+        AdminTabBar.setContent(activity, R.layout.products);
         View back = activity.findViewById(R.id.back_products);
         back.setVisibility(category == null ? View.GONE : View.VISIBLE);
+        UiMotion.attachPressFeedback(back, 0.92f);
         back.setOnClickListener(v -> onBack.run());
         ((TextView) activity.findViewById(R.id.products_screen_heading))
                 .setText(category == null ? "Menu" : category.name);
@@ -87,9 +89,12 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
                 : (category.description == null || category.description.trim().isEmpty()
                         ? "Danh mục " + category.code : category.description));
         categoryDescription.setVisibility(View.VISIBLE);
-        activity.findViewById(R.id.add_product).setOnClickListener(v -> showProductForm(null));
+        View addProductBtn = activity.findViewById(R.id.add_product);
+        UiMotion.attachPressFeedback(addProductBtn, 0.94f);
+        addProductBtn.setOnClickListener(v -> showProductForm(null));
         View manageCategories = activity.findViewById(R.id.manage_categories_shortcut);
         if (manageCategories != null) {
+            UiMotion.attachPressFeedback(manageCategories, 0.94f);
             manageCategories.setOnClickListener(v -> showAddCategoryDialog());
         }
         RecyclerView list = activity.findViewById(R.id.products_list);
@@ -104,7 +109,9 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
         list.setAdapter(adapter);
         renderStatusTabs();
         setupFilters();
-        activity.findViewById(R.id.product_filter_button).setOnClickListener(v -> showFilters());
+        View filterBtn = activity.findViewById(R.id.product_filter_button);
+        UiMotion.attachPressFeedback(filterBtn, 0.94f);
+        filterBtn.setOnClickListener(v -> showFilters());
         setLoading();
         refreshList();
         AdminTabBar.install(activity, navigator, AdminTabBar.MENU);
@@ -429,17 +436,18 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
         }
 
         String submitLabel = editing ? "Lưu sản phẩm" : "Thêm sản phẩm";
-        form.findViewById(R.id.product_form_back).setOnClickListener(v -> show());
-        activity.setContentView(form);
+        Runnable backFromForm = () -> {
+            AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.POP);
+            show();
+        };
+        navigator.setSubScreenBack(backFromForm);
+        View formBack = form.findViewById(R.id.product_form_back);
+        UiMotion.attachPressFeedback(formBack, 0.92f);
+        formBack.setOnClickListener(v -> backFromForm.run());
+        UiMotion.attachPressFeedback(submitButton, 0.97f);
+        UiMotion.attachPressFeedback(deleteButton, 0.95f);
+        AdminTabBar.setContent(activity, form, UiMotion.TransitionType.PUSH);
         AdminTabBar.install(activity, navigator, AdminTabBar.MENU);
-        form.setAlpha(0f);
-        form.setTranslationY(OrderUi.dp(activity, 14));
-        form.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(240)
-                .setInterpolator(new android.view.animation.DecelerateInterpolator())
-                .start();
         submitButton.setOnClickListener(button -> {
                     String name = nameInput.getText().toString().trim();
                     if (!toppingOptionsLoaded[0]) {
@@ -875,7 +883,7 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 View clearBtn = activity.findViewById(R.id.product_search_clear);
                 if (clearBtn != null) {
-                    clearBtn.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
+                    UiMotion.setVisibleAnimated(clearBtn, s.length() > 0);
                 }
                 if (!filtersReady) return;
                 if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
@@ -1041,6 +1049,8 @@ public class ProductScreen implements SectionedProductAdapter.Listener {
             bg.setStroke(OrderUi.dp(activity, 1), Color.rgb(234, 224, 216));
         }
         chip.setBackground(bg);
+        UiMotion.attachPressFeedback(chip, 0.94f);
+        if (selected) UiMotion.pulseSelection(chip);
         return chip;
     }
 

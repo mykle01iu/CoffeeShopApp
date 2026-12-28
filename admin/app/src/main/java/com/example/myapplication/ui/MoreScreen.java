@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.example.myapplication.R;
 import com.example.myapplication.auth.AccountStore;
 import com.example.myapplication.auth.SessionManager;
 
@@ -32,6 +33,7 @@ public final class MoreScreen {
         boolean isAdmin = accounts.isAdmin();
 
         LinearLayout root = OrderUi.column(activity);
+        root.setId(R.id.more_screen_root);
         OrderUi.applyBackground(root);
         ScrollView scroll = new ScrollView(activity);
         scroll.setFillViewport(true);
@@ -129,8 +131,9 @@ public final class MoreScreen {
         logoutParams.setMargins(OrderUi.dp(activity, 20), 0, OrderUi.dp(activity, 20),
                 OrderUi.dp(activity, 14));
         root.addView(logout, logoutParams);
+        UiMotion.attachPressFeedback(logout, 0.96f);
         logout.setOnClickListener(v -> confirmLogout());
-        activity.setContentView(root);
+        AdminTabBar.setContent(activity, root);
     }
 
     private LinearLayout action(String symbol, int badgeBg, int badgeFg,
@@ -164,6 +167,9 @@ public final class MoreScreen {
 
         TextView chevron = OrderUi.text(activity, "›", 22, OrderUi.MUTED, false);
         item.addView(chevron);
+        item.setClickable(true);
+        item.setFocusable(true);
+        UiMotion.attachPressFeedback(item, 0.98f);
         return item;
     }
 

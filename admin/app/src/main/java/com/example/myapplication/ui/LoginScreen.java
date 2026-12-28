@@ -3,6 +3,7 @@ package com.example.myapplication.ui;
 import android.app.Activity;
 import android.util.Patterns;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -43,14 +44,18 @@ public class LoginScreen {
 
     public void show() {
         showingChoice = true;
-        activity.setContentView(R.layout.auth_choice);
-        activity.findViewById(R.id.choice_login).setOnClickListener(v -> showForm(true));
-        activity.findViewById(R.id.choice_register).setOnClickListener(v -> showForm(false));
+        AdminTabBar.setUnauthenticatedContent(activity, R.layout.auth_choice, UiMotion.TransitionType.FADE);
+        View loginChoice = activity.findViewById(R.id.choice_login);
+        View registerChoice = activity.findViewById(R.id.choice_register);
+        UiMotion.attachPressFeedback(loginChoice);
+        UiMotion.attachPressFeedback(registerChoice);
+        loginChoice.setOnClickListener(v -> showForm(true));
+        registerChoice.setOnClickListener(v -> showForm(false));
     }
 
     private void showForm(boolean isLogin) {
         showingChoice = false;
-        activity.setContentView(R.layout.login);
+        AdminTabBar.setUnauthenticatedContent(activity, R.layout.login, UiMotion.TransitionType.PUSH);
         OrderUi.applyBackground(activity.findViewById(R.id.login_screen));
 
         authSwitchLink = activity.findViewById(R.id.auth_switch_link);
@@ -61,9 +66,15 @@ public class LoginScreen {
         loginError = activity.findViewById(R.id.login_error);
         registerError = activity.findViewById(R.id.register_error);
 
+        View loginBtn = activity.findViewById(R.id.login_button);
+        View registerBtn = activity.findViewById(R.id.register_button);
+        UiMotion.attachPressFeedback(loginBtn);
+        UiMotion.attachPressFeedback(registerBtn);
+        UiMotion.attachPressFeedback(authSwitchLink, 0.96f);
+
         authSwitchLink.setOnClickListener(v -> showAuthTab(!showingLogin));
-        activity.findViewById(R.id.login_button).setOnClickListener(v -> onLogin());
-        activity.findViewById(R.id.register_button).setOnClickListener(v -> onRegister());
+        loginBtn.setOnClickListener(v -> onLogin());
+        registerBtn.setOnClickListener(v -> onRegister());
         activity.findViewById(R.id.forgot_password).setOnClickListener(v ->
                 Toast.makeText(activity, "Vui lòng liên hệ quản trị viên để đặt lại mật khẩu", Toast.LENGTH_SHORT).show());
 
@@ -71,6 +82,9 @@ public class LoginScreen {
     }
 
     private void showAuthTab(boolean isLogin) {
+        if (loginContainer.getParent() instanceof ViewGroup) {
+            UiMotion.beginDelayedTransition((ViewGroup) loginContainer.getParent(), 220);
+        }
         showingLogin = isLogin;
         loginContainer.setVisibility(isLogin ? View.VISIBLE : View.GONE);
         registerContainer.setVisibility(isLogin ? View.GONE : View.VISIBLE);

@@ -43,9 +43,16 @@ public class CategoryScreen implements CategoryAdapter.Listener {
     }
 
     public void show() {
-        activity.setContentView(R.layout.categories);
-        activity.findViewById(R.id.back_categories).setOnClickListener(v -> navigator.showMore());
-        activity.findViewById(R.id.add_category).setOnClickListener(v -> showCategoryForm(null));
+        AdminTabBar.setContent(activity, R.layout.categories);
+        View backBtn = activity.findViewById(R.id.back_categories);
+        UiMotion.attachPressFeedback(backBtn, 0.92f);
+        backBtn.setOnClickListener(v -> {
+            AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.POP);
+            navigator.showMore();
+        });
+        View addBtn = activity.findViewById(R.id.add_category);
+        UiMotion.attachPressFeedback(addBtn, 0.94f);
+        addBtn.setOnClickListener(v -> showCategoryForm(null));
         searchInput = activity.findViewById(R.id.category_search);
         View clearSearch = activity.findViewById(R.id.category_search_clear);
         if (clearSearch != null) {
@@ -56,7 +63,7 @@ public class CategoryScreen implements CategoryAdapter.Listener {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
                 if (clearSearch != null) {
-                    clearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
+                    UiMotion.setVisibleAnimated(clearSearch, s.length() > 0);
                 }
                 applyFilter();
             }

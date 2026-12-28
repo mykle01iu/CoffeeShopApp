@@ -1084,18 +1084,25 @@ public final class BackendApi {
             JSONObject error = new JSONObject(body);
             String message = error.optString("message", "");
             if (!message.isEmpty()) return message;
+            message = error.optString("detail", "");
+            if (!message.isEmpty()) return message;
+            message = error.optString("title", "");
+            if (!message.isEmpty()) return message;
             JSONObject nested = error.optJSONObject("error");
             if (nested != null) {
                 message = nested.optString("message", "");
                 if (!message.isEmpty()) return message;
+                message = nested.optString("detail", "");
+                if (!message.isEmpty()) return message;
             }
         } catch (Exception ignored) {
-            // Use the HTTP status if the backend did not return a JSON error.
+            if (body != null && !body.trim().isEmpty()) return body.trim();
         }
         if (status == 401) return "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.";
         if (status == 403) return "Tài khoản không có quyền ADMIN hoặc phiên đăng nhập không còn hợp lệ.";
         if (status == 404) return "Dữ liệu không còn tồn tại trên backend.";
-        if (status == 409) return "Mã danh mục đã tồn tại.";
+        if (status == 400) return "Dữ liệu gửi lên không hợp lệ (HTTP 400).";
+        if (status == 409) return "Dữ liệu bị xung đột (HTTP 409).";
         return "Backend trả về HTTP " + status + ".";
     }
 

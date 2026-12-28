@@ -90,6 +90,7 @@ public class OrderDetailScreen {
         back.setGravity(Gravity.CENTER);
         back.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 16)));
         header.addView(back, OrderUi.params(OrderUi.dp(activity, 46), OrderUi.dp(activity, 46)));
+        UiMotion.attachPressFeedback(back, 0.92f);
         back.setOnClickListener(v -> onBack.run());
         TextView title = OrderUi.text(activity, "Chi tiết đơn", 25, OrderUi.INK, true);
         LinearLayout.LayoutParams titleParams = OrderUi.params(0, -2);
@@ -220,6 +221,7 @@ public class OrderDetailScreen {
             cancelBackground.setStroke(OrderUi.dp(activity, 1), Color.rgb(245, 199, 195));
             cancelOrderButton.setBackground(cancelBackground);
             actionRow.addView(cancelOrderButton, new LinearLayout.LayoutParams(0, -2, 1f));
+            UiMotion.attachPressFeedback(cancelOrderButton, 0.96f);
             cancelOrderButton.setOnClickListener(v ->
                     confirmStatusChange("CANCELLED"));
 
@@ -230,6 +232,7 @@ public class OrderDetailScreen {
             LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(0, -2, 1.6f);
             actionParams.leftMargin = OrderUi.dp(activity, 10);
             actionRow.addView(updateStatusButton, actionParams);
+            UiMotion.attachPressFeedback(updateStatusButton, 0.96f);
             updateStatusButton.setOnClickListener(v -> {
                 String nextStatus = nextBackendStatus();
                 if (nextStatus != null) confirmStatusChange(nextStatus);
@@ -244,7 +247,7 @@ public class OrderDetailScreen {
             bottomActions.addView(divider, 0, OrderUi.params(-1, OrderUi.dp(activity, 1)));
             screen.addView(bottomActions, OrderUi.params(-1, -2));
         }
-        activity.setContentView(screen);
+        AdminTabBar.setContent(activity, screen);
         loadProductImages();
     }
 
@@ -280,7 +283,10 @@ public class OrderDetailScreen {
         backendApi.confirmOrderPayment(orderId(), "", "", new BackendApi.Callback<Order>() {
             @Override public void onSuccess(Order updated) {
                 Toast.makeText(activity, "thanh toán thành công", Toast.LENGTH_SHORT).show();
-                navigator.showOrderDetail(updated);
+                order = updated;
+                currentStatus = updated.status;
+                AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.FADE);
+                showModern();
             }
             @Override public void onError(BackendApi.ApiError error) {
                 Toast.makeText(activity, "Không xác nhận được: " + error.message, Toast.LENGTH_LONG).show();
@@ -292,7 +298,8 @@ public class OrderDetailScreen {
         android.widget.EditText reason = new android.widget.EditText(activity);
         reason.setHint("Lý do hoàn tiền");
         reason.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(500)});
-        new androidx.appcompat.app.AlertDialog.Builder(activity).setTitle("Hoàn tiền đơn hàng")
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(activity)
+                .setTitle("Hoàn tiền đơn hàng")
                 .setView(reason).setNegativeButton("Đóng", null).setPositiveButton("Hoàn tiền", (d, w) -> {
                     String value = reason.getText().toString().trim();
                     if (value.isEmpty()) {
@@ -303,13 +310,22 @@ public class OrderDetailScreen {
                             new BackendApi.Callback<Order>() {
                                 @Override public void onSuccess(Order updated) {
                                     Toast.makeText(activity, "Đã gửi yêu cầu hoàn tiền.", Toast.LENGTH_SHORT).show();
-                                    navigator.showOrderDetail(updated);
+                                    order = updated;
+                                    currentStatus = updated.status;
+                                    AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.FADE);
+                                    showModern();
                                 }
                                 @Override public void onError(BackendApi.ApiError error) {
                                     Toast.makeText(activity, "Không hoàn tiền được: " + error.message, Toast.LENGTH_LONG).show();
                                 }
                             });
-                }).show();
+                }).create();
+        dialog.setOnShowListener(ignored -> {
+            AdminDialogs.applyRoundedWindow(activity, dialog);
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setTextColor(Color.rgb(160, 54, 48));
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE).setTextColor(OrderUi.MUTED);
+        });
+        dialog.show();
     }
 
     private String modernActionLabel() {

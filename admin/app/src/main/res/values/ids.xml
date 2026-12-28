@@ -1,3 +1,5 @@
 <resources>
     <item name="user_directory_screen" type="id" />
+    <item name="more_screen_root" type="id" />
+    <item name="orders_screen_root" type="id" />
 </resources>

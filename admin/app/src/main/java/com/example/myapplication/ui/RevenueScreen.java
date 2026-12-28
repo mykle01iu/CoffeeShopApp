@@ -37,6 +37,12 @@ public class RevenueScreen {
     private TextView orderCount;
     private TextView status;
     private TextView listTitle;
+    private TextView dateLabel;
+    private TextView revenueHeadingView;
+    private TextView dayTab;
+    private TextView weekTab;
+    private TextView monthTab;
+    private LinearLayout root;
     private LinearLayout ordersList;
     private int requestId;
 
@@ -52,7 +58,7 @@ public class RevenueScreen {
         ScrollView scroll = new ScrollView(activity);
         scroll.setFillViewport(true);
         OrderUi.applyBackground(scroll);
-        LinearLayout root = OrderUi.column(activity);
+        root = OrderUi.column(activity);
         root.setPadding(OrderUi.dp(activity, 20), OrderUi.dp(activity, 18),
                 OrderUi.dp(activity, 20), OrderUi.dp(activity, 28));
         scroll.addView(root);
@@ -62,7 +68,11 @@ public class RevenueScreen {
         back.setGravity(Gravity.CENTER);
         back.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 14)));
         header.addView(back, OrderUi.params(OrderUi.dp(activity, 44), OrderUi.dp(activity, 44)));
-        back.setOnClickListener(v -> navigator.showDashboard());
+        UiMotion.attachPressFeedback(back, 0.92f);
+        back.setOnClickListener(v -> {
+            AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.POP);
+            navigator.showDashboard();
+        });
         LinearLayout heading = OrderUi.column(activity);
         heading.addView(OrderUi.text(activity, "MỘC MIÊN  /  QUẢN TRỊ", 10, BROWN, true));
         heading.addView(OrderUi.text(activity, "Quản lý doanh thu", 21, OrderUi.INK, true));
@@ -76,31 +86,36 @@ public class RevenueScreen {
         LinearLayout.LayoutParams modeRowParams = OrderUi.params(-1, -2);
         modeRowParams.topMargin = OrderUi.dp(activity, 16);
         root.addView(modeRow, modeRowParams);
-        modeRow.addView(modeTab("Theo ngày", PeriodMode.DAY),
-                new LinearLayout.LayoutParams(0, -2, 1f));
+        dayTab = modeTab("Theo ngày", PeriodMode.DAY);
+        weekTab = modeTab("Theo tuần", PeriodMode.WEEK);
+        monthTab = modeTab("Theo tháng", PeriodMode.MONTH);
+        modeRow.addView(dayTab, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout.LayoutParams weekTabParams = new LinearLayout.LayoutParams(0, -2, 1f);
         weekTabParams.leftMargin = OrderUi.dp(activity, 8);
-        modeRow.addView(modeTab("Theo tuần", PeriodMode.WEEK), weekTabParams);
+        modeRow.addView(weekTab, weekTabParams);
         LinearLayout.LayoutParams monthTabParams = new LinearLayout.LayoutParams(0, -2, 1f);
         monthTabParams.leftMargin = OrderUi.dp(activity, 8);
-        modeRow.addView(modeTab("Theo tháng", PeriodMode.MONTH), monthTabParams);
+        modeRow.addView(monthTab, monthTabParams);
 
         LinearLayout dateCard = OrderUi.card(activity);
         LinearLayout dateRow = OrderUi.row(activity);
         TextView previous = arrow("‹");
         dateRow.addView(previous, OrderUi.params(OrderUi.dp(activity, 40), OrderUi.dp(activity, 42)));
+        UiMotion.attachPressFeedback(previous, 0.90f);
         previous.setOnClickListener(v -> shiftPeriod(-1));
-        TextView date = OrderUi.text(activity, formatPeriodLabel() + " ▾", 14, OrderUi.INK, true);
-        date.setGravity(Gravity.CENTER);
-        date.setClickable(true);
-        date.setFocusable(true);
-        date.setPadding(0, OrderUi.dp(activity, 8), 0, OrderUi.dp(activity, 8));
-        date.setOnClickListener(v -> openPeriodPicker());
+        dateLabel = OrderUi.text(activity, formatPeriodLabel() + " ▾", 14, OrderUi.INK, true);
+        dateLabel.setGravity(Gravity.CENTER);
+        dateLabel.setClickable(true);
+        dateLabel.setFocusable(true);
+        dateLabel.setPadding(0, OrderUi.dp(activity, 8), 0, OrderUi.dp(activity, 8));
+        UiMotion.attachPressFeedback(dateLabel, 0.96f);
+        dateLabel.setOnClickListener(v -> openPeriodPicker());
         LinearLayout.LayoutParams dateParams = OrderUi.params(0, -2);
         dateParams.weight = 1;
-        dateRow.addView(date, dateParams);
+        dateRow.addView(dateLabel, dateParams);
         TextView next = arrow("›");
         dateRow.addView(next, OrderUi.params(OrderUi.dp(activity, 40), OrderUi.dp(activity, 42)));
+        UiMotion.attachPressFeedback(next, 0.90f);
         next.setOnClickListener(v -> shiftPeriod(1));
         dateCard.addView(dateRow);
         LinearLayout.LayoutParams dateCardParams = OrderUi.params(-1, -2);
@@ -118,11 +133,9 @@ public class RevenueScreen {
         LinearLayout.LayoutParams revenueParams = OrderUi.params(-1, -2);
         revenueParams.topMargin = OrderUi.dp(activity, 14);
         root.addView(revenueCard, revenueParams);
-        String revenueHeading = mode == PeriodMode.DAY
-                ? "DOANH THU TRONG NGÀY"
-                : (mode == PeriodMode.WEEK ? "DOANH THU TRONG TUẦN" : "DOANH THU TRONG THÁNG");
-        revenueCard.addView(OrderUi.text(activity, revenueHeading, 11,
-                Color.rgb(238, 224, 211), true));
+        revenueHeadingView = OrderUi.text(activity, revenueHeadingText(), 11,
+                Color.rgb(238, 224, 211), true);
+        revenueCard.addView(revenueHeadingView);
         amount = OrderUi.text(activity, "…", 28, Color.WHITE, true);
         LinearLayout.LayoutParams amountParams = OrderUi.params(-2, -2);
         amountParams.topMargin = OrderUi.dp(activity, 7);
@@ -132,16 +145,12 @@ public class RevenueScreen {
         countParams.topMargin = OrderUi.dp(activity, 8);
         revenueCard.addView(orderCount, countParams);
 
-        status = OrderUi.text(activity, "Đang tải số liệu từ backend…", 12, OrderUi.MUTED, false);
+        status = OrderUi.text(activity, "Đang tải dữ liệu…", 12, OrderUi.MUTED, false);
         LinearLayout.LayoutParams statusParams = OrderUi.params(-1, -2);
         statusParams.topMargin = OrderUi.dp(activity, 12);
         root.addView(status, statusParams);
 
-        listTitle = OrderUi.text(activity,
-                mode == PeriodMode.DAY ? "Đơn hàng trong ngày"
-                        : (mode == PeriodMode.WEEK ? "Chi tiết theo từng ngày trong tuần"
-                        : "Chi tiết theo ngày trong tháng"),
-                15, OrderUi.INK, true);
+        listTitle = OrderUi.text(activity, listTitleText(), 15, OrderUi.INK, true);
         LinearLayout.LayoutParams ltParams = OrderUi.params(-1, -2);
         ltParams.topMargin = OrderUi.dp(activity, 16);
         root.addView(listTitle, ltParams);
@@ -152,7 +161,36 @@ public class RevenueScreen {
         root.addView(ordersCard, ordersCardParams);
         ordersList = OrderUi.column(activity);
         ordersCard.addView(ordersList, OrderUi.params(-1, -2));
-        activity.setContentView(scroll);
+        AdminTabBar.setContent(activity, scroll);
+
+        refreshPeriodData(false);
+    }
+
+    private String revenueHeadingText() {
+        return mode == PeriodMode.DAY
+                ? "DOANH THU TRONG NGÀY"
+                : (mode == PeriodMode.WEEK ? "DOANH THU TRONG TUẦN" : "DOANH THU TRONG THÁNG");
+    }
+
+    private String listTitleText() {
+        return mode == PeriodMode.DAY ? "Đơn hàng trong ngày"
+                : (mode == PeriodMode.WEEK ? "Chi tiết theo từng ngày trong tuần"
+                : "Chi tiết theo ngày trong tháng");
+    }
+
+    private void refreshPeriodData(boolean animate) {
+        if (root == null) { render(); return; }
+        if (animate) UiMotion.beginDelayedTransition(root, 200);
+        styleModeTab(dayTab, mode == PeriodMode.DAY);
+        styleModeTab(weekTab, mode == PeriodMode.WEEK);
+        styleModeTab(monthTab, mode == PeriodMode.MONTH);
+        if (dateLabel != null) dateLabel.setText(formatPeriodLabel() + " ▾");
+        if (revenueHeadingView != null) revenueHeadingView.setText(revenueHeadingText());
+        if (listTitle != null) listTitle.setText(listTitleText());
+        if (status != null) {
+            status.setText("Đang tải dữ liệu…");
+            status.setVisibility(android.view.View.VISIBLE);
+        }
 
         int currentRequestId = ++requestId;
         SimpleDateFormat keyFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
@@ -215,10 +253,12 @@ public class RevenueScreen {
             LinearLayout row = OrderUi.row(activity);
             row.setClickable(true);
             row.setFocusable(true);
+            UiMotion.attachPressFeedback(row, 0.98f);
             row.setOnClickListener(v -> {
                 selectedDay = dayCal;
                 mode = PeriodMode.DAY;
-                render();
+                UiMotion.pulseSelection(dayTab);
+                refreshPeriodData(true);
             });
 
             LinearLayout detail = OrderUi.column(activity);
@@ -237,6 +277,7 @@ public class RevenueScreen {
         }
         amount.setText(money(totalRev));
         orderCount.setText(totalOrders + " đơn hàng · TB " + money(totalRev / 7.0) + "/ngày");
+        UiMotion.animateChildrenStaggered(ordersList, 8);
     }
 
     private void populateMonthBreakdown(Map<String, DailyStatistics> statsByDate) {
@@ -265,10 +306,12 @@ public class RevenueScreen {
             LinearLayout row = OrderUi.row(activity);
             row.setClickable(true);
             row.setFocusable(true);
+            UiMotion.attachPressFeedback(row, 0.98f);
             row.setOnClickListener(v -> {
                 selectedDay = dayCal;
                 mode = PeriodMode.DAY;
-                render();
+                UiMotion.pulseSelection(dayTab);
+                refreshPeriodData(true);
             });
 
             LinearLayout detail = OrderUi.column(activity);
@@ -291,22 +334,31 @@ public class RevenueScreen {
         if (activeDays == 0) {
             ordersList.addView(OrderUi.text(activity, "Chưa có doanh thu trong tháng này.",
                     13, OrderUi.MUTED, false));
+        } else {
+            UiMotion.animateChildrenStaggered(ordersList, 8);
         }
     }
 
     private TextView modeTab(String label, PeriodMode targetMode) {
-        boolean active = mode == targetMode;
-        TextView tab = OrderUi.text(activity, label, 13, active ? Color.WHITE : BROWN, true);
+        TextView tab = OrderUi.text(activity, label, 13, BROWN, true);
         tab.setGravity(Gravity.CENTER);
         tab.setPadding(0, OrderUi.dp(activity, 10), 0, OrderUi.dp(activity, 10));
-        tab.setBackground(OrderUi.shape(active ? BROWN : Color.WHITE, OrderUi.dp(activity, 12)));
+        styleModeTab(tab, mode == targetMode);
+        UiMotion.attachPressFeedback(tab, 0.94f);
         tab.setOnClickListener(v -> {
             if (mode != targetMode) {
                 mode = targetMode;
-                render();
+                UiMotion.pulseSelection(tab);
+                refreshPeriodData(true);
             }
         });
         return tab;
+    }
+
+    private void styleModeTab(TextView tab, boolean active) {
+        if (tab == null) return;
+        tab.setTextColor(active ? Color.WHITE : BROWN);
+        tab.setBackground(OrderUi.shape(active ? BROWN : Color.WHITE, OrderUi.dp(activity, 12)));
     }
 
     private void loadDayOrders(String selectedKey, int currentRequestId) {
@@ -322,6 +374,7 @@ public class RevenueScreen {
                     LinearLayout row = OrderUi.row(activity);
                     row.setClickable(true);
                     row.setFocusable(true);
+                    UiMotion.attachPressFeedback(row, 0.98f);
                     row.setOnClickListener(v -> navigator.showOrderDetail(order, RevenueScreen.this::render));
                     LinearLayout detail = OrderUi.column(activity);
                     detail.addView(OrderUi.text(activity, order.getDisplayCode() + " · " + order.customer,
@@ -342,6 +395,8 @@ public class RevenueScreen {
                 if (shown == 0) {
                     ordersList.addView(OrderUi.text(activity, "Không có đơn hàng trong ngày này.",
                             13, OrderUi.MUTED, false));
+                } else {
+                    UiMotion.animateChildrenStaggered(ordersList, 8);
                 }
             }
 
