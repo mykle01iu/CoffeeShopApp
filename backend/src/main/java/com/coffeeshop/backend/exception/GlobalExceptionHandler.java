@@ -3,6 +3,7 @@ package com.coffeeshop.backend.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import com.coffeeshop.backend.dto.ApiErrorResponse;
+import com.coffeeshop.backend.dto.OrderQuoteErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,15 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(OrderQuoteException.class)
+    public ResponseEntity<OrderQuoteErrorResponse> handleOrderQuote(OrderQuoteException ex,
+                                                                   HttpServletRequest request) {
+        ApiErrorResponse error = ApiErrorResponse.of(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new OrderQuoteErrorResponse(
+                error.timestamp(), error.status(), error.error(), error.message(), error.path(),
+                ex.getCode(), ex.getQuote()));
+    }
 
     // Xu ly loi nghiep vu: 400, 404, 409...
     @ExceptionHandler(ResponseStatusException.class)

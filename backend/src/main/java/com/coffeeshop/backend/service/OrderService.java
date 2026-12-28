@@ -2,13 +2,12 @@ package com.coffeeshop.backend.service;
 
 import com.coffeeshop.backend.util.VietnamTime;
 
-import com.coffeeshop.backend.config.OrderPricingProperties;
+import com.coffeeshop.backend.exception.OrderQuoteException;
 import com.coffeeshop.backend.dto.*;
 import com.coffeeshop.backend.entity.*;
 import com.coffeeshop.backend.repository.*;
 import com.coffeeshop.backend.util.PageableFactory;
 import com.coffeeshop.backend.util.TimestampMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -36,19 +35,19 @@ public class OrderService {
     private final AddressRepository addressRepository;
     private final ProductSizeRepository productSizeRepository;
     private final ProductToppingRepository productToppingRepository;
-    private final OrderPricingProperties pricing;
+    private final AppConfigService appConfigService;
     private final CafeTableService cafeTableService;
     private final VoucherService voucherService;
     private final VietQrService vietQrService;
-    private NotificationService notifications;
-    private LoyaltyService loyaltyService;
+    private final NotificationService notifications;
+    private final LoyaltyService loyaltyService;
 
     public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
                         UserRepository userRepository, OrderStatusHistoryRepository historyRepository,
                         AddressRepository addressRepository, ProductSizeRepository productSizeRepository,
-                        ProductToppingRepository productToppingRepository, OrderPricingProperties pricing,
+                        ProductToppingRepository productToppingRepository, AppConfigService appConfigService,
                         CafeTableService cafeTableService, VoucherService voucherService,
-                        VietQrService vietQrService) {
+                        VietQrService vietQrService, NotificationService notifications, LoyaltyService loyaltyService) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
@@ -56,38 +55,12 @@ public class OrderService {
         this.addressRepository = addressRepository;
         this.productSizeRepository = productSizeRepository;
         this.productToppingRepository = productToppingRepository;
-        this.pricing = pricing;
+        this.appConfigService = appConfigService;
         this.cafeTableService = cafeTableService;
         this.voucherService = voucherService;
         this.vietQrService = vietQrService;
-    }
-    @Autowired
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
-                        UserRepository userRepository, OrderStatusHistoryRepository historyRepository,
-                        AddressRepository addressRepository, ProductSizeRepository productSizeRepository,
-                        ProductToppingRepository productToppingRepository, OrderPricingProperties pricing,
-                        CafeTableService cafeTableService, VoucherService voucherService,
-                        VietQrService vietQrService, NotificationService notifications, LoyaltyService loyaltyService) {
-        this(orderRepository,productRepository,userRepository,historyRepository,addressRepository,productSizeRepository,
-                productToppingRepository,pricing,cafeTableService,voucherService,vietQrService);
         this.notifications=notifications;
         this.loyaltyService=loyaltyService;
-    }
-
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
-                        UserRepository userRepository, OrderStatusHistoryRepository historyRepository,
-                        AddressRepository addressRepository, ProductSizeRepository productSizeRepository,
-                        ProductToppingRepository productToppingRepository, OrderPricingProperties pricing,
-                        CafeTableService cafeTableService) {
-        this(orderRepository,productRepository,userRepository,historyRepository,addressRepository,productSizeRepository,
-                productToppingRepository,pricing,cafeTableService,null,null);
-    }
-
-    // Compatibility constructor for service-level tests predating checkout configuration.
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
-                        UserRepository userRepository, OrderStatusHistoryRepository historyRepository) {
-        this(orderRepository, productRepository, userRepository, historyRepository, null, null, null,
-                new OrderPricingProperties(), null, null, null);
     }
 
     @Transactional(readOnly = true)
@@ -103,6 +76,12 @@ public class OrderService {
 
     @Transactional
     public OrderResponse createOrder(String email, CreateOrderRequest request, String suppliedKey) {
+        return createOrder(email, request, suppliedKey, null, null);
+    }
+
+    @Transactional
+    public OrderResponse createOrder(String email, CreateOrderRequest request, String suppliedKey,
+                                     BigDecimal confirmedShippingFee, BigDecimal confirmedTotalAmount) {
         User found = requireUser(email);
         User user = userRepository.findByIdForOrderUpdate(found.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
@@ -118,6 +97,7 @@ public class OrderService {
         }
 
         Quote quote = quote(user, request, true);
+        requireConfirmedPrice(quote, confirmedShippingFee, confirmedTotalAmount);
         Order order = new Order(user);
         order.setCustomerName(user.getName());
         order.setCustomerPhone(user.getPhone());
@@ -225,7 +205,8 @@ public class OrderService {
     }
 
     @Transactional
-    public OrderResponse reorder(String email, Long id, String idempotencyKey) {
+    public OrderResponse reorder(String email, Long id, String idempotencyKey,
+                                  BigDecimal confirmedShippingFee, BigDecimal confirmedTotalAmount) {
         User user = requireUser(email);
         Order old = orderRepository.findByIdAndUser_Id(id, user.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
@@ -238,7 +219,7 @@ public class OrderService {
                         detail.getTemperature(), detail.getWarmUp(), detail.getNote())).toList();
         CreateOrderRequest request = new CreateOrderRequest(items, old.getFulfillment(), old.getAddressId(),
                 old.getShipNote(), old.getStoreId(), old.getTableNo(), old.getPaymentMethod(), old.getNote(), old.getTableId(), null);
-        return createOrder(email, request, idempotencyKey);
+        return createOrder(email, request, idempotencyKey, confirmedShippingFee, confirmedTotalAmount);
     }
 
     @Transactional
@@ -295,8 +276,9 @@ public class OrderService {
         }
         if (request.tableNo() != null && request.tableNo().isBlank()) throw badRequest("tableNo cannot be blank");
         if (request.tableCode() != null && request.tableId() != null) throw badRequest("Send tableId or tableCode, not both");
-        BigDecimal shippingFeeConfig = money(pricing.getShippingFee());
-        BigDecimal shippingThreshold = money(pricing.getFreeShippingThreshold());
+        AppConfig config = appConfigService.getEffective();
+        BigDecimal shippingFeeConfig = config.getShippingFee();
+        BigDecimal shippingThreshold = config.getFreeShippingThreshold();
         Address address = null;
         Store store = null;
         CafeTable table = null;
@@ -413,8 +395,19 @@ public class OrderService {
         }
     }
 
-    private OrderPreviewResponse previewResponse(Quote quote) {
-        return quote.toPreview();
+    private void requireConfirmedPrice(Quote quote, BigDecimal shippingFee, BigDecimal totalAmount) {
+        if ((shippingFee != null && shippingFee.signum() < 0)
+                || (totalAmount != null && totalAmount.signum() < 0)) {
+            throw badRequest("Confirmed prices must be non-negative");
+        }
+        if (shippingFee == null || totalAmount == null) {
+            throw new OrderQuoteException("QUOTE_CONFIRMATION_REQUIRED",
+                    "Confirm the shipping fee and total amount before placing the order", quote.toPreview());
+        }
+        if (shippingFee.compareTo(quote.shippingFee) != 0 || totalAmount.compareTo(quote.total) != 0) {
+            throw new OrderQuoteException("QUOTE_CHANGED",
+                    "The price has changed; confirm the new quote before placing the order", quote.toPreview());
+        }
     }
 
     private OrderResponse toResponse(Order order, boolean includeCustomerPhone) {

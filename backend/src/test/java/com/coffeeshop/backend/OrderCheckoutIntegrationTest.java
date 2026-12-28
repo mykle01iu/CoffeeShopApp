@@ -81,6 +81,8 @@ class OrderCheckoutIntegrationTest {
         assertEquals(beforePreview, orderRepository.count());
 
         JsonNode created = objectMapper.readTree(mockMvc.perform(post("/api/orders")
+                        .header("X-Confirmed-Shipping-Fee", preview.get("shippingFee").asText())
+                        .header("X-Confirmed-Total-Amount", preview.get("totalAmount").asText())
                         .header("Authorization", "Bearer " + token)
                         .header("Idempotency-Key", "checkout-key-1")
                         .contentType(MediaType.APPLICATION_JSON).content(json))
@@ -113,6 +115,8 @@ class OrderCheckoutIntegrationTest {
         assertMoney("90000.00", oldDetail.get("totalAmount").decimalValue());
 
         mockMvc.perform(post("/api/orders/my/{id}/reorder", id)
+                        .header("X-Confirmed-Shipping-Fee", "15000")
+                        .header("X-Confirmed-Total-Amount", "110000")
                         .header("Authorization", "Bearer " + token)
                         .header("Idempotency-Key", "checkout-reorder-1"))
                 .andExpect(status().isCreated());
@@ -166,6 +170,8 @@ class OrderCheckoutIntegrationTest {
                 List.of(new CreateOrderRequest.Item(product.getId(), 1))));
 
         JsonNode pending = objectMapper.readTree(mockMvc.perform(post("/api/orders")
+                        .header("X-Confirmed-Shipping-Fee", "0")
+                        .header("X-Confirmed-Total-Amount", "10000")
                         .header("Authorization", "Bearer " + ownerToken)
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
@@ -181,6 +187,8 @@ class OrderCheckoutIntegrationTest {
                 .andExpect(status().isConflict());
 
         JsonNode second = objectMapper.readTree(mockMvc.perform(post("/api/orders")
+                        .header("X-Confirmed-Shipping-Fee", "0")
+                        .header("X-Confirmed-Total-Amount", "10000")
                         .header("Authorization", "Bearer " + ownerToken)
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());

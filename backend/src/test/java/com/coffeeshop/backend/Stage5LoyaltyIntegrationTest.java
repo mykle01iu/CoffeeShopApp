@@ -251,6 +251,8 @@ class Stage5LoyaltyIntegrationTest {
     private long create(String token, Product product, String key) throws Exception {
         CreateOrderRequest request = new CreateOrderRequest(List.of(new CreateOrderRequest.Item(product.getId(), 1)));
         JsonNode response = json.readTree(mvc.perform(post("/api/orders").header("Authorization", bearer(token))
+                        .header("X-Confirmed-Shipping-Fee", "0")
+                        .header("X-Confirmed-Total-Amount", product.getPrice().toPlainString())
                         .header("Idempotency-Key", key).contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(request))).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString());
