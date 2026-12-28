@@ -1,12 +1,11 @@
 package com.coffeeshop.client.data;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
 
 import com.coffeeshop.client.data.remote.ApiClient;
 import com.coffeeshop.client.data.remote.ApiErrors;
 import com.coffeeshop.client.data.remote.dto.AuthResponseDto;
+import com.coffeeshop.client.data.remote.dto.AuthSecurityDtos;
 import com.coffeeshop.client.data.remote.dto.LoginRequestDto;
 import com.coffeeshop.client.data.remote.dto.RegisterRequestDto;
 import com.coffeeshop.client.data.remote.dto.RegisterResponseDto;
@@ -118,16 +117,57 @@ public final class AuthRepository {
         LocalAuthRepository.logout(context);
     }
 
-    /** Đổi mật khẩu: backend chưa có API nên vẫn kiểm tra local như cũ. */
+    /** POST /api/me/change-password -> đổi mật khẩu trên Backend. Callback chạy trên main thread. */
     public static void changePassword(Context context, String oldPassword, String newPassword, Callback callback) {
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            boolean valid = LocalAuthRepository.checkPassword(context, oldPassword);
-            if (!valid) {
-                if (callback != null) callback.onError(context.getString(R.string.password_current_invalid));
-                return;
-            }
-            LocalAuthRepository.setAccountPassword(context, newPassword);
-            if (callback != null) callback.onSuccess();
-        }, 1000);
+        Context app = context.getApplicationContext();
+        if (!NetworkUtils.isOnline(app)) {
+            if (callback != null) callback.onError(app.getString(R.string.offline_message));
+            return;
+        }
+        ApiClient.get(app).changePassword(new AuthSecurityDtos.ChangePasswordRequestDto(oldPassword, newPassword))
+                .enqueue(new retrofit2.Callback<Void>() {
+                    @Override
+                    public void onResponse(Call<Void> call, Response<Void> response) {
+                        if (!response.isSuccessful()) {
+                            String fallback = app.getString(R.string.password_current_invalid);
+                            if (callback != null) callback.onError(ApiErrors.fromResponse(response, fallback));
+                            return;
+                        }
+                        LocalAuthRepository.setAccountPassword(app, newPassword);
+                        String email = SessionManager.getEmail(app);
+                        if (email != null && !email.trim().isEmpty()) {
+                            // Backend thu hồi token cũ sau khi đổi mật khẩu -> đăng nhập lại để giữ phiên hợp lệ.
+                            ApiClient.get(app).login(new LoginRequestDto(email.trim(), newPassword))
+                                    .enqueue(new retrofit2.Callback<AuthResponseDto>() {
+                                        @Override
+                                        public void onResponse(Call<AuthResponseDto> loginCall, Response<AuthResponseDto> loginResp) {
+                                            AuthResponseDto body = loginResp.body();
+                                            if (loginResp.isSuccessful() && body != null && body.token != null && !body.token.isEmpty()) {
+                                                String userEmail = body.email == null ? email.trim() : body.email;
+                                                String name = (body.name != null && !body.name.trim().isEmpty())
+                                                        ? body.name.trim()
+                                                        : SessionManager.getName(app);
+                                                SessionManager.save(app, body.token, name, userEmail, body.role);
+                                            }
+                                            if (callback != null) callback.onSuccess();
+                                        }
+
+                                        @Override
+                                        public void onFailure(Call<AuthResponseDto> loginCall, Throwable t) {
+                                            if (callback != null) callback.onSuccess();
+                                        }
+                                    });
+                        } else {
+                            if (callback != null) callback.onSuccess();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<Void> call, Throwable t) {
+                        if (!call.isCanceled() && callback != null) {
+                            callback.onError(ApiErrors.fromFailure(t));
+                        }
+                    }
+                });
     }
 }

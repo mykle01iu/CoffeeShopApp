@@ -23,4 +23,14 @@ public final class AuthSecurityDtos {
             this.newPassword = newPassword;
         }
     }
+
+    public static final class ChangePasswordRequestDto {
+        public final String currentPassword;
+        public final String newPassword;
+
+        public ChangePasswordRequestDto(String currentPassword, String newPassword) {
+            this.currentPassword = currentPassword;
+            this.newPassword = newPassword;
+        }
+    }
 }

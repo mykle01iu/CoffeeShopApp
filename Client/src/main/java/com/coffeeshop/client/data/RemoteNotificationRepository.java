@@ -161,15 +161,42 @@ public class RemoteNotificationRepository implements NotificationRepository {
                 ApiClient.get(appContext).markNotificationRead(remoteId).enqueue(new Callback<Void>() {
                     @Override public void onResponse(Call<Void> c, Response<Void> r) {
                         IN_FLIGHT_READ_IDS.remove(id);
+                        if (!r.isSuccessful() && added) {
+                            rollbackLocalRead(id);
+                        }
                         notifyIfSettled();
                     }
                     @Override public void onFailure(Call<Void> c, Throwable t) {
                         IN_FLIGHT_READ_IDS.remove(id);
+                        if (added) {
+                            rollbackLocalRead(id);
+                        }
                         notifyIfSettled();
                     }
                 });
             }
         } catch (NumberFormatException ignored) { }
+    }
+
+    private void rollbackLocalRead(String id) {
+        Set<String> readIds = new HashSet<>(prefs.getStringSet(KEY_READ_IDS, Collections.emptySet()));
+        readIds.remove(id);
+        int cached = prefs.getInt(KEY_REMOTE_UNREAD, -1);
+        SharedPreferences.Editor editor = prefs.edit().putStringSet(KEY_READ_IDS, readIds);
+        if (cached >= 0) {
+            editor.putInt(KEY_REMOTE_UNREAD, cached + 1);
+        }
+        editor.apply();
+        List<AppNotification> list = loadAll();
+        boolean changed = false;
+        for (int i = 0; i < list.size(); i++) {
+            AppNotification n = list.get(i);
+            if (id.equals(n.id) && n.read) {
+                list.set(i, n.withRead(false));
+                changed = true;
+            }
+        }
+        if (changed) saveAll(list);
     }
 
     @Override
@@ -257,7 +284,27 @@ public class RemoteNotificationRepository implements NotificationRepository {
                         }
                         prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply();
                         saveAll(remote);
-                        if (callback != null) callback.onSynced();
+                        if (!hasPendingUpdates()) {
+                            ApiClient.get(appContext).getUnreadNotificationCount()
+                                    .enqueue(new Callback<NotificationDtos.UnreadCountDto>() {
+                                        @Override
+                                        public void onResponse(Call<NotificationDtos.UnreadCountDto> c,
+                                                               Response<NotificationDtos.UnreadCountDto> r) {
+                                            if (r.isSuccessful() && r.body() != null && !hasPendingUpdates()) {
+                                                long count = Math.max(r.body().unreadCount, r.body().count);
+                                                setCachedRemoteUnreadCount((int) Math.min(Integer.MAX_VALUE, Math.max(0L, count)));
+                                            }
+                                            if (callback != null) callback.onSynced();
+                                        }
+
+                                        @Override
+                                        public void onFailure(Call<NotificationDtos.UnreadCountDto> c, Throwable t) {
+                                            if (callback != null) callback.onSynced();
+                                        }
+                                    });
+                        } else if (callback != null) {
+                            callback.onSynced();
+                        }
                     }
 
                     @Override
