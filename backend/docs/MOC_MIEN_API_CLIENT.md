@@ -1,5 +1,7 @@
 # Má»™c MiÃªn Client API
 
+> Payment update: new VIETQR/Banking orders use PENDING and SePay automatic settlement. See [SePay API and configuration](SEPAY_PAYMENT_HANDOVER.md); it supersedes the older static/manual VietQR descriptions below. COD/CASH behavior is unchanged.
+
 Base URL production (documentation only): `https://backend-production-25e0f37a.up.railway.app`. All amounts are decimal VND values. Existing product and profile fields are retained.
 
 ## Products

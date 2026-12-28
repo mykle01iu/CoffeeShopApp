@@ -105,6 +105,12 @@ public class Order {
     @Column(name = "payment_status", length = 20)
     private String paymentStatus;
 
+    @Column(name = "payment_code", unique = true, length = 40)
+    private String paymentCode;
+
+    @Column(name = "payment_expires_at")
+    private LocalDateTime paymentExpiresAt;
+
     @Column(name = "payment_confirmed_at")
     private LocalDateTime paymentConfirmedAt;
 

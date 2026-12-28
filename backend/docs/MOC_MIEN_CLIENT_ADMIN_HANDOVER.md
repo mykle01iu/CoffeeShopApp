@@ -1,5 +1,7 @@
 # Mộc Miên Client/Admin handover
 
+> Payment update: new VIETQR/Banking orders use PENDING and SePay automatic settlement. See [SePay API and configuration](SEPAY_PAYMENT_HANDOVER.md); it supersedes the older static/manual VietQR descriptions below. COD/CASH behavior is unchanged.
+
 ## Client
 
 - Keep existing login fields; login response retains `token`, `name`, `email`, `role` and adds `refreshToken`.

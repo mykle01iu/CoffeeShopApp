@@ -31,4 +31,13 @@ class VietQrServiceTest {
         VietQrService service = new VietQrService(new VietQrProperties());
         assertNull(service.imageUrl("MM-TEST-001", new BigDecimal("1000")));
     }
+
+    @Test
+    void legacyFractionalTotalsDoNotBreakOrderReadsOrProduceRoundedQr() {
+        VietQrProperties properties = new VietQrProperties();
+        properties.setBankId("MB"); properties.setAccountNo("123456789");
+        VietQrService service = new VietQrService(properties);
+        assertNull(service.imageUrl("LEGACY", new BigDecimal("1000.50")));
+        assertNull(service.imageUrl("LEGACY", BigDecimal.ZERO));
+    }
 }
