@@ -12,7 +12,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 
 import com.example.myapplication.data.BackendApi;
-import com.example.myapplication.data.BackendApi.DailyStatistics;
 import com.example.myapplication.model.Order;
 
 import java.text.SimpleDateFormat;
@@ -196,24 +195,24 @@ public class RevenueScreen {
         SimpleDateFormat keyFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         String selectedKey = keyFormat.format(selectedDay.getTime());
 
-        backendApi.getAdminStatistics(new BackendApi.Callback<BackendApi.AdminStatistics>() {
-            @Override public void onSuccess(BackendApi.AdminStatistics result) {
+        backendApi.getAdminOrders(new BackendApi.Callback<List<Order>>() {
+            @Override public void onSuccess(List<Order> orders) {
                 if (currentRequestId != requestId) return;
-                List<DailyStatistics> rows = result == null ? null : result.dailyStatistics;
-                Map<String, DailyStatistics> statsByDate = new HashMap<>();
-                if (rows != null) {
-                    for (DailyStatistics row : rows) {
-                        statsByDate.put(row.date, row);
-                    }
+                Map<String, DaySummary> statsByDate = new HashMap<>();
+                if (orders != null) for (Order order : orders) {
+                    if (order.dateTime == null || !"\u0048o\u00e0n th\u00e0nh".equals(order.status)) continue;
+                    String day = order.dateTime.substring(0, Math.min(10, order.dateTime.length()));
+                    DaySummary summary = statsByDate.computeIfAbsent(day, ignored -> new DaySummary());
+                    summary.orderCount++;
+                    summary.revenue += order.getTotal();
                 }
                 status.setVisibility(android.view.View.GONE);
-
                 if (mode == PeriodMode.DAY) {
-                    DailyStatistics dayStats = statsByDate.get(selectedKey);
+                    DaySummary dayStats = statsByDate.get(selectedKey);
                     double dailyRevenue = dayStats == null ? 0 : dayStats.revenue;
                     long dailyOrderCount = dayStats == null ? 0 : dayStats.orderCount;
                     amount.setText(money(dailyRevenue));
-                    orderCount.setText(dailyOrderCount + " đơn hàng");
+                    orderCount.setText(dailyOrderCount + " \u0111\u01a1n h\u00e0ng");
                     loadDayOrders(selectedKey, currentRequestId);
                 } else if (mode == PeriodMode.WEEK) {
                     populateWeekBreakdown(statsByDate);
@@ -224,13 +223,13 @@ public class RevenueScreen {
 
             @Override public void onError(BackendApi.ApiError error) {
                 if (currentRequestId != requestId) return;
-                amount.setText("—");
-                status.setText("Không tải được thống kê: " + error.message);
+                amount.setText("\u2014");
+                status.setText("Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c th\u1ed1ng k\u00ea: " + error.message);
             }
         });
     }
 
-    private void populateWeekBreakdown(Map<String, DailyStatistics> statsByDate) {
+    private void populateWeekBreakdown(Map<String, DaySummary> statsByDate) {
         ordersList.removeAllViews();
         Calendar monday = startOfSelectedWeek();
         SimpleDateFormat keyFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
@@ -243,7 +242,7 @@ public class RevenueScreen {
             Calendar dayCal = (Calendar) monday.clone();
             dayCal.add(Calendar.DAY_OF_MONTH, i);
             String key = keyFormat.format(dayCal.getTime());
-            DailyStatistics rowStats = statsByDate.get(key);
+            DaySummary rowStats = statsByDate.get(key);
             double rev = rowStats == null ? 0 : rowStats.revenue;
             long count = rowStats == null ? 0 : rowStats.orderCount;
             totalRev += rev;
@@ -280,7 +279,7 @@ public class RevenueScreen {
         UiMotion.animateChildrenStaggered(ordersList, 8);
     }
 
-    private void populateMonthBreakdown(Map<String, DailyStatistics> statsByDate) {
+    private void populateMonthBreakdown(Map<String, DaySummary> statsByDate) {
         ordersList.removeAllViews();
         Calendar cal = (Calendar) selectedDay.clone();
         cal.set(Calendar.DAY_OF_MONTH, 1);
@@ -295,7 +294,7 @@ public class RevenueScreen {
             Calendar dayCal = (Calendar) cal.clone();
             dayCal.set(Calendar.DAY_OF_MONTH, day);
             String key = keyFormat.format(dayCal.getTime());
-            DailyStatistics rowStats = statsByDate.get(key);
+            DaySummary rowStats = statsByDate.get(key);
             if (rowStats == null || (rowStats.revenue <= 0 && rowStats.orderCount <= 0)) {
                 continue;
             }
@@ -369,7 +368,7 @@ public class RevenueScreen {
                 int shown = 0;
                 if (orders != null) for (Order order : orders) {
                     if (order.dateTime == null || !order.dateTime.startsWith(selectedKey)
-                            || "Đã hủy".equals(order.status)) continue;
+                            || !"Hoàn thành".equals(order.status)) continue;
                     if (shown > 0) addDivider(ordersList);
                     LinearLayout row = OrderUi.row(activity);
                     row.setClickable(true);
@@ -407,6 +406,11 @@ public class RevenueScreen {
                         12, OrderUi.MUTED, false));
             }
         });
+    }
+
+    private static final class DaySummary {
+        long orderCount;
+        double revenue;
     }
 
     private void addDivider(LinearLayout parent) {

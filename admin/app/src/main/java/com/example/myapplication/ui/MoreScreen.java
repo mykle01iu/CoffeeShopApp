@@ -187,17 +187,18 @@ public final class MoreScreen {
     }
 
     private void confirmLogout() {
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle("Đăng xuất")
-                .setMessage("Bạn có chắc muốn đăng xuất khỏi tài khoản hiện tại?")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Đăng xuất", (d, which) -> navigator.logout())
-                .create();
-        dialog.setOnShowListener(ignored -> {
-            AdminDialogs.applyRoundedWindow(activity, dialog);
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.rgb(160, 54, 48));
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(OrderUi.MUTED);
-        });
-        dialog.show();
+        AdminDialogs.showActionDialog(
+                activity,
+                "TÀI KHOẢN",
+                "Đăng xuất tài khoản",
+                "Bạn có chắc chắn muốn đăng xuất tài khoản",
+                null,
+                null,
+                null,
+                "Hủy",
+                "Đăng xuất",
+                true,
+                ignored -> navigator.logout()
+        );
     }
 }

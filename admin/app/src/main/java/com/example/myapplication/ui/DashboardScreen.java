@@ -95,7 +95,7 @@ public class DashboardScreen {
 
         initCurrentWeekDates();
         loadStatistics();
-        loadOrders();
+        loadRevenueOrders();
         loadTopSellingDrinks();
     }
 
@@ -318,44 +318,6 @@ public class DashboardScreen {
             @Override public void onSuccess(AdminStatistics stats) {
                 if (activity.findViewById(R.id.dashboard_screen) == null) return;
 
-                Map<String, Double> revenueByDate = new HashMap<>();
-                String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-                String monthPrefix = new SimpleDateFormat("yyyy-MM", Locale.US).format(new Date());
-                double monthFromDaily = 0;
-                if (stats.dailyStatistics != null) {
-                    for (BackendApi.DailyStatistics row : stats.dailyStatistics) {
-                        revenueByDate.put(row.date, row.revenue);
-                        if (row.date != null && row.date.startsWith(monthPrefix)) {
-                            monthFromDaily += row.revenue;
-                        }
-                    }
-                }
-
-                Calendar yesterdayCal = Calendar.getInstance();
-                yesterdayCal.add(Calendar.DAY_OF_MONTH, -1);
-                String yesterdayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(yesterdayCal.getTime());
-
-                double todayRev = revenueByDate.containsKey(todayKey)
-                        ? revenueByDate.get(todayKey) : stats.revenueToday;
-                double yesterdayRev = revenueByDate.containsKey(yesterdayKey)
-                        ? revenueByDate.get(yesterdayKey) : stats.revenueYesterday;
-
-                double weekSum = 0;
-                for (int i = 0; i < 7; i++) {
-                    double dayRev = revenueByDate.getOrDefault(weekDateKeys[i], 0d);
-                    weekValues[i] = (float) dayRev;
-                    weekSum += dayRev;
-                }
-
-                computedTodayRevenue = todayRev;
-                computedWeekRevenue = Math.max(weekSum, stats.revenueWeek);
-                computedMonthRevenue = Math.max(monthFromDaily, stats.revenueMonth);
-
-                revenueTodayValue.setText(money(todayRev));
-                updateYesterdayComparison(todayRev, yesterdayRev);
-                weeklyTotalValue.setText(money(weekSum));
-                weeklyChart.setWeeklyValues(weekValues, currentWeekdayIndex());
-
                 long urgentCount = stats.pendingOrders + stats.preparingOrders;
                 updateUrgentPill(urgentCount);
 
@@ -365,12 +327,58 @@ public class DashboardScreen {
 
             @Override public void onError(BackendApi.ApiError error) {
                 if (activity.findViewById(R.id.dashboard_screen) == null) return;
-                revenueTodayValue.setText("—");
-                revenueCompareValue.setText("Không tải được thống kê");
-                weeklyTotalValue.setText("—");
-                weeklyChart.setWeeklyValues(null, currentWeekdayIndex());
                 setSectionMessage(orderStatusList, "Không tải được thống kê đơn hàng.");
                 setSectionMessage(memberTiersList, "Không tải được thống kê thành viên.");
+            }
+        });
+    }
+
+    private void loadRevenueOrders() {
+        backendApi.getAdminOrders(new BackendApi.Callback<List<Order>>() {
+            @Override public void onSuccess(List<Order> orders) {
+                if (activity.findViewById(R.id.dashboard_screen) == null) return;
+                Map<String, Double> revenueByDate = new HashMap<>();
+                Map<String, Long> countByDate = new HashMap<>();
+                if (orders != null) for (Order order : orders) {
+                    if (order.dateTime == null || !"Hoàn thành".equals(order.status)) continue;
+                    String day = order.dateTime.substring(0, Math.min(10, order.dateTime.length()));
+                    revenueByDate.put(day, revenueByDate.getOrDefault(day, 0d) + order.getTotal());
+                    countByDate.put(day, countByDate.getOrDefault(day, 0L) + 1);
+                }
+
+                String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                Calendar yesterdayCal = Calendar.getInstance();
+                yesterdayCal.add(Calendar.DAY_OF_MONTH, -1);
+                String yesterdayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(yesterdayCal.getTime());
+                double todayRevenue = revenueByDate.getOrDefault(todayKey, 0d);
+                double yesterdayRevenue = revenueByDate.getOrDefault(yesterdayKey, 0d);
+                double weekRevenue = 0;
+                double monthRevenue = 0;
+                String monthPrefix = todayKey.substring(0, 7);
+                for (int i = 0; i < 7; i++) {
+                    double dayRevenue = revenueByDate.getOrDefault(weekDateKeys[i], 0d);
+                    weekValues[i] = (float) dayRevenue;
+                    weekRevenue += dayRevenue;
+                }
+                for (Map.Entry<String, Double> entry : revenueByDate.entrySet()) {
+                    if (entry.getKey().startsWith(monthPrefix)) monthRevenue += entry.getValue();
+                }
+                computedTodayRevenue = todayRevenue;
+                computedWeekRevenue = weekRevenue;
+                computedMonthRevenue = monthRevenue;
+                revenueTodayValue.setText(money(todayRevenue));
+                todayCompletedValue.setText(String.valueOf(countByDate.getOrDefault(todayKey, 0L)));
+                updateYesterdayComparison(todayRevenue, yesterdayRevenue);
+                weeklyTotalValue.setText(money(weekRevenue));
+                weeklyChart.setWeeklyValues(weekValues, currentWeekdayIndex());
+            }
+
+            @Override public void onError(BackendApi.ApiError error) {
+                if (activity.findViewById(R.id.dashboard_screen) == null) return;
+                revenueTodayValue.setText("—");
+                revenueCompareValue.setText("Không tải được doanh thu");
+                weeklyTotalValue.setText("—");
+                weeklyChart.setWeeklyValues(null, currentWeekdayIndex());
             }
         });
     }
@@ -399,78 +407,6 @@ public class DashboardScreen {
         revenueCompareValue.setText("Hôm qua: " + sign + diffPct + "%");
         revenueCompareValue.setTextColor(diffPct >= 0
                 ? Color.rgb(220, 248, 228) : Color.rgb(255, 220, 218));
-    }
-
-    private void loadOrders() {
-        backendApi.getAdminOrders(new BackendApi.Callback<List<Order>>() {
-            @Override public void onSuccess(List<Order> result) {
-                if (activity.findViewById(R.id.dashboard_screen) == null) return;
-                String todayPrefix = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-                int todayCompleted = 0;
-                int urgent = 0;
-                double todayOrdersRev = 0;
-                double weekOrdersRev = 0;
-                double monthOrdersRev = 0;
-                float[] weekFromOrders = new float[7];
-                String monthPrefix = new SimpleDateFormat("yyyy-MM", Locale.US).format(new Date());
-                if (result != null) {
-                    for (Order order : result) {
-                        if ("Chờ xác nhận".equals(order.status) || "Đang chuẩn bị".equals(order.status)) {
-                            urgent++;
-                        }
-                        if (order.dateTime != null && order.dateTime.startsWith(todayPrefix)
-                                && "Hoàn thành".equals(order.status)) {
-                            todayCompleted++;
-                        }
-                        if (order.dateTime != null && !"Đã hủy".equals(order.status)) {
-                            String orderDay = order.dateTime.length() >= 10
-                                    ? order.dateTime.substring(0, 10) : order.dateTime;
-                            double total = order.getTotal();
-                            if (orderDay.equals(todayPrefix)) {
-                                todayOrdersRev += total;
-                            }
-                            if (orderDay.startsWith(monthPrefix)) {
-                                monthOrdersRev += total;
-                            }
-                            for (int i = 0; i < 7; i++) {
-                                if (orderDay.equals(weekDateKeys[i])) {
-                                    weekFromOrders[i] += (float) total;
-                                    weekOrdersRev += total;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-                todayCompletedValue.setText(String.valueOf(todayCompleted));
-                if (urgentPendingValue.getText().toString().contains("…")) {
-                    updateUrgentPill(urgent);
-                }
-                if (todayOrdersRev > computedTodayRevenue) {
-                    computedTodayRevenue = todayOrdersRev;
-                    revenueTodayValue.setText(money(computedTodayRevenue));
-                }
-                if (weekOrdersRev > computedWeekRevenue) {
-                    computedWeekRevenue = weekOrdersRev;
-                    for (int i = 0; i < 7; i++) {
-                        weekValues[i] = Math.max(weekValues[i], weekFromOrders[i]);
-                    }
-                    weeklyTotalValue.setText(money(computedWeekRevenue));
-                    weeklyChart.setWeeklyValues(weekValues, currentWeekdayIndex());
-                }
-                if (monthOrdersRev > computedMonthRevenue) {
-                    computedMonthRevenue = monthOrdersRev;
-                }
-            }
-
-            @Override public void onError(BackendApi.ApiError error) {
-                if (activity.findViewById(R.id.dashboard_screen) == null) return;
-                todayCompletedValue.setText("—");
-                if (urgentPendingValue.getText().toString().contains("…")) {
-                    urgentPendingValue.setText("Cần xử lý: —");
-                }
-            }
-        });
     }
 
     private void populateOrderStatusBreakdown(AdminStatistics stats) {
