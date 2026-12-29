@@ -51,6 +51,7 @@ public class DashboardScreen {
     private double computedTodayRevenue;
     private double computedWeekRevenue;
     private double computedMonthRevenue;
+    private List<BackendApi.VoucherMember> cachedMembers;
     private final float[] weekValues = new float[7];
     private final String[] weekDateKeys = new String[7];
     private final String[] weekDisplayDates = new String[7];
@@ -64,7 +65,7 @@ public class DashboardScreen {
     }
 
     public void show() {
-        activity.setContentView(R.layout.dashboard);
+        AdminTabBar.setContent(activity, R.layout.dashboard);
         LinearLayout content = activity.findViewById(R.id.dashboard_content);
         if (content == null) return;
 
@@ -73,25 +74,73 @@ public class DashboardScreen {
         TextView greeting = activity.findViewById(R.id.dashboard_greeting);
         greeting.setText(greetingForCurrentTime());
 
-        // Keep header + greeting + date (first 3 children) and rebuild the wireframe body cleanly.
-        while (content.getChildCount() > 3) {
-            content.removeViewAt(3);
-        }
+        // Rebuild dashboard body cleanly with unified header, hero KPIs, quick actions, and insights.
+        content.removeAllViews();
 
+        buildHeader(content);
         buildTopSummaryCard(content);
         buildWeeklyRevenueCard(content);
-        orderStatusList = addSectionCard(content, "SL đơn theo trạng thái");
-        topDrinksList = addSectionCard(content, "Top đồ uống bán chạy");
-        memberTiersList = addSectionCard(content, "Thành viên theo hạng");
+        orderStatusList = addSectionCard(content, "SL đơn theo trạng thái", "Chạm vào trạng thái để xem đơn");
+        topDrinksList = addSectionCard(content, "Top đồ uống bán chạy", "30 ngày gần nhất");
+        memberTiersList = addSectionCard(content, "Thành viên theo hạng", "Chạm vào hạng để xem tên & SĐT");
 
-        setSectionMessage(orderStatusList, "Đang tải thống kê đơn hàng...");
-        setSectionMessage(topDrinksList, "Đang tải top đồ uống...");
-        setSectionMessage(memberTiersList, "Đang tải thống kê thành viên...");
+        reloadAll();
+    }
+
+    private void reloadAll() {
+        cachedMembers = null;
+        setSectionMessage(orderStatusList, "Đang tải dữ liệu…");
+        setSectionMessage(topDrinksList, "Đang tải dữ liệu…");
+        setSectionMessage(memberTiersList, "Đang tải dữ liệu…");
 
         initCurrentWeekDates();
         loadStatistics();
-        loadOrders();
+        loadRevenueOrders();
         loadTopSellingDrinks();
+    }
+
+    private void buildHeader(LinearLayout content) {
+        LinearLayout topRow = OrderUi.row(activity);
+        LinearLayout titleCol = OrderUi.column(activity);
+
+        TextView eyebrow = OrderUi.text(activity, "MỘC MIÊN  ·  QUẢN TRỊ", 10, OrderUi.COFFEE, true);
+        titleCol.addView(eyebrow);
+
+        TextView heading = OrderUi.text(activity, "Tổng quan", 25, OrderUi.INK, true);
+        LinearLayout.LayoutParams hp = OrderUi.params(-2, -2);
+        hp.topMargin = UiUtils.dp(activity, 2);
+        titleCol.addView(heading, hp);
+
+        topRow.addView(titleCol, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        TextView refreshBtn = OrderUi.text(activity, "Làm mới", 12, OrderUi.COFFEE, true);
+        refreshBtn.setPadding(UiUtils.dp(activity, 13), UiUtils.dp(activity, 8),
+                UiUtils.dp(activity, 13), UiUtils.dp(activity, 8));
+        GradientDrawable refreshBg = new GradientDrawable();
+        refreshBg.setColor(Color.WHITE);
+        refreshBg.setCornerRadius(UiUtils.dp(activity, 14));
+        refreshBg.setStroke(UiUtils.dp(activity, 1), Color.rgb(236, 226, 216));
+        refreshBtn.setBackground(refreshBg);
+        refreshBtn.setClickable(true);
+        refreshBtn.setFocusable(true);
+        UiMotion.attachPressFeedback(refreshBtn, 0.94f);
+        refreshBtn.setOnClickListener(v -> {
+            UiMotion.pulseSelection(v);
+            reloadAll();
+        });
+        topRow.addView(refreshBtn);
+        content.addView(topRow);
+
+        TextView greeting = OrderUi.text(activity, greetingForCurrentTime(), 15, OrderUi.INK, true);
+        LinearLayout.LayoutParams gp = OrderUi.params(-1, -2);
+        gp.topMargin = UiUtils.dp(activity, 10);
+        content.addView(greeting, gp);
+
+        String dateStr = new SimpleDateFormat("EEEE, dd/MM/yyyy", new Locale("vi", "VN")).format(new Date());
+        TextView date = OrderUi.text(activity, dateStr, 12, OrderUi.MUTED, false);
+        LinearLayout.LayoutParams dp = OrderUi.params(-1, -2);
+        dp.topMargin = UiUtils.dp(activity, 2);
+        content.addView(date, dp);
     }
 
     private void buildTopSummaryCard(LinearLayout content) {
@@ -100,50 +149,79 @@ public class DashboardScreen {
         rowParams.topMargin = UiUtils.dp(activity, 16);
         content.addView(row, rowParams);
 
-        // Box 1: Doanh thu hôm nay
-        LinearLayout left = OrderUi.card(activity);
+        // Box 1: Doanh thu hôm nay (Hero gradient card matching RevenueScreen)
+        LinearLayout left = OrderUi.column(activity);
+        left.setPadding(UiUtils.dp(activity, 15), UiUtils.dp(activity, 15),
+                UiUtils.dp(activity, 15), UiUtils.dp(activity, 15));
+        GradientDrawable heroBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(112, 69, 47), Color.rgb(145, 97, 67)});
+        heroBg.setCornerRadius(UiUtils.dp(activity, 18));
+        left.setBackground(heroBg);
         left.setClickable(true);
         left.setFocusable(true);
+        UiMotion.attachPressFeedback(left);
         left.setOnClickListener(v -> navigator.showRevenue());
 
-        TextView leftTitle = OrderUi.text(activity, "Doanh thu hôm nay", 15, OrderUi.INK, true);
-        left.addView(leftTitle);
+        LinearLayout leftTop = OrderUi.row(activity);
+        TextView leftTitle = OrderUi.text(activity, "DOANH THU HÔM NAY", 10,
+                Color.rgb(238, 224, 211), true);
+        leftTop.addView(leftTitle, new LinearLayout.LayoutParams(0, -2, 1f));
+        leftTop.addView(OrderUi.text(activity, "›", 16, Color.rgb(238, 224, 211), true));
+        left.addView(leftTop);
 
-        revenueTodayValue = OrderUi.text(activity, "…", 21, OrderUi.COFFEE, true);
+        revenueTodayValue = OrderUi.text(activity, "…", 20, Color.WHITE, true);
         LinearLayout.LayoutParams rtvParams = OrderUi.params(-1, -2);
         rtvParams.topMargin = UiUtils.dp(activity, 10);
         left.addView(revenueTodayValue, rtvParams);
 
-        revenueCompareValue = OrderUi.text(activity, "So với hôm qua: …", 11, OrderUi.MUTED, false);
-        LinearLayout.LayoutParams rcvParams = OrderUi.params(-1, -2);
-        rcvParams.topMargin = UiUtils.dp(activity, 6);
+        revenueCompareValue = OrderUi.text(activity, "So với hôm qua: …", 10,
+                Color.rgb(255, 243, 231), true);
+        revenueCompareValue.setPadding(UiUtils.dp(activity, 8), UiUtils.dp(activity, 4),
+                UiUtils.dp(activity, 8), UiUtils.dp(activity, 4));
+        revenueCompareValue.setBackground(OrderUi.shape(Color.argb(46, 255, 255, 255), UiUtils.dp(activity, 10)));
+        LinearLayout.LayoutParams rcvParams = OrderUi.params(-2, -2);
+        rcvParams.topMargin = UiUtils.dp(activity, 10);
         left.addView(revenueCompareValue, rcvParams);
 
         LinearLayout.LayoutParams leftParams = new LinearLayout.LayoutParams(0, -1, 1f);
         leftParams.rightMargin = UiUtils.dp(activity, 5);
         row.addView(left, leftParams);
 
-        // Box 2: Đơn hàng
+        // Box 2: Đơn hàng hôm nay
         LinearLayout right = OrderUi.card(activity);
+        right.setPadding(UiUtils.dp(activity, 15), UiUtils.dp(activity, 15),
+                UiUtils.dp(activity, 15), UiUtils.dp(activity, 15));
         right.setClickable(true);
         right.setFocusable(true);
+        UiMotion.attachPressFeedback(right);
         right.setOnClickListener(v -> navigator.showOrders("Cần xử lý"));
 
-        TextView rightTitle = OrderUi.text(activity, "Đơn hàng", 15, OrderUi.INK, true);
-        right.addView(rightTitle);
+        LinearLayout rightTop = OrderUi.row(activity);
+        TextView rightTitle = OrderUi.text(activity, "ĐƠN HÀNG", 10, OrderUi.MUTED, true);
+        rightTop.addView(rightTitle, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView todayPill = OrderUi.text(activity, "Hôm nay", 10, OrderUi.COFFEE, true);
+        todayPill.setPadding(UiUtils.dp(activity, 7), UiUtils.dp(activity, 2),
+                UiUtils.dp(activity, 7), UiUtils.dp(activity, 2));
+        todayPill.setBackground(OrderUi.shape(Color.rgb(247, 232, 216), UiUtils.dp(activity, 8)));
+        rightTop.addView(todayPill);
+        right.addView(rightTop);
 
         LinearLayout countRow = OrderUi.row(activity);
         LinearLayout.LayoutParams crParams = OrderUi.params(-1, -2);
         crParams.topMargin = UiUtils.dp(activity, 10);
         todayCompletedValue = OrderUi.text(activity, "…", 22, OrderUi.INK, true);
         countRow.addView(todayCompletedValue);
-        TextView todayHint = OrderUi.text(activity, " (Hôm nay)", 11, OrderUi.MUTED, false);
+        TextView todayHint = OrderUi.text(activity, " hoàn thành", 11, OrderUi.MUTED, false);
         countRow.addView(todayHint);
         right.addView(countRow, crParams);
 
-        urgentPendingValue = OrderUi.text(activity, "Cần xử lý: …", 11, Color.rgb(174, 48, 36), true);
-        LinearLayout.LayoutParams upParams = OrderUi.params(-1, -2);
-        upParams.topMargin = UiUtils.dp(activity, 6);
+        urgentPendingValue = OrderUi.text(activity, "Cần xử lý: …", 10, Color.rgb(160, 54, 48), true);
+        urgentPendingValue.setPadding(UiUtils.dp(activity, 8), UiUtils.dp(activity, 4),
+                UiUtils.dp(activity, 8), UiUtils.dp(activity, 4));
+        urgentPendingValue.setBackground(OrderUi.shape(Color.rgb(252, 226, 224), UiUtils.dp(activity, 10)));
+        LinearLayout.LayoutParams upParams = OrderUi.params(-2, -2);
+        upParams.topMargin = UiUtils.dp(activity, 10);
         right.addView(urgentPendingValue, upParams);
 
         LinearLayout.LayoutParams rightParams = new LinearLayout.LayoutParams(0, -1, 1f);
@@ -155,6 +233,7 @@ public class DashboardScreen {
         LinearLayout card = OrderUi.card(activity);
         card.setClickable(true);
         card.setFocusable(true);
+        UiMotion.attachPressFeedback(card, 0.98f);
         card.setOnClickListener(v -> showWeeklyRevenueDialog());
         LinearLayout.LayoutParams cardParams = OrderUi.params(-1, -2);
         cardParams.topMargin = UiUtils.dp(activity, 16);
@@ -180,14 +259,21 @@ public class DashboardScreen {
         card.addView(weeklyChart, chartParams);
     }
 
-    private LinearLayout addSectionCard(LinearLayout content, String title) {
+    private LinearLayout addSectionCard(LinearLayout content, String title, String subtitle) {
         LinearLayout card = OrderUi.card(activity);
         LinearLayout.LayoutParams cardParams = OrderUi.params(-1, -2);
-        cardParams.topMargin = UiUtils.dp(activity, 16);
+        cardParams.topMargin = UiUtils.dp(activity, 14);
         content.addView(card, cardParams);
 
         TextView heading = OrderUi.text(activity, title, 16, OrderUi.INK, true);
         card.addView(heading);
+
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView sub = OrderUi.text(activity, subtitle, 12, OrderUi.MUTED, false);
+            LinearLayout.LayoutParams sp = OrderUi.params(-1, -2);
+            sp.topMargin = UiUtils.dp(activity, 2);
+            card.addView(sub, sp);
+        }
 
         LinearLayout body = OrderUi.column(activity);
         LinearLayout.LayoutParams bodyParams = OrderUi.params(-1, -2);
@@ -232,46 +318,8 @@ public class DashboardScreen {
             @Override public void onSuccess(AdminStatistics stats) {
                 if (activity.findViewById(R.id.dashboard_screen) == null) return;
 
-                Map<String, Double> revenueByDate = new HashMap<>();
-                String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-                String monthPrefix = new SimpleDateFormat("yyyy-MM", Locale.US).format(new Date());
-                double monthFromDaily = 0;
-                if (stats.dailyStatistics != null) {
-                    for (BackendApi.DailyStatistics row : stats.dailyStatistics) {
-                        revenueByDate.put(row.date, row.revenue);
-                        if (row.date != null && row.date.startsWith(monthPrefix)) {
-                            monthFromDaily += row.revenue;
-                        }
-                    }
-                }
-
-                Calendar yesterdayCal = Calendar.getInstance();
-                yesterdayCal.add(Calendar.DAY_OF_MONTH, -1);
-                String yesterdayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(yesterdayCal.getTime());
-
-                double todayRev = revenueByDate.containsKey(todayKey)
-                        ? revenueByDate.get(todayKey) : stats.revenueToday;
-                double yesterdayRev = revenueByDate.containsKey(yesterdayKey)
-                        ? revenueByDate.get(yesterdayKey) : stats.revenueYesterday;
-
-                double weekSum = 0;
-                for (int i = 0; i < 7; i++) {
-                    double dayRev = revenueByDate.getOrDefault(weekDateKeys[i], 0d);
-                    weekValues[i] = (float) dayRev;
-                    weekSum += dayRev;
-                }
-
-                computedTodayRevenue = todayRev;
-                computedWeekRevenue = Math.max(weekSum, stats.revenueWeek);
-                computedMonthRevenue = Math.max(monthFromDaily, stats.revenueMonth);
-
-                revenueTodayValue.setText(money(todayRev));
-                updateYesterdayComparison(todayRev, yesterdayRev);
-                weeklyTotalValue.setText(money(weekSum));
-                weeklyChart.setWeeklyValues(weekValues, currentWeekdayIndex());
-
                 long urgentCount = stats.pendingOrders + stats.preparingOrders;
-                urgentPendingValue.setText("Cần xử lý: " + urgentCount + " đơn");
+                updateUrgentPill(urgentCount);
 
                 populateOrderStatusBreakdown(stats);
                 populateMemberTiers(stats);
@@ -279,100 +327,86 @@ public class DashboardScreen {
 
             @Override public void onError(BackendApi.ApiError error) {
                 if (activity.findViewById(R.id.dashboard_screen) == null) return;
-                revenueTodayValue.setText("—");
-                revenueCompareValue.setText("Không tải được thống kê");
-                weeklyTotalValue.setText("—");
-                weeklyChart.setWeeklyValues(null, currentWeekdayIndex());
                 setSectionMessage(orderStatusList, "Không tải được thống kê đơn hàng.");
                 setSectionMessage(memberTiersList, "Không tải được thống kê thành viên.");
             }
         });
     }
 
-    private void updateYesterdayComparison(double todayRev, double yesterdayRev) {
-        if (yesterdayRev <= 0) {
-            String pct = todayRev > 0 ? "+100%" : "+0%";
-            revenueCompareValue.setText("So với hôm qua: " + pct);
-            revenueCompareValue.setTextColor(Color.rgb(39, 112, 65));
-            return;
-        }
-        long diffPct = Math.round(((todayRev - yesterdayRev) / yesterdayRev) * 100.0);
-        String sign = diffPct >= 0 ? "+" : "";
-        revenueCompareValue.setText("So với hôm qua: " + sign + diffPct + "%");
-        revenueCompareValue.setTextColor(diffPct >= 0
-                ? Color.rgb(39, 112, 65) : Color.rgb(160, 54, 48));
-    }
-
-    private void loadOrders() {
+    private void loadRevenueOrders() {
         backendApi.getAdminOrders(new BackendApi.Callback<List<Order>>() {
-            @Override public void onSuccess(List<Order> result) {
+            @Override public void onSuccess(List<Order> orders) {
                 if (activity.findViewById(R.id.dashboard_screen) == null) return;
-                String todayPrefix = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-                int todayCompleted = 0;
-                int urgent = 0;
-                double todayOrdersRev = 0;
-                double weekOrdersRev = 0;
-                double monthOrdersRev = 0;
-                float[] weekFromOrders = new float[7];
-                String monthPrefix = new SimpleDateFormat("yyyy-MM", Locale.US).format(new Date());
-                if (result != null) {
-                    for (Order order : result) {
-                        if ("Chờ xác nhận".equals(order.status) || "Đang chuẩn bị".equals(order.status)) {
-                            urgent++;
-                        }
-                        if (order.dateTime != null && order.dateTime.startsWith(todayPrefix)
-                                && "Hoàn thành".equals(order.status)) {
-                            todayCompleted++;
-                        }
-                        if (order.dateTime != null && !"Đã hủy".equals(order.status)) {
-                            String orderDay = order.dateTime.length() >= 10
-                                    ? order.dateTime.substring(0, 10) : order.dateTime;
-                            double total = order.getTotal();
-                            if (orderDay.equals(todayPrefix)) {
-                                todayOrdersRev += total;
-                            }
-                            if (orderDay.startsWith(monthPrefix)) {
-                                monthOrdersRev += total;
-                            }
-                            for (int i = 0; i < 7; i++) {
-                                if (orderDay.equals(weekDateKeys[i])) {
-                                    weekFromOrders[i] += (float) total;
-                                    weekOrdersRev += total;
-                                    break;
-                                }
-                            }
-                        }
-                    }
+                Map<String, Double> revenueByDate = new HashMap<>();
+                Map<String, Long> countByDate = new HashMap<>();
+                if (orders != null) for (Order order : orders) {
+                    if (order.dateTime == null || !"Hoàn thành".equals(order.status)) continue;
+                    String day = order.dateTime.substring(0, Math.min(10, order.dateTime.length()));
+                    revenueByDate.put(day, revenueByDate.getOrDefault(day, 0d) + order.getTotal());
+                    countByDate.put(day, countByDate.getOrDefault(day, 0L) + 1);
                 }
-                todayCompletedValue.setText(String.valueOf(todayCompleted));
-                if (urgentPendingValue.getText().toString().contains("…")) {
-                    urgentPendingValue.setText("Cần xử lý: " + urgent + " đơn");
+
+                String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                Calendar yesterdayCal = Calendar.getInstance();
+                yesterdayCal.add(Calendar.DAY_OF_MONTH, -1);
+                String yesterdayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(yesterdayCal.getTime());
+                double todayRevenue = revenueByDate.getOrDefault(todayKey, 0d);
+                double yesterdayRevenue = revenueByDate.getOrDefault(yesterdayKey, 0d);
+                double weekRevenue = 0;
+                double monthRevenue = 0;
+                String monthPrefix = todayKey.substring(0, 7);
+                for (int i = 0; i < 7; i++) {
+                    double dayRevenue = revenueByDate.getOrDefault(weekDateKeys[i], 0d);
+                    weekValues[i] = (float) dayRevenue;
+                    weekRevenue += dayRevenue;
                 }
-                if (todayOrdersRev > computedTodayRevenue) {
-                    computedTodayRevenue = todayOrdersRev;
-                    revenueTodayValue.setText(money(computedTodayRevenue));
+                for (Map.Entry<String, Double> entry : revenueByDate.entrySet()) {
+                    if (entry.getKey().startsWith(monthPrefix)) monthRevenue += entry.getValue();
                 }
-                if (weekOrdersRev > computedWeekRevenue) {
-                    computedWeekRevenue = weekOrdersRev;
-                    for (int i = 0; i < 7; i++) {
-                        weekValues[i] = Math.max(weekValues[i], weekFromOrders[i]);
-                    }
-                    weeklyTotalValue.setText(money(computedWeekRevenue));
-                    weeklyChart.setWeeklyValues(weekValues, currentWeekdayIndex());
-                }
-                if (monthOrdersRev > computedMonthRevenue) {
-                    computedMonthRevenue = monthOrdersRev;
-                }
+                computedTodayRevenue = todayRevenue;
+                computedWeekRevenue = weekRevenue;
+                computedMonthRevenue = monthRevenue;
+                revenueTodayValue.setText(money(todayRevenue));
+                todayCompletedValue.setText(String.valueOf(countByDate.getOrDefault(todayKey, 0L)));
+                updateYesterdayComparison(todayRevenue, yesterdayRevenue);
+                weeklyTotalValue.setText(money(weekRevenue));
+                weeklyChart.setWeeklyValues(weekValues, currentWeekdayIndex());
             }
 
             @Override public void onError(BackendApi.ApiError error) {
                 if (activity.findViewById(R.id.dashboard_screen) == null) return;
-                todayCompletedValue.setText("—");
-                if (urgentPendingValue.getText().toString().contains("…")) {
-                    urgentPendingValue.setText("Cần xử lý: —");
-                }
+                revenueTodayValue.setText("—");
+                revenueCompareValue.setText("Không tải được doanh thu");
+                weeklyTotalValue.setText("—");
+                weeklyChart.setWeeklyValues(null, currentWeekdayIndex());
             }
         });
+    }
+
+    private void updateUrgentPill(long urgentCount) {
+        if (urgentPendingValue == null) return;
+        urgentPendingValue.setText(urgentCount > 0
+                ? "Cần xử lý: " + urgentCount + " đơn"
+                : "Không có đơn chờ");
+        urgentPendingValue.setTextColor(urgentCount > 0
+                ? Color.rgb(160, 54, 48) : Color.rgb(39, 112, 65));
+        urgentPendingValue.setBackground(OrderUi.shape(
+                urgentCount > 0 ? Color.rgb(252, 226, 224) : Color.rgb(220, 244, 228),
+                UiUtils.dp(activity, 10)));
+    }
+
+    private void updateYesterdayComparison(double todayRev, double yesterdayRev) {
+        if (yesterdayRev <= 0) {
+            String pct = todayRev > 0 ? "+100%" : "+0%";
+            revenueCompareValue.setText("Hôm qua: " + pct);
+            revenueCompareValue.setTextColor(Color.rgb(255, 243, 231));
+            return;
+        }
+        long diffPct = Math.round(((todayRev - yesterdayRev) / yesterdayRev) * 100.0);
+        String sign = diffPct >= 0 ? "+" : "";
+        revenueCompareValue.setText("Hôm qua: " + sign + diffPct + "%");
+        revenueCompareValue.setTextColor(diffPct >= 0
+                ? Color.rgb(220, 248, 228) : Color.rgb(255, 220, 218));
     }
 
     private void populateOrderStatusBreakdown(AdminStatistics stats) {
@@ -390,6 +424,7 @@ public class DashboardScreen {
                 Color.rgb(217, 119, 6), Color.rgb(255, 243, 205), "Chờ xác nhận", true);
         addStatusBarRow(orderStatusList, "Đã hủy", stats.cancelledOrders, max,
                 Color.rgb(160, 54, 48), Color.rgb(252, 226, 224), "Đã hủy", true);
+        UiMotion.animateChildrenStaggered(orderStatusList, 6);
     }
 
     private void addStatusBarRow(LinearLayout parent, String label, long count, long max,
@@ -400,6 +435,9 @@ public class DashboardScreen {
             rp.topMargin = UiUtils.dp(activity, 10);
             row.setLayoutParams(rp);
         }
+        row.setClickable(true);
+        row.setFocusable(true);
+        UiMotion.attachPressFeedback(row, 0.98f);
         row.setOnClickListener(v -> navigator.showOrders(filterStatus));
 
         TextView labelView = OrderUi.text(activity, label, 13, OrderUi.INK, true);
@@ -542,15 +580,164 @@ public class DashboardScreen {
                     ? stats.membersByTier.get(code)
                     : 0L;
             LinearLayout row = OrderUi.row(activity);
+            row.setPadding(0, UiUtils.dp(activity, 4), 0, UiUtils.dp(activity, 4));
+            row.setClickable(true);
+            row.setFocusable(true);
+            UiMotion.attachPressFeedback(row, 0.98f);
+            row.setOnClickListener(v -> showTierMembersDialog(code, label, count));
             row.addView(OrderUi.text(activity, label, 14, OrderUi.INK, true),
                     new LinearLayout.LayoutParams(0, -2, 1f));
-            TextView badge = OrderUi.text(activity, count + " thành viên", 12, OrderUi.COFFEE, true);
+            TextView badge = OrderUi.text(activity, count + " thành viên  ›", 12, OrderUi.COFFEE, true);
             badge.setPadding(UiUtils.dp(activity, 10), UiUtils.dp(activity, 5),
                     UiUtils.dp(activity, 10), UiUtils.dp(activity, 5));
             badge.setBackground(OrderUi.shape(Color.rgb(247, 232, 216), UiUtils.dp(activity, 12)));
             row.addView(badge);
             memberTiersList.addView(row);
         }
+    }
+
+    private void showTierMembersDialog(String tierCode, String tierLabel, long expectedCount) {
+        LinearLayout root = OrderUi.column(activity);
+        root.setPadding(UiUtils.dp(activity, 20), UiUtils.dp(activity, 20),
+                UiUtils.dp(activity, 20), UiUtils.dp(activity, 18));
+
+        TextView eyebrow = OrderUi.text(activity, "THÀNH VIÊN THEO HẠNG", 11, OrderUi.COFFEE, true);
+        eyebrow.setPadding(UiUtils.dp(activity, 10), UiUtils.dp(activity, 5),
+                UiUtils.dp(activity, 10), UiUtils.dp(activity, 5));
+        eyebrow.setBackground(OrderUi.shape(Color.rgb(247, 232, 216), UiUtils.dp(activity, 12)));
+        root.addView(eyebrow, OrderUi.params(-2, -2));
+
+        TextView title = OrderUi.text(activity, tierLabel, 19, OrderUi.INK, true);
+        LinearLayout.LayoutParams tp = OrderUi.params(-1, -2);
+        tp.topMargin = UiUtils.dp(activity, 10);
+        root.addView(title, tp);
+
+        TextView subtitle = OrderUi.text(activity, expectedCount + " thành viên", 13, OrderUi.MUTED, false);
+        LinearLayout.LayoutParams sp = OrderUi.params(-1, -2);
+        sp.topMargin = UiUtils.dp(activity, 2);
+        root.addView(subtitle, sp);
+
+        ScrollView scroll = new ScrollView(activity);
+        LinearLayout listContainer = OrderUi.column(activity);
+        scroll.addView(listContainer);
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(-1, UiUtils.dp(activity, 280));
+        scrollParams.topMargin = UiUtils.dp(activity, 14);
+        root.addView(scroll, scrollParams);
+
+        TextView loadingView = OrderUi.text(activity, "Đang tải dữ liệu…", 13, OrderUi.MUTED, false);
+        loadingView.setPadding(0, UiUtils.dp(activity, 12), 0, UiUtils.dp(activity, 12));
+        listContainer.addView(loadingView);
+
+        AlertDialog dialog = new AlertDialog.Builder(activity).setView(root).create();
+
+        TextView close = OrderUi.text(activity, "Đóng", 14, Color.WHITE, true);
+        close.setGravity(Gravity.CENTER);
+        close.setPadding(0, UiUtils.dp(activity, 12), 0, UiUtils.dp(activity, 12));
+        close.setBackground(OrderUi.shape(OrderUi.COFFEE, UiUtils.dp(activity, 14)));
+        LinearLayout.LayoutParams closeParams = OrderUi.params(-1, -2);
+        closeParams.topMargin = UiUtils.dp(activity, 16);
+        root.addView(close, closeParams);
+        UiMotion.attachPressFeedback(close, 0.96f);
+        close.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setOnShowListener(ignored -> AdminDialogs.applyRoundedWindow(activity, dialog));
+        dialog.show();
+
+        Runnable renderFiltered = () -> {
+            if (!dialog.isShowing() || cachedMembers == null) return;
+            listContainer.removeAllViews();
+            List<BackendApi.VoucherMember> matched = new ArrayList<>();
+            for (BackendApi.VoucherMember m : cachedMembers) {
+                String t = m.tier == null ? "" : m.tier.trim();
+                if (t.equalsIgnoreCase(tierCode) || t.equalsIgnoreCase(tierLabel)) {
+                    matched.add(m);
+                }
+            }
+            subtitle.setText(matched.size() + " thành viên");
+            if (matched.isEmpty()) {
+                TextView empty = OrderUi.text(activity, "Chưa có thành viên ở hạng này.",
+                        13, OrderUi.MUTED, false);
+                empty.setGravity(Gravity.CENTER);
+                empty.setPadding(UiUtils.dp(activity, 12), UiUtils.dp(activity, 24),
+                        UiUtils.dp(activity, 12), UiUtils.dp(activity, 24));
+                empty.setBackground(OrderUi.shape(Color.rgb(250, 246, 242), UiUtils.dp(activity, 12)));
+                listContainer.addView(empty, OrderUi.params(-1, -2));
+                return;
+            }
+            for (int i = 0; i < matched.size(); i++) {
+                BackendApi.VoucherMember member = matched.get(i);
+                LinearLayout item = OrderUi.row(activity);
+                item.setPadding(UiUtils.dp(activity, 12), UiUtils.dp(activity, 10),
+                        UiUtils.dp(activity, 12), UiUtils.dp(activity, 10));
+                item.setBackground(OrderUi.shape(Color.rgb(250, 246, 242), UiUtils.dp(activity, 12)));
+
+                String name = member.name == null || member.name.trim().isEmpty()
+                        ? "Thành viên" : member.name.trim();
+                String initial = name.substring(0, 1).toUpperCase(Locale.ROOT);
+                TextView avatar = OrderUi.text(activity, initial, 13, OrderUi.COFFEE, true);
+                avatar.setGravity(Gravity.CENTER);
+                avatar.setBackground(OrderUi.shape(Color.rgb(243, 232, 216), UiUtils.dp(activity, 18)));
+                item.addView(avatar, OrderUi.params(UiUtils.dp(activity, 36), UiUtils.dp(activity, 36)));
+
+                LinearLayout info = OrderUi.column(activity);
+                LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(0, -2, 1f);
+                ip.leftMargin = UiUtils.dp(activity, 10);
+                item.addView(info, ip);
+
+                info.addView(OrderUi.text(activity, name, 14, OrderUi.INK, true));
+                String phone = member.phone == null || member.phone.trim().isEmpty()
+                        ? "Chưa có số điện thoại" : member.phone.trim();
+                TextView phoneView = OrderUi.text(activity, phone, 12, OrderUi.MUTED, false);
+                LinearLayout.LayoutParams pp = OrderUi.params(-1, -2);
+                pp.topMargin = UiUtils.dp(activity, 2);
+                info.addView(phoneView, pp);
+
+                LinearLayout.LayoutParams itemParams = OrderUi.params(-1, -2);
+                if (i > 0) itemParams.topMargin = UiUtils.dp(activity, 8);
+                listContainer.addView(item, itemParams);
+            }
+            UiMotion.animateChildrenStaggered(listContainer, 8);
+        };
+
+        if (cachedMembers != null) {
+            renderFiltered.run();
+            return;
+        }
+        List<BackendApi.VoucherMember> collected = new ArrayList<>();
+        loadAllMembersForTierDialog(0, collected, new BackendApi.Callback<List<BackendApi.VoucherMember>>() {
+            @Override public void onSuccess(List<BackendApi.VoucherMember> result) {
+                cachedMembers = result;
+                renderFiltered.run();
+            }
+
+            @Override public void onError(BackendApi.ApiError error) {
+                if (!dialog.isShowing()) return;
+                listContainer.removeAllViews();
+                listContainer.addView(OrderUi.text(activity,
+                        "Không tải được danh sách thành viên: " + error.message,
+                        13, Color.rgb(160, 54, 48), false));
+            }
+        });
+    }
+
+    private void loadAllMembersForTierDialog(int page, List<BackendApi.VoucherMember> collected,
+                                             BackendApi.Callback<List<BackendApi.VoucherMember>> callback) {
+        backendApi.getVoucherMembersPage(null, page, new BackendApi.Callback<BackendApi.VoucherMemberPage>() {
+            @Override public void onSuccess(BackendApi.VoucherMemberPage result) {
+                if (result != null && result.members != null) {
+                    collected.addAll(result.members);
+                }
+                if (result != null && page + 1 < result.totalPages) {
+                    loadAllMembersForTierDialog(page + 1, collected, callback);
+                } else {
+                    callback.onSuccess(collected);
+                }
+            }
+
+            @Override public void onError(BackendApi.ApiError error) {
+                callback.onError(error);
+            }
+        });
     }
 
     private void showWeeklyRevenueDialog() {

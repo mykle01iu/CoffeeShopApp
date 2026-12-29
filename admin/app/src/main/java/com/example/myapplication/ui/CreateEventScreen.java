@@ -40,7 +40,11 @@ public final class CreateEventScreen {
         back.setGravity(Gravity.CENTER);
         back.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 14)));
         header.addView(back, OrderUi.params(OrderUi.dp(activity, 44), OrderUi.dp(activity, 44)));
-        back.setOnClickListener(v -> navigator.showMore());
+        UiMotion.attachPressFeedback(back, 0.92f);
+        back.setOnClickListener(v -> {
+            AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.POP);
+            navigator.showMore();
+        });
         TextView title = OrderUi.text(activity, "Quản lý sự kiện", 20, OrderUi.INK, true);
         LinearLayout.LayoutParams tp = OrderUi.params(0, -2);
         tp.weight = 1;
@@ -50,6 +54,7 @@ public final class CreateEventScreen {
         add.setGravity(Gravity.CENTER);
         add.setBackground(OrderUi.shape(Color.rgb(243, 232, 216), OrderUi.dp(activity, 14)));
         header.addView(add, OrderUi.params(OrderUi.dp(activity, 44), OrderUi.dp(activity, 44)));
+        UiMotion.attachPressFeedback(add, 0.92f);
         add.setOnClickListener(v -> showForm(null));
         root.addView(header);
         ScrollView scroll = new ScrollView(activity);
@@ -57,7 +62,7 @@ public final class CreateEventScreen {
         eventList.setPadding(OrderUi.dp(activity, 20), OrderUi.dp(activity, 6),
                 OrderUi.dp(activity, 20), OrderUi.dp(activity, 20));
         scroll.addView(eventList); root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        activity.setContentView(root);
+        AdminTabBar.setContent(activity, root);
         refresh();
     }
 
@@ -75,6 +80,7 @@ public final class CreateEventScreen {
                     empty.setPadding(0, OrderUi.dp(activity, 18), 0, 0); eventList.addView(empty); return;
                 }
                 for (BackendApi.EventPost event : events) addEventCard(event);
+                UiMotion.animateChildrenStaggered(eventList, 6);
             }
             @Override public void onError(BackendApi.ApiError error) { showListError(error); }
         });
@@ -124,6 +130,8 @@ public final class CreateEventScreen {
         actions.addView(edit, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(0, -2, 1); dp.leftMargin = OrderUi.dp(activity, 8);
         actions.addView(delete, dp);
+        UiMotion.attachPressFeedback(edit, 0.94f);
+        UiMotion.attachPressFeedback(delete, 0.94f);
         edit.setOnClickListener(v -> showForm(event));
         delete.setOnClickListener(v -> AdminDialogs.confirmDelete(activity, "Xóa sự kiện",
                 "Bạn có chắc muốn xóa sự kiện \"" + event.title + "\" không?",

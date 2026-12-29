@@ -121,6 +121,10 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.Catego
         holder.delete.setBackground(OrderUi.shape(Color.rgb(252, 226, 224),
                 OrderUi.dp(holder.itemView.getContext(), 12)));
 
+        UiMotion.attachPressFeedback(holder.open, 0.94f);
+        UiMotion.attachPressFeedback(holder.edit, 0.94f);
+        UiMotion.attachPressFeedback(holder.delete, 0.94f);
+        UiMotion.attachPressFeedback(holder.itemView, 0.98f);
         holder.open.setOnClickListener(v -> listener.onOpen(category));
         holder.edit.setOnClickListener(v -> listener.onEdit(category));
         holder.delete.setOnClickListener(v -> listener.onDelete(category));

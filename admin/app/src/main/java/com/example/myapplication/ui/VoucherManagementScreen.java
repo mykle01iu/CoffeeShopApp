@@ -52,6 +52,7 @@ public final class VoucherManagementScreen {
     }
 
     public void show() {
+        navigator.clearSubScreenBack();
         LinearLayout root = OrderUi.column(activity); OrderUi.applyBackground(root);
         LinearLayout header = OrderUi.row(activity);
         header.setPadding(OrderUi.dp(activity, 20), OrderUi.dp(activity, 18),
@@ -59,7 +60,11 @@ public final class VoucherManagementScreen {
         TextView back = OrderUi.text(activity, "‹", 32, OrderUi.INK, false);
         back.setGravity(Gravity.CENTER); back.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 14)));
         header.addView(back, OrderUi.params(OrderUi.dp(activity, 44), OrderUi.dp(activity, 44)));
-        back.setOnClickListener(v -> navigator.showMore());
+        UiMotion.attachPressFeedback(back, 0.92f);
+        back.setOnClickListener(v -> {
+            AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.POP);
+            navigator.showMore();
+        });
         TextView title = OrderUi.text(activity, "Quản lý voucher", 20, OrderUi.INK, true);
         LinearLayout.LayoutParams titleParams = OrderUi.params(0, -2); titleParams.weight = 1;
         titleParams.leftMargin = OrderUi.dp(activity, 12); header.addView(title, titleParams);
@@ -67,6 +72,7 @@ public final class VoucherManagementScreen {
         add.setGravity(Gravity.CENTER); add.setPadding(OrderUi.dp(activity, 13), 0, OrderUi.dp(activity, 13), 0);
         add.setBackground(OrderUi.shape(Color.rgb(243, 232, 216), OrderUi.dp(activity, 14)));
         header.addView(add, OrderUi.params(-2, OrderUi.dp(activity, 44)));
+        UiMotion.attachPressFeedback(add, 0.94f);
         add.setOnClickListener(v -> showForm(null));
         root.addView(header);
 
@@ -98,7 +104,7 @@ public final class VoucherManagementScreen {
         list = OrderUi.column(activity); list.setPadding(OrderUi.dp(activity, 20), OrderUi.dp(activity, 2),
                 OrderUi.dp(activity, 20), OrderUi.dp(activity, 22));
         scroll.addView(list); root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        activity.setContentView(root); paintFilters(); refresh();
+        AdminTabBar.setContent(activity, root); paintFilters(); refresh();
     }
 
     private void addFilter(LinearLayout row, String label, int value) {
@@ -107,7 +113,13 @@ public final class VoucherManagementScreen {
                 OrderUi.dp(activity, 13), OrderUi.dp(activity, 9));
         LinearLayout.LayoutParams params = OrderUi.params(-2, -2); params.rightMargin = OrderUi.dp(activity, 7);
         row.addView(chip, params); filters.add(chip);
-        chip.setOnClickListener(v -> { filterMode = value; paintFilters(); refresh(); });
+        UiMotion.attachPressFeedback(chip, 0.94f);
+        chip.setOnClickListener(v -> {
+            filterMode = value;
+            paintFilters();
+            UiMotion.pulseSelection(chip);
+            refresh();
+        });
     }
 
     private void paintFilters() {
@@ -142,6 +154,7 @@ public final class VoucherManagementScreen {
                             14, OrderUi.MUTED, false); empty.setPadding(0, OrderUi.dp(activity, 18), 0, 0); list.addView(empty); return;
                 }
                 for (BackendApi.AdminVoucher voucher : visible) addVoucherCard(voucher);
+                UiMotion.animateChildrenStaggered(list, 6);
             }
             @Override public void onError(BackendApi.ApiError error) {
                 if (request != generation || list == null) return;
@@ -275,7 +288,13 @@ public final class VoucherManagementScreen {
         TextView back = OrderUi.text(activity, "‹", 32, OrderUi.INK, false); back.setGravity(Gravity.CENTER);
         back.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 14)));
         header.addView(back, OrderUi.params(OrderUi.dp(activity, 44), OrderUi.dp(activity, 44)));
-        back.setOnClickListener(v -> show());
+        Runnable backToList = () -> {
+            AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.POP);
+            show();
+        };
+        navigator.setSubScreenBack(backToList);
+        UiMotion.attachPressFeedback(back, 0.92f);
+        back.setOnClickListener(v -> backToList.run());
         LinearLayout heading = OrderUi.column(activity);
         heading.addView(OrderUi.text(activity, "Phát hành voucher", 20, OrderUi.INK, true));
         TextView subtitle = OrderUi.text(activity, "Mộc Miên Coffee · Admin", 12, OrderUi.MUTED, false);
@@ -425,6 +444,7 @@ public final class VoucherManagementScreen {
         publicModeChoice.setOnCheckedChangeListener((button, checked) -> {
             button.setBackground(checked ? OrderUi.shape(OrderUi.BG, OrderUi.dp(activity, 14)) : null);
             if (!checked) return;
+            UiMotion.beginDelayedTransition(form, 200);
             publicMode[0] = true; publicDetails.setVisibility(View.VISIBLE); specificDetails.setVisibility(View.GONE);
             activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
                     .edit().putBoolean("last_public_mode", true).apply();
@@ -433,6 +453,7 @@ public final class VoucherManagementScreen {
         specificModeChoice.setOnCheckedChangeListener((button, checked) -> {
             button.setBackground(checked ? OrderUi.shape(OrderUi.BG, OrderUi.dp(activity, 14)) : null);
             if (!checked) return;
+            UiMotion.beginDelayedTransition(form, 200);
             publicMode[0] = false; publicDetails.setVisibility(View.GONE); specificDetails.setVisibility(View.VISIBLE);
             activity.getSharedPreferences("voucher_issue_sessions", Activity.MODE_PRIVATE)
                     .edit().putBoolean("last_public_mode", false).apply();
@@ -531,7 +552,9 @@ public final class VoucherManagementScreen {
             });
             confirmation.show();
         });
-        activity.setContentView(root);
+        UiMotion.attachPressFeedback(send, 0.96f);
+        AdminTabBar.setContent(activity, root, UiMotion.TransitionType.PUSH);
+        AdminTabBar.install(activity, navigator, AdminTabBar.MORE);
     }
 
     private void updateGiftButton(TextView button, List<BackendApi.AdminVoucher> vouchers,
@@ -704,6 +727,8 @@ public final class VoucherManagementScreen {
         TextView back = OrderUi.text(activity, "‹", 32, OrderUi.INK, false); back.setGravity(Gravity.CENTER);
         back.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 14)));
         header.addView(back, OrderUi.params(OrderUi.dp(activity, 44), OrderUi.dp(activity, 44)));
+        navigator.setSubScreenBack(() -> confirmLeave(dirty[0]));
+        UiMotion.attachPressFeedback(back, 0.92f);
         back.setOnClickListener(v -> confirmLeave(dirty[0]));
         LinearLayout titleColumn = OrderUi.column(activity);
         titleColumn.addView(OrderUi.text(activity, editing ? "Chỉnh sửa Voucher" : "Tạo Voucher mới", 21, OrderUi.INK, true));
@@ -764,17 +789,27 @@ public final class VoucherManagementScreen {
         LinearLayout extraRow = OrderUi.row(activity); LinearLayout perCol = OrderUi.column(activity), beanCol = OrderUi.column(activity);
         addField(perCol, "Lượt tối đa mỗi khách", perUser); addField(beanCol, "Bean cần đổi", beanCost); addPair(form, extraRow, perCol, beanCol);
         List<String> selectedTiers = new ArrayList<>();
-        if (editing && !voucher.tierRequired.isEmpty()) selectedTiers.add(voucher.tierRequired);
+        if (editing && voucher.tierRequired != null && !voucher.tierRequired.trim().isEmpty()) {
+            selectedTiers.add(voucher.tierRequired.trim().toUpperCase(Locale.ROOT));
+        }
         List<BackendApi.VoucherTier> tierOptions = new ArrayList<>();
+        boolean[] tierOptionsLoaded = {false};
         LinearLayout tierChoices = OrderUi.column(activity);
         addField(form, "Hạng thành viên yêu cầu", tierChoices);
         api.getVoucherTiers(new BackendApi.Callback<List<BackendApi.VoucherTier>>() {
             @Override public void onSuccess(List<BackendApi.VoucherTier> result) {
                 tierOptions.clear();
-                for (BackendApi.VoucherTier option : result) if (option.available) tierOptions.add(option);
+                List<String> validCodes = new ArrayList<>();
+                for (BackendApi.VoucherTier option : result) {
+                    String normalizedCode = option.code.trim().toUpperCase(Locale.ROOT);
+                    validCodes.add(normalizedCode);
+                    if (option.available || selectedTiers.contains(normalizedCode)) tierOptions.add(option);
+                }
+                selectedTiers.removeIf(code -> !validCodes.contains(code.trim().toUpperCase(Locale.ROOT)));
+                tierOptionsLoaded[0] = true;
                 renderTierChoices(tierChoices, tierOptions, selectedTiers, dirty);
             }
-            @Override public void onError(BackendApi.ApiError error) { }
+            @Override public void onError(BackendApi.ApiError error) { toastError(error); }
         });
         CheckBox firstOrder = new CheckBox(activity); firstOrder.setText("Chỉ áp dụng cho đơn hàng đầu tiên"); firstOrder.setTextColor(OrderUi.INK);
         firstOrder.setButtonTintList(android.content.res.ColorStateList.valueOf(OrderUi.COFFEE));
@@ -816,9 +851,14 @@ public final class VoucherManagementScreen {
         LinearLayout.LayoutParams saveParams = OrderUi.params(-1, -2);
         saveParams.setMargins(OrderUi.dp(activity, 20), OrderUi.dp(activity, 8), OrderUi.dp(activity, 20), OrderUi.dp(activity, 18));
         root.addView(save, saveParams);
-        save.setOnClickListener(v -> saveVoucher(voucher, code, title, desc, selectedType[0], value, maxDiscount,
-                minOrder, freeProductId, firstOrder, beanCost, selectedTiers, start, end, usageLimit, perUser, save));
-        activity.setContentView(root);
+        save.setOnClickListener(v -> {
+            if (!tierOptionsLoaded[0]) { toast("Đang tải danh sách hạng thành viên, vui lòng thử lại."); return; }
+            saveVoucher(voucher, code, title, desc, selectedType[0], value, maxDiscount,
+                    minOrder, freeProductId, firstOrder, beanCost, selectedTiers, start, end, usageLimit, perUser, save);
+        });
+        UiMotion.attachPressFeedback(save, 0.96f);
+        AdminTabBar.setContent(activity, root, UiMotion.TransitionType.PUSH);
+        AdminTabBar.install(activity, navigator, AdminTabBar.MORE);
     }
     private void addPair(LinearLayout parent, LinearLayout row, View left, View right) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
@@ -1069,5 +1109,19 @@ public final class VoucherManagementScreen {
     private boolean blank(EditText field) { return field.getText().toString().trim().isEmpty(); }
     private LinearLayout formContainer() { LinearLayout box = OrderUi.column(activity); box.setPadding(OrderUi.dp(activity, 20), OrderUi.dp(activity, 18), OrderUi.dp(activity, 20), OrderUi.dp(activity, 8)); return box; }
     private void toast(String text) { Toast.makeText(activity, text, Toast.LENGTH_SHORT).show(); }
-    private void toastError(BackendApi.ApiError error) { Toast.makeText(activity, "Thao tác chưa thành công: " + error.message, Toast.LENGTH_LONG).show(); }
+    private void toastError(BackendApi.ApiError error) {
+        String message = error == null || error.message == null ? "" : error.message.trim();
+        if (message.isEmpty()) {
+            message = error != null && error.statusCode > 0
+                    ? "Backend từ chối yêu cầu (HTTP " + error.statusCode + ")."
+                    : "Không nhận được chi tiết lỗi từ backend.";
+        } else if (error != null && error.statusCode > 0) {
+            message += " (HTTP " + error.statusCode + ")";
+        }
+        new AlertDialog.Builder(activity, R.style.CoffeeAdminPickerDialog)
+                .setTitle("Không lưu được voucher")
+                .setMessage(message)
+                .setPositiveButton("Đã hiểu", null)
+                .show();
+    }
 }

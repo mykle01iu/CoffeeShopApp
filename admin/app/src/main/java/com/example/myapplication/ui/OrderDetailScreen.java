@@ -90,6 +90,7 @@ public class OrderDetailScreen {
         back.setGravity(Gravity.CENTER);
         back.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 16)));
         header.addView(back, OrderUi.params(OrderUi.dp(activity, 46), OrderUi.dp(activity, 46)));
+        UiMotion.attachPressFeedback(back, 0.92f);
         back.setOnClickListener(v -> onBack.run());
         TextView title = OrderUi.text(activity, "Chi tiết đơn", 25, OrderUi.INK, true);
         LinearLayout.LayoutParams titleParams = OrderUi.params(0, -2);
@@ -220,6 +221,7 @@ public class OrderDetailScreen {
             cancelBackground.setStroke(OrderUi.dp(activity, 1), Color.rgb(245, 199, 195));
             cancelOrderButton.setBackground(cancelBackground);
             actionRow.addView(cancelOrderButton, new LinearLayout.LayoutParams(0, -2, 1f));
+            UiMotion.attachPressFeedback(cancelOrderButton, 0.96f);
             cancelOrderButton.setOnClickListener(v ->
                     confirmStatusChange("CANCELLED"));
 
@@ -230,6 +232,7 @@ public class OrderDetailScreen {
             LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(0, -2, 1.6f);
             actionParams.leftMargin = OrderUi.dp(activity, 10);
             actionRow.addView(updateStatusButton, actionParams);
+            UiMotion.attachPressFeedback(updateStatusButton, 0.96f);
             updateStatusButton.setOnClickListener(v -> {
                 String nextStatus = nextBackendStatus();
                 if (nextStatus != null) confirmStatusChange(nextStatus);
@@ -244,7 +247,7 @@ public class OrderDetailScreen {
             bottomActions.addView(divider, 0, OrderUi.params(-1, OrderUi.dp(activity, 1)));
             screen.addView(bottomActions, OrderUi.params(-1, -2));
         }
-        activity.setContentView(screen);
+        AdminTabBar.setContent(activity, screen);
         loadProductImages();
     }
 
@@ -280,7 +283,10 @@ public class OrderDetailScreen {
         backendApi.confirmOrderPayment(orderId(), "", "", new BackendApi.Callback<Order>() {
             @Override public void onSuccess(Order updated) {
                 Toast.makeText(activity, "thanh toán thành công", Toast.LENGTH_SHORT).show();
-                navigator.showOrderDetail(updated);
+                order = updated;
+                currentStatus = updated.status;
+                AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.FADE);
+                showModern();
             }
             @Override public void onError(BackendApi.ApiError error) {
                 Toast.makeText(activity, "Không xác nhận được: " + error.message, Toast.LENGTH_LONG).show();
@@ -289,27 +295,34 @@ public class OrderDetailScreen {
     }
 
     private void refundPayment() {
-        android.widget.EditText reason = new android.widget.EditText(activity);
-        reason.setHint("Lý do hoàn tiền");
-        reason.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(500)});
-        new androidx.appcompat.app.AlertDialog.Builder(activity).setTitle("Hoàn tiền đơn hàng")
-                .setView(reason).setNegativeButton("Đóng", null).setPositiveButton("Hoàn tiền", (d, w) -> {
-                    String value = reason.getText().toString().trim();
-                    if (value.isEmpty()) {
-                        Toast.makeText(activity, "Vui lòng nhập lý do hoàn tiền.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    backendApi.refundOrder(orderId(), value, null, java.util.UUID.randomUUID().toString(),
-                            new BackendApi.Callback<Order>() {
-                                @Override public void onSuccess(Order updated) {
-                                    Toast.makeText(activity, "Đã gửi yêu cầu hoàn tiền.", Toast.LENGTH_SHORT).show();
-                                    navigator.showOrderDetail(updated);
-                                }
-                                @Override public void onError(BackendApi.ApiError error) {
-                                    Toast.makeText(activity, "Không hoàn tiền được: " + error.message, Toast.LENGTH_LONG).show();
-                                }
-                            });
-                }).show();
+        String message = "Đơn " + order.getDisplayCode() + " · Tổng tiền "
+                + OrderUi.money(order.getTotal()) + ". Vui lòng nhập lý do hoàn tiền cho khách.";
+        AdminDialogs.showActionDialog(
+                activity,
+                "HOÀN TIỀN ĐƠN HÀNG",
+                "Xác nhận hoàn tiền",
+                message,
+                "Lý do hoàn tiền",
+                "Ví dụ: Khách hủy món / hết nguyên liệu…",
+                "Vui lòng nhập lý do hoàn tiền.",
+                "Đóng",
+                "Hoàn tiền",
+                true,
+                value -> backendApi.refundOrder(orderId(), value, null,
+                        java.util.UUID.randomUUID().toString(),
+                        new BackendApi.Callback<Order>() {
+                            @Override public void onSuccess(Order updated) {
+                                Toast.makeText(activity, "Đã gửi yêu cầu hoàn tiền.", Toast.LENGTH_SHORT).show();
+                                order = updated;
+                                currentStatus = updated.status;
+                                AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.FADE);
+                                showModern();
+                            }
+                            @Override public void onError(BackendApi.ApiError error) {
+                                Toast.makeText(activity, "Không hoàn tiền được: " + error.message, Toast.LENGTH_LONG).show();
+                            }
+                        })
+        );
     }
 
     private String modernActionLabel() {
@@ -574,54 +587,32 @@ public class OrderDetailScreen {
     private void confirmStatusChange(String status) {
         boolean cancelling = "CANCELLED".equals(status);
         boolean completing = "COMPLETED".equals(status);
-        String title = cancelling ? "Xác nhận hủy đơn" : "Xác nhận chuyển trạng thái";
-        String confirmLabel = cancelling ? "Hủy đơn" : "Xác nhận";
-        androidx.appcompat.app.AlertDialog.Builder builder =
-                new androidx.appcompat.app.AlertDialog.Builder(activity).setTitle(title);
-        android.widget.EditText reasonInput = null;
-        if (cancelling) {
-            reasonInput = new android.widget.EditText(activity);
-            reasonInput.setHint("Nhập lý do hủy đơn");
-            reasonInput.setSingleLine(false);
-            reasonInput.setMaxLines(3);
-            reasonInput.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(500)});
-            int pad = OrderUi.dp(activity, 20);
-            reasonInput.setPadding(pad, pad / 2, pad, pad / 2);
-            builder.setView(reasonInput);
-        } else if (completing) builder.setMessage("Xác nhận hoàn thành đơn");
-        final android.widget.EditText cancellationReason = reasonInput;
-        androidx.appcompat.app.AlertDialog dialog = builder
-                .setNegativeButton(cancelling ? "Quay lại" : "Hủy", null)
-                .setPositiveButton(confirmLabel, null)
-                .create();
-        dialog.setOnShowListener(ignored -> {
-            android.widget.Button negative = dialog.getButton(
-                    androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE);
-            android.widget.Button positive = dialog.getButton(
-                    androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE);
-            int actionColor = cancelling ? Color.rgb(160, 54, 48) : OrderUi.COFFEE;
-            negative.setText(cancelling ? "Quay lại" : "Hủy");
-            negative.setTextColor(OrderUi.MUTED);
-            negative.setAllCaps(false);
-            positive.setTextColor(Color.WHITE);
-            positive.setAllCaps(false);
-            positive.setBackground(OrderUi.shape(actionColor, OrderUi.dp(activity, 12)));
-            positive.setBackgroundTintList(ColorStateList.valueOf(actionColor));
-            positive.setMinHeight(OrderUi.dp(activity, 42));
-            positive.setPadding(OrderUi.dp(activity, 16), OrderUi.dp(activity, 8),
-                    OrderUi.dp(activity, 16), OrderUi.dp(activity, 8));
-            AdminDialogs.applyRoundedWindow(activity, dialog);
-            positive.setOnClickListener(button -> {
-                dialog.dismiss();
-                String reason = cancellationReason == null ? null : cancellationReason.getText().toString().trim();
-                if (cancelling && reason.isEmpty()) {
-                    Toast.makeText(activity, "Vui lòng nhập lý do hủy đơn.", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                updateStatus(status, reason);
-            });
-        });
-        dialog.show();
+        String nextDisplay = displayStatus(status);
+
+        String eyebrow = cancelling ? "HỦY ĐƠN HÀNG"
+                : (completing ? "HOÀN THÀNH ĐƠN" : "CHUYỂN TRẠNG THÁI");
+        String title = cancelling ? "Xác nhận hủy đơn"
+                : (completing ? "Xác nhận hoàn thành đơn" : "Xác nhận chuyển trạng thái");
+        String message = cancelling
+                ? "Đơn " + order.getDisplayCode() + " sẽ bị hủy. Thao tác này không thể hoàn tác."
+                : (completing
+                ? "Xác nhận đơn " + order.getDisplayCode() + " đã phục vụ/giao xong và chuyển sang Hoàn thành?"
+                : "Chuyển đơn " + order.getDisplayCode() + " từ \"" + currentStatus
+                + "\" sang \"" + nextDisplay + "\"?");
+
+        AdminDialogs.showActionDialog(
+                activity,
+                eyebrow,
+                title,
+                message,
+                cancelling ? "Lý do hủy đơn" : null,
+                cancelling ? "Ví dụ: Quán hết nguyên liệu / khách yêu cầu hủy…" : null,
+                "Vui lòng nhập lý do hủy đơn.",
+                cancelling ? "Quay lại" : "Hủy",
+                cancelling ? "Hủy đơn" : (completing ? "Hoàn thành" : "Xác nhận"),
+                cancelling,
+                reason -> updateStatus(status, reason)
+        );
     }
 
     private void updateStatus(String status) { updateStatus(status, null); }

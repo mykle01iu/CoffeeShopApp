@@ -65,7 +65,11 @@ public class UserDirectoryScreen {
         back.setGravity(Gravity.CENTER);
         back.setBackground(shape(Color.WHITE, 14));
         header.addView(back, params(dp(44), dp(44)));
-        back.setOnClickListener(v -> navigator.showMore());
+        UiMotion.attachPressFeedback(back, 0.92f);
+        back.setOnClickListener(v -> {
+            AdminTabBar.setNextTransition(activity, UiMotion.TransitionType.POP);
+            navigator.showMore();
+        });
 
         LinearLayout heading = column();
         heading.addView(text("Khách hàng", 24, Color.rgb(46, 36, 31), true));
@@ -101,7 +105,7 @@ public class UserDirectoryScreen {
         listParams.topMargin = dp(14);
         root.addView(userList, listParams);
 
-        activity.setContentView(scroll);
+        AdminTabBar.setContent(activity, scroll);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { renderUsers(); }
@@ -237,6 +241,7 @@ public class UserDirectoryScreen {
             }
             addCustomerRow(card, matches.get(i));
         }
+        UiMotion.animateChildrenStaggered(card, 10);
     }
 
     private void addCustomerRow(LinearLayout container, UserProfile user) {
@@ -271,6 +276,7 @@ public class UserDirectoryScreen {
         info.addView(subView, subParams);
 
         rowView.addView(text("›", 20, Color.rgb(136, 125, 117), false));
+        UiMotion.attachPressFeedback(rowView, 0.98f);
         rowView.setOnClickListener(v -> showCustomerDetailDialog(user, phone, customerOrders));
         container.addView(rowView, params(-1, -2));
     }
@@ -384,6 +390,7 @@ public class UserDirectoryScreen {
 
                 orderCard.setClickable(true);
                 orderCard.setFocusable(true);
+                UiMotion.attachPressFeedback(orderCard, 0.97f);
                 orderCard.setOnClickListener(v -> {
                     dialog.dismiss();
                     navigator.showCustomerOrderDetail(user.id, order);

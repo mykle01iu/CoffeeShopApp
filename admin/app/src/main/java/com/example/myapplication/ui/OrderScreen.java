@@ -45,6 +45,7 @@ public class OrderScreen {
     private final Navigator navigator;
     private final BackendApi backendApi;
     private List<Order> orders = new ArrayList<>();
+    private List<Order> allOrdersForCounts = new ArrayList<>();
     private List<Product> products = new ArrayList<>();
     private LinearLayout filters, orderList;
     private TextView subtitle;
@@ -54,6 +55,7 @@ public class OrderScreen {
     private String searchQuery = "";
     private final boolean todayOnly;
     private boolean loading = true;
+    private boolean countsLoaded = false;
     private int page = 0;
     private int totalPages = 1;
     private TextView pageLabel, previousPage, nextPage;
@@ -79,14 +81,19 @@ public class OrderScreen {
         this.todayOnly = todayOnly;
         if (initialStatus != null) {
             if (initialStatus.startsWith("Ch\u1edd")) selected = FILTER_PENDING;
+            else if (initialStatus.startsWith("\u0110\u00e3 x\u00e1c")) selected = FILTER_CONFIRMED;
+            else if (initialStatus.startsWith("\u0110ang giao")) selected = FILTER_DELIVERING;
             else if (initialStatus.startsWith("\u0110ang")) selected = FILTER_PREPARING;
+            else if (initialStatus.startsWith("S\u1eb5n")) selected = FILTER_READY;
             else if (initialStatus.startsWith("Ho\u00e0n")) selected = FILTER_COMPLETED;
-            else if (initialStatus.startsWith("\u0110\u00e3")) selected = FILTER_CANCELLED;
+            else if (initialStatus.startsWith("\u0110\u00e3 h\u1ee7y")) selected = FILTER_CANCELLED;
+            else if (initialStatus.startsWith("T\u1ea5t")) selected = FILTER_ALL;
         }
     }
 
     public void show() {
         ScrollView scroll = new ScrollView(activity);
+        scroll.setId(R.id.orders_screen_root);
         scroll.setFillViewport(true);
         OrderUi.applyBackground(scroll);
         LinearLayout root = OrderUi.column(activity);
@@ -99,6 +106,7 @@ public class OrderScreen {
         back.setGravity(Gravity.CENTER);
         back.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 14)));
         header.addView(back, OrderUi.params(OrderUi.dp(activity, 44), OrderUi.dp(activity, 44)));
+        UiMotion.attachPressFeedback(back, 0.92f);
         back.setOnClickListener(v -> navigator.showDashboard());
 
         LinearLayout titleColumn = OrderUi.column(activity);
@@ -117,7 +125,11 @@ public class OrderScreen {
         refreshBtn.setPadding(OrderUi.dp(activity, 12), OrderUi.dp(activity, 8),
                 OrderUi.dp(activity, 12), OrderUi.dp(activity, 8));
         refreshBtn.setBackground(OrderUi.shape(Color.WHITE, OrderUi.dp(activity, 14)));
-        refreshBtn.setOnClickListener(v -> loadOrders());
+        UiMotion.attachPressFeedback(refreshBtn, 0.94f);
+        refreshBtn.setOnClickListener(v -> {
+            countsLoaded = false;
+            loadOrders();
+        });
         header.addView(refreshBtn);
         root.addView(header);
 
@@ -149,7 +161,7 @@ public class OrderScreen {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 searchQuery = s.toString().trim().toLowerCase(Locale.ROOT);
                 page = 0;
-                clearSearch.setVisibility(searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                UiMotion.setVisibleAnimated(clearSearch, !searchQuery.isEmpty());
                 loadOrders();
             }
             @Override public void afterTextChanged(Editable s) { }
@@ -182,16 +194,18 @@ public class OrderScreen {
         paging.addView(nextPage);
         previousPage.setOnClickListener(v -> { if (page > 0) { page--; loadOrders(); } });
         nextPage.setOnClickListener(v -> { if (page + 1 < totalPages) { page++; loadOrders(); } });
-        activity.setContentView(scroll);
+        UiMotion.attachPressFeedback(previousPage, 0.94f);
+        UiMotion.attachPressFeedback(nextPage, 0.94f);
+        AdminTabBar.setContent(activity, scroll);
 
-        renderFilters();
-        renderOrders();
+        renderFilters(false);
+        renderOrders(false);
         loadOrders();
 
         backendApi.getProducts(new BackendApi.Callback<List<Product>>() {
             @Override public void onSuccess(List<Product> result) {
                 products = result == null ? new ArrayList<>() : result;
-                renderOrders();
+                renderOrders(false);
             }
             @Override public void onError(BackendApi.ApiError error) { }
         });
@@ -212,11 +226,11 @@ public class OrderScreen {
                     orders = new ArrayList<>();
                     if (result != null) orders.add(result);
                     totalPages = 1; page = 0;
-                    updateSubtitle(); renderFilters(); renderOrders();
+                    updateSubtitle(); renderFilters(false); renderOrders(true);
                 }
                 @Override public void onError(BackendApi.ApiError error) {
                     loading = false; orders = new ArrayList<>(); totalPages = 1; page = 0;
-                    updateSubtitle(); renderOrders();
+                    updateSubtitle(); renderOrders(false);
                 }
             });
             return;
@@ -227,14 +241,18 @@ public class OrderScreen {
                 @Override public void onSuccess(List<Order> result) {
                     loading = false;
                     orders = result == null ? new ArrayList<>() : result;
+                    if (searchQuery.isEmpty()) {
+                        allOrdersForCounts = new ArrayList<>(orders);
+                        countsLoaded = true;
+                    }
                     updateSubtitle();
-                    renderFilters();
-                    renderOrders();
+                    renderFilters(false);
+                    renderOrders(true);
                 }
                 @Override public void onError(BackendApi.ApiError error) {
                     loading = false;
                     if (subtitle != null) { subtitle.setText("Không tải được đơn: " + error.message); subtitle.setTextColor(Color.rgb(160, 54, 48)); }
-                    renderOrders();
+                    renderOrders(false);
                 }
             });
             return;
@@ -252,8 +270,11 @@ public class OrderScreen {
                 if (pageLabel != null) pageLabel.setText("Trang " + (page + 1) + " / " + totalPages);
                 updatePageButtons();
                 updateSubtitle();
-                renderFilters();
-                renderOrders();
+                renderFilters(false);
+                renderOrders(true);
+                if (!countsLoaded) {
+                    refreshAllOrdersForCounts();
+                }
             }
 
             @Override public void onError(BackendApi.ApiError error) {
@@ -263,8 +284,20 @@ public class OrderScreen {
                     subtitle.setText("Không tải được đơn: " + error.message);
                     subtitle.setTextColor(Color.rgb(160, 54, 48));
                 }
-                renderOrders();
+                renderOrders(false);
             }
+        });
+    }
+
+    private void refreshAllOrdersForCounts() {
+        backendApi.getAdminOrders(new BackendApi.Callback<List<Order>>() {
+            @Override public void onSuccess(List<Order> result) {
+                allOrdersForCounts = result == null ? new ArrayList<>() : result;
+                countsLoaded = true;
+                updateSubtitle();
+                renderFilters(false);
+            }
+            @Override public void onError(BackendApi.ApiError error) { }
         });
     }
 
@@ -287,7 +320,7 @@ public class OrderScreen {
     private void updateSubtitle() {
         if (subtitle == null) return;
         int activeCount = countForFilter(FILTER_ACTIVE);
-        int totalCount = visibleOrders().size();
+        int totalCount = visibleOrdersFrom(countsLoaded ? allOrdersForCounts : orders).size();
         subtitle.setTextColor(OrderUi.MUTED);
         subtitle.setText(activeCount > 0
                 ? activeCount + " đơn cần xử lý  ·  " + totalCount + " tổng đơn"
@@ -296,7 +329,7 @@ public class OrderScreen {
 
     private int countForFilter(String filter) {
         int count = 0;
-        for (Order order : visibleOrders()) {
+        for (Order order : visibleOrdersFrom(countsLoaded ? allOrdersForCounts : orders)) {
             if (matchesFilter(order, filter)) count++;
         }
         return count;
@@ -328,7 +361,7 @@ public class OrderScreen {
         return false;
     }
 
-    private void renderFilters() {
+    private void renderFilters(boolean pulseSelected) {
         if (filters == null) return;
         filters.removeAllViews();
         for (String filter : FILTERS) {
@@ -350,17 +383,19 @@ public class OrderScreen {
             LinearLayout.LayoutParams p = OrderUi.params(-2, -2);
             p.rightMargin = OrderUi.dp(activity, 8);
             filters.addView(chip, p);
+            UiMotion.attachPressFeedback(chip, 0.94f);
             chip.setOnClickListener(v -> {
                 selected = filter;
                 page = 0;
-                renderFilters();
-                renderOrders();
+                renderFilters(true);
+                renderOrders(false);
                 loadOrders();
             });
+            if (isSelected && pulseSelected) UiMotion.pulseSelection(chip);
         }
     }
 
-    private void renderOrders() {
+    private void renderOrders(boolean animateItems) {
         if (orderList == null) return;
         orderList.removeAllViews();
         List<Order> visible = new ArrayList<>();
@@ -480,6 +515,10 @@ public class OrderScreen {
             details.setPadding(0, OrderUi.dp(activity, 6), 0, OrderUi.dp(activity, 6));
             details.setClickable(true);
             details.setFocusable(true);
+            UiMotion.attachPressFeedback(card, 0.98f);
+            card.setClickable(true);
+            card.setFocusable(true);
+            card.setOnClickListener(v -> navigator.showOrderDetail(order));
             details.setOnClickListener(v -> navigator.showOrderDetail(order));
             card.addView(details, OrderUi.params(-1, -2));
 
@@ -487,13 +526,19 @@ public class OrderScreen {
             p.bottomMargin = OrderUi.dp(activity, 12);
             orderList.addView(card, p);
         }
+        if (animateItems) {
+            UiMotion.animateChildrenStaggered(orderList, 8);
+        }
 
         if (visible.isEmpty()) {
+            boolean noOrdersAtAll = countsLoaded
+                    ? visibleOrdersFrom(allOrdersForCounts).isEmpty()
+                    : orders.isEmpty();
             TextView empty = OrderUi.text(activity,
                     loading ? "Đang tải danh sách đơn..."
                             : !searchQuery.isEmpty() ? "Không tìm thấy đơn hàng phù hợp."
-                            : todayOnly && visibleOrders().isEmpty() ? "Hôm nay chưa có đơn hàng."
-                            : orders.isEmpty() ? "Chưa có đơn hàng trên backend."
+                            : todayOnly && noOrdersAtAll ? "Hôm nay chưa có đơn hàng."
+                            : noOrdersAtAll ? "Chưa có đơn hàng."
                             : "Không có đơn hàng ở trạng thái này.",
                     14, OrderUi.MUTED, false);
             empty.setGravity(Gravity.CENTER);
@@ -559,10 +604,14 @@ public class OrderScreen {
     }
 
     private List<Order> visibleOrders() {
+        return visibleOrdersFrom(orders);
+    }
+
+    private List<Order> visibleOrdersFrom(List<Order> source) {
         String date = todayOnly ? new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date()) : null;
-        if (date == null) return orders;
+        if (date == null) return source;
         List<Order> result = new ArrayList<>();
-        for (Order order : orders) {
+        for (Order order : source) {
             if (order.dateTime != null && order.dateTime.startsWith(date)) result.add(order);
         }
         return result;

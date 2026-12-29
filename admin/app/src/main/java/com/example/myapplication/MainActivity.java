@@ -27,6 +27,7 @@ import com.example.myapplication.ui.ProductScreen;
 import com.example.myapplication.ui.OrderScreen;
 import com.example.myapplication.ui.OrderDetailScreen;
 import com.example.myapplication.ui.UserDirectoryScreen;
+import com.example.myapplication.ui.UiMotion;
 
 public class MainActivity extends AppCompatActivity
         implements Navigator, LoginScreen.LocalNetworkPermissionGate {
@@ -46,7 +47,10 @@ public class MainActivity extends AppCompatActivity
     private boolean showingOrderDetail;
     private Runnable orderDetailBackAction = this::showOrders;
     private Runnable currentBackAction = this::showDashboard;
+    private Runnable subScreenBackAction;
     private int orderDetailTab = AdminTabBar.ORDERS;
+    private int currentTab = -1;
+    private boolean navigatingBack = false;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -66,11 +70,20 @@ public class MainActivity extends AppCompatActivity
         backCallback = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
-                if (showingOrderDetail) {
-                    showingOrderDetail = false;
-                    orderDetailBackAction.run();
-                } else {
-                    currentBackAction.run();
+                navigatingBack = true;
+                try {
+                    if (subScreenBackAction != null) {
+                        Runnable action = subScreenBackAction;
+                        subScreenBackAction = null;
+                        action.run();
+                    } else if (showingOrderDetail) {
+                        showingOrderDetail = false;
+                        orderDetailBackAction.run();
+                    } else {
+                        currentBackAction.run();
+                    }
+                } finally {
+                    navigatingBack = false;
                 }
             }
         };
@@ -85,14 +98,14 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void showSplash() {
-        setContentView(R.layout.splash);
+        currentTab = -1;
+        AdminTabBar.setUnauthenticatedContent(this, R.layout.splash, UiMotion.TransitionType.NONE);
         openLogin = this::showLoginAfterSplash;
         handler.postDelayed(openLogin, 1500);
     }
 
     private void showLoginAfterSplash() {
         showLogin();
-        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
     @Override
@@ -103,8 +116,34 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void showLogin() {
+        currentTab = -1;
+        subScreenBackAction = null;
+        showingOrderDetail = false;
         backCallback.setEnabled(false);
         new LoginScreen(this, this, accounts, session, authApi, this).show();
+    }
+
+    @Override
+    public void setSubScreenBack(Runnable onBack) {
+        this.subScreenBackAction = onBack;
+        backCallback.setEnabled(onBack != null || currentTab != AdminTabBar.OVERVIEW || showingOrderDetail);
+    }
+
+    @Override
+    public void clearSubScreenBack() {
+        this.subScreenBackAction = null;
+    }
+
+    private UiMotion.TransitionType tabTransition(int targetTab) {
+        if (navigatingBack) return UiMotion.TransitionType.POP;
+        if (currentTab < 0) return UiMotion.TransitionType.FADE;
+        if (targetTab > currentTab) return UiMotion.TransitionType.TAB_NEXT;
+        if (targetTab < currentTab) return UiMotion.TransitionType.TAB_PREV;
+        return UiMotion.TransitionType.POP;
+    }
+
+    private UiMotion.TransitionType pushOrPopTransition() {
+        return navigatingBack ? UiMotion.TransitionType.POP : UiMotion.TransitionType.PUSH;
     }
 
     @Override
@@ -128,11 +167,14 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showDashboard() {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         backCallback.setEnabled(false);
         showingOrderDetail = false;
         currentBackAction = this::showDashboard;
         orderDetailBackAction = this::showDashboard;
         orderDetailTab = AdminTabBar.OVERVIEW;
+        AdminTabBar.setNextTransition(this, tabTransition(AdminTabBar.OVERVIEW));
+        currentTab = AdminTabBar.OVERVIEW;
         new DashboardScreen(this, this, accounts, backendApi).show();
         AdminTabBar.install(this, this, AdminTabBar.OVERVIEW);
     }
@@ -140,11 +182,14 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showOrders() {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showDashboard;
         orderDetailBackAction = this::showOrders;
         orderDetailTab = AdminTabBar.ORDERS;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, tabTransition(AdminTabBar.ORDERS));
+        currentTab = AdminTabBar.ORDERS;
         new OrderScreen(this, this, backendApi).show();
         AdminTabBar.install(this, this, AdminTabBar.ORDERS);
     }
@@ -152,11 +197,14 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showOrders(String status) {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showDashboard;
         orderDetailBackAction = () -> showOrders(status);
         orderDetailTab = AdminTabBar.ORDERS;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, tabTransition(AdminTabBar.ORDERS));
+        currentTab = AdminTabBar.ORDERS;
         new OrderScreen(this, this, backendApi, status).show();
         AdminTabBar.install(this, this, AdminTabBar.ORDERS);
     }
@@ -164,11 +212,14 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showTodayOrders() {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showDashboard;
         orderDetailBackAction = this::showTodayOrders;
         orderDetailTab = AdminTabBar.ORDERS;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, tabTransition(AdminTabBar.ORDERS));
+        currentTab = AdminTabBar.ORDERS;
         new OrderScreen(this, this, backendApi, true).show();
         AdminTabBar.install(this, this, AdminTabBar.ORDERS);
     }
@@ -181,13 +232,16 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showOrderDetail(Order order, Runnable onBack) {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         showingOrderDetail = true;
         backCallback.setEnabled(true);
         Runnable backTarget = onBack == null ? orderDetailBackAction : onBack;
         orderDetailBackAction = backTarget;
+        AdminTabBar.setNextTransition(this, pushOrPopTransition());
         new OrderDetailScreen(this, this, order, backendApi, () -> {
             showingOrderDetail = false;
-            backTarget.run();
+            navigatingBack = true;
+            try { backTarget.run(); } finally { navigatingBack = false; }
         }).show();
         AdminTabBar.install(this, this, orderDetailTab);
     }
@@ -195,14 +249,18 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showCustomerOrderDetail(int customerId, Order order) {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         showingOrderDetail = true;
         backCallback.setEnabled(true);
         Runnable backTarget = () -> showUsersWithCustomer(customerId);
         orderDetailBackAction = backTarget;
         orderDetailTab = AdminTabBar.MORE;
+        AdminTabBar.setNextTransition(this, pushOrPopTransition());
+        currentTab = AdminTabBar.MORE;
         new OrderDetailScreen(this, this, order, backendApi, () -> {
             showingOrderDetail = false;
-            backTarget.run();
+            navigatingBack = true;
+            try { backTarget.run(); } finally { navigatingBack = false; }
         }).show();
         AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
@@ -210,8 +268,11 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showRevenue() {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         currentBackAction = this::showDashboard;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, pushOrPopTransition());
+        currentTab = AdminTabBar.OVERVIEW;
         new RevenueScreen(this, this, backendApi).show();
         AdminTabBar.install(this, this, AdminTabBar.OVERVIEW);
     }
@@ -219,9 +280,12 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showCategories() {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showDashboard;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, tabTransition(AdminTabBar.MENU));
+        currentTab = AdminTabBar.MENU;
         new ProductScreen(this, this, backendApi, session, null).show();
         AdminTabBar.install(this, this, AdminTabBar.MENU);
     }
@@ -229,9 +293,12 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showCategoryManagement() {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showMore;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, pushOrPopTransition());
+        currentTab = AdminTabBar.MORE;
         new CategoryScreen(this, this, backendApi, session).show();
         AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
@@ -248,11 +315,14 @@ public class MainActivity extends AppCompatActivity
             Toast.makeText(this, "Chức năng chỉ dành cho ADMIN.", Toast.LENGTH_SHORT).show();
             return;
         }
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showMore;
         orderDetailBackAction = this::showMore;
         orderDetailTab = AdminTabBar.MORE;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, pushOrPopTransition());
+        currentTab = AdminTabBar.MORE;
         new com.example.myapplication.ui.CreateEventScreen(this, this, backendApi).show();
         AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
@@ -264,11 +334,14 @@ public class MainActivity extends AppCompatActivity
             Toast.makeText(this, "Chức năng chỉ dành cho ADMIN.", Toast.LENGTH_SHORT).show();
             return;
         }
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showMore;
         orderDetailBackAction = this::showMore;
         orderDetailTab = AdminTabBar.MORE;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, pushOrPopTransition());
+        currentTab = AdminTabBar.MORE;
         new com.example.myapplication.ui.VoucherManagementScreen(this, this, backendApi).show();
         AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
@@ -279,11 +352,14 @@ public class MainActivity extends AppCompatActivity
             Toast.makeText(this, "Chức năng chỉ dành cho ADMIN.", Toast.LENGTH_SHORT).show();
             return;
         }
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showMore;
         orderDetailBackAction = this::showUsers;
         orderDetailTab = AdminTabBar.MORE;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, pushOrPopTransition());
+        currentTab = AdminTabBar.MORE;
         new UserDirectoryScreen(this, this, backendApi, customerId).show();
         AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
@@ -291,11 +367,14 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showMore() {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showDashboard;
         orderDetailBackAction = this::showMore;
         orderDetailTab = AdminTabBar.MORE;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, tabTransition(AdminTabBar.MORE));
+        currentTab = AdminTabBar.MORE;
         new com.example.myapplication.ui.MoreScreen(this, this, accounts).show();
         AdminTabBar.install(this, this, AdminTabBar.MORE);
     }
@@ -303,11 +382,17 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void showProducts(Category category) {
         if (!requireLogin()) return;
+        subScreenBackAction = null;
         showingOrderDetail = false;
         currentBackAction = this::showCategoryManagement;
         backCallback.setEnabled(true);
+        AdminTabBar.setNextTransition(this, pushOrPopTransition());
+        currentTab = AdminTabBar.MENU;
         new ProductScreen(this, this, backendApi, session, category,
-                this::showCategoryManagement).show();
+                () -> {
+                    navigatingBack = true;
+                    try { showCategoryManagement(); } finally { navigatingBack = false; }
+                }).show();
         AdminTabBar.install(this, this, AdminTabBar.MENU);
     }
 

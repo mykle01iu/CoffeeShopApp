@@ -21,4 +21,6 @@ public interface Navigator {
     void showCustomerOrderDetail(int customerId, Order order);
     void showProducts(Category category);
     void logout();
+    default void setSubScreenBack(Runnable onBack) { }
+    default void clearSubScreenBack() { }
 }
