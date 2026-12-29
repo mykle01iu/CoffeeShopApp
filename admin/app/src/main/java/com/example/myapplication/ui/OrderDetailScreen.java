@@ -166,7 +166,7 @@ public class OrderDetailScreen {
             }
             StringBuilder options = new StringBuilder();
             if (item.sugarLevel > 0) appendOption(options, "Đường " + item.sugarLevel + "%");
-            if (!item.iceLevel.isEmpty()) appendOption(options, "Đá " + item.iceLevel);
+            if (!item.iceLevel.isEmpty()) appendOption(options, formatIceLevel(item.iceLevel));
             if (!item.temperature.isEmpty()) appendOption(options, item.temperature);
             if (item.warmUp) appendOption(options, "Làm nóng");
             if (!item.note.isEmpty()) appendOption(options, "Ghi chú: " + item.note);
@@ -461,6 +461,14 @@ public class OrderDetailScreen {
     private void appendOption(StringBuilder options, String value) {
         if (options.length() > 0) options.append(" · ");
         options.append(value);
+    }
+
+    private String formatIceLevel(String iceLevel) {
+        String trimmed = iceLevel == null ? "" : iceLevel.trim();
+        if ("NONE".equalsIgnoreCase(trimmed)) return "Không đá";
+        if ("LESS".equalsIgnoreCase(trimmed)) return "Ít đá";
+        if ("NORMAL".equalsIgnoreCase(trimmed)) return "Đá vừa";
+        return trimmed.isEmpty() ? "" : "Đá " + trimmed;
     }
 
     private void loadProductImages() {
